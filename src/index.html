@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Odin Sphere Port — Gwen 可玩切片</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#120a20;
+    font:14px/1.5 system-ui,sans-serif;color:#e8d8ff;user-select:none}
+  canvas{display:block}
+  #hud{position:fixed;top:12px;left:12px;right:12px;display:flex;
+    justify-content:space-between;pointer-events:none;z-index:10}
+  .card{background:#0009;padding:8px 14px;border-radius:10px;border:1px solid #6a4a7a55}
+  #hint b{color:#9fe8ff}
+  #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1}
+  #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+</style>
+</head>
+<body>
+<div id="fade"></div><div id="flash"></div>
+<div id="hud">
+  <div class="card" id="hint"><b>← →</b> / A D 行走　<b>J / Z / X</b> 三段连击　<b>空格</b> 跳跃　<b>K / Shift</b> 格挡</div>
+  <div class="card">状态 <b id="state">IDLE</b>　生命 <b id="hp">♥♥♥</b>　击破 <b id="score">0</b></div>
+</div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>

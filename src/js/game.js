@@ -1,0 +1,673 @@
+// Gwen 可玩垂直切片
+// ←/→ 或 A/D 行走　J/Z/X 三段连击　空格 跳跃　K/Shift 格挡
+// 敌人接近会挥击：被打掉血会硬直（KNOCKBACK），血量归零短暂倒下后重生。
+// 逻辑固定 60fps 步长（累加器 + 真实时钟），渲染跟随 rAF。
+
+import * as THREE from "../vendor/three.module.js";
+import { AnimPlayer } from "./anim-player.js";
+import { World, GROUND_Y } from "./world.js";
+import { Targets } from "./targets.js";
+import { Enemy } from "./enemy.js";
+import { loadScene } from "./scene-loader.js";
+import { Prop } from "./props.js";
+import { Projectile } from "./projectile.js";
+import { play as playSfx, unlockAudio, sfxStats } from "./sfx.js";
+
+const DATA = "../../data/web/gwen/";
+const MANIFEST = "../../data/web/manifest.json";
+const V = "?v=" + Date.now();   // 开发期绕开缓存（烘焙产物会频繁更新）
+const ZOOM = 1.6;
+const MAX_HP = 3;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
+
+const hud = {
+  score: document.getElementById("score"),
+  state: document.getElementById("state"),
+  hp: document.getElementById("hp"),
+};
+const fadeEl = document.getElementById("fade");
+const flashEl = document.getElementById("flash");
+
+const keys = {};
+window.__keys = keys;
+addEventListener("keydown", e => {
+  unlockAudio();
+  keys[e.code] = true;
+  if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD", "KeyJ", "KeyZ", "KeyX",
+       "KeyK", "Space", "ShiftLeft"].includes(e.code)) e.preventDefault();
+});
+addEventListener("keyup", e => { keys[e.code] = false; });
+addEventListener("pointerdown", unlockAudio);
+
+let anim, world, targets, enemy, sceneObj;
+const props = [];
+const enemies = [];          // enemy 恒为 enemies[0]（默认 ElfKnight）
+const projectiles = [];
+const foeCache = {};         // kind -> {data,textures}
+let projectileAssets = null;
+let charManifest = null;
+const MAX_ATTACKERS = 2;     // 包夹上限：同时处于 ATTACK 的敌人数量
+const state = {
+  name: "IDLE", facing: 1, x: -600, camX: -600,
+  hitDone: false, combo: 0, queued: false,
+  hp: MAX_HP, invuln: 0,
+  y: 0, vy: 0, grounded: true, jumpHeld: false,
+  ko: false, koTimer: 0, koRespawned: false,
+  fade: 0, flash: 0,
+  shakeT: 0, shakeAmp: 0, shakeDur: 0,
+  bounds: { x1: -1500, x2: 1500 },
+  platforms: [],
+  viewW: 800,
+};
+const WALK_SPEED = 165;
+const GRAVITY = 2400;        // px/s²
+const JUMP_V = 600;          // px/s → 顶点 75px、滞空 0.5s（30 帧）
+const BOUNDS_MARGIN = 40;    // 玩家中心离场景边缘的最小距离
+
+async function loadTex(t) {
+  const tex = await new THREE.TextureLoader().loadAsync(DATA + t.file + V);
+  tex.flipY = false;
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.magFilter = THREE.LinearFilter;
+  tex.minFilter = THREE.LinearMipMapLinearFilter;
+  tex.generateMipmaps = true;
+  return tex;
+}
+
+function resize() {
+  renderer.setSize(innerWidth, innerHeight);
+  camera.left = -innerWidth / 2 / ZOOM;
+  camera.right = innerWidth / 2 / ZOOM;
+  camera.top = innerHeight / 2 / ZOOM;
+  camera.bottom = -innerHeight / 2 / ZOOM;
+  camera.position.y = 90;      // 抬高取景：地面带下移，场景多露一点
+  camera.updateProjectionMatrix();
+  state.viewW = innerWidth / ZOOM;
+}
+
+const moving = () => keys.ArrowLeft || keys.ArrowRight || keys.KeyA || keys.KeyD;
+const attacking = () => keys.KeyJ || keys.KeyZ || keys.KeyX;
+const jumping = () => keys.Space;
+const guarding = () => keys.KeyK || keys.ShiftLeft;
+
+const ATTACK_NAMES = ["ATTACK", "ATTACK2", "ATTACK3"];
+const ATTACK_RANGE = 130;
+
+function clampPlayerX(x) {
+  const b = state.bounds, m = BOUNDS_MARGIN;
+  const lo = b.x1 + m, hi = b.x2 - m;
+  return lo <= hi ? Math.max(lo, Math.min(hi, x)) : (b.x1 + b.x2) / 2;
+}
+
+// 当前 x 处可站立的最高面（脚底高度，相对地面）；prevY 防止从下方穿过单向平台
+function groundSupport(x, prevY) {
+  let s = 0;
+  for (const p of state.platforms) {
+    if (x >= p.x1 && x <= p.x2 && prevY >= p.top - 0.5 && p.top > s) s = p.top;
+  }
+  return s;
+}
+
+function beginJump() {
+  state.vy = JUMP_V;
+  state.grounded = false;
+  state.name = "";
+  enterState("JUMP");
+}
+
+function clampCamX(x) {
+  const b = state.bounds, half = state.viewW / 2;
+  if (b.x2 - b.x1 <= state.viewW) return (b.x1 + b.x2) / 2;
+  return Math.max(b.x1 + half, Math.min(b.x2 - half, x));
+}
+
+function shake(amp, dur) {
+  state.shakeAmp = Math.max(state.shakeAmp, amp);
+  state.shakeDur = Math.max(state.shakeDur, dur);
+  state.shakeT = Math.max(state.shakeT, dur);
+}
+
+function flashScreen(v) { state.flash = Math.max(state.flash, v); }
+
+// 玩家 K.O.：2s 演出——0.35s 淡黑 → 1.0s 时重生（黑屏中）→ 1.3s 起淡出
+function startKO() {
+  state.ko = true;
+  state.koTimer = 2.0;
+  state.koRespawned = false;
+  state.hp = 0;
+  state.invuln = 999;
+  state.combo = 0; state.queued = false;
+  state.name = "KO";
+  anim.play("HURT", { loop: false });
+  anim.onEnd = null;
+  setHud();
+  hud.state.textContent = "K.O.";
+  shake(10, 0.5);
+  flashScreen(0.5);
+  playSfx("ko");
+}
+
+function respawnPlayer() {
+  state.hp = MAX_HP;
+  state.x = clampPlayerX(-600);
+  state.y = 0; state.vy = 0; state.grounded = true;
+  state.camX = clampCamX(state.x);
+  state.invuln = 1.2;
+  state.combo = 0; state.queued = false;
+  state.name = "";
+  setHud();
+  enterState("IDLE");
+}
+
+function setHud() {
+  hud.state.textContent = state.name;
+  hud.hp.textContent = "♥".repeat(Math.max(0, state.hp)) + "♡".repeat(MAX_HP - Math.max(0, state.hp));
+}
+
+function enterState(name) {
+  if (state.name === name) return;
+  state.name = name;
+  state.hitDone = false;
+  hud.state.textContent = name;
+  anim.onEnd = null;   // 防上一段动画的收尾回调串线
+
+  if (name === "IDLE") anim.play("IDLE", { loop: true });
+  else if (name === "WALK") anim.play("WALK", { loop: true });
+  else if (name === "GUARD") anim.play("GUARD", { loop: true });
+  else if (name === "HURT") {
+    anim.play("HURT", { loop: false });
+    anim.onEnd = () => {
+      if (state.name !== "HURT") return;
+      state.name = "";
+      enterState(moving() ? "WALK" : "IDLE");
+    };
+  } else if (name === "JUMP") {
+    anim.play("JUMP", { loop: false });   // 12 帧姿态播完即定格，落地由物理判定
+  } else if (name.startsWith("ATTACK")) {
+    anim.play(name, { loop: false });
+    anim.onEnd = () => {
+      if (state.name !== name) return;
+      state.name = "";
+      if (state.queued && state.combo < ATTACK_NAMES.length) {
+        state.queued = false;
+        enterState(ATTACK_NAMES[state.combo]);
+      } else {
+        state.combo = 0;
+        state.queued = false;
+        enterState(moving() ? "WALK" : "IDLE");
+      }
+    };
+  }
+}
+
+function startCombo() {
+  state.combo = 0;
+  state.queued = false;
+  enterState(ATTACK_NAMES[0]);
+}
+
+function attackHitbox() {
+  const y1 = GROUND_Y + state.y, y2 = y1 + 185;
+  return state.facing > 0
+    ? { x1: state.x - 10, x2: state.x + ATTACK_RANGE, y1, y2 }
+    : { x1: state.x - ATTACK_RANGE, x2: state.x + 10, y1, y2 };
+}
+
+function hurtPlayer() {
+  if (state.invuln > 0 || state.name === "HURT" || state.ko) return;
+  state.hp -= 1;
+  state.invuln = 1.1;
+  playSfx("hurt");
+  shake(6, 0.3);
+  flashScreen(0.18);
+  if (state.hp <= 0) { startKO(); return; }
+  setHud();
+  state.name = "";
+  enterState("HURT");
+}
+
+function step(dt) {
+  window.__dbg.steps++;
+  state.invuln = Math.max(0, state.invuln - dt);
+
+  // K.O. 演出：淡黑 → 黑屏中重生 → 淡出
+  if (state.ko) {
+    state.koTimer -= dt;
+    const elapsed = 2.0 - state.koTimer;
+    state.fade = elapsed < 0.35 ? elapsed / 0.35
+      : elapsed < 1.3 ? 1
+      : Math.max(0, 1 - (elapsed - 1.3) / 0.7);
+    if (!state.koRespawned && elapsed >= 1.0) {
+      state.koRespawned = true;
+      respawnPlayer();
+    }
+    if (state.koTimer <= 0) { state.ko = false; state.fade = 0; }
+  }
+
+  const busy = state.ko || state.name === "HURT" || state.name.startsWith("ATTACK");
+  const jumpNow = jumping();
+
+  // 输入 → 状态（JUMP 为滞空状态，落地前不响应其它切换）
+  if (state.name !== "JUMP") {
+    if (!busy) {
+      if (attacking()) startCombo();
+      else if (jumpNow && !state.jumpHeld && state.grounded) beginJump();
+      else if (guarding()) enterState("GUARD");
+      else if (moving()) enterState("WALK");
+      else enterState("IDLE");
+    } else if (state.name.startsWith("ATTACK") && attacking()) {
+      // 连段：攻击中段再按可接下一段
+      if (!state.queued && anim.progress > 0.45 &&
+          state.combo < ATTACK_NAMES.length - 1) {
+        state.queued = true;
+        state.combo += 1;
+      }
+    }
+  }
+  state.jumpHeld = jumpNow;
+
+  // 移动（攻击/受击/防御时不能走；滞空可小幅空中控制）
+  let dir = 0;
+  if (keys.ArrowLeft || keys.KeyA) dir -= 1;
+  if (keys.ArrowRight || keys.KeyD) dir += 1;
+  if ((state.name === "WALK" || state.name === "JUMP") && dir) {
+    state.facing = dir;
+    state.x += dir * WALK_SPEED * (state.name === "JUMP" ? 0.7 : 1) * dt;
+  } else if (state.name.startsWith("ATTACK") && dir) {
+    state.facing = dir;   // 攻击中可转向，不位移
+  }
+  state.x = clampPlayerX(state.x);
+
+  // 垂直物理：地面/平台支撑 + 重力
+  const prevY = state.y;
+  if (state.grounded) {
+    const s = groundSupport(state.x, state.y + 0.1);
+    if (s >= state.y - 0.01) { state.y = s; state.vy = 0; }
+    else { state.grounded = false; state.vy = 0; }   // 走下台阶/走出平台 → 开始下落
+  }
+  if (!state.grounded) {
+    state.vy -= GRAVITY * dt;
+    state.y += state.vy * dt;
+    if (state.vy <= 0) {
+      const s = groundSupport(state.x, prevY);
+      if (state.y <= s) {
+        state.y = s; state.vy = 0; state.grounded = true;
+        if (state.name === "JUMP") {
+          state.name = "";
+          enterState(moving() ? "WALK" : "IDLE");
+        }
+      }
+    }
+  }
+
+  anim.setFlip(state.facing);
+  anim.update(dt * 60);
+
+  // 玩家攻击判定：水晶 + 物件 + 所有敌人
+  if (state.name.startsWith("ATTACK") && !state.hitDone) {
+    const p = anim.progress;
+    if (p >= 0.3 && p <= 0.72) {
+      state.hitDone = true;
+      const abox = attackHitbox();
+      targets.hitCheck(abox);
+      for (const p of props) {
+        if (p.takeHit(abox)) {
+          targets.score += 1;
+          targets.onScore?.(targets.score);
+        }
+      }
+      for (const e of enemies) {
+        const r = e.takeHit(abox, state.x);
+        if (r === "kill") {
+          targets.score += 2; targets.onScore?.(targets.score);
+          targets.burst(e.x, GROUND_Y + 90);
+          targets.burst(e.x, GROUND_Y + 55);
+          shake(5, 0.22);
+          flashScreen(0.3);
+          playSfx("kill");
+        } else if (r === "hit") {
+          targets.score += 1; targets.onScore?.(targets.score);
+          playSfx("hit");
+        }
+      }
+    }
+  }
+
+  // 敌人 AI（包夹上限：同时 ATTACK 的不超过 MAX_ATTACKERS）+ 远程投射物
+  let attackers = enemies.filter(e => e.state === "ATTACK").length;
+  const pb = { x1: state.x - 40, x2: state.x + 40,
+               y1: GROUND_Y + state.y, y2: GROUND_Y + state.y + 180 };
+  for (const e of enemies) {
+    const wasAttacking = e.state === "ATTACK";
+    e.update(dt, state.x, wasAttacking || attackers < MAX_ATTACKERS);
+    if (!wasAttacking && e.state === "ATTACK") attackers++;
+    if (e.consumeShot()) fireProjectile(e);
+    const ebox = e.activeAttackBox();
+    if (ebox) {
+      if (!(pb.x2 < ebox.x1 || pb.x1 > ebox.x2 || pb.y2 < ebox.y1 || pb.y1 > ebox.y2)) {
+        if (state.name === "GUARD") {
+          state.invuln = 0.4; playSfx("guard"); flashScreen(0.1);
+        } else hurtPlayer();
+      }
+    }
+  }
+
+  // 投射物：飞行、命中/出界后播 BREAK
+  for (let i = projectiles.length - 1; i >= 0; i--) {
+    const p = projectiles[i];
+    const done = p.update(dt);
+    if (p.alive) {
+      const pbox = p.box();
+      if (!(pb.x2 < pbox.x1 || pb.x1 > pbox.x2 || pb.y2 < pbox.y1 || pb.y1 > pbox.y2)) {
+        if (state.name === "GUARD") {
+          state.invuln = 0.4; playSfx("guard"); flashScreen(0.1);
+        } else hurtPlayer();
+        p.burst();
+        targets.burst(p.x, p.y);
+      } else if (p.x < state.bounds.x1 - 300 || p.x > state.bounds.x2 + 300) {
+        p.burst();
+        targets.burst(p.x, p.y);
+      }
+    }
+    if (done) { scene.remove(p.anim.group); projectiles.splice(i, 1); }
+  }
+
+  anim.group.position.set(state.x, GROUND_Y + 27 + state.y, 0);
+  state.camX += (state.x - state.camX) * Math.min(1, dt * 6);
+  state.camX = clampCamX(state.camX);
+  // 震屏：衰减正弦偏移（确定性，不依赖随机数）
+  if (state.shakeT > 0) {
+    state.shakeT = Math.max(0, state.shakeT - dt);
+    const amp = state.shakeAmp * (state.shakeDur > 0 ? state.shakeT / state.shakeDur : 0);
+    const n = window.__dbg.steps;
+    camera.position.x = state.camX + Math.sin(n * 1.9) * amp;
+    camera.position.y = 90 + Math.sin(n * 2.7) * amp * 0.6;
+  } else {
+    camera.position.x = state.camX;
+    camera.position.y = 90;
+  }
+  state.flash = Math.max(0, state.flash - dt * 3.5);
+  if (fadeEl) fadeEl.style.opacity = state.fade;
+  if (flashEl) flashEl.style.opacity = state.flash;
+  world.update(state.camX, state.x);
+  if (sceneObj) sceneObj.update(state.camX);
+  targets.update(dt);
+  for (const p of props) p.update(dt);
+  window.__game_x = state.x;
+}
+
+function render() { renderer.render(scene, camera); }
+
+// 从 manifest 取角色目录，构造绝对数据目录
+async function loadManifest() {
+  try {
+    const m = await (await fetch(MANIFEST + V, { cache: "no-store" })).json();
+    return m;
+  } catch (e) { return null; }
+}
+
+async function loadChar(dir) {
+  const base = "../../data/web/" + dir + "/";
+  const data = await (await fetch(base + dir + ".json" + V, { cache: "no-store" })).json();
+  const texs = [];
+  for (const t of data.textures) {
+    if (!t) { texs.push(null); continue; }
+    const tex = await new THREE.TextureLoader().loadAsync(base + t.file + V);
+    tex.flipY = false;
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.LinearFilter;
+    tex.minFilter = THREE.LinearMipMapLinearFilter;
+    tex.generateMipmaps = true;
+    texs.push(tex);
+  }
+  return { data, textures: texs };
+}
+
+async function loadProjectileAssets() {
+  if (projectileAssets) return projectileAssets;
+  const base = "../../data/web/projectiles/fire_shot/";
+  const data = await (await fetch(base + "fire_shot.json" + V, { cache: "no-store" })).json();
+  const textures = [];
+  for (const t of data.textures) {
+    if (!t) { textures.push(null); continue; }
+    const tex = await new THREE.TextureLoader().loadAsync(base + t.file + V);
+    tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
+    tex.magFilter = THREE.LinearFilter;
+    textures.push(tex);
+  }
+  projectileAssets = { data, textures };
+  return projectileAssets;
+}
+
+async function spawnEnemy(kind, x) {
+  if (!foeCache[kind]) {
+    const pick = charManifest && charManifest.characters &&
+      charManifest.characters.find(c => c.id === kind);
+    if (!pick) throw new Error("unknown foe: " + kind);
+    foeCache[kind] = await loadChar(pick.dir);
+  }
+  const ch = foeCache[kind];
+  const ranged = kind === "salamander";
+  if (ranged) await loadProjectileAssets();
+  const e = new Enemy(ch.data, ch.textures, scene, x, 10, { kind, ranged });
+  e.name = kind;
+  e.anim.group.name = "enemy:" + kind;
+  enemies.push(e);
+  if (!enemy) enemy = e;
+  return enemies.length;
+}
+
+function fireProjectile(e) {
+  if (!projectileAssets) return;
+  const x = e.x + e.facing * 55, y = GROUND_Y + 40;
+  projectiles.push(new Projectile(projectileAssets.data, projectileAssets.textures,
+    scene, x, y, e.facing));
+}
+
+async function init() {
+  const data = await (await fetch(DATA + "gwen.json" + V, { cache: "no-store" })).json();
+  const textures = [];
+  for (const t of data.textures) textures.push(t ? await loadTex(t) : null);
+
+  anim = new AnimPlayer(data, textures, 200);   // 玩家总在敌人之上
+  anim.group.name = "player";
+  scene.add(anim.group);
+  anim.play("IDLE", { loop: true });
+
+  world = new World(scene);
+
+  // 场景背景：优先真实场景包（data/web/scenes/<id>），缺失则用程序化天幕
+  const sceneId = new URLSearchParams(location.search).get("scene") || "area04_a04";
+  if (sceneId !== "none") {
+    try {
+      sceneObj = await loadScene(sceneId, V);
+      scene.add(sceneObj.root);
+      // 场景 rig 的 data y=0 即地面线（ground_y 字段），不做纵向平移
+      sceneObj.root.position.y = 0;
+      console.log("scene loaded:", sceneObj.id, sceneObj.layers.length, "layers");
+      window.__sceneLoaded = sceneObj.id + ":" + sceneObj.layers.length;
+    } catch (e) {
+      console.log("scene fallback to procedural sky:", e.message);
+      sceneObj = null;
+    }
+  }
+  if (sceneObj) {
+    state.bounds = { x1: sceneObj.bounds.x1, x2: sceneObj.bounds.x2 };
+    // 平台 top 用场景数据坐标（y 向下为正，负值在地面之上）→ 运行时取反为高度
+    state.platforms = (sceneObj.data.platforms || []).map(p => ({
+      x1: p.x1, x2: p.x2, top: -p.top,
+    }));
+  }
+  state.x = clampPlayerX(state.x);
+  state.camX = clampCamX(state.x);
+  targets = new Targets(scene);
+  targets.onScore = s => hud.score.textContent = String(s);
+  let enemyData = data, enemyTexs = textures, enemyName = "gwen(镜像)";
+  const manifest = await loadManifest();
+  charManifest = manifest;
+  const pick = manifest && manifest.characters &&
+    (manifest.characters.find(c => c.id === "elfknight")
+      || manifest.characters.find(c => c.id === "brigand")
+      || manifest.characters[0]);
+  if (pick) {
+    try {
+      const ch = await loadChar(pick.dir);
+      enemyData = ch.data; enemyTexs = ch.textures; enemyName = pick.id;
+    } catch (e) { console.warn("enemy load failed, fallback:", e); }
+  }
+  enemy = new Enemy(enemyData, enemyTexs, scene, -180, 10, { kind: enemyName });
+  enemies.push(enemy);
+  foeCache[enemyName] = { data: enemyData, textures: enemyTexs };   // 复用已载入的敌人资源
+
+  // 可击碎物件（Beehive）：从 props manifest 取，失败不影响主流程
+  try {
+    const pm = await (await fetch("../../data/web/props/manifest.json" + V,
+      { cache: "no-store" })).json();
+    const pick = (pm.props || []).find(p => p.id === "Beehive") || (pm.props || [])[0];
+    if (pick) {
+      const base = "../../data/web/props/" + pick.id + "/";
+      const pdata = await (await fetch(base + pick.id + ".json" + V,
+        { cache: "no-store" })).json();
+      const ptex = [];
+      for (const t of pdata.textures) {
+        if (!t) { ptex.push(null); continue; }
+        const tx = await new THREE.TextureLoader().loadAsync(base + t.file + V);
+        tx.flipY = false; tx.colorSpace = THREE.SRGBColorSpace;
+        tx.magFilter = THREE.LinearFilter;
+        ptex.push(tx);
+      }
+      for (const px of [-420, -60]) props.push(new Prop(pdata, ptex, scene, px, 0));
+      console.log("props loaded:", pick.id, props.length);
+    }
+  } catch (e) { console.log("props skipped:", e.message); }
+  enemy.name = enemyName;
+  enemy.anim.group.name = "enemy";
+
+  // 可选：?foes=full 加一个远程 salamander 与一个 brigand，演示包夹上限/投射物
+  if (new URLSearchParams(location.search).get("foes") === "full") {
+    try {
+      await spawnEnemy("salamander", 100);
+      await spawnEnemy("elfknight", 40);
+      console.log("foes spawned:", enemies.map(e => e.kind).join(","));
+    } catch (e) { console.warn("foes spawn failed:", e); }
+  }
+
+  window.__scene = scene;   // 调试用
+  setHud();
+  resize();
+  addEventListener("resize", resize);
+  window.__ready = true;
+}
+
+let last = performance.now(), acc = 0;
+window.__frozen = false;
+window.__dbg = { frames: 0, steps: 0 };
+
+function frame() {
+  requestAnimationFrame(frame);
+  const now = performance.now();   // 不用 rAF 参数：某些环境时间戳会滞后
+  if (!window.__ready) { last = now; return; }
+  window.__dbg.frames++;
+  if (window.__frozen) { last = now; render(); return; }
+  let dt = (now - last) / 1000;
+  last = now;
+  if (dt > 0.25) dt = 0.25;
+  acc += dt;
+  let n = 0;
+  while (acc >= 1 / 60 && n < 15) {
+    step(1 / 60);
+    acc -= 1 / 60;
+    n++;
+  }
+  if (n === 15) acc = 0;
+  render();
+}
+
+// 确定性测试钩子（CDP / 自动化）
+window.__test = {
+  setKey(code, v) { keys[code] = v; },
+  freeze(v) { window.__frozen = v; acc = 0; },
+  place(x, y = 0) {
+    state.x = clampPlayerX(x);
+    state.y = y; state.vy = 0;
+    state.grounded = y <= groundSupport(state.x, y + 0.1) + 0.01;
+    state.camX = clampCamX(state.x);
+  },
+  // 测试用：与 scene.json 平台同契约（top 为场景数据 y，负值在地面之上）
+  setPlatforms(list) {
+    state.platforms = (list || []).map(p => ({ x1: p.x1, x2: p.x2, top: -p.top }));
+    return state.platforms.length;
+  },
+  animFade() { return { fade: anim.fade, ghosts: anim.ghostGroup.children.length, matched: anim.morphCount() }; },
+  fx() {
+    return {
+      fade: state.fade, flash: state.flash, shake: state.shakeT,
+      ko: state.ko,
+      particles: targets.parts.filter(p => p.life > 0).length,
+    };
+  },
+  sfx() { return sfxStats(); },
+  spawnEnemy(kind, x) { return spawnEnemy(kind, x); },
+  clearEnemies() {
+    for (const e of enemies) scene.remove(e.anim.group);
+    enemies.length = 0; enemy = null;
+    return 0;
+  },
+  clearProjectiles() {
+    for (const p of projectiles) scene.remove(p.anim.group);
+    projectiles.length = 0;
+    return 0;
+  },
+  advance(n) {
+    for (let i = 0; i < n; i++) step(1 / 60);
+    render();
+    return {
+      state: state.name, x: state.x, facing: state.facing,
+      score: targets.score, progress: anim.progress, hp: state.hp,
+      y: state.y, vy: state.vy, grounded: state.grounded, camX: state.camX,
+      enemy: enemy ? { x: enemy.x, state: enemy.state, hp: enemy.hp, kind: enemy.kind } : null,
+      enemies: enemies.map(e => ({ kind: e.kind, x: e.x, state: e.state, hp: e.hp })),
+      projectiles: projectiles.length,
+    };
+  },
+  reset() {
+    state.name = "";
+    state.x = clampPlayerX(-600);
+    state.camX = clampCamX(state.x);
+    state.facing = 1; state.hitDone = false; state.combo = 0;
+    state.queued = false; state.hp = MAX_HP; state.invuln = 0;
+    state.y = 0; state.vy = 0; state.grounded = true; state.jumpHeld = false;
+    state.ko = false; state.koTimer = 0; state.koRespawned = false;
+    state.fade = 0; state.flash = 0;
+    state.shakeT = 0; state.shakeAmp = 0; state.shakeDur = 0;
+    camera.position.y = 90;
+    if (fadeEl) fadeEl.style.opacity = 0;
+    if (flashEl) flashEl.style.opacity = 0;
+    for (const k of Object.keys(keys)) keys[k] = false;
+    targets.reset?.();
+    for (const p of props) {
+      p.state = "IDLE"; p.hp = 1; p.timer = 0;
+      p.anim.group.visible = true; p.play("IDLE", true);
+    }
+    // 清掉测试/演示中额外生成的敌人与投射物，恢复默认单敌人基线
+    for (let i = projectiles.length - 1; i >= 0; i--) scene.remove(projectiles[i].anim.group);
+    projectiles.length = 0;
+    while (enemies.length > 1) scene.remove(enemies.pop().anim.group);
+    for (const e of enemies) {
+      e.x = e.spawnX; e.facing = -1; e.hp = e.maxHp;
+      e.cool = 0; e.iframe = 0; e.kbv = 0; e.patrolDir = 1;
+      e.state = ""; e.anim.group.visible = true;
+      e.setState("IDLE");
+    }
+    setHud();
+    enterState("IDLE");
+  },
+};
+
+init().then(() => requestAnimationFrame(frame));

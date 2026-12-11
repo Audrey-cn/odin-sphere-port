@@ -280,6 +280,7 @@ class CPK:
                     # 解压结果已含 0x100 字节原始头，与 ExtractSize 等长
                     data = crilayla_decompress(payload)[:xsize]
                 else:
+                    f.seek(foff)   # 读完 16 字节探测头后必须回到文件起点
                     data = f.read(fsize)[:xsize]
                 dest_dir = os.path.join(outdir, dirname) if dirname else outdir
                 os.makedirs(dest_dir, exist_ok=True)

@@ -20,7 +20,9 @@
 | **汉化真相** | 「CHS」只汉化了档案室文档（繁中）；主线台词与系统 UI 仍是日文 |
 | 中间件 | CRIWARE：CPK 容器 + CRILAYLA 压缩 + ADX/AT9 音频 + USM 视频 |
 | 渲染模型 | Vanillaware 自研 **quad rendering**：只存四角坐标 + 翻转/缩放/旋转，不存帧 |
-| 纹理格式 | `FTEX`（`.ftx`，2613 个，2.1 GB）：头部 + 压缩像素块 |
+| 纹理格式 | `FTEX`（`.ftx`，2613 个，2.1 GB）：外壳 + FTX0 块内嵌 PSV GXT；**99.6% DXT5**（11303 条），另有 DXT1×8、BGRA8888×10，无 mip/无调色板，Morton 扭纹（详见 `docs/04`） |
+| 演出格式 | `.odb`（1986 个）= 剧情舞台调度时间线（对象+按帧指令 MOVE2/PHOZON/FADE…），**不是** quad 动画 |
+| 动画格式 | `.mbs`（FMBS，1518 个 / 398 MB）= quad 动画库：对象→轨道→s8 时间线→关键帧→图层→0x78 quad（dst/src 四角+顶点色），blend 仅 0/1/2/6（详见 `docs/05`） |
 | 混合模式 | 归约后三种：普通混合、1/4 加法混合、加法混合 |
 
 ## 三条路线（已评估，选 C）
@@ -40,23 +42,36 @@
 
 ## 当前阶段
 
-**Phase 0 已落地**：CPK 解析器跑通（`tools/cpk_extract.py`，9748 条 TOC 全部读出，CRILAYLA 解压通过），已产出体积账单（`docs/02-体积账单.md`）。
-下一步：FTEX 纹理解码 + 用 `.odb` 反推 quad 动画结构。
+**Phase 0 取证完成**：CPK 解析器（9748 条 TOC，CRILAYLA 解压）、
+FTEX 解码器（2613 文件 / 11321 纹理，DXT1/3/5 + BGRA + Morton）、
+ODB 演出时间线（1986 文件零错误）、FMBS quad 动画库解析
+（1518 文件零错误）均在 `tools/`；逐字对齐复审（docs/11）0 差异。
+**Phase 1/2 可玩切片已跑通**：`src/index.html` 里 Gwen 可走位、三段连击、
+跳跃、格挡，击碎水晶并与真实敌人（ElfKnight，取自 MBS）交战、掉血、K.O.；
+数据侧已批烘 Gwendlyn（8 动作）+ 3 个敌人 rig（brigand/elfknight/salamander），
+`verify_bake --strict` 全 PASS，玩法验收 38/38。
+**Phase 3 已起步**：`.osb` 多 rig 拼装（area01_01/area03_03 各 59 层）与表后
+payload（传送点/道具/地面折线，docs/12）已解析并在运行时加载。
+详见 `docs/06-可玩切片与运行时.md`、`docs/08`、`docs/12`。
+
+本地预览：`python3 -m http.server 8765` → http://127.0.0.1:8765/src/index.html
 
 ## 目录
 
 ```
 odin-sphere-port/
 ├── README.md              门面（本文件）
+├── HANDOFF.md             接力交接文稿（现状/重建/验收/踩坑/下一步）
 ├── AGENTS.md              开发环境与规范（agent 必读）
 ├── INDEX.md               结构索引
 ├── PROJECT_PANORAMA.md    路线图与进度
 ├── docs/
 │   ├── 00-讨论日志.md      决策链与断点
 │   ├── 01-资产管线.md      五层解包计划
+│   ├── 02…16             取证/运行时/对齐/关卡/payload/分类/任务边界/场景变换
 │   └── decisions/          ADR
 ├── tools/                 解包/转换/分析脚本
-├── src/                   three.js 运行时（待建）
+├── src/                   three.js 运行时（动画/玩家/敌人/物理/场景/音效）
 └── data/                  **不入库**：pkg、dump、解包产物
 ```
 

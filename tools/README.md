@@ -1,16 +1,45 @@
 # tools — 解包 / 转换 / 分析脚本
 
-**当前为空骨架，等真实数据再实现。** 不写未验证的代码。
+全部纯 Python 3 标准库（运行未验证代码请用 `python3 -I tools/xxx.py …`，
+数据路径作参数传入，不在 `data/` 内起解释器）。
 
-## 计划中的脚本
+## 现有脚本
+
+| 脚本 | 职责 |
+|---|---|
+| `cpk_extract.py` | CPK 解析：`--list` / `--stats` / `--extract`；UTF 表 5f/15 解密 + CRILAYLA 解压（非 CRILAYLA 分支的 16 字节前移已修） |
+| `ftex_probe.py <root>` | FTEX 全量取证：外层变体/格式/尺寸/type 分布（补丁分支已废弃） |
+| `ftex_decode.py <file.ftx>` | FTEX → PNG：DXT1/3/5 + BGRA8888 + Morton 去扭纹；自动处理多纹理/dummy/补丁变体 |
+| `odb_probe.py <root>` | ODB 全量取证：记录类型/对象名/指令词/字段范围统计 |
+| `odb_dump.py <file.ODB> [--json]` | ODB 演出时间线导出（文本或 JSON） |
+| `mbs_dump.py <file.mbs> [--json]` | FMBS quad 动画库全节解析（rect/layer/hit/key/trans/time/obj/track/sb/quad） |
+| `mbs_preview.py <file.mbs> --obj/--key` | MBS + 同名 FTEX 单帧光栅化（双线性逆映射，normal/加法混合） |
+| `props_probe.py scan [--all]` | 可互动物件普查（文件名/对象名两路）并输出烘焙候选 |
+| `web_bake.py <file.mbs> --anims IDLE=STAND_A ...` | MBS 多动作 + FTEX → data/web/<id>（<id>.json + PNG），配合 manifest 供 src/ 播放 |
+| `scene_extract.py report/export <area.mbs>` | area MBS 取证 / 导出 `data/web/scenes/<id>/scene.json`（scene@1 契约） |
+| `osb_probe.py <file.osb>` | `.osb` 资源引用表解析：头、基址、条目、mbs/ftx 分类 |
+| `osb_assemble.py <file.osb> -o <root>` | 按 `.osb` 引用顺序合并多个 mbs rig → 整关 scene@1 包 |
+| `osb_payload.py <file.osb...> -o <root>` | `.osb` 表后 payload 解析：传送点/道具/地面折线（stage 坐标，590/590） |
+| `audio_probe.py <path>` | `.awb/.acb` 音频容器普查（编码/cue/时长） |
+| `text_probe.py <path> [--out <root>]` | `.txt/.fms` 编码识别与结构化导出（纯标准库） |
+| `build_manifest.py data/web` | 从烘焙产物重建角色/物件清单（帧数与纹理从 JSON 实算） |
+| `classify_assets.py data/dump/cpk` | 全库 magic 聚簇（22 类）与 TOC 字节对账（9748/9748，unknown 0） |
+| `enemy_arrange.py <path> [--out <root>]` | `.oeb/.orb` 解析：unit/wave 记录、舞台坐标、OEB↔OSB 引用、`scene_spawns.json` |
+| `fmbs_reparse.py <dump> --selftest` | MBS 独立第二实现：1518 头、quad/layer/obj/time、blend 分布断言 |
+| `odb_reparse.py <dump> [--ftx] --selftest` | ODB 独立第二实现：1986 头、对象/记录/类型/字段与 FEOC 尾断言 |
+| `verify_bake.py <path> [--strict]` | 烘焙产物校验：段帧总和=frames、UV 在纹理内、dst 不退化、纹理文件存在 |
+| `verify_alignment.py [--all/--check ...]` | 逐字对齐复审：CPK↔dump、烘焙↔MBS、场景↔rig、文本、音频（0 差异基线） |
+| `frame_compare.py <ref.png> <test.png>` | 像素比对（白底 flatten），diff>2% 退出码 1 |
+| `bench_runtime.mjs` | CDP 连 9222 无头浏览器，测运行时逻辑耗时与 rAF 帧率 |
+| `accept_playable.mjs` | 可玩性验收：38 项确定性逐帧检查（连段/跳跃物理/边界/平台/敌人 AI/投射物/交叉淡入+形变匹配/击破特效/震屏/音效/K.O. 演出/整关场景加载/HUD），退出码 0/1 |
+
+格式细节见 `docs/03`（CPK）与 `docs/04`（FTEX/ODB）。
+
+## 计划中
 
 | 脚本 | 职责 | 阶段 |
 |---|---|---|
-| `classify_assets.py` | 扫目录，按 magic + 扩展名聚簇，输出「格式 × 数量 × 字节 × 占比」表，并按 `BT/OR/RE/CN` 分区拆分 | Phase 0 |
-| `cpk_extract.py` | 调 CriPakTools / CriFsV2Lib 的统一封装，失败时回落到自研解析 | Phase 0 |
-| `gnf2dds.py` / `gxt2dds.py` | 纹理容器转 DDS | Phase 0 |
-| `dds2ktx2.py` | DXT 直通 KTX2（不二次有损压缩） | Phase 0 |
-| `quad_dump.py` | 从资源表里导出 quad 动画数据为 JSON | Phase 1 |
+| `dds2ktx2.py` | DXT 直通 KTX2（浏览器运行时，不二次有损） | Phase 4 |
 
 ## 工具落点
 
@@ -20,3 +49,4 @@
 
 - 每个脚本执行后必须打印**输入体积 / 输出体积 / 处理数量**，便于对账。
 - 破坏性操作（覆盖、删除）一律先 `--dry-run`。
+- 参照外部实现时在文件头注明来源与许可证。

@@ -1,14 +1,14 @@
 # AGENTS.md — odin-sphere-port 开发约定
 
-> 给人类开发者与 AI agent 共用。**先读 README + docs/00-讨论日志.md，再动手。**
+> 给人类开发者与 AI agent 共用。**接手/接力时先读 `HANDOFF.md`，再读 README + docs/00-讨论日志.md，再动手。**
 
 ## 项目概述
 
 **odin-sphere-port** — 把《奥丁领域 Leifthrasir》的资产解开并用 three.js 在 Web 上重新实现。
 
 - 平台 / 语言：macOS (Apple Silicon) + 浏览器；工具链 Python 3，运行时 JS（three.js）
-- 关键依赖：Python 3 / CriPakTools 或 CriFsV2Lib / three.js
-- 当前阶段：Phase 0 取证
+- 关键依赖：Python 3 标准库（CPK/FTEX/FMBS/ODB 解析均自研）/ three.js
+- 当前阶段：Phase 1/2 可玩切片已跑通，Phase 3（整关/剧情）起步
 
 ## 硬性纪律
 
@@ -49,11 +49,16 @@ odin-sphere-port/
 
 ```bash
 python3 tools/classify_assets.py data/dump/   # 资产分类统计（待实现）
-python3 -m http.server 8765 --directory src  # 本地预览
+python3 -m http.server 8765                 # 从仓库根起服务（页面 /src、数据 /data 都要可达）
 ```
 
 ## 验收标准（每个阶段）
 
 - Phase 0：拿到"按类别 / 按语言 / 按格式"的体积分解表，总计与容器大小对齐（误差 <1%）
+  —— **已完成**：9748/9748、3318.3 MB、0 差异（docs/02、docs/13、docs/11）。
 - Phase 1：单角色（Gwen）待机动画在 three.js 中与 Vita3K 截图逐帧比对一致
+  —— 运行时已跑通；Vita3K 基线素材仍缺（外部依赖）。
 - Phase 2：同一角色的行走 + 一刀，手感可辨认
+  —— **已交付并扩展**：三段连击/跳跃/格挡/敌人 AI/物理/K.O.，accept 38/38（docs/06）。
+- Phase 3：一张地图端到端（start→objective→exit）—— 起步中：osb 拼装与 payload
+  已解析（docs/08、docs/12），缺 stage↔rig placement、spawns 与剧情触发。

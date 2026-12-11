@@ -1,0 +1,268 @@
+#!/usr/bin/env node
+/*
+ * 可玩性验收（确定性逐帧，不依赖真实时钟）
+ *
+ * 前置：
+ *   1) 仓库根目录起服务：python3 -m http.server 8765
+ *   2) 起一个可调试浏览器（SwiftShader 软件渲染即可）：
+ *      "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --headless=new \
+ *        --disable-gpu --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader \
+ *        --disable-background-timer-throttling --disable-renderer-backgrounding \
+ *        --disable-backgrounding-occluded-windows --disable-features=CalculateNativeWinOcclusion \
+ *        '--remote-allow-origins=*' --remote-debugging-port=9222 --window-size=1280,720 about:blank
+ *   3) node tools/accept_playable.mjs
+ *
+ * 覆盖（38 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
+ *        跳跃高度·禁二段跳·重力落地 / 场景边界与镜头钳制 / 平台落地与走出平台 /
+ *        敌人受伤·击破·加分·重生 / 玩家被击伤 / 格挡减伤 / 可击碎物件 / HUD /
+ *        敌人巡逻 / 受击后退 / 包夹上限 / 投射物生成·命中·格挡 /
+ *        跨动作交叉淡入·淡入结束无残留 / 击破特效·震屏·音效 / K.O. 演出与重生
+ * 退出码：全过 0，否则 1。截图写入 /tmp/ref/game/（非仓库）。
+ */
+const base="http://127.0.0.1:9222";
+// 自建专用标签页，避免与其它自动化工具抢同一个 page target
+const URL0 = "http://127.0.0.1:8765/src/index.html?acc=" + Date.now();
+const tab = await (await fetch(
+  base + "/json/new?" + encodeURIComponent(URL0), { method: "PUT" })).json();
+const ws=new WebSocket(tab.webSocketDebuggerUrl);
+let id=0;const pending=new Map();
+const send=(m,p={})=>new Promise((res,rej)=>{const i=++id;pending.set(i,{res,rej});ws.send(JSON.stringify({id:i,method:m,params:p}));});
+await new Promise(r=>ws.addEventListener("open",r));
+ws.addEventListener("message",e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.rej(new Error(JSON.stringify(m.error))):p.res(m.result);}});
+const raw=async ex=>await send("Runtime.evaluate",{expression:ex,returnByValue:true,awaitPromise:true});
+const ev=async ex=>(await raw(ex)).result.value;
+const sleep=ms=>new Promise(r=>setTimeout(r));
+await send("Page.enable"); await send("Network.enable");
+await send("Network.setCacheDisabled",{cacheDisabled:true});
+await send("Emulation.setDeviceMetricsOverride",{width:1280,height:720,deviceScaleFactor:1,mobile:false});
+for(let i=0;i<80;i++){
+  try{
+    if(await ev("window.__ready===true && document.readyState==='complete'")) break;
+  }catch(e){}
+  await sleep(200);
+}
+const run=async e=>ev("window.__test."+e);
+const results=[];
+const check=(name,cond,detail)=>{results.push({name,pass:!!cond,detail});console.log((cond?"PASS":"FAIL")+"  "+name+"  "+(detail||""));};
+const {writeFileSync}=await import("node:fs");
+const shot=async(n)=>{const p=await send("Page.captureScreenshot",{format:"png",clip:{x:0,y:0,width:1280,height:720,scale:1}});writeFileSync("/tmp/ref/game/acc_"+n+".png",Buffer.from(p.data,"base64"));};
+
+await run("freeze(true)"); await run("reset()");
+
+// 1 待机播放推进
+let r=await run("advance(0)"); let p0=r.progress;
+r=await run("advance(30)");
+check("IDLE 帧推进", r.state==="IDLE" && r.progress!==p0, `progress ${p0.toFixed(2)}→${r.progress.toFixed(2)}`);
+
+// 2 双向行走 + 朝向
+await run("setKey('ArrowLeft',true)"); r=await run("advance(30)");
+check("行走(左)+朝向", r.state==="WALK" && r.facing===-1 && r.x<-600, `x=${Math.round(r.x)} facing=${r.facing}`);
+await run("setKey('ArrowLeft',false)");
+await run("setKey('ArrowRight',true)"); r=await run("advance(96)");
+check("行走(右)+朝向", r.state==="WALK" && r.facing===1 && r.x<-400, `x=${Math.round(r.x)} facing=${r.facing}`);
+await run("setKey('ArrowRight',false)");
+await shot("walk");
+
+// 3 三段连击
+await run("reset()");
+await run("setKey('KeyJ',true)");
+r=await run("advance(15)"); const s1=r.state;
+r=await run("advance(12)"); // 中段排队
+r=await run("advance(22)"); const s2=r.state;
+check("连段 1→2", s1==="ATTACK" && s2==="ATTACK2", `${s1}→${s2}`);
+await run("setKey('KeyJ',false)");
+r=await run("advance(60)");
+check("连段结束回 IDLE", r.state==="IDLE", r.state);
+
+// 4 击碎水晶（水晶在 -40）
+await run("reset()"); await run("place(-20)");
+await run("setKey('KeyJ',true)"); r=await run("advance(16)");
+check("水晶命中计分", r.score>0, `score=${r.score}`);
+
+// 5 跳跃（远离敌人，避免被打断）
+await run("setKey('KeyJ',false)"); await run("advance(40)");
+await run("reset()"); await run("place(700)");
+await run("setKey('Space',true)"); r=await run("advance(4)");
+check("跳跃状态", r.state==="JUMP", r.state);
+await run("setKey('Space',false)");
+r=await run("advance(30)");
+check("落地回 IDLE", r.state==="IDLE", r.state);
+
+// 5b 垂直物理（P0-2）：跳跃有高度、重力回落、禁二段跳
+await run("reset()"); await run("place(200)");
+await run("setKey('Space',true)"); r=await run("advance(10)");
+const jumpY=r.y, jumpState=r.state;
+r=await run("advance(2)");                 // 到约第 12 帧，仍在上升
+check("跳跃有高度", jumpState==="JUMP" && jumpY>40, `state=${jumpState} y=${jumpY.toFixed(1)}`);
+await run("setKey('Space',false)"); await run("advance(1)");
+await run("setKey('Space',true)"); r=await run("advance(6)");   // 空中再按不应重置上升速度
+check("禁止二段跳", r.vy<=0 && r.y<120, `vy=${r.vy.toFixed(1)} y=${r.y.toFixed(1)}`);
+await run("setKey('Space',false)");
+r=await run("advance(40)");
+check("重力落地", r.grounded===true && Math.abs(r.y)<0.01 && r.state==="IDLE",
+  `grounded=${r.grounded} y=${r.y.toFixed(2)} state=${r.state}`);
+
+// 5c 场景边界与镜头钳制（area04 bounds x -1206.562..308）
+await run("reset()"); await run("place(-9999)"); r=await run("advance(30)");
+check("场景左边界钳制玩家", Math.abs(r.x+1166.5625)<1, `x=${r.x.toFixed(2)}`);
+check("镜头左边界钳制", r.camX>-807, `camX=${r.camX.toFixed(2)}`);
+await run("place(9999)"); r=await run("advance(30)");
+check("场景右边界钳制玩家", Math.abs(r.x-268)<1, `x=${r.x.toFixed(2)}`);
+
+// 5d 平台碰撞：顶面在 data y=-60（高 60），可跳上去；走出边缘会落回地面
+await run("reset()");
+await run("setPlatforms([{x1:-1100,x2:-1000,top:-60}])");
+await run("place(-1050)");
+await run("setKey('Space',true)"); await run("advance(4)"); await run("setKey('Space',false)");
+r=await run("advance(60)");
+check("平台落地", r.grounded===true && Math.abs(r.y-60)<0.5, `grounded=${r.grounded} y=${r.y.toFixed(1)}`);
+await run("setKey('ArrowRight',true)"); r=await run("advance(50)"); await run("setKey('ArrowRight',false)");
+check("走出平台落回地面", r.grounded===true && Math.abs(r.y)<0.01 && Math.abs(r.x+912.5)<2,
+  `grounded=${r.grounded} y=${r.y.toFixed(1)} x=${r.x.toFixed(1)}`);
+await run("setPlatforms([])");
+
+// 6 击杀敌人（敌人 x=-180, hp2）
+await run("reset()"); await run("place(-235)");
+await run("setKey('KeyJ',true)");
+r=await run("advance(16)"); const e1=r.enemy;      // 第一击命中
+r=await run("advance(70)");                         // 连段接第二击
+await run("setKey('KeyJ',false)");
+const e2=r.enemy;
+check("敌人被击伤", e1.hp<2, `hp ${e1.hp}`);
+check("敌人被击破", e2.state==="DEAD", e2.state);
+check("击破加分", r.score>=3, `score=${r.score}`);
+await shot("kill");
+
+// 7 敌人重生
+r=await run("advance(320)");
+check("敌人重生", r.enemy.state!=="DEAD" && r.enemy.hp===2, `${r.enemy.state}/hp${r.enemy.hp}`);
+
+// 8 被敌人打掉血（玩家站原地不格挡）
+await run("reset()"); await run("place(-235)");
+r=await run("advance(200)");
+check("玩家可被击伤", r.hp<3 || r.x===-600, `hp=${r.hp} x=${Math.round(r.x)}`);
+await shot("hurt");
+
+// 9 格挡不掉血
+await run("reset()"); await run("place(-235)");
+await run("setKey('KeyK',true)");
+r=await run("advance(260)");
+check("格挡减免", r.hp===3, `hp=${r.hp}`);
+await shot("guard");
+await run("setKey('KeyK',false)");
+
+// 10 可互动物件（Beehive @ x=-120）：站到 -60 攻击
+await run("reset()"); await run("place(-60)");
+r=await run("advance(0)");
+await run("setKey('KeyJ',true)");
+const beforeProp = r.score;
+r=await run("advance(90)");
+await run("setKey('KeyJ',false)");
+check("可互动物件被击碎/计分", r.score > beforeProp, `score ${beforeProp}→${r.score}`);
+await shot("prop");
+
+// 11 HUD 同步
+const hud=await ev("JSON.stringify({s:document.getElementById('state').textContent,h:document.getElementById('hp').textContent,n:document.getElementById('score').textContent})");
+const hudObj=JSON.parse(hud);
+check("HUD 同步", !!hudObj.s && !!hudObj.h && hudObj.n!=="", hud);
+
+// 12 P0-3：敌人 AI（巡逻 / 受击后退 / 包夹上限 / 投射物）
+await run("reset()"); await run("place(-1166)");
+r=await run("advance(180)");
+check("敌人巡逻（玩家在警戒范围外）", r.enemy.state==="WALK" && r.enemy.x>-100,
+  `state=${r.enemy.state} x=${r.enemy.x.toFixed(1)}`);
+
+await run("reset()"); await run("place(-235)");
+await run("setKey('KeyJ',true)"); r=await run("advance(20)"); await run("setKey('KeyJ',false)");
+check("受击后退", r.enemy.hp===1 && r.enemy.x>-172, `x=${r.enemy.x.toFixed(1)} hp=${r.enemy.hp}`);
+
+await run("reset()"); await run("place(-235)");
+await run("spawnEnemy('elfknight',-60)");
+await run("spawnEnemy('elfknight',-400)");
+let maxAtt=0;
+for(let i=0;i<240;i++){
+  r=await run("advance(1)");
+  const n=r.enemies.filter(e=>e.state==="ATTACK").length;
+  if(n>maxAtt)maxAtt=n;
+}
+check("包夹上限（同时攻击≤2）", maxAtt>0 && maxAtt<=2, `maxAttackers=${maxAtt}`);
+
+await run("reset()"); await run("clearEnemies()"); await run("place(-235)");
+await run("spawnEnemy('salamander',100)");
+r=await run("advance(80)");
+check("投射物生成", r.projectiles>0, `projectiles=${r.projectiles}`);
+r=await run("advance(120)");
+check("投射物命中扣血", r.hp<3, `hp=${r.hp}`);
+
+await run("reset()"); await run("clearEnemies()"); await run("place(-235)");
+await run("spawnEnemy('salamander',100)");
+await run("setKey('KeyK',true)");
+r=await run("advance(260)");
+await run("setKey('KeyK',false)");
+check("格挡投射物", r.hp===3, `hp=${r.hp}`);
+
+// 13 P1-4：跨动作交叉淡入（旧姿态快照淡出，新姿态淡入）
+await run("reset()"); await run("advance(20)");
+await run("setKey('ArrowRight',true)"); r=await run("advance(1)");
+let fadeInfo=await ev("window.__test.animFade()");
+check("动作切换交叉淡入", r.state==="WALK" && fadeInfo.fade<1 && fadeInfo.ghosts>0 && fadeInfo.matched>0,
+  `fade=${fadeInfo.fade.toFixed(2)} ghosts=${fadeInfo.ghosts} matched=${fadeInfo.matched}`);
+r=await run("advance(12)"); await run("setKey('ArrowRight',false)");
+fadeInfo=await ev("window.__test.animFade()");
+check("淡入结束无残留", fadeInfo.fade===1 && fadeInfo.ghosts===0,
+  `fade=${fadeInfo.fade.toFixed(2)} ghosts=${fadeInfo.ghosts}`);
+
+// 14 P1-5：击破特效 / 震屏 / 音效 / K.O. 演出
+await run("reset()"); await run("clearEnemies()"); await run("place(-235)");
+await run("spawnEnemy('elfknight',-180)");
+const sfx0=await ev("window.__test.sfx()");
+await run("setKey('KeyJ',true)");
+let dead=false;
+for(let i=0;i<30;i++){
+  r=await run("advance(5)");
+  if(r.enemy.state==="DEAD"){ dead=true; break; }
+}
+await run("setKey('KeyJ',false)");
+let fx=await ev("window.__test.fx()");
+const sfx1=await ev("window.__test.sfx()");
+check("击破特效与震屏", dead && fx.shake>0 && fx.particles>0,
+  `dead=${dead} shake=${fx.shake.toFixed(2)} particles=${fx.particles}`);
+check("击破/命中音效触发", (sfx1.kill||0)>(sfx0.kill||0) && (sfx1.hit||0)>(sfx0.hit||0),
+  JSON.stringify(sfx1));
+
+await run("reset()"); await run("clearEnemies()"); await run("place(-235)");
+await run("spawnEnemy('elfknight',-180)");
+let koSeen=false;
+for(let i=0;i<60;i++){
+  r=await run("advance(10)");
+  if(r.state==="KO"){ koSeen=true; break; }
+}
+fx=await ev("window.__test.fx()");
+check("K.O. 演出触发", koSeen && fx.ko && fx.fade>0,
+  `state=${r.state} fade=${fx.fade.toFixed(2)}`);
+r=await run("advance(130)");
+fx=await ev("window.__test.fx()");
+check("K.O. 黑屏后重生", r.state==="IDLE" && r.hp===3 && Math.abs(r.x+600)<1 && !fx.ko && fx.fade===0,
+  `state=${r.state} hp=${r.hp} x=${r.x.toFixed(1)} fade=${fx.fade}`);
+
+// 15 整关场景冒烟：area01_01 / area03_03（目录小写、id 大写）
+for (const [sid, expect] of [["area01_01","Area01_01:59"], ["area03_03","Area03_03:59"]]) {
+  await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=" + sid + "&acc_scene=1" });
+  await sleep(500);
+  let got = null;
+  for (let i = 0; i < 80; i++) {
+    try {
+      if (await ev("location.search.includes('acc_scene') && window.__ready===true")) {
+        got = await ev("window.__sceneLoaded"); break;
+      }
+    } catch (e) {}
+    await sleep(200);
+  }
+  check(`整关场景 ${sid} 加载`, got === expect, `sceneLoaded=${got}`);
+}
+
+const passCount=results.filter(x=>x.pass).length;
+console.log(`\nACC: ${passCount}/${results.length} checks passed`);
+writeFileSync("/tmp/ref/acceptance.json",JSON.stringify(results,null,1));
+try { await fetch(base + "/json/close/" + tab.id); } catch (e) {}
+ws.close();process.exit(passCount===results.length?0:1);
