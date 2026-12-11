@@ -1,1 +1,2 @@
 2026-12-11  初始化仓库骨架：README / AGENTS / INDEX / PROJECT_PANORAMA / docs（讨论日志、资产管线、ADR 0001）/ tools、src 占位 / .gitignore（data 与游戏容器拦截）
+2026-12-11  Phase 0：tools/cpk_extract.py（CPK 帧解析 + UTF 表解密 + CRILAYLA 解压）落地，9748 条 TOC 全部读出；新增 docs/02-体积账单.md、docs/03-CPK解析笔记.md；ADR 0001 源版本由 PS4 修正为 PSV PCSG00524

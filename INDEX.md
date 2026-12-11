@@ -19,11 +19,13 @@
 |---|---|
 | `docs/00-讨论日志.md` | 决策链与断点续接 |
 | `docs/01-资产管线.md` | 五层解包计划与验证信号 |
-| `docs/decisions/0001-源版本与路线选择.md` | 为什么选 Web + PS4 港中 |
+| `docs/02-体积账单.md` | Phase 0 交付物：3.318 GB 的格式分解 |
+| `docs/03-CPK解析笔记.md` | CPK / UTF 表 / CRILAYLA 的实测与坑 |
+| `docs/decisions/0001-源版本与路线选择.md` | 为什么选 Web + PSV `PCSG00524` |
 
 ## 代码
 
 | 路径 | 职责 |
 |---|---|
-| `tools/classify_assets.py` | 资产分类统计（待实现，Phase 0 交付物） |
+| `tools/cpk_extract.py` | CPK 解析：`--list` / `--stats` / `--extract`；含 UTF 表解密与 CRILAYLA 解压 |
 | `src/` | three.js quad 渲染运行时（待建） |
