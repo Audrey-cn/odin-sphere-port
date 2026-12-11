@@ -1,0 +1,40 @@
+# 游戏数据 —— 一律不入库
+data/
+
+# 常见游戏资源容器（双保险，防止误放到 data/ 之外）
+*.pkg
+*.PKG
+*.cpk
+*.CPK
+*.gnf
+*.GNF
+*.gxt
+*.GXT
+*.usm
+*.USM
+*.at9
+*.AT9
+*.hca
+*.HCA
+*.adx
+*.ADX
+*.sfo
+*.pfs
+*.CVM
+
+# 大体积归档
+*.zip
+*.rar
+*.7z
+
+# 环境
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+
+# 变更日志要入库。注意：目录名 ".log" 本身也匹配 *.log，必须先解除目录排除
+!.log/
+!.log/changes.log
