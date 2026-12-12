@@ -47,6 +47,8 @@ python3 -I tools/build_routes.py --verify
 - `?route=gwen|cornelius|mercedes|oswald|velvet&step=N` 走 `routes.json`
   线性关卡链；过关后保留 `route` 并 `step+1`。`routes.json` 按章号
   1..7 拼接 ORB 的 `scenes` 顺序，同一场景可在不同章接不同下一关。
+- 路线模式场景无 objective 时，HUD 显示「关卡 n/N：向右走到出口」；
+  走到右边界或门线即触发过关。
 - `?browse=1` 的 469 个场景列表同样取 `stage_manifest.json`。
 - `src/js/scene-loader.js`：相邻同纹理/同混合 quad 合并为一次 draw call
   （Area01_01 1933 quad → 511 批，调用数 4561→791）。
@@ -64,11 +66,14 @@ python3 -I tools/build_routes.py --verify
   OSW 151 / VEL 164），全部场景 id 命中库。
 - 运行时手工探针：`?scene=Area01_01` 417 层；`?route=gwen&step=0` 加载
   `Area54_a_18`，走到右边界后自动切到 step1 `Area54_a_00`。
-- **路线端到端**：`?route=gwen` 从 step0 连续走到 step138，**139/139 步**、
-  131 个唯一场景，995s 无中断（每步约 4–5s；右边界过关 → step+1 整页重载）。
-  取数瞬时失败由 `fetchJSON`（3 次）与 `loadScene`（3 次）重试兜底，`?v`
-  固定数据版本 + 下一关纹理预热复用 HTTP 缓存。
-- `accept_playable`：54/54（含 kind11 门线、五主角路线首步）。
+- **路线端到端**：五条路线全部连续走到终点（右边界过关 → step+1 整页重载）：
+  Gwen **139/139**（131 唯一场景，995s）、Cornelius **170/170**（164，1129s）、
+  Mercedes **149/149**（146，1203s）、Oswald **151/151**（149，1222s）、
+  Velvet **164/164**（144，967s）。取数瞬时失败由 `fetchJSON`（3 次）与
+  `loadScene`（3 次）重试兜底，`?v` 固定数据版本 + 下一关纹理预热复用 HTTP 缓存。
+- 复现：`node tools/route_walk.mjs 300 gwen`（同理 cornelius / mercedes /
+  oswald / velvet；前置与 accept_playable 相同）。
+- `accept_playable`：**55/55**（含 kind11 门线、五主角路线首步与路线连续推进）。
 
 ## 5. 未做 / 限制
 

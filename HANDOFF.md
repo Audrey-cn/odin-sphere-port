@@ -31,10 +31,12 @@ P1-5 已落地（2026-12-11）：**击破粒子/闪屏/确定性震屏、WebAudi
 （hit/kill/hurt/guard/ko）、K.O. 演出（淡出黑屏→1s 回起点重生→淡出恢复）**；
 
 2026-12-12 扩容（主控）：**5 名主角全部可玩（`?char=`）、docs/28 的 12 名敌人
-可生成（`?foes=all`）、16 角色 `hitbox.json`（1,227 盒）**；accept 54/54。
+可生成（`?foes=all`）、16 角色 `hitbox.json`（1,227 盒）**；accept 55/55。
 **kind9 整关场景管线**（docs/32）：467/467 场景按 OSB kind9 组装，平台/出生/
 kind11 门线导出，`stage_manifest.json` + 五主角 773 步 `routes.json`；Area30
-保留手工关。引擎仍缺剧情事件/objective 文案、AT9 解码。
+保留手工关；五条路线均连续走查至终点（773/773 步，`tools/route_walk.mjs`）。
+引擎仍缺剧情事件、animated 场景层、AT9 解码；objective 文案仅 Area30 手工 +
+路线模式兜底。
 新钩子 `fx()` / `sfx()` / `route()` / `bounds()` / `renderInfo()`。
 
 **已提交 git**：main 顶点 `0b2fccd`（docs 18–24 + 数据工具 + 运行时目标/纵镜），
