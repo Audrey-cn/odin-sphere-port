@@ -21,6 +21,7 @@
 | `osb_assemble.py <file.osb> -o <root>` | 按 `.osb` 引用顺序合并多个 mbs rig → 整关 scene@1 包 |
 | `osb_payload.py <file.osb...> -o <root>` | `.osb` 表后 payload 解析：传送点/道具/地面折线（stage 坐标，590/590） |
 | `audio_probe.py <path>` | `.awb/.acb` 音频容器普查（编码/cue/时长） |
+| `audio_export.py [--dry-run/--selftest]` | 音频导出：cue→子流→`data/web/audio` 与 `audio_manifest.json`（VAG 可解，AT9 待外部解码器；见 docs/30） |
 | `text_probe.py <path> [--out <root>]` | `.txt/.fms` 编码识别与结构化导出（纯标准库） |
 | `build_manifest.py data/web` | 从烘焙产物重建角色/物件清单（帧数与纹理从 JSON 实算） |
 | `classify_assets.py data/dump/cpk` | 全库 magic 聚簇（22 类）与 TOC 字节对账（9748/9748，unknown 0） |
