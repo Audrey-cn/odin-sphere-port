@@ -135,6 +135,7 @@ class Validator:
         if isinstance(schema, str) and any(schema.startswith(p) for p in (
                 "odin-sphere-port/web-manifest@",
                 "odin-sphere-port/props@",
+                "odin-sphere-port/characters@",
                 "odin-sphere-port/scene@")):
             self.note(rel, "skipped foreign schema (not a character bundle)")
             return
