@@ -43,6 +43,8 @@
 | `docs/21-字体与字形索引.md` | 主图集 3,723 格索引、验证与中文缺口 |
 | `docs/23-eboot放置反汇编.md` | SELF 提取、类元数据与 placement 负结论 |
 | `docs/24-Vita3K运行时trace.md` | gdbstub/内存映射打通；过场不载 MAPSTAGE 的负结果与地址映射修正 |
+| `docs/26-全场景接线.md` | 467 场景硬链接进 data/web/scenes；清单/哈希锁/HTTP 校验 |
+| `docs/27-hitbox导出.md` | MBS s3/s5 命中盒契约；Gwen/ElfKnight 导出与对账 |
 | `docs/decisions/0001-源版本与路线选择.md` | 为什么选 Web + PSV `PCSG00524` |
 
 ## 代码

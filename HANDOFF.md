@@ -155,6 +155,8 @@ PKG/VPK ──cpk_extract──► data/dump/cpk/<pkg>/…（.ftx/.mbs/.odb/.osb
 | `docs/21-字体与字形索引.md` | 主图集 3,723 格；中文覆盖 87.7%，≥95% 不可达 |
 | `docs/23-eboot放置反汇编.md` | SELF/ELF 提取；Os2SceneMan 无 vtable/代码引用，placement 负结论 |
 | `docs/24-Vita3K运行时trace.md` | Vita3K 固件/启动、gdbstub 协议、guest RAM dump（+0x7000000000）、运行中对象图；过场不载 MAPSTAGE 负结论；rebuilt ELF 的 vaddr 即运行地址（docs/23 旧表高 0x1000） |
+| `docs/26-全场景接线.md` | 467 场景硬链接进 data/web/scenes；469 可加载目录、清单/哈希锁/HTTP 校验 PASS |
+| `docs/27-hitbox导出.md` | MBS s3/s5 命中盒契约；Gwen/ElfKnight 导出、逐段对齐与引用对账 |
 | `docs/00-讨论日志.md` | 决策链与踩坑记录（含何时应重议） |
 
 ---

@@ -31,6 +31,8 @@
 | `stage_map.py` | stage↔scene 变换候选、匹配评分与置信度 |
 | `bake_all.py` | 467 场景几何烘焙：rig 哈希缓存、场景 manifest、体积/耗时报告 |
 | `verify_bake_all.py` | 全场景结构自检 + 独立 4×4 矩阵校验 |
+| `scene_library.py --verify` | 467 场景接入 data/web/scenes：硬链接、清单/哈希锁、HTTP 冒烟 |
+| `hitbox_bake.py --selftest` | MBS s3/s5 命中盒导出（Gwen/ElfKnight）：逐段对齐、引用对账 |
 | `onelevel_check.py <scene_dir>` | 单关数据包校验：平台/出生/门/出口越界与覆盖 |
 | `font_map.py --selftest` | 字体图集网格 + 字符索引（3,723 格，覆盖率报表） |
 | `eboot_extract.py --selftest` | PSV SELF → ELF 重建（两段 SHA、入口与映射自证） |

@@ -29,6 +29,8 @@
 | 22 | [Area30 单关](22-Area30单关数据包.md) — scene@2 样本 | 4 平台/2 出生/1 出口 |
 | 23 | [eboot 放置反汇编](23-eboot放置反汇编.md) — placement 负结论 | 方法不可静态达；需运行时 trace |
 | 24 | [Vita3K 运行时 trace](24-Vita3K运行时trace.md) — gdbstub 与内存取证 | 通道打通；过场不载 MAPSTAGE |
+| 26 | [全场景接线](26-全场景接线.md) — 467 场景进 data/web | 469 可加载目录；清单/哈希锁 PASS |
+| 27 | [hitbox 导出](27-hitbox导出.md) — MBS s3/s5 契约 | Gwen 526 帧 / ElfKnight 201 帧 |
 | ADR 0001 | [源版本与路线选择](decisions/0001-源版本与路线选择.md) | 已定 |
 | ADR 0002 | [完整移植与本地化音频策略](decisions/0002-完整移植与本地化音频策略.md) | 已定 |
 
