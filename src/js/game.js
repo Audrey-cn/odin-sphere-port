@@ -85,6 +85,9 @@ let charManifest = null;
 let browseList = null;       // ?browse=1：Q/E 在 469 个烘焙场景间切换
 let browseIndex = -1;
 let story = null;            // ?story=msgsheet/DramaMsg_GWE4：T 键翻页的字幕
+let nextScene = null;        // ?next_scene=<dir>：过关后自动切场景
+let nextT = 0;
+let nextDone = false;
 let playerHitbox = null;     // data/web/gwen/hitbox.json
 let waveState = null;        // 场景 spawns 的波次状态（无 spawns 场景为 null）
 const MAX_ATTACKERS = 2;     // 包夹上限：同时处于 ATTACK 的敌人数量
@@ -390,6 +393,16 @@ function step(dt) {
       window.__stageClear = true;
       if (hud.objective) hud.objective.textContent = "STAGE CLEAR";
       playSfx("kill");
+    }
+    // 过关后按 ?next_scene= / scene.json next_scene 切到下一场景
+    if (state.clearDone && nextScene && !nextDone) {
+      nextT += dt;
+      if (nextT >= 1.2) {
+        nextDone = true;
+        const q = new URLSearchParams(location.search);
+        q.set("scene", nextScene); q.delete("next_scene");
+        location.search = q.toString();
+      }
     }
   }
 
@@ -823,6 +836,7 @@ async function init() {
   let enemyData = data, enemyTexs = textures, enemyName = "gwen(镜像)";
   const manifest = await loadManifest();
   charManifest = manifest;
+  nextScene = qs.get("next_scene") || (sceneObj && sceneObj.data.next_scene) || null;
   if (qs.get("browse") === "1") {
     try {
       const m = await (await fetch("../../data/web/scenes/manifest.json" + V,
@@ -833,8 +847,7 @@ async function init() {
     } catch (e) { console.warn("browse list failed:", e); }
   }
   const storyPath = qs.get("story");
-  if (storyPath) {
-    try {
+  if (storyPath) {    try {
       const idx = await (await fetch("../../data/web/text/text_index.json" + V,
         { cache: "no-store" })).json();
       const hit = (idx.tables || []).find(t => t.table === storyPath);
