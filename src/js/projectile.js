@@ -4,7 +4,7 @@
 import { AnimPlayer } from "./anim-player.js";
 
 export class Projectile {
-  constructor(data, textures, scene, x, y, facing, speed = 260) {
+  constructor(data, textures, scene, x, y, facing, speed = 260, owner = null) {
     this.anim = new AnimPlayer(data, textures, 240);
     this.anim.play("IDLE", { loop: true });
     this.anim.setFlip(facing);
@@ -12,6 +12,7 @@ export class Projectile {
     this.x = x;
     this.y = y;
     this.vx = facing * speed;
+    this.owner = owner;
     this.life = 6;
     this.alive = true;
     this.done = false;

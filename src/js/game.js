@@ -54,6 +54,7 @@ const pendingSpawns = [];     // scene spawns 里带 delay 的条目
 const foeCache = {};         // kind -> {data,textures}
 let projectileAssets = null;
 let charManifest = null;
+let waveState = null;        // 场景 spawns 的波次状态（无 spawns 场景为 null）
 const MAX_ATTACKERS = 2;     // 包夹上限：同时处于 ATTACK 的敌人数量
 const state = {
   name: "IDLE", facing: 1, x: -600, camX: -600, camY: 90,
@@ -68,6 +69,7 @@ const state = {
   platforms: [],
   viewW: 800, viewH: 450, halfH: 225,
   objective: null, objectiveDone: false, exits: [],
+  clearing: false, clearT: 0, clearDone: false,
 };
 const WALK_SPEED = 165;
 const GRAVITY = 2400;        // px/s²
@@ -154,6 +156,8 @@ function checkObjective() {
       if (feetDataY < lo - 20 || feetDataY > hi + 20) continue;
     }
     state.objectiveDone = true;
+    state.clearing = true; state.clearT = 0;
+    for (const k in keys) keys[k] = false;   // 锁定输入，停在出口
     setHud();
     flashScreen(0.25);
     return;
@@ -258,6 +262,7 @@ function attackHitbox() {
 }
 
 function hurtPlayer() {
+  if (state.clearing) return;
   if (state.invuln > 0 || state.name === "HURT" || state.ko) return;
   state.hp -= 1;
   state.invuln = 1.1;
@@ -268,6 +273,14 @@ function hurtPlayer() {
   setHud();
   state.name = "";
   enterState("HURT");
+}
+
+// 波次敌人死亡记账（玩家攻击与测试钩子共用）
+function onEnemyKilled(e) {
+  if (e.waveIndex !== undefined && waveState) {
+    waveState.alive = Math.max(0, waveState.alive - 1);
+    e.removeAt = 1.2;   // 淡出后从数组移除，不重生
+  }
 }
 
 function step(dt) {
@@ -286,6 +299,21 @@ function step(dt) {
       respawnPlayer();
     }
     if (state.koTimer <= 0) { state.ko = false; state.fade = 0; }
+  }
+
+  // 过关演出：淡黑 → STAGE CLEAR → 淡出（无 next_scene 时停在结算态）
+  if (state.clearing) {
+    state.clearT += dt;
+    const t = state.clearT;
+    state.fade = t < 0.4 ? t / 0.4
+      : t < 1.0 ? 1
+      : Math.max(0, 1 - (t - 1.0) / 0.5);
+    if (t >= 1.5 && !state.clearDone) {
+      state.clearDone = true;
+      window.__stageClear = true;
+      if (hud.objective) hud.objective.textContent = "STAGE CLEAR";
+      playSfx("kill");
+    }
   }
 
   const busy = state.ko || state.name === "HURT" || state.name.startsWith("ATTACK");
@@ -369,6 +397,7 @@ function step(dt) {
           shake(5, 0.22);
           flashScreen(0.3);
           playSfx("kill");
+          onEnemyKilled(e);
         } else if (r === "hit") {
           targets.score += 1; targets.onScore?.(targets.score);
           playSfx("hit");
@@ -377,13 +406,40 @@ function step(dt) {
     }
   }
 
-  // 场景出生里带延迟的条目到点生成（不做波次清场判定，留给后续 encounter 层）
+  // 场景出生里带延迟的条目到点生成
   for (let i = pendingSpawns.length - 1; i >= 0; i--) {
     const p = pendingSpawns[i];
     p.delay -= dt;
     if (p.delay <= 0) {
       pendingSpawns.splice(i, 1);
-      spawnEnemy(p.kind, p.x, p.y).catch(e => console.warn("spawn failed:", e));
+      waveSpawnNow(p);
+    }
+  }
+
+  // 波次清场：本波全部生成且死光后，间隔 0.9s 推进下一波
+  for (let i = enemies.length - 1; i >= 0; i--) {
+    const e = enemies[i];
+    if (e.removeAt === undefined) continue;
+    e.removeAt -= dt;
+    if (e.removeAt <= 0) {
+      scene.remove(e.anim.group);
+      enemies.splice(i, 1);
+      if (enemy === e) enemy = enemies[0] || null;
+    }
+  }
+  if (waveState && !waveState.done) {
+    if (waveState.timer > 0) {
+      waveState.timer -= dt;
+      if (waveState.timer <= 0) {
+        const next = waveState.index + 1;
+        if (waveState.groups[next] && waveState.groups[next].length) startWave(next);
+        else waveState.done = true;
+      }
+    } else if (!waveState.advancing && waveState.alive === 0 && waveState.pending === 0) {
+      const next = waveState.index + 1;
+      if (waveState.groups[next] && waveState.groups[next].length) {
+        waveState.advancing = true; waveState.timer = 0.9;
+      } else waveState.done = true;
     }
   }
 
@@ -396,7 +452,7 @@ function step(dt) {
                y1: GROUND_Y + state.y, y2: GROUND_Y + state.y + 180 };
   for (const e of enemies) {
     const wasAttacking = e.state === "ATTACK";
-    e.update(dt, state.x, wasAttacking || attackers < MAX_ATTACKERS);
+    e.update(dt, state.x, !state.clearing && (wasAttacking || attackers < MAX_ATTACKERS));
     if (!wasAttacking && e.state === "ATTACK") attackers++;
     if (e.consumeShot()) fireProjectile(e);
     const ebox = e.activeAttackBox();
@@ -424,6 +480,13 @@ function step(dt) {
       } else if (p.x < state.bounds.x1 - 300 || p.x > state.bounds.x2 + 300) {
         p.burst();
         targets.burst(p.x, p.y);
+      } else {
+        const blk = projectileBlocked(p);
+        if (blk) {
+          p.burst();
+          targets.burst(p.x, p.y);
+          if (blk.prop) blk.prop.takeHit(pbox);
+        }
       }
     }
     if (done) { scene.remove(p.anim.group); projectiles.splice(i, 1); }
@@ -515,14 +578,31 @@ async function spawnEnemy(kind, x, height = 0) {
   e.anim.group.name = "enemy:" + kind;
   enemies.push(e);
   if (!enemy) enemy = e;
-  return enemies.length;
+  return e;
+}
+
+// 敌人投射物撞物件/其他敌人/台面：返回 {kind,prop?}，无则 null
+function projectileBlocked(p) {
+  const pbox = p.box();
+  const hit = b => !(pbox.x2 < b.x1 || pbox.x1 > b.x2 || pbox.y2 < b.y1 || pbox.y1 > b.y2);
+  for (const prop of props) {
+    if (prop.state === "IDLE" && hit(prop.hitbox())) return { kind: "prop", prop };
+  }
+  for (const e of enemies) {
+    if (e !== p.owner && e.state !== "DEAD" && hit(e.hitbox())) return { kind: "enemy" };
+  }
+  for (const pl of state.platforms) {
+    if (p.x >= pl.x1 && p.x <= pl.x2 &&
+        Math.abs(p.y - (GROUND_Y + pl.top)) <= 20) return { kind: "platform" };
+  }
+  return null;
 }
 
 function fireProjectile(e) {
   if (!projectileAssets) return;
   const x = e.x + e.facing * 55, y = GROUND_Y + 40;
   projectiles.push(new Projectile(projectileAssets.data, projectileAssets.textures,
-    scene, x, y, e.facing));
+    scene, x, y, e.facing, 260, e));
 }
 
 // scene@2 草案：spawns[] 的 kind/name 先按 manifest 角色 id 映射；class_id 未解的先跳过
@@ -540,20 +620,50 @@ function sceneSpawnHeight(sp, groundY) {
   return Math.max(0, groundY - (sp.y ?? groundY));
 }
 
+function waveSpawnNow(entry) {
+  spawnEnemy(entry.kind, entry.x, entry.y)
+    .then(e => {
+      e.waveIndex = entry.waveIndex;
+      if (waveState) { waveState.pending--; waveState.alive++; }
+    })
+    .catch(e => {
+      console.warn("spawn failed:", e);
+      if (waveState) waveState.pending--;
+    });
+}
+
+function startWave(index) {
+  const entries = waveState.groups[index] || [];
+  waveState.index = index;
+  waveState.alive = 0;
+  waveState.pending = 0;
+  waveState.timer = 0;
+  waveState.advancing = false;
+  for (const entry of entries) {
+    waveState.pending++;
+    if (entry.delay > 0) pendingSpawns.push(entry);
+    else waveSpawnNow(entry);
+  }
+}
+
 function queueSceneSpawns(spawns, groundY) {
+  const groups = [];
   let queued = 0;
   for (const sp of spawns) {
     const kind = spawnKindOf(sp);
     if (!kind) continue;
+    const waveIndex = Number.isInteger(sp.wave) ? sp.wave : 0;
     const entry = { kind, x: sp.x, y: sceneSpawnHeight(sp, groundY),
-                    delay: (sp.delay_frames || 0) / 60 };
-    if (entry.delay <= 0) {
-      spawnEnemy(kind, entry.x, entry.y).catch(e => console.warn("spawn failed:", e));
-    } else {
-      pendingSpawns.push(entry);
-    }
+                    delay: (sp.delay_frames || 0) / 60, waveIndex };
+    (groups[waveIndex] || (groups[waveIndex] = [])).push(entry);
     queued++;
   }
+  if (!queued) { waveState = null; return 0; }
+  waveState = { groups, index: -1, alive: 0, pending: 0, timer: 0,
+                advancing: false, done: false };
+  let first = 0;
+  while (first < groups.length && !groups[first]) first++;
+  startWave(first);
   return queued;
 }
 
@@ -726,13 +836,40 @@ window.__test = {
     return {
       text: state.objective ? (state.objective.text || "") : null,
       done: state.objectiveDone,
+      clearing: state.clearing,
+      clearDone: state.clearDone,
       exits: state.exits.map(e => ({ x1: e.x1, x2: e.x2 })),
       vertical: state.vertical ? { ...state.vertical } : null,
       spawns: sceneObj && sceneObj.data.spawns ? sceneObj.data.spawns.length : 0,
       pending: pendingSpawns.length,
     };
   },
-  spawnEnemy(kind, x, height = 0) { return spawnEnemy(kind, x, height); },
+  wave() {
+    return waveState ? { index: waveState.index, alive: waveState.alive,
+      pending: waveState.pending, done: waveState.done } : null;
+  },
+  setSpawns(list) {
+    for (const e of enemies) scene.remove(e.anim.group);
+    enemies.length = 0; enemy = null;
+    pendingSpawns.length = 0; waveState = null;
+    return queueSceneSpawns(list || [], 0);
+  },
+  killEnemy(i = 0) {
+    const e = enemies[i];
+    if (!e) return null;
+    e.hp = 1;
+    const res = e.takeHit({ x1: e.x - 200, x2: e.x + 200, y1: -9999, y2: 9999 }, e.x - 1);
+    if (res === "kill") onEnemyKilled(e);
+    return res;
+  },
+  projectileBlock(x, y) {
+    const blk = projectileBlocked({ x, y, owner: null,
+      box: () => ({ x1: x - 18, x2: x + 18, y1: y - 18, y2: y + 18 }) });
+    return blk ? blk.kind : null;
+  },
+  spawnEnemy(kind, x, height = 0) {
+    return spawnEnemy(kind, x, height).then(() => enemies.length);
+  },
   clearEnemies() {
     for (const e of enemies) scene.remove(e.anim.group);
     enemies.length = 0; enemy = null;
@@ -751,6 +888,7 @@ window.__test = {
       score: targets.score, progress: anim.progress, hp: state.hp,
       y: state.y, vy: state.vy, grounded: state.grounded, camX: state.camX,
       camY: state.camY, objectiveDone: state.objectiveDone,
+      clearDone: state.clearDone,
       enemy: enemy ? { x: enemy.x, y: enemy.y, state: enemy.state, hp: enemy.hp, kind: enemy.kind } : null,
       enemies: enemies.map(e => ({ kind: e.kind, x: e.x, y: e.y, state: e.state, hp: e.hp })),
       projectiles: projectiles.length,

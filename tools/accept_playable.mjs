@@ -18,6 +18,7 @@
  *        敌人巡逻 / 受击后退 / 包夹上限 / 投射物生成·命中·格挡 /
  *        跨动作交叉淡入·淡入结束无残留 / 击破特效·震屏·音效 / K.O. 演出与重生 /
  *        整关场景加载 ×2 / M1 纵镜跟随 / Area30 目标·延迟出生·出口触发
+ *        M1 过关演出 / 波次清场 / 投射物阻挡
  * 退出码：全过 0，否则 1。截图写入 /tmp/ref/game/（非仓库）。
  */
 const base="http://127.0.0.1:9222";
@@ -30,7 +31,12 @@ let id=0;const pending=new Map();
 const send=(m,p={})=>new Promise((res,rej)=>{const i=++id;pending.set(i,{res,rej});ws.send(JSON.stringify({id:i,method:m,params:p}));});
 await new Promise(r=>ws.addEventListener("open",r));
 ws.addEventListener("message",e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.rej(new Error(JSON.stringify(m.error))):p.res(m.result);}});
-const raw=async ex=>await send("Runtime.evaluate",{expression:ex,returnByValue:true,awaitPromise:true});
+const raw=async ex=>{
+  const r=await send("Runtime.evaluate",{expression:ex,returnByValue:true,awaitPromise:true});
+  if(r.exceptionDetails) throw new Error("eval failed: "+ex+" :: "+
+    (r.exceptionDetails.exception?.description||r.exceptionDetails.text));
+  return r;
+};
 const ev=async ex=>(await raw(ex)).result.value;
 const sleep=ms=>new Promise(r=>setTimeout(r));
 await send("Page.enable"); await send("Network.enable");
@@ -42,9 +48,14 @@ for(let i=0;i<80;i++){
   }catch(e){}
   await sleep(200);
 }
+for(let i=0;i<50;i++){
+  try{ if(await ev("typeof window.__test==='object'")) break; }catch(e){}
+  await sleep(200);
+}
 const run=async e=>ev("window.__test."+e);
 const results=[];
 const check=(name,cond,detail)=>{results.push({name,pass:!!cond,detail});console.log((cond?"PASS":"FAIL")+"  "+name+"  "+(detail||""));};
+const hasKind=(r,k)=>r.enemies.some(e=>e.kind===k);
 const {writeFileSync}=await import("node:fs");
 const shot=async(n)=>{const p=await send("Page.captureScreenshot",{format:"png",clip:{x:0,y:0,width:1280,height:720,scale:1}});writeFileSync("/tmp/ref/game/acc_"+n+".png",Buffer.from(p.data,"base64"));};
 
@@ -190,8 +201,12 @@ check("包夹上限（同时攻击≤2）", maxAtt>0 && maxAtt<=2, `maxAttackers
 
 await run("reset()"); await run("clearEnemies()"); await run("place(-235)");
 await run("spawnEnemy('salamander',100)");
-r=await run("advance(80)");
-check("投射物生成", r.projectiles>0, `projectiles=${r.projectiles}`);
+let maxProj = 0;
+for (let i = 0; i < 120; i++) {
+  r = await run("advance(1)");
+  maxProj = Math.max(maxProj, r.projectiles);
+}
+check("投射物生成", maxProj > 0, `maxProjectiles=${maxProj}`);
 r=await run("advance(120)");
 check("投射物命中扣血", r.hp<3, `hp=${r.hp}`);
 
@@ -285,9 +300,13 @@ if (sceneOk.area03_03) {
 await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=area30&acc_m1=area30" });
 await sleep(500);
 const got30 = await waitScene("Area30:123");
-const o30 = await ev("window.__test.objective()");
-check("Area30 场景与目标数据", got30 === "Area30:123" && !!o30.text && o30.exits.length === 1 && o30.spawns === 2,
-  `scene=${got30} exits=${o30.exits.length} spawns=${o30.spawns}`);
+let o30 = null;
+for (let i = 0; i < 30 && !o30; i++) {
+  o30 = await ev("window.__test ? window.__test.objective() : null");
+  if (!o30) await sleep(200);
+}
+check("Area30 场景与目标数据", !!o30 && got30 === "Area30:123" && !!o30.text && o30.exits.length === 1 && o30.spawns === 2,
+  `scene=${got30} exits=${o30 ? o30.exits.length : "-"} spawns=${o30 ? o30.spawns : "-"}`);
 await run("freeze(true)");
 // 先推进到延迟出生点（60 帧），再轮询等待异步角色资源加载完成
 r = await run("advance(70)");
@@ -303,6 +322,38 @@ await run("setKey('ArrowLeft', false)");
 const oAfter = await ev("window.__test.objective()");
 check("Area30 出口目标触发", oAfter.done === true && r.x >= -506 && r.x <= -335,
   `done=${oAfter.done} x=${r.x.toFixed(1)}`);
+// 18 M1：过关演出（淡黑→STAGE CLEAR），不再只是置标志
+r = await run("advance(120)");
+check("Area30 过关演出", r.clearDone === true && (await ev("window.__stageClear===true")),
+  `clearDone=${r.clearDone}`);
+// 19 M1：波次清场——第 0 波死光后推进第 1 波
+await run("setSpawns([{kind:'elfknight',x:-100,y:0,wave:0},{kind:'brigand',x:0,y:0,wave:1}])");
+r = await run("advance(5)");
+for (let i = 0; i < 20 && r.enemies.length < 1; i++) {
+  await sleep(200); r = await run("advance(5)");
+}
+const killRes = await run("killEnemy(0)");
+r = await run("advance(120)");
+let w = await run("wave()");
+for (let i = 0; i < 12 && !hasKind(r, "brigand"); i++) {
+  await sleep(200); r = await run("advance(5)");
+  w = await run("wave()");
+}
+check("波次清场推进", killRes === "kill" && w && w.index === 1 && hasKind(r, "brigand"),
+  `kill=${killRes} wave=${w ? w.index : "-"} enemies=${r.enemies.map(e => e.kind).join(",")}`);
+// 20 M1：投射物阻挡——先把敌人固定在 200，避免与物件/台面重叠
+await run("setSpawns([{kind:'elfknight',x:200,y:0,wave:0}])");
+await run("place(200)");
+r = await run("advance(5)");
+for (let i = 0; i < 20 && r.enemies.length < 1; i++) {
+  await sleep(200); r = await run("advance(5)");
+}
+const blkEnemy = await ev("window.__test.projectileBlock(200,10)");
+const blkProp = await ev("window.__test.projectileBlock(-420,10)");
+const blkPlat = await ev("window.__test.projectileBlock(80,16.5)");
+const blkNone = await ev("window.__test.projectileBlock(700,10)");
+check("投射物阻挡判定", blkEnemy === "enemy" && blkProp === "prop" && blkPlat === "platform" && blkNone === null,
+  `enemy=${blkEnemy} prop=${blkProp} platform=${blkPlat} none=${blkNone}`);
 
 const passCount=results.filter(x=>x.pass).length;
 console.log(`\nACC: ${passCount}/${results.length} checks passed`);
