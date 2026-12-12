@@ -277,6 +277,20 @@ async function waitScene(expect) {
   return null;
 }
 
+// 导航并等条件成立；init 偶发卡死（资源竞争）时换 acc 重新导航，返回条件值或 null
+async function navReady(path, cond, tries = 3) {
+  let v = null;
+  for (let a = 0; a < tries; a++) {
+    await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html" + path + "&acc=" + a + "_" + Date.now() });
+    await sleep(500);
+    for (let i = 0; i < 120; i++) {
+      try { v = await ev(cond); if (v) return v; } catch (e) {}
+      await sleep(250);
+    }
+  }
+  return null;
+}
+
 const sceneOk = {};
 // 15 整关场景冒烟：area01_01 / area03_03（kind9 stage 组装，经 stage_manifest 解析）
 for (const [sid, expect] of [["area01_01","Area01_01:417"], ["area03_03","Area03_03:259"]]) {
@@ -397,14 +411,13 @@ check("hitbox 数据接入", !!hbA.player && hbA.player.includes("ATTACK") &&
   `src=${hbA.player ? hbA.player.length : 0} x1 ${hbA.attack.x1.toFixed(1)}→${hbB.attack.x1.toFixed(1)}`);
 
 // 22 多主角：切到 Oswald 重新加载，确认动作/攻击可用
-await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?char=oswald&acc=" + Date.now() });
-await sleep(500);   // 先让旧上下文的 __ready 失效，避免误判
-for (let i = 0; i < 100; i++) {
-  try {
-    if (await ev("location.search.indexOf('char=oswald')>=0 && document.readyState==='complete' && window.__ready===true && typeof window.__test==='object'")) break;
-  } catch (e) {}
-  await sleep(250);
-}
+const osw = await navReady("?char=oswald",
+  "location.search.indexOf('char=oswald')>=0 && document.readyState==='complete' && window.__ready===true && typeof window.__test==='object'");
+if (!osw) {
+  check("多主角加载（Oswald）", false, "page init failed");
+  check("新增敌人生成", false, "page init failed");
+  check("触屏按钮", false, "page init failed");
+} else {
 await run("freeze(true)"); await run("reset()");
 r = await run("advance(20)");
 await run("setKey('KeyJ',true)"); const atk = await run("advance(10)"); await run("setKey('KeyJ',false)");
@@ -432,51 +445,34 @@ check("触屏按钮", touchDisplay === "flex" && touchState === "ATTACK",
   `display=${touchDisplay} state=${touchState}`);
 await send("Emulation.clearDeviceMetricsOverride");
 await send("Emulation.setTouchEmulationEnabled",{enabled:false});
+}
 
 // 25 全场景浏览：?browse=1 载入 469 场景清单并在 HUD 显示序号
-let browseHud = null;
-for (let attempt = 0; attempt < 2; attempt++) {
-  await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?browse=1&acc=" + Date.now() });
-  await sleep(500);
-  for (let i = 0; i < 120; i++) {
-    try {
-      if (await ev("location.search.indexOf('browse=1')>=0 && window.__ready===true && typeof window.__test==='object'")) break;
-    } catch (e) {}
-    await sleep(250);
-  }
-  browseHud = await ev("document.getElementById('objective').textContent");
-  if (/场景 \d+\/469/.test(browseHud || "")) break;
-}
+const browseHud = await navReady("?browse=1",
+  "location.search.indexOf('browse=1')>=0 && window.__ready===true && (()=>{const h=document.getElementById('objective');return h && /场景 \\d+\\/469/.test(h.textContent) ? h.textContent : null})()");
 check("全场景浏览", /场景 \d+\/469/.test(browseHud || ""), browseHud);
 
 // 26 文本字幕：SD_Font 图集渲染 RE 繁中剧情表
-await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?story=msgsheet%2FDramaMsg_GWE4&acc=" + Date.now() });
-await sleep(500);
-for (let i = 0; i < 120; i++) {
-  try {
-    if (await ev("window.__ready===true && typeof window.__test==='object' && window.__test.story()")) break;
-  } catch (e) {}
-  await sleep(250);
-}
-const st = await run("story()");
-const storyCanvas = await ev("(()=>{const c=document.getElementById('story');return c?c.style.display:'none'})()");
+const stReady = await navReady("?story=msgsheet%2FDramaMsg_GWE4",
+  "window.__ready===true && typeof window.__test==='object' && !!window.__test.story()");
+const st = stReady ? await run("story()") : null;
+const storyCanvas = stReady ?
+  await ev("(()=>{const c=document.getElementById('story');return c?c.style.display:'none'})()") : "none";
 check("文本字幕（SD_Font）", !!st && st.count > 0 && storyCanvas === "block",
   `table=${st ? st.table : "-"} n=${st ? st.count : 0} canvas=${storyCanvas}`);
 
 // 27 训练场：?foes=all 生成 docs/28 的全部 10 名敌人
-await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?foes=all&acc=" + Date.now() });
-await sleep(500);
-for (let i = 0; i < 150; i++) {
-  try {
-    if (await ev("location.search.indexOf('foes=all')>=0 && window.__ready===true && typeof window.__test==='object'")) break;
-  } catch (e) {}
-  await sleep(250);
-}
-r = await run("advance(5)");
+const foesReady = await navReady("?foes=all",
+  "location.search.indexOf('foes=all')>=0 && window.__ready===true && typeof window.__test==='object'");
 const roster = ["axeknight","berserker","valkyie","warrior","grizzly","elfhunter","geist","mage","gargoyle","redcaps"];
-const missing = roster.filter(k => !hasKind(r, k));
-check("训练场全敌名单", missing.length === 0,
-  `missing=${missing.join(",") || "-"} n=${r.enemies.length}`);
+let missing = roster;
+let foeN = 0;
+if (foesReady) {
+  r = await run("advance(5)");
+  missing = roster.filter(k => !hasKind(r, k));
+  foeN = r.enemies.length;
+}
+check("训练场全敌名单", !missing.length, `missing=${missing.join(",") || "-"} n=${foeN}`);
 
 const passCount=results.filter(x=>x.pass).length;
 console.log(`\nACC: ${passCount}/${results.length} checks passed`);

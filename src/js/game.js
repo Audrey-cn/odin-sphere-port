@@ -862,6 +862,10 @@ async function init() {
     state.objective = sd.objective
       ? (typeof sd.objective === "string" ? { text: sd.objective } : sd.objective)
       : null;
+    const rr = routes && routes.chars[routeName];
+    if (!state.objective && rr) {
+      state.objective = { text: `关卡 ${routeStep + 1}/${rr.scenes.length}：向右走到出口`, done: false };
+    }
     state.exits = Array.isArray(sd.exits) ? sd.exits : [];
     const gy = sceneObj.groundY ?? 0;
     if (sd.player_spawn) {

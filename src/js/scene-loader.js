@@ -12,10 +12,17 @@ function materialFor(tex, blend) {
   if (!m) matCache.set(tex, m = []);
   return m[blend] || (m[blend] = new THREE.MeshBasicMaterial({
     map: tex, transparent: true, depthTest: false, depthWrite: false,
-    side: THREE.DoubleSide,
+    side: THREE.DoubleSide, vertexColors: true,
     blending: blend === 0 ? THREE.NormalBlending : THREE.AdditiveBlending,
     opacity: blend === 1 ? 0.25 : 1,
   }));
+}
+
+function rgbaOf(s) {
+  if (typeof s !== "string" || s[0] !== "#" || s.length < 7) return [1, 1, 1, 1];
+  const h = s.slice(1);
+  return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255)
+    .concat(h.length >= 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1);
 }
 
 function bilinear(c0, c1, c2, c3, p, q) {
@@ -39,10 +46,13 @@ function makeQuads(quads, tex, order) {
   const n = GRID + 1, vc = n * n, ic = GRID * GRID * 6;
   const pos = new Float32Array(quads.length * vc * 3);
   const uv = new Float32Array(quads.length * vc * 2);
+  const col = new Float32Array(quads.length * vc * 4);
   const idx = new Uint32Array(quads.length * ic);
   const tw = tex.image.width, th = tex.image.height;
   quads.forEach((quad, qi) => {
     const d = quad.dst, u = quad.uv, vo = qi * vc, io = qi * ic;
+    const corners = Array.isArray(quad.color) ? quad.color.map(rgbaOf) : null;
+    const flat = corners ? null : rgbaOf(quad.color);
     for (let j = 0; j < n; j++) {
       for (let i = 0; i < n; i++) {
         const p = i / GRID, q = j / GRID, k = j * n + i;
@@ -52,6 +62,14 @@ function makeQuads(quads, tex, order) {
         const uvv = bilinear(u[0], u[1], u[2], u[3], p, q);
         uv[(vo + k) * 2] = uvv[0] / tw;
         uv[(vo + k) * 2 + 1] = uvv[1] / th;
+        const o4 = (vo + k) * 4;
+        if (corners) {
+          for (let ch = 0; ch < 4; ch++)
+            col[o4 + ch] = (1 - p) * (1 - q) * corners[0][ch] + p * (1 - q) * corners[1][ch]
+              + p * q * corners[2][ch] + (1 - p) * q * corners[3][ch];
+        } else {
+          col[o4] = flat[0]; col[o4 + 1] = flat[1]; col[o4 + 2] = flat[2]; col[o4 + 3] = flat[3];
+        }
       }
     }
     let o = io;
@@ -65,6 +83,7 @@ function makeQuads(quads, tex, order) {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 4));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
   geo.computeBoundingSphere();
   const mesh = new THREE.Mesh(geo, materialFor(tex, quads[0].blend));

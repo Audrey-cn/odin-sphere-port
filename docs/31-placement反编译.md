@@ -1,4 +1,4 @@
-# 28 — stage↔rig placement：反编译 + OSB kind9 实例公式
+# 31 — stage↔rig placement：反编译 + OSB kind9 实例公式
 
 > 2026-12-12。本会话走"反编译"路线（不是线性手扫汇编）：用 Ghidra 12.2 headless 对
 > `data/work/placement/eboot_rebuilt.elf` 做 ARMv7 Thumb-2 全量分析，再反查
@@ -370,9 +370,9 @@ RESULT: PASS（对象索引 100% 合法；Area30 椅子贴地 0.50 px；两拟�
 
 ## 7. 下一步
 
-1. **把 kind9 用于导出**：对每个 mbs 对象实例，按
-   `stage = rect*scale + node.pos` 生成 stage→scene 的逐 rig sidecar；
-   Area30 直接替换 `stage_to_scene`（椅子 497.375 已与 handfit 一致）。
+1. **把 kind9 用于导出**（已完成，见 docs/32）：`tools/osb_stage_scene.py`
+   按 `stage = rect*scale + node.pos` 组装 467 场景，运行时经
+   `stage_manifest.json` 加载；Area30 保留手工 scene@2。
 2. **闭合 Mone reader**：在 `FUN_8139B330/B4E4` 的 reader 实现里确认
    "按名"是否会退化为"按序"（若是二进制 reader，则 OSB 布局可直接套
    `FUN_81390386` 的字段序——但字段序与 kind9 偏移目前对不上）。

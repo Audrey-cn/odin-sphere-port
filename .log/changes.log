@@ -54,3 +54,4 @@
 2026-12-12  关卡衔接（主控）：?next_scene=/scene.json next_scene 在过关演出后 1.2s 自动切场景（保留 char 等参数）；Area30→area01_01 手工验证通过
 2026-12-12  训练场与场景冒烟（主控）：?foes=all 全 10 敌人加入验收（训练场全敌名单）；19 个间隔场景运行时加载冒烟 20/20 记入 docs/26；accept 52/52 PASS；计数同步
 2026-12-12  kind9 整关场景管线（主控）：新增 tools/osb_stage_scene.py（kind9 逐实例组装 + kind8 平台/OEB 出生/kind11 门线，--selftest/--all/--respawn）与 tools/stage_library.py、tools/build_routes.py；467/467 场景 0 失败（89,776 层/655,132 quad/2,855 平台/1,024 出生），data/web/scenes/k9_* + stage_manifest 469 场景、五主角 773 步 routes；运行时 scene_dir 解析、路线过关节、相邻同纹理 quad 合批（Area01 4561→791 calls）；accept 54/54（门线出口/路线链）；docs/14/31/32、INDEX/HANDOFF/PANORAMA/README 同步
+2026-12-12  场景顶点色与路线 HUD（主控）：scene-loader 应用 #RRGGBBAA 顶点色（四角数组双线性，合批内生效）；?route 无 objective 时 HUD 显示「关卡 n/N：向右走到出口」；验收导航统一 navReady（init 偶发卡死自动换 acc 重导航，最多 3 次）；accept 54/54；docs/07/31 同步
