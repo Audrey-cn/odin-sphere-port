@@ -43,8 +43,11 @@
 | `docs/21-字体与字形索引.md` | 主图集 3,723 格索引、验证与中文缺口 |
 | `docs/23-eboot放置反汇编.md` | SELF 提取、类元数据与 placement 负结论 |
 | `docs/24-Vita3K运行时trace.md` | gdbstub/内存映射打通；过场不载 MAPSTAGE 的负结果与地址映射修正 |
+| `docs/25-placement静态追踪.md` | Osm 项注册表/工厂/MapStage 反汇编；placement 精确负结论 |
 | `docs/26-全场景接线.md` | 467 场景硬链接进 data/web/scenes；清单/哈希锁/HTTP 校验 |
 | `docs/27-hitbox导出.md` | MBS s3/s5 命中盒契约；Gwen/ElfKnight 导出与对账 |
+| `docs/28-角色与敌人烘焙.md` | 4 主角 + 10 战斗敌人烘焙；`verify_bake --strict` 14/14 |
+| `docs/29-字体与文本导出.md` | 字体图集/字形映射与 RE 繁中文本运行时契约 |
 | `docs/decisions/0001-源版本与路线选择.md` | 为什么选 Web + PSV `PCSG00524` |
 
 ## 代码
@@ -82,5 +85,11 @@
 | `tools/eboot_reloc.py` | SCE_RELA 解码/校验/应用与引用扫描（`--selftest`） |
 | `tools/scene_placement.py` | MAPSTAGE 锚点/槽对照与 placement 假设验证 |
 | `tools/verify_bake.py` | 烘焙产物校验（frames/UV/dst/层数，`--strict`） |
-| `tools/accept_playable.mjs` | 可玩性确定性逐帧验收（42 项，含击破特效/K.O./整关场景/M1 纵镜·出生·出口） |
+| `tools/bake_characters.py` | 批量烘焙 4 主角 + 10 敌人（`--selftest`） |
+| `tools/font_export.py` | 字体图集/字形映射导出运行时契约（`--selftest`） |
+| `tools/text_export.py` | RE 繁中文本导出运行时索引（`--selftest`） |
+| `tools/osm_registry_disasm.py` | Osm 注册表/工厂/MapStage 反汇编与引用扫描 |
+| `tools/hitbox_bake.py` | MBS s3/s5 命中盒导出（Gwen/ElfKnight，`--selftest`） |
+| `tools/hitbox_check.mjs` | 命中盒契约自检（段数/范围/翻转，无需浏览器） |
+| `tools/accept_playable.mjs` | 可玩性确定性逐帧验收（46 项，含 hitbox/过关演出/波次/投射物阻挡） |
 | `src/` | three.js 运行时：quad 动画、玩家、敌人 AI、物理与场景包（见 src/README.md） |

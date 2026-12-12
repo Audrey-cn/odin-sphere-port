@@ -13,8 +13,9 @@
 击碎 Phozon 水晶与可互动物件（Beehive），背景是真实场景包（area04_a04 城堡遗迹）。
 
 数据校验 `verify_bake --strict` **14 目录 PASS**（其中 8 个 bundle 与源 MBS
-全字段对齐，docs/11）；玩法验收 `accept_playable.mjs`
-**42/42 PASS（连续 3 次）**；逻辑耗时 **3.3 ms/帧**（SwiftShader，2026-12-11 实测）。
+全字段对齐，docs/11；2026-12-12 新增 4 主角 + 10 敌人，docs/28）；
+玩法验收 `accept_playable.mjs` **46/46 PASS**（含 hitbox 运行时接入、过关演出、
+波次清场、投射物阻挡；docs/06）；逻辑耗时 **3.3 ms/帧**（SwiftShader，2026-12-11 实测）。
 
 P0-2 已落地（2026-12-11）：**重力/跳跃物理、地面与单向平台碰撞、场景 bounds
 钳制玩家与镜头**。跳跃不再纯动画：`y/vy` + 重力，平台契约 `scene.json.platforms[]`
@@ -326,5 +327,5 @@ python3 -I tools/frame_compare.py a.png b.png   # 像素比对回归（同帧渲
 - [ ] 数据侧产物回收后：platforms[] 标注；stage↔rig placement 未解，暂不合并 chunks。
 - [x] P1-4（交叉淡入 + 逐层形变匹配）已完成（主控，2026-12-11）。
 - [x] P1-5（击破特效/音效、K.O. 演出、震屏）已完成（主控，2026-12-11）。
-- [ ] 下一个引擎侧候选：场景 `spawns[]` 契约 + 运行时接入（P0-SPAWNS-DATA/RUNTIME）；
-  docs/14 已提供敌群真源，先定契约再接运行时。
+- [ ] 下一个引擎侧候选：多主角/敌人接入（data/web 已有 5 主角 + 12 敌人，
+  docs/28）、字体/文本渲染（docs/29 契约）、next_scene 关卡流程。

@@ -40,3 +40,5 @@
 2026-12-12  剩余工作盘点（四轨复核 49 项全确认）：运行时 M1 仅差过关切换/波次清场/hitbox/投射物敌人碰撞；placement 仍 blocked；全场景烘焙已 467/467 但未接入 data/web；叙事/音频/字体/系统/工程化缺口按 docs/18 M4–M5；同步 docs/15/18、HANDOFF、PROJECT_PANORAMA 状态与 HEAD
 2026-12-12  M1 引擎收尾（主控）：过关演出（淡黑→STAGE CLEAR）、spawns 波次清场、投射物撞敌人/物件/台面；accept 扩到 45 项并 45/45 PASS；并行分发 placement/scene-pipeline/hitbox 三会话
 2026-12-12  合入两条并行分支：467 场景接线（9b5c23d，scene_library --verify PASS）与 MBS hitbox 导出（f5437fa，selftest PASS）；补 INDEX/docs README/HANDOFF/tools README 与 docs/18 状态
+2026-12-12  MBS hitbox 运行时接入（主控）：src/js/hitbox.js 段内 move/scale 变换；玩家/敌人攻击盒取当前动画段 role=hit，受击盒为 hurt 分区 + b02=1 body 盒并集；敌人脚底线统一 GROUND_Y；tools/hitbox_check.mjs 无浏览器自检；accept 扩到 46 项并 46/46 PASS；docs/06/15/18、tools/README 同步
+2026-12-12  合入三条并行分支：角色/敌人批量烘焙（ca32355，docs/28，4 主角+10 敌、--strict 14/14）、字体与文本导出（70dd4ce，docs/29，3,723 格/27,578 条）、Osm 注册表静态追踪（6ce8227，docs/25，placement 精确负结论）；INDEX/docs README/HANDOFF/tools README 登记

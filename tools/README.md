@@ -34,6 +34,10 @@
 | `scene_library.py --verify` | 467 场景接入 data/web/scenes：硬链接、清单/哈希锁、HTTP 冒烟 |
 | `hitbox_bake.py --selftest` | MBS s3/s5 命中盒导出（Gwen/ElfKnight）：逐段对齐、引用对账 |
 | `hitbox_check.mjs` | 命中盒契约自检：段数对齐、盒范围有限、镜像翻转（无需浏览器） |
+| `bake_characters.py --selftest` | 批量烘焙 4 主角 + 10 战斗敌人（14 rig，调用 web_bake） |
+| `font_export.py --selftest` | 字体图集 + 3,723 格字形映射导出到 `data/web/font/` |
+| `text_export.py --selftest` | 660 文件 / 27,578 条文本导出到 `data/web/text/` |
+| `osm_registry_disasm.py --selftest` | Osm 项注册表/工厂/MapStage 反汇编与引用扫描 |
 | `onelevel_check.py <scene_dir>` | 单关数据包校验：平台/出生/门/出口越界与覆盖 |
 | `font_map.py --selftest` | 字体图集网格 + 字符索引（3,723 格，覆盖率报表） |
 | `eboot_extract.py --selftest` | PSV SELF → ELF 重建（两段 SHA、入口与映射自证） |
