@@ -45,6 +45,17 @@ ACTIONS = {
 }
 SOURCES = {"gwen": "Gwendlyn.mbs", "elfknight": "ElfKnight.mbs"}
 
+# 其余已烘焙角色复用 bake_characters.RIGS 的动作映射（同一份契约）
+try:
+    import bake_characters
+    for _spec in bake_characters.RIGS:
+        if _spec["id"] in ACTIONS:
+            continue
+        ACTIONS[_spec["id"]] = _spec["anims"]
+        SOURCES[_spec["id"]] = _spec["rig"] + ".mbs"
+except ImportError:
+    pass
+
 S3_PTR = 0xC8          # s3 节指针在头内的偏移（mbs_dump SECTIONS）
 S3_K = 0x50
 
@@ -107,7 +118,7 @@ def build(char, dump_dir, web_root):
            "flagsLegend": {hex(b): nm for b, nm in FLAG_TAGS},
            "actions": {}}
 
-    targets = ACTIONS[char]
+    targets = {k: v for k, v in ACTIONS[char].items() if k in baked["anims"]}
     if set(targets) != set(baked["anims"]):
         raise SystemExit("%s: 动作映射 %s 与烘焙 %s 不一致"
                          % (char, sorted(targets), sorted(baked["anims"])))

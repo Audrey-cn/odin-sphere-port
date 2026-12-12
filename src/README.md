@@ -36,7 +36,8 @@ python3 tools/web_bake.py data/dump/cpk/Odin2_ORSD/Gwendlyn.mbs \
 | `js/targets.js` | Phozon 水晶靶（世界坐标判定盒）、命中粒子、计分 |
 | `js/world.js` | 程序化夜空（星/月/地平雾）、地面、软阴影 |
 | `js/scene-loader.js` | 真实场景包加载（data/web/scenes/<id>/scene.json，见 docs/07），失败回退天幕 |
-| `js/game.js` | 主循环（固定 60fps 累加器）、玩家状态机（连段/跳跃/格挡/受击/K.O.）、垂直物理、场景 bounds/镜头钳制、多敌人与投射物调度、击破粒子/闪屏/震屏、HUD、测试钩子 |
+| `js/game.js` | 主循环（固定 60fps 累加器）、玩家状态机（连段/跳跃/格挡/受击/K.O.）、垂直物理、场景 bounds/镜头钳制、多敌人与投射物调度、击破粒子/闪屏/震屏、HUD、测试钩子；`?char=` 选主角、`?foes=all` 训练场 |
+| `js/hitbox.js` | MBS s5 命中盒 → 世界 AABB：同一动画段 move/scale、镜像翻转、受击侧 hurt 分区 + body 盒并集 |
 | `js/sfx.js` | WebAudio 合成音效占位（hit/kill/hurt/guard/ko）；`sfx()` 钩子返回触发计数 |
 | `vendor/three.module.js` | three.js r160（MIT） |
 

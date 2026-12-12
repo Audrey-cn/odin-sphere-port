@@ -30,6 +30,7 @@ export class Enemy {
     this.shotDone = false;
     this.hurtT = 0;
     this.deadT = 0;
+    this.dieDur = 0;
     this.kbv = 0;                 // 受击后退速度
     this.patrolDir = 1;
     this.y = opts.height || 0;    // 离地高度（平台/台阶）
@@ -71,8 +72,14 @@ export class Enemy {
       this.hurtT = (this.anims.HURT ? this.anims.HURT.frames : 18) / 60;
       this.play("HURT", false);
     } else if (s === "DEAD") {
-      this.play("IDLE", true);
-      this.anim.group.visible = false;
+      if (this.anims.DIE) {
+        this.play("DIE", false);
+        this.dieDur = this.anims.DIE.frames / 60;
+      } else {
+        this.play("IDLE", true);
+        this.dieDur = 0;
+        this.anim.group.visible = false;
+      }
     }
   }
 
@@ -155,6 +162,10 @@ export class Enemy {
 
     if (this.state === "DEAD") {
       this.deadT -= dt;
+      if (this.dieDur > 0) {
+        this.dieDur -= dt;
+        if (this.dieDur <= 0) this.anim.group.visible = false;
+      }
       if (this.deadT <= 0) {
         this.hp = this.maxHp;
         this.x = this.spawnX;

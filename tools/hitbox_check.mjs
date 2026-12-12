@@ -1,39 +1,53 @@
-// hitbox 契约自检：不需要浏览器，验证 s5 盒的坐标变换与翻转
-import { readFileSync } from "node:fs";
-import { boxesAt, union } from "../src/js/hitbox.js";
+// hitbox 契约自检：不需要浏览器，验证 s5 盒的坐标变换与翻转（覆盖所有已导出角色）
+import { readdirSync, readFileSync } from "node:fs";
+import { boxesAt, hurtBoxes, union } from "../src/js/hitbox.js";
 
 const root = new URL("../", import.meta.url);
+const ids = readdirSync(new URL("data/web/", root))
+  .filter(id => { try { readFileSync(new URL(`data/web/${id}/hitbox.json`, root)); return true; } catch (e) { return false; } });
 let n = 0, bad = 0, flipOk = true;
-for (const id of ["gwen", "elfknight"]) {
-const hb = JSON.parse(readFileSync(new URL(`data/web/${id}/hitbox.json`, root)));
-const anim = JSON.parse(readFileSync(new URL(`data/web/${id}/${id}.json`, root)));
-for (const [action, act] of Object.entries(hb.actions)) {
-  const segs = anim.anims[action] && anim.anims[action].segs;
-  if (!segs || segs.length !== act.segs.length) {
-    console.log(`FAIL ${id}/${action}: anim segs ${segs ? segs.length : 0} != hitbox ${act.segs.length}`);
-    bad++;
-    continue;
-  }
-  for (const hs of act.segs) {
-    const seg = segs[hs.i];
-    for (const role of ["hit", "hurt"]) {
-      const boxes = boxesAt(hb, action, hs.i, seg, role, 0, 0, 1);
-      for (const b of boxes) {
+for (const id of ids) {
+  const hb = JSON.parse(readFileSync(new URL(`data/web/${id}/hitbox.json`, root)));
+  const anim = JSON.parse(readFileSync(new URL(`data/web/${id}/${id}.json`, root)));
+  for (const [action, act] of Object.entries(hb.actions)) {
+    const segs = anim.anims[action] && anim.anims[action].segs;
+    if (!segs || segs.length !== act.segs.length) {
+      console.log(`FAIL ${id}/${action}: anim segs ${segs ? segs.length : 0} != hitbox ${act.segs.length}`);
+      bad++;
+      continue;
+    }
+    for (const hs of act.segs) {
+      const seg = segs[hs.i];
+      for (const b of boxesAt(hb, action, hs.i, seg, "hit", 0, 0, 1)
+        .concat(boxesAt(hb, action, hs.i, seg, "hurt", 0, 0, 1))) {
         n++;
         if (!(b.x1 <= b.x2 && b.y1 <= b.y2) || ![b.x1, b.x2, b.y1, b.y2].every(Number.isFinite)) {
-          console.log("FAIL box", id, action, hs.i, role, JSON.stringify(b)); bad++;
+          console.log("FAIL box", id, action, hs.i, JSON.stringify(b)); bad++;
         }
       }
     }
   }
+  // 翻转：取第一个非空攻击盒，x 区间应镜像
+  let a = null, b = null;
+  for (const [action, act] of Object.entries(hb.actions)) {
+    for (const hs of act.segs) {
+      const seg = anim.anims[action].segs[hs.i];
+      a = union(boxesAt(hb, action, hs.i, seg, "hit", 100, 0, 1));
+      b = union(boxesAt(hb, action, hs.i, seg, "hit", 100, 0, -1));
+      if (a) break;
+    }
+    if (a) break;
+  }
+  if (a && (!b || Math.abs((a.x1 - 100) + (b.x2 - 100)) > 1e-6)) {
+    console.log("FAIL flip mirror", id, JSON.stringify(a), JSON.stringify(b)); flipOk = false; bad++;
+  }
+  let hurtN = 0;
+  for (const [action, act] of Object.entries(hb.actions)) {
+    for (const hs of act.segs) {
+      hurtN += hurtBoxes(hb, action, hs.i, anim.anims[action].segs[hs.i], 0, 0, 1).length;
+    }
+  }
+  if (!hurtN) { console.log("FAIL hurt boxes missing", id); bad++; }
 }
-// 翻转：同一盒的 x 区间应镜像
-const a = union(boxesAt(hb, "ATTACK", 0, anim.anims.ATTACK.segs[0], "hit", 100, 0, 1));
-const b = union(boxesAt(hb, "ATTACK", 0, anim.anims.ATTACK.segs[0], "hit", 100, 0, -1));
-if (!a || !b || Math.abs((a.x1 - 100) + (b.x2 - 100)) > 1e-6) {
-  console.log("FAIL flip mirror", id, JSON.stringify(a), JSON.stringify(b)); flipOk = false; bad++;
-}
-}
-console.log(`hitbox_check: boxes=${n} bad=${bad} flip_ok=${flipOk}`);
+console.log(`hitbox_check: chars=${ids.length} boxes=${n} bad=${bad} flip_ok=${flipOk}`);
 process.exit(bad ? 1 : 0);
-

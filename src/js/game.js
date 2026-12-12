@@ -14,7 +14,9 @@ import { Prop } from "./props.js";
 import { Projectile } from "./projectile.js";
 import { play as playSfx, unlockAudio, sfxStats } from "./sfx.js";
 
-const DATA = "../../data/web/gwen/";
+const qs = new URLSearchParams(location.search);
+let charId = qs.get("char") || "gwen";          // ?char=cornelius|mercedes|oswald|velvet
+let DATA = "../../data/web/" + charId + "/";
 const MANIFEST = "../../data/web/manifest.json";
 const V = "?v=" + Date.now();   // 开发期绕开缓存（烘焙产物会频繁更新）
 const ZOOM = 1.6;
@@ -223,7 +225,7 @@ function enterState(name) {
 
   if (name === "IDLE") anim.play("IDLE", { loop: true });
   else if (name === "WALK") anim.play("WALK", { loop: true });
-  else if (name === "GUARD") anim.play("GUARD", { loop: true });
+  else if (name === "GUARD") anim.play(anim.anims.GUARD ? "GUARD" : "IDLE", { loop: true });
   else if (name === "HURT") {
     anim.play("HURT", { loop: false });
     anim.onEnd = () => {
@@ -301,7 +303,7 @@ function hurtPlayer() {
 function onEnemyKilled(e) {
   if (e.waveIndex !== undefined && waveState) {
     waveState.alive = Math.max(0, waveState.alive - 1);
-    e.removeAt = 1.2;   // 淡出后从数组移除，不重生
+    e.removeAt = Math.max(1.2, (e.anims.DIE ? e.anims.DIE.frames / 60 : 0) + 0.2);
   }
 }
 
@@ -545,6 +547,15 @@ function render() { renderer.render(scene, camera); }
 async function loadManifest() {
   try {
     const m = await (await fetch(MANIFEST + V, { cache: "no-store" })).json();
+    // 合并 docs/28 的增量角色清单（目录字段统一成 basename）
+    try {
+      const c = await (await fetch("../../data/web/characters_manifest.json" + V,
+        { cache: "no-store" })).json();
+      const have = new Set((m.characters || []).map(x => x.id));
+      for (const ch of c.characters || []) {
+        if (!have.has(ch.id)) m.characters.push({ ...ch, dir: String(ch.dir).split("/").pop() });
+      }
+    } catch (e) { /* 增量清单缺失时退回基础清单 */ }
     return m;
   } catch (e) { return null; }
 }
@@ -592,7 +603,7 @@ async function spawnEnemy(kind, x, height = 0) {
     const pick = charManifest && charManifest.characters &&
       charManifest.characters.find(c => c.id === kind);
     if (!pick) throw new Error("unknown foe: " + kind);
-    foeCache[kind] = await loadChar(pick.dir);
+    foeCache[kind] = await loadChar(String(pick.dir).split("/").pop());
   }
   const ch = foeCache[kind];
   const ranged = kind === "salamander";
@@ -694,7 +705,15 @@ function queueSceneSpawns(spawns, groundY) {
 }
 
 async function init() {
-  const data = await (await fetch(DATA + "gwen.json" + V, { cache: "no-store" })).json();
+  let data;
+  try {
+    data = await (await fetch(DATA + charId + ".json" + V, { cache: "no-store" })).json();
+  } catch (e) {
+    // 未知 ?char= 回退 Gwen，保证首屏可玩
+    charId = "gwen"; DATA = "../../data/web/gwen/";
+    data = await (await fetch(DATA + "gwen.json" + V, { cache: "no-store" })).json();
+  }
+  document.title = "Odin Sphere Port — " + charId;
   try {
     const r = await fetch(DATA + "hitbox.json" + V, { cache: "no-store" });
     if (r.ok) playerHitbox = await r.json();
@@ -800,13 +819,18 @@ async function init() {
     }
   } catch (e) { console.log("props skipped:", e.message); }
 
-  // 可选：?foes=full 加一个远程 salamander 与一个 brigand，演示包夹上限/投射物
-  if (new URLSearchParams(location.search).get("foes") === "full") {
+  // 可选：?foes=full 演示包夹/投射物；?foes=all 把全部已烘焙敌人排成训练场
+  const foeMode = qs.get("foes");
+  if (foeMode === "full") {
     try {
       await spawnEnemy("salamander", 100);
       await spawnEnemy("elfknight", 40);
       console.log("foes spawned:", enemies.map(e => e.kind).join(","));
     } catch (e) { console.warn("foes spawn failed:", e); }
+  } else if (foeMode === "all") {
+    const kinds = charManifest.characters.filter(c => c.role === "enemy").map(c => c.id);
+    await Promise.all(kinds.map((k, i) => spawnEnemy(k, 180 + (i % 7) * 90, (i >= 7 ? 60 : 0))));
+    console.log("foes spawned:", enemies.map(e => e.kind).join(","));
   }
 
   window.__scene = scene;   // 调试用

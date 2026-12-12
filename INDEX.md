@@ -90,6 +90,6 @@
 | `tools/text_export.py` | RE 繁中文本导出运行时索引（`--selftest`） |
 | `tools/osm_registry_disasm.py` | Osm 注册表/工厂/MapStage 反汇编与引用扫描 |
 | `tools/hitbox_bake.py` | MBS s3/s5 命中盒导出（Gwen/ElfKnight，`--selftest`） |
-| `tools/hitbox_check.mjs` | 命中盒契约自检（段数/范围/翻转，无需浏览器） |
-| `tools/accept_playable.mjs` | 可玩性确定性逐帧验收（46 项，含 hitbox/过关演出/波次/投射物阻挡） |
+| `tools/hitbox_check.mjs` | 命中盒契约自检（16 角色 / 段数/范围/翻转，无需浏览器） |
+| `tools/accept_playable.mjs` | 可玩性确定性逐帧验收（48 项，含 hitbox/多主角/新敌人/过关演出/波次/投射物阻挡） |
 | `src/` | three.js 运行时：quad 动画、玩家、敌人 AI、物理与场景包（见 src/README.md） |
