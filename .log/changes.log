@@ -45,3 +45,4 @@
 2026-12-12  多主角与敌人扩容（主控）：?char= 选 5 主角、合并 characters_manifest、?foes=all 训练场、全部 10 新敌人可生成/受击；无 GUARD 主角格挡不再崩溃；敌人 DIE 动画与移除时长；hitbox_bake 复用 bake_characters 映射导出 14 角色 hitbox；hitbox_check 覆盖 16 角色 1,227 盒；accept 扩到 48 项并 48/48 PASS
 2026-12-12  触屏支持（主控）：index.html 增加粗指针自动显示的 左/右/挡/跳/砍 按钮，pointerdown/up 映射键盘状态（多指）；accept 扩到 49 项（触屏按钮）并 49/49 PASS；docs/06 同步；docs/18/INDEX/HANDOFF 计数更新
 2026-12-12  敌人动作集利用（主控）：有 ATTACK2 的敌人交替使用第二套攻击；accept 多主角导航改为校验 URL/ready 防旧上下文竞态；49/49 PASS
+2026-12-12  首屏与健壮性（主控）：LOADING 覆盖层、初始化失败信息、窗口失焦清键；accept 初始 __test 缺失时自动重载一次；49/49 PASS

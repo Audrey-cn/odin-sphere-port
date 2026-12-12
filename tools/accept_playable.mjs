@@ -55,6 +55,16 @@ for(let i=0;i<50;i++){
   try{ if(await ev("typeof window.__test==='object'")) break; }catch(e){}
   await sleep(200);
 }
+// 偶发页面初始化卡住：重载一次再等（清掉旧上下文/连接占满的情况）
+let hasTest=false;
+try{ hasTest = (await ev("typeof window.__test")) === "object"; }catch(e){}
+if(!hasTest){
+  await send("Page.reload",{ignoreCache:true});
+  for(let i=0;i<100;i++){
+    try{ if(await ev("window.__ready===true && typeof window.__test==='object'")) break; }catch(e){}
+    await sleep(250);
+  }
+}
 const run=async e=>ev("window.__test."+e);
 const results=[];
 const check=(name,cond,detail)=>{results.push({name,pass:!!cond,detail});console.log((cond?"PASS":"FAIL")+"  "+name+"  "+(detail||""));};

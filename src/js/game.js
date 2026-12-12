@@ -47,6 +47,7 @@ addEventListener("keydown", e => {
        "KeyK", "Space", "ShiftLeft"].includes(e.code)) e.preventDefault();
 });
 addEventListener("keyup", e => { keys[e.code] = false; });
+addEventListener("blur", () => { for (const k in keys) keys[k] = false; });
 addEventListener("pointerdown", unlockAudio);
 // 触屏按钮：按下/抬起直接映射到键盘状态（pointer capture 支持多指）
 for (const btn of document.querySelectorAll("#touch .tbtn")) {
@@ -848,6 +849,7 @@ async function init() {
   setHud();
   resize();
   addEventListener("resize", resize);
+  document.getElementById("loading")?.classList.add("hide");
   window.__ready = true;
 }
 
@@ -1028,4 +1030,8 @@ window.__test = {
   },
 };
 
-init().then(() => requestAnimationFrame(frame));
+init().then(() => requestAnimationFrame(frame)).catch(e => {
+  console.error(e);
+  const el = document.getElementById("loading");
+  if (el) el.textContent = "加载失败：" + e.message;
+});

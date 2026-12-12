@@ -14,6 +14,10 @@
   #hint b{color:#9fe8ff}
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1}
   #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
+  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
+    background:#120a20;color:#9fe8ff;font:600 16px/1.6 system-ui;letter-spacing:.2em;
+    z-index:30;transition:opacity .3s}
+  #loading.hide{opacity:0;pointer-events:none}
   #touch{position:fixed;inset:auto 0 0 0;display:none;justify-content:space-between;
     padding:12px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
     z-index:20;touch-action:none}
@@ -25,6 +29,7 @@
 </style>
 </head>
 <body>
+<div id="loading">LOADING…</div>
 <div id="fade"></div><div id="flash"></div>
 <div id="hud">
   <div class="card" id="hint"><b>← →</b> / A D 行走　<b>J / Z / X</b> 三段连击　<b>空格</b> 跳跃　<b>K / Shift</b> 格挡<br><b>?char=</b> gwen / cornelius / mercedes / oswald / velvet</div>
