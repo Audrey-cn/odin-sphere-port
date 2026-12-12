@@ -13,6 +13,7 @@ import { loadScene } from "./scene-loader.js";
 import { Prop } from "./props.js";
 import { Projectile } from "./projectile.js";
 import { play as playSfx, unlockAudio, sfxStats } from "./sfx.js";
+import { loadFont, drawText, wrapLines } from "./font.js";
 
 const qs = new URLSearchParams(location.search);
 let charId = qs.get("char") || "gwen";          // ?char=cornelius|mercedes|oswald|velvet
@@ -43,8 +44,12 @@ window.__keys = keys;
 addEventListener("keydown", e => {
   unlockAudio();
   keys[e.code] = true;
-  if (browseList && !e.repeat && (e.code === "KeyQ" || e.code === "KeyE")) {
-    browseIndex = Math.max(0, Math.min(browseList.length - 1,
+  if (story && !e.repeat && e.code === "KeyT") {
+    story.index = (story.index + 1) % story.entries.length;
+    drawStory();
+    return;
+  }
+  if (browseList && !e.repeat && (e.code === "KeyQ" || e.code === "KeyE")) {    browseIndex = Math.max(0, Math.min(browseList.length - 1,
       browseIndex + (e.code === "KeyE" ? 1 : -1)));
     const q = new URLSearchParams(location.search);
     q.set("scene", browseList[browseIndex].dir); q.set("browse", "1");
@@ -79,6 +84,7 @@ let projectileAssets = null;
 let charManifest = null;
 let browseList = null;       // ?browse=1：Q/E 在 469 个烘焙场景间切换
 let browseIndex = -1;
+let story = null;            // ?story=msgsheet/DramaMsg_GWE4：T 键翻页的字幕
 let playerHitbox = null;     // data/web/gwen/hitbox.json
 let waveState = null;        // 场景 spawns 的波次状态（无 spawns 场景为 null）
 const MAX_ATTACKERS = 2;     // 包夹上限：同时处于 ATTACK 的敌人数量
@@ -126,6 +132,27 @@ function resize() {
   state.viewH = innerHeight / ZOOM;
   state.halfH = state.viewH / 2;
   state.camY = clampCamY(GROUND_Y + state.y + 120);
+  drawStory();
+}
+
+// 字幕：SD_Font 图集逐格绘制（docs/29），缺字用系统字体兜底
+function drawStory() {
+  const c = document.getElementById("story");
+  if (!story || !c) return;
+  const scale = 1.25, pad = 16;
+  const lh = story.font.map.metrics.line_height * scale;
+  const maxW = Math.min(innerWidth * 0.92, 900) - pad * 2;
+  const lines = wrapLines(story.font, story.entries[story.index].text, maxW, scale);
+  c.style.display = "block";
+  c.width = Math.ceil(maxW + pad * 2);
+  c.height = Math.ceil(lines.length * lh + pad * 2);
+  const ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+  lines.forEach((ln, i) => drawText(ctx, story.font, ln, pad, pad + i * lh, scale));
+  ctx.fillStyle = "#9fe8ff99";
+  ctx.font = "12px system-ui";
+  ctx.textAlign = "right";
+  ctx.fillText(`${story.index + 1}/${story.entries.length}  T`, c.width - pad, c.height - 4);
 }
 
 const moving = () => keys.ArrowLeft || keys.ArrowRight || keys.KeyA || keys.KeyD;
@@ -805,6 +832,19 @@ async function init() {
       if (browseIndex < 0) browseIndex = 0;
     } catch (e) { console.warn("browse list failed:", e); }
   }
+  const storyPath = qs.get("story");
+  if (storyPath) {
+    try {
+      const idx = await (await fetch("../../data/web/text/text_index.json" + V,
+        { cache: "no-store" })).json();
+      const hit = (idx.tables || []).find(t => t.table === storyPath);
+      const file = hit ? hit.file : storyPath;
+      const t = await (await fetch("../../data/web/text/" + file + V,
+        { cache: "no-store" })).json();
+      story = { table: t.table, entries: t.entries, index: 0, font: await loadFont(V) };
+      drawStory();
+    } catch (e) { console.warn("story load failed:", e); }
+  }
   if (sceneObj && Array.isArray(sceneObj.data.spawns) && sceneObj.data.spawns.length) {
     // 有场景出生数据时按数据放置；未映射的 class/name 跳过并在 console 里可见
     const queued = queueSceneSpawns(sceneObj.data.spawns, sceneObj.groundY ?? 0);
@@ -964,6 +1004,10 @@ window.__test = {
       enemy: enemy ? { data: !!enemy.hitboxData, hurt: enemy.hitbox(),
         attack: enemy.state === "ATTACK" ? enemy.attackBox() : null } : null,
     };
+  },
+  story() {
+    return story ? { table: story.table, count: story.entries.length,
+      index: story.index, text: story.entries[story.index].text } : null;
   },
   spawnEnemy(kind, x, height = 0) {
     return spawnEnemy(kind, x, height).then(() => enemies.length);
