@@ -52,3 +52,4 @@
 2026-12-12  首屏并行加载（主控）：玩家/角色/投射物/场景纹理改 Promise.all；修复 map 回调缺少 async 的语法错；验收浏览项改查 HUD 序号（切换已手工验证）；50/50 PASS
 2026-12-12  字体/字幕运行时（主控）：新增 src/js/font.js（SD_Font 图集逐格绘制/换行/缺字兜底）；?story=<表名> 渲染 RE 繁中剧情（T 翻页）；__test.story 钩子；accept 扩到 51 项并 51/51 PASS；docs/06/29、src/README、计数同步
 2026-12-12  关卡衔接（主控）：?next_scene=/scene.json next_scene 在过关演出后 1.2s 自动切场景（保留 char 等参数）；Area30→area01_01 手工验证通过
+2026-12-12  训练场与场景冒烟（主控）：?foes=all 全 10 敌人加入验收（训练场全敌名单）；19 个间隔场景运行时加载冒烟 20/20 记入 docs/26；accept 52/52 PASS；计数同步
