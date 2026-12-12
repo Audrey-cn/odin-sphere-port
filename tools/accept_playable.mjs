@@ -12,13 +12,13 @@
  *        '--remote-allow-origins=*' --remote-debugging-port=9222 --window-size=1280,720 about:blank
  *   3) node tools/accept_playable.mjs
  *
- * 覆盖（48 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
+ * 覆盖（49 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
  *        跳跃高度·禁二段跳·重力落地 / 场景边界与镜头钳制 / 平台落地与走出平台 /
  *        敌人受伤·击破·加分·重生 / 玩家被击伤 / 格挡减伤 / 可击碎物件 / HUD /
  *        敌人巡逻 / 受击后退 / 包夹上限 / 投射物生成·命中·格挡 /
  *        跨动作交叉淡入·淡入结束无残留 / 击破特效·震屏·音效 / K.O. 演出与重生 /
  *        整关场景加载 ×2 / M1 纵镜跟随 / Area30 目标·延迟出生·出口触发
- *        M1 过关演出 / 波次清场 / 投射物阻挡 / hitbox 数据接入 / 多主角（Oswald）/ 新增敌人
+ *        M1 过关演出 / 波次清场 / 投射物阻挡 / hitbox 数据接入 / 多主角（Oswald）/ 新增敌人 / 触屏按钮
  * 退出码：全过 0，否则 1。截图写入 /tmp/ref/game/（非仓库）。
  */
 const base="http://127.0.0.1:9222";
@@ -388,6 +388,19 @@ await run("spawnEnemy('mage',300)");
 r = await run("advance(30)");
 check("新增敌人生成", hasKind(r, "axeknight") && hasKind(r, "mage"),
   `enemies=${r.enemies.map(e => e.kind).join(",")}`);
+
+// 24 触屏：粗指针下显示按钮，按下 J 触发攻击
+await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true});
+await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5});
+await run("reset()");
+const touchDisplay = await ev("getComputedStyle(document.getElementById('touch')).display");
+const touchState = await ev("(()=>{const b=document.querySelector('#touch .tbtn[data-key=KeyJ]');" +
+  "b.dispatchEvent(new PointerEvent('pointerdown',{pointerId:1,bubbles:true}));" +
+  "return window.__test.advance(10).state;})()");
+check("触屏按钮", touchDisplay === "flex" && touchState === "ATTACK",
+  `display=${touchDisplay} state=${touchState}`);
+await send("Emulation.clearDeviceMetricsOverride");
+await send("Emulation.setTouchEmulationEnabled",{enabled:false});
 
 const passCount=results.filter(x=>x.pass).length;
 console.log(`\nACC: ${passCount}/${results.length} checks passed`);

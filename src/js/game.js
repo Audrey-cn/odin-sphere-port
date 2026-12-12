@@ -48,6 +48,17 @@ addEventListener("keydown", e => {
 });
 addEventListener("keyup", e => { keys[e.code] = false; });
 addEventListener("pointerdown", unlockAudio);
+// 触屏按钮：按下/抬起直接映射到键盘状态（pointer capture 支持多指）
+for (const btn of document.querySelectorAll("#touch .tbtn")) {
+  const code = btn.dataset.key;
+  btn.addEventListener("pointerdown", e => {
+    e.preventDefault(); unlockAudio();
+    keys[code] = true; try { btn.setPointerCapture(e.pointerId); } catch (x) {}
+  });
+  const up = e => { keys[code] = false; };
+  btn.addEventListener("pointerup", up);
+  btn.addEventListener("pointercancel", up);
+}
 
 let anim, world, targets, enemy, sceneObj;
 const props = [];

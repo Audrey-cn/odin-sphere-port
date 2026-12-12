@@ -43,3 +43,4 @@
 2026-12-12  MBS hitbox 运行时接入（主控）：src/js/hitbox.js 段内 move/scale 变换；玩家/敌人攻击盒取当前动画段 role=hit，受击盒为 hurt 分区 + b02=1 body 盒并集；敌人脚底线统一 GROUND_Y；tools/hitbox_check.mjs 无浏览器自检；accept 扩到 46 项并 46/46 PASS；docs/06/15/18、tools/README 同步
 2026-12-12  合入三条并行分支：角色/敌人批量烘焙（ca32355，docs/28，4 主角+10 敌、--strict 14/14）、字体与文本导出（70dd4ce，docs/29，3,723 格/27,578 条）、Osm 注册表静态追踪（6ce8227，docs/25，placement 精确负结论）；INDEX/docs README/HANDOFF/tools README 登记
 2026-12-12  多主角与敌人扩容（主控）：?char= 选 5 主角、合并 characters_manifest、?foes=all 训练场、全部 10 新敌人可生成/受击；无 GUARD 主角格挡不再崩溃；敌人 DIE 动画与移除时长；hitbox_bake 复用 bake_characters 映射导出 14 角色 hitbox；hitbox_check 覆盖 16 角色 1,227 盒；accept 扩到 48 项并 48/48 PASS
+2026-12-12  触屏支持（主控）：index.html 增加粗指针自动显示的 左/右/挡/跳/砍 按钮，pointerdown/up 映射键盘状态（多指）；accept 扩到 49 项（触屏按钮）并 49/49 PASS；docs/06 同步；docs/18/INDEX/HANDOFF 计数更新
