@@ -76,11 +76,8 @@ export async function loadScene(sceneId, V) {
   const dir = sceneId.toLowerCase();
   const base = "../../data/web/scenes/" + dir + "/";
   const data = await (await fetch(base + "scene.json" + V, { cache: "no-store" })).json();
-  const textures = [];
-  for (const t of (data.textures || [])) {
-    textures.push(t ? await loadTex(base, t.file, V) : null);
-  }
-
+  const textures = await Promise.all((data.textures || [])
+    .map(t => t ? loadTex(base, t.file, V) : null));
   const root = new THREE.Group();
   root.name = "scene";
   const layers = [];

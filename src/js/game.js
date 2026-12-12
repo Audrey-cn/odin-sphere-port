@@ -594,17 +594,16 @@ async function loadChar(dir) {
     const r = await fetch(base + "hitbox.json" + V, { cache: "no-store" });
     if (r.ok) hitbox = await r.json();
   } catch (e) { /* 无命中盒数据的角色走固定盒 fallback */ }
-  const texs = [];
-  for (const t of data.textures) {
-    if (!t) { texs.push(null); continue; }
+  const texs = await Promise.all(data.textures.map(async t => {
+    if (!t) return null;
     const tex = await new THREE.TextureLoader().loadAsync(base + t.file + V);
     tex.flipY = false;
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = THREE.LinearFilter;
     tex.minFilter = THREE.LinearMipMapLinearFilter;
     tex.generateMipmaps = true;
-    texs.push(tex);
-  }
+    return tex;
+  }));
   return { data, textures: texs, hitbox };
 }
 
@@ -612,14 +611,14 @@ async function loadProjectileAssets() {
   if (projectileAssets) return projectileAssets;
   const base = "../../data/web/projectiles/fire_shot/";
   const data = await (await fetch(base + "fire_shot.json" + V, { cache: "no-store" })).json();
-  const textures = [];
-  for (const t of data.textures) {
-    if (!t) { textures.push(null); continue; }
+  const textures = await Promise.all(data.textures.map(async t => {
+    if (!t) return null;
     const tex = await new THREE.TextureLoader().loadAsync(base + t.file + V);
-    tex.flipY = false; tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = false;
+    tex.colorSpace = THREE.SRGBColorSpace;
     tex.magFilter = THREE.LinearFilter;
-    textures.push(tex);
-  }
+    return tex;
+  }));
   projectileAssets = { data, textures };
   return projectileAssets;
 }
@@ -744,8 +743,7 @@ async function init() {
     const r = await fetch(DATA + "hitbox.json" + V, { cache: "no-store" });
     if (r.ok) playerHitbox = await r.json();
   } catch (e) { console.log("player hitbox skipped:", e.message); }
-  const textures = [];
-  for (const t of data.textures) textures.push(t ? await loadTex(t) : null);
+  const textures = await Promise.all(data.textures.map(t => t ? loadTex(t) : null));
 
   anim = new AnimPlayer(data, textures, 200);   // 玩家总在敌人之上
   anim.group.name = "player";

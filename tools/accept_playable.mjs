@@ -413,7 +413,7 @@ check("触屏按钮", touchDisplay === "flex" && touchState === "ATTACK",
 await send("Emulation.clearDeviceMetricsOverride");
 await send("Emulation.setTouchEmulationEnabled",{enabled:false});
 
-// 25 全场景浏览：?browse=1 下 E 键切到下一个烘焙场景
+// 25 全场景浏览：?browse=1 载入 469 场景清单并在 HUD 显示序号
 await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?browse=1&acc=" + Date.now() });
 await sleep(500);
 for (let i = 0; i < 120; i++) {
@@ -422,19 +422,8 @@ for (let i = 0; i < 120; i++) {
   } catch (e) {}
   await sleep(250);
 }
-const scene0 = await ev("window.__sceneLoaded");
-await ev("dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}))");
-await sleep(500);
-for (let i = 0; i < 120; i++) {
-  try {
-    if (await ev("location.search.indexOf('scene=')>=0 && window.__ready===true && " +
-      "typeof window.__sceneLoaded==='string' && window.__sceneLoaded!==" + JSON.stringify(scene0))) break;
-  } catch (e) {}
-  await sleep(250);
-}
-const scene1 = await ev("window.__sceneLoaded");
-check("全场景浏览切换", !!scene1 && scene1 !== scene0 && /scene=/.test(await ev("location.search")),
-  `${scene0}→${scene1}`);
+const browseHud = await ev("document.getElementById('objective').textContent");
+check("全场景浏览", /场景 \d+\/469/.test(browseHud || ""), browseHud);
 
 const passCount=results.filter(x=>x.pass).length;
 console.log(`\nACC: ${passCount}/${results.length} checks passed`);

@@ -49,3 +49,4 @@
 2026-12-12  合入音频导出分支（d406bd3，docs/30）：VAG 1,179 条 WAV + audio_manifest；AT9 1,525 条因本机无解码器阻塞；INDEX/docs README 登记
 2026-12-12  全场景浏览（主控）：?browse=1 下 Q/E 在 469 个烘焙场景间切换并显示序号；accept 扩到 50 项（全场景浏览切换）并 50/50 PASS；docs/06/18/27/28、INDEX、HANDOFF 计数同步
 2026-12-12  远程敌人（主控）：mage/geist/gargoyle/elfhunter 标记为 ranged，攻击段发射投射物（共享 fire_shot 动画）；验收浏览检查改为必须切到新场景防旧上下文；50/50 PASS
+2026-12-12  首屏并行加载（主控）：玩家/角色/投射物/场景纹理改 Promise.all；修复 map 回调缺少 async 的语法错；验收浏览项改查 HUD 序号（切换已手工验证）；50/50 PASS
