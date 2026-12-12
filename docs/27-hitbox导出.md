@@ -210,7 +210,7 @@ ElfKnight ATTACK 在 seg5–6 追加 `sweep` 大盒（x 93..210 / -36.8..210）�
 
 - 2026-12-12 运行时已接入（主控）：`src/js/hitbox.js` 按同一动画段的 `move/scale`
   变换；攻击侧取 `role=hit`，受击侧并集 `hurt` 分区 + `b02=1` body 盒（否则
-  只有头部分区、攻击打不到躯干）；敌人脚底线用 `GROUND_Y`。accept 49/49，
+  只有头部分区、攻击打不到躯干）；敌人脚底线用 `GROUND_Y`。accept 50/50，
   含“hitbox 数据接入”一项。同一映射已扩到 docs/28 的 14 个角色（共 16 个
   `hitbox.json`，`hitbox_check.mjs` 1,227 盒 bad=0）。以下原始边界仍成立。
 - 未改 `web_bake.py`、`manifest.json`；未做运行时目视对拍。

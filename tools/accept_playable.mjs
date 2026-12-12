@@ -12,13 +12,13 @@
  *        '--remote-allow-origins=*' --remote-debugging-port=9222 --window-size=1280,720 about:blank
  *   3) node tools/accept_playable.mjs
  *
- * 覆盖（49 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
+ * 覆盖（50 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
  *        跳跃高度·禁二段跳·重力落地 / 场景边界与镜头钳制 / 平台落地与走出平台 /
  *        敌人受伤·击破·加分·重生 / 玩家被击伤 / 格挡减伤 / 可击碎物件 / HUD /
  *        敌人巡逻 / 受击后退 / 包夹上限 / 投射物生成·命中·格挡 /
  *        跨动作交叉淡入·淡入结束无残留 / 击破特效·震屏·音效 / K.O. 演出与重生 /
  *        整关场景加载 ×2 / M1 纵镜跟随 / Area30 目标·延迟出生·出口触发
- *        M1 过关演出 / 波次清场 / 投射物阻挡 / hitbox 数据接入 / 多主角（Oswald）/ 新增敌人 / 触屏按钮
+ *        M1 过关演出 / 波次清场 / 投射物阻挡 / hitbox 数据接入 / 多主角（Oswald）/ 新增敌人 / 触屏按钮 / 全场景浏览
  * 退出码：全过 0，否则 1。截图写入 /tmp/ref/game/（非仓库）。
  */
 const base="http://127.0.0.1:9222";
@@ -412,6 +412,28 @@ check("触屏按钮", touchDisplay === "flex" && touchState === "ATTACK",
   `display=${touchDisplay} state=${touchState}`);
 await send("Emulation.clearDeviceMetricsOverride");
 await send("Emulation.setTouchEmulationEnabled",{enabled:false});
+
+// 25 全场景浏览：?browse=1 下 E 键切到下一个烘焙场景
+await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?browse=1&acc=" + Date.now() });
+await sleep(500);
+for (let i = 0; i < 120; i++) {
+  try {
+    if (await ev("location.search.indexOf('browse=1')>=0 && window.__ready===true && typeof window.__test==='object'")) break;
+  } catch (e) {}
+  await sleep(250);
+}
+const scene0 = await ev("window.__sceneLoaded");
+await ev("dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}))");
+await sleep(500);
+for (let i = 0; i < 120; i++) {
+  try {
+    if (await ev("location.search.indexOf('scene=')>=0 && window.__ready===true && window.__sceneLoaded && window.__sceneLoaded!==null")) break;
+  } catch (e) {}
+  await sleep(250);
+}
+const scene1 = await ev("window.__sceneLoaded");
+check("全场景浏览切换", !!scene1 && scene1 !== scene0 && /scene=/.test(await ev("location.search")),
+  `${scene0}→${scene1}`);
 
 const passCount=results.filter(x=>x.pass).length;
 console.log(`\nACC: ${passCount}/${results.length} checks passed`);

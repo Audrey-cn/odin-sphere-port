@@ -43,6 +43,14 @@ window.__keys = keys;
 addEventListener("keydown", e => {
   unlockAudio();
   keys[e.code] = true;
+  if (browseList && !e.repeat && (e.code === "KeyQ" || e.code === "KeyE")) {
+    browseIndex = Math.max(0, Math.min(browseList.length - 1,
+      browseIndex + (e.code === "KeyE" ? 1 : -1)));
+    const q = new URLSearchParams(location.search);
+    q.set("scene", browseList[browseIndex].dir); q.set("browse", "1");
+    location.search = q.toString();
+    return;
+  }
   if (["ArrowLeft", "ArrowRight", "KeyA", "KeyD", "KeyJ", "KeyZ", "KeyX",
        "KeyK", "Space", "ShiftLeft"].includes(e.code)) e.preventDefault();
 });
@@ -69,6 +77,8 @@ const pendingSpawns = [];     // scene spawns 里带 delay 的条目
 const foeCache = {};         // kind -> {data,textures}
 let projectileAssets = null;
 let charManifest = null;
+let browseList = null;       // ?browse=1：Q/E 在 469 个烘焙场景间切换
+let browseIndex = -1;
 let playerHitbox = null;     // data/web/gwen/hitbox.json
 let waveState = null;        // 场景 spawns 的波次状态（无 spawns 场景为 null）
 const MAX_ATTACKERS = 2;     // 包夹上限：同时处于 ATTACK 的敌人数量
@@ -224,7 +234,9 @@ function setHud() {
   hud.hp.textContent = "♥".repeat(Math.max(0, state.hp)) + "♡".repeat(MAX_HP - Math.max(0, state.hp));
   if (hud.objective) {
     const o = state.objective;
-    hud.objective.textContent = o ? (state.objectiveDone ? "已完成" : o.text || "—") : "—";
+    hud.objective.textContent = o ? (state.objectiveDone ? "已完成" : o.text || "—")
+      : browseList ? `场景 ${browseIndex + 1}/${browseList.length}：${browseList[browseIndex].id}（Q/E 切换）`
+      : "—";
   }
 }
 
@@ -741,8 +753,7 @@ async function init() {
   world = new World(scene);
 
   // 场景背景：优先真实场景包（data/web/scenes/<id>），缺失则用程序化天幕
-  const sceneId = new URLSearchParams(location.search).get("scene") || "area04_a04";
-  if (sceneId !== "none") {
+  const sceneId = new URLSearchParams(location.search).get("scene") || "area04_a04";  if (sceneId !== "none") {
     try {
       sceneObj = await loadScene(sceneId, V);
       scene.add(sceneObj.root);
@@ -785,6 +796,15 @@ async function init() {
   let enemyData = data, enemyTexs = textures, enemyName = "gwen(镜像)";
   const manifest = await loadManifest();
   charManifest = manifest;
+  if (qs.get("browse") === "1") {
+    try {
+      const m = await (await fetch("../../data/web/scenes/manifest.json" + V,
+        { cache: "no-store" })).json();
+      browseList = m.scenes || [];
+      browseIndex = browseList.findIndex(s => s.dir === sceneId || s.id === sceneId);
+      if (browseIndex < 0) browseIndex = 0;
+    } catch (e) { console.warn("browse list failed:", e); }
+  }
   if (sceneObj && Array.isArray(sceneObj.data.spawns) && sceneObj.data.spawns.length) {
     // 有场景出生数据时按数据放置；未映射的 class/name 跳过并在 console 里可见
     const queued = queueSceneSpawns(sceneObj.data.spawns, sceneObj.groundY ?? 0);
