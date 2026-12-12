@@ -237,7 +237,7 @@ python3 -I tools/frame_compare.py a.png b.png   # 像素比对回归（同帧渲
 3. **FTEX 补丁变体**（历史假象，重建 dump 后消失，见 docs/04 §1.5）：`PATCH1_RE/GUI/SD_*.ftx` 外层前 16 字节被清零、尾带 `FEOC`。
 4. **MBS 补丁变体**（同上，见 docs/05）：`PATCH1_RE/GUI/RESD_*.mbs` 前 0x10 被剥（version 落在 0x04）。
 5. **浏览器模块缓存**：改 JS 后页面仍跑旧代码 → 测试时 `Network.setCacheDisabled(true)`；
-   数据请求用 `?v=<ts>` + `{cache:"no-store"}`。
+   数据请求用 `?v=<数据版本>`（`game.js` 固定为 `20261212`，重烘焙后升版本；临时绕缓存加 `?v=xxx`），JSON 另带 `{cache:"no-store"}`。
 6. **透明层压在不透明地面上**：three 先画 opaque 再画 transparent，renderOrder 跨通道无效
    → 地面/亮线设 `transparent:true` 并放 `-60/-55`。
 7. **状态机回调串线**：旧 ATTACK 的 `onEnd` 会把已死亡敌人拉回 IDLE 继续攻击

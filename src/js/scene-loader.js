@@ -92,10 +92,21 @@ function makeQuads(quads, tex, order) {
 }
 
 // base 形如 "../../data/web/scenes/<id>/"；目录名统一小写（兼容 macOS 大小写不敏感）
+// 本地服务/浏览器偶发连接重置：取数重试（最终仍失败才抛出，由调用方决定兜底）
+async function fetchJSON(url, tries = 3) {
+  for (let i = 0; ; i++) {
+    try { return await (await fetch(url, { cache: "no-store" })).json(); }
+    catch (e) {
+      if (i >= tries - 1) throw e;
+      await new Promise(r => setTimeout(r, 120 * (i + 1)));
+    }
+  }
+}
+
 export async function loadScene(sceneId, V) {
   const dir = sceneId.toLowerCase();
   const base = "../../data/web/scenes/" + dir + "/";
-  const data = await (await fetch(base + "scene.json" + V, { cache: "no-store" })).json();
+  const data = await fetchJSON(base + "scene.json" + V);
   const textures = await Promise.all((data.textures || [])
     .map(t => t ? loadTex(base, t.file, V) : null));
   const root = new THREE.Group();

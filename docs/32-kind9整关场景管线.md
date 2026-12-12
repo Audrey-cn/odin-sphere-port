@@ -64,11 +64,15 @@ python3 -I tools/build_routes.py --verify
   OSW 151 / VEL 164），全部场景 id 命中库。
 - 运行时手工探针：`?scene=Area01_01` 417 层；`?route=gwen&step=0` 加载
   `Area54_a_18`，走到右边界后自动切到 step1 `Area54_a_00`。
+- **路线端到端**：`?route=gwen` 从 step0 连续走到 step138，**139/139 步**、
+  131 个唯一场景，995s 无中断（每步约 4–5s；右边界过关 → step+1 整页重载）。
+  取数瞬时失败由 `fetchJSON`（3 次）与 `loadScene`（3 次）重试兜底，`?v`
+  固定数据版本 + 下一关纹理预热复用 HTTP 缓存。
 - `accept_playable`：54/54（含 kind11 门线、五主角路线首步）。
 
 ## 5. 未做 / 限制
 
-- 没有 objective 文案与剧情触发（Area30 仍用手工数据）。
+- 没有剧情触发；objective 仅 Area30 手工数据 + 路线模式兜底文案（「关卡 n/N：向右走到出口」）。
 - OEB 只映射已烘焙角色 class_id；TREASURE/机关等 class 跳过。
 - stage_rect 只覆盖主战斗层，跨房间/上下层出生点可能被 bounds 限制。
 - 门线 y 与地面线在部分舞台不同域：出口按门的 x + 该 x 的平台层生成；

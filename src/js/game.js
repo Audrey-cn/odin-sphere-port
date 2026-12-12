@@ -21,7 +21,18 @@ let DATA = "../../data/web/" + charId + "/";
 const MANIFEST = "../../data/web/manifest.json";
 const STAGE_MANIFEST = "../../data/web/scenes/stage_manifest.json";
 const ROUTES = "../../data/web/scenes/routes.json";
-const V = "?v=" + Date.now();   // 开发期绕开缓存（烘焙产物会频繁更新）
+const V = "?v=" + (qs.get("v") || "20261212");   // 数据版本：管线重烘焙后升级；临时绕缓存用 ?v=xxx
+
+// 本地服务/浏览器偶发连接重置：取数重试（最终仍失败才抛出）
+async function fetchJSON(url, tries = 3) {
+  for (let i = 0; ; i++) {
+    try { return await (await fetch(url, { cache: "no-store" })).json(); }
+    catch (e) {
+      if (i >= tries - 1) throw e;
+      await new Promise(r => setTimeout(r, 120 * (i + 1)));
+    }
+  }
+}
 const ZOOM = 1.6;
 const MAX_HP = 3;
 
@@ -92,7 +103,7 @@ let stageManifest = null;    // kind9 场景库：id/旧目录 → k9 目录
 async function sceneDirOf(id) {
   if (!stageManifest) {
     try {
-      stageManifest = await (await fetch(STAGE_MANIFEST + V, { cache: "no-store" })).json();
+      stageManifest = await fetchJSON(STAGE_MANIFEST + V);
     } catch (e) { console.warn("stage manifest missing:", e.message); stageManifest = { scenes: [] }; }
   }
   const hit = (stageManifest.scenes || []).find(s =>
@@ -108,7 +119,7 @@ async function routeScene() {
   routeName = qs.get("route");
   if (!routeName) return null;
   if (!routes) {
-    try { routes = await (await fetch(ROUTES + V, { cache: "no-store" })).json(); }
+    try { routes = await fetchJSON(ROUTES + V); }
     catch (e) { console.warn("routes missing:", e.message); return null; }
   }
   const r = routes.chars && routes.chars[routeName];
@@ -649,14 +660,24 @@ function step(dt) {
 
 function render() { renderer.render(scene, camera); }
 
+// 下一关纹理预热：过关后整页重载，HTTP 缓存命中可缩短黑屏
+async function prefetchScene(id) {
+  if (!id) return;
+  try {
+    const base = "../../data/web/scenes/" + (await sceneDirOf(id)) + "/";
+    const d = await fetchJSON(base + "scene.json" + V);
+    await Promise.all((d.textures || []).filter(Boolean)
+      .map(t => fetch(base + t.file + V).catch(() => {})));
+  } catch (e) { /* 预热失败不影响主流程 */ }
+}
+
 // 从 manifest 取角色目录，构造绝对数据目录
 async function loadManifest() {
   try {
-    const m = await (await fetch(MANIFEST + V, { cache: "no-store" })).json();
+    const m = await fetchJSON(MANIFEST + V);
     // 合并 docs/28 的增量角色清单（目录字段统一成 basename）
     try {
-      const c = await (await fetch("../../data/web/characters_manifest.json" + V,
-        { cache: "no-store" })).json();
+      const c = await fetchJSON("../../data/web/characters_manifest.json" + V);
       const have = new Set((m.characters || []).map(x => x.id));
       for (const ch of c.characters || []) {
         if (!have.has(ch.id)) m.characters.push({ ...ch, dir: String(ch.dir).split("/").pop() });
@@ -668,7 +689,7 @@ async function loadManifest() {
 
 async function loadChar(dir) {
   const base = "../../data/web/" + dir + "/";
-  const data = await (await fetch(base + dir + ".json" + V, { cache: "no-store" })).json();
+  const data = await fetchJSON(base + dir + ".json" + V);
   let hitbox = null;
   try {
     const r = await fetch(base + "hitbox.json" + V, { cache: "no-store" });
@@ -690,7 +711,7 @@ async function loadChar(dir) {
 async function loadProjectileAssets() {
   if (projectileAssets) return projectileAssets;
   const base = "../../data/web/projectiles/fire_shot/";
-  const data = await (await fetch(base + "fire_shot.json" + V, { cache: "no-store" })).json();
+  const data = await fetchJSON(base + "fire_shot.json" + V);
   const textures = await Promise.all(data.textures.map(async t => {
     if (!t) return null;
     const tex = await new THREE.TextureLoader().loadAsync(base + t.file + V);
@@ -812,11 +833,11 @@ function queueSceneSpawns(spawns, groundY) {
 async function init() {
   let data;
   try {
-    data = await (await fetch(DATA + charId + ".json" + V, { cache: "no-store" })).json();
+    data = await fetchJSON(DATA + charId + ".json" + V);
   } catch (e) {
     // 未知 ?char= 回退 Gwen，保证首屏可玩
     charId = "gwen"; DATA = "../../data/web/gwen/";
-    data = await (await fetch(DATA + "gwen.json" + V, { cache: "no-store" })).json();
+    data = await fetchJSON(DATA + "gwen.json" + V);
   }
   document.title = "Odin Sphere Port — " + charId;
   try {
@@ -838,7 +859,11 @@ async function init() {
   if (sceneId !== "none") {
     try {
       const sceneDir = await sceneDirOf(sceneId);
-      sceneObj = await loadScene(sceneDir, V);
+      // 整场景重试：纹理取数也可能被瞬时重置，失败一次不退回程序化天幕
+      for (let i = 0; i < 3 && !sceneObj; i++) {
+        try { sceneObj = await loadScene(sceneDir, V); }
+        catch (e) { if (i === 2) throw e; await new Promise(r => setTimeout(r, 300)); }
+      }
       scene.add(sceneObj.root);
       // 场景 rig 的 data y=0 即地面线（ground_y 字段），不做纵向平移
       sceneObj.root.position.y = 0;
@@ -977,6 +1002,7 @@ async function init() {
   resize();
   addEventListener("resize", resize);
   document.getElementById("loading")?.classList.add("hide");
+  setTimeout(() => prefetchScene(nextScene), 1200);   // 预热下一关纹理
   window.__ready = true;
 }
 
