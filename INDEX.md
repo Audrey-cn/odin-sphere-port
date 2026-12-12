@@ -48,6 +48,7 @@
 | `docs/27-hitbox导出.md` | MBS s3/s5 命中盒契约；Gwen/ElfKnight 导出与对账 |
 | `docs/28-角色与敌人烘焙.md` | 4 主角 + 10 战斗敌人烘焙；`verify_bake --strict` 14/14 |
 | `docs/29-字体与文本导出.md` | 字体图集/字形映射与 RE 繁中文本运行时契约 |
+| `docs/30-音频导出.md` | VAG 1,179 条导出 WAV + audio_manifest；AT9 缺解码器阻塞 |
 | `docs/decisions/0001-源版本与路线选择.md` | 为什么选 Web + PSV `PCSG00524` |
 
 ## 代码
