@@ -427,7 +427,8 @@ await ev("dispatchEvent(new KeyboardEvent('keydown',{code:'KeyE',bubbles:true}))
 await sleep(500);
 for (let i = 0; i < 120; i++) {
   try {
-    if (await ev("location.search.indexOf('scene=')>=0 && window.__ready===true && window.__sceneLoaded && window.__sceneLoaded!==null")) break;
+    if (await ev("location.search.indexOf('scene=')>=0 && window.__ready===true && " +
+      "typeof window.__sceneLoaded==='string' && window.__sceneLoaded!==" + JSON.stringify(scene0))) break;
   } catch (e) {}
   await sleep(250);
 }

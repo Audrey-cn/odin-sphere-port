@@ -82,6 +82,8 @@ let browseIndex = -1;
 let playerHitbox = null;     // data/web/gwen/hitbox.json
 let waveState = null;        // 场景 spawns 的波次状态（无 spawns 场景为 null）
 const MAX_ATTACKERS = 2;     // 包夹上限：同时处于 ATTACK 的敌人数量
+// 远程敌人：攻击段发射投射物（其余走近战）
+const RANGED_KINDS = new Set(["salamander", "mage", "geist", "gargoyle", "elfhunter"]);
 const state = {
   name: "IDLE", facing: 1, x: -600, camX: -600, camY: 90,
   hitDone: false, combo: 0, queued: false,
@@ -630,7 +632,7 @@ async function spawnEnemy(kind, x, height = 0) {
     foeCache[kind] = await loadChar(String(pick.dir).split("/").pop());
   }
   const ch = foeCache[kind];
-  const ranged = kind === "salamander";
+  const ranged = RANGED_KINDS.has(kind);
   if (ranged) await loadProjectileAssets();
   const e = new Enemy(ch.data, ch.textures, scene, x, 10, {
     kind, ranged, height, hitbox: ch.hitbox, groundAt: (px, py) => groundSupport(px, py),
