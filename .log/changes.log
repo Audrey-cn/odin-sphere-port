@@ -58,3 +58,4 @@
 2026-12-12  路线端到端与取数健壮性（主控）：fetchJSON/loadScene 三次重试防瞬时连接重置；?v 改固定数据版本（20261212）配合下一关纹理预热；Gwen 路线 139/139 连续走查通过（995s，131 唯一场景）；HANDOFF 缓存说明、docs/32 §4/§5 同步
 2026-12-12  五条路线端到端走查（主控）：Gwen 139/139、Cornelius 170/170、Mercedes 149/149、Oswald 151/151、Velvet 164/164，共 773/773 步连续到终点（新增 tools/route_walk.mjs）；accept 扩到 55 项（路线连续推进）并 55/55 PASS；docs/06/26/28/32、INDEX、HANDOFF、PANORAMA、tools/README 计数同步
 2026-12-12  场景层动画（主控）：scene_extract.animation_of 导出 MBS 时间线（key/trans/time），osb_stage_scene 写 layers[].anim（place/keys/trans/times）；scene-loader 每 key 合批 mesh、60fps 时序换帧、2D 仿射矩阵（y 取反共轭），animReset 保证确定性；467/467 重烘（465/466 场景、50,880/89,773 层含动画，scene.json 159→454MB）；accept 56/56（场景层动画 moved 0→146）；gwen 路线抽查 13/13；docs/07/33、INDEX/HANDOFF/PANORAMA/README 同步
+2026-12-12  路线章首字幕（主控）：?route 跨章第一步自动加载 msgsheet/DramaMsg_<CODE><N>（GWE/COR/MER/OSW/VEL × 7 章），SD_Font 渲染、T 翻页末页关闭；剥离 @w(6)/@s/@F 等控制码；step14→GWE2、step115→GWE7、章中无字幕已验证；accept 57/57（新增路线章首字幕）

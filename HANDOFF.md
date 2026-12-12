@@ -31,7 +31,7 @@ P1-5 已落地（2026-12-11）：**击破粒子/闪屏/确定性震屏、WebAudi
 （hit/kill/hurt/guard/ko）、K.O. 演出（淡出黑屏→1s 回起点重生→淡出恢复）**；
 
 2026-12-12 扩容（主控）：**5 名主角全部可玩（`?char=`）、docs/28 的 12 名敌人
-可生成（`?foes=all`）、16 角色 `hitbox.json`（1,227 盒）**；accept 56/56。
+可生成（`?foes=all`）、16 角色 `hitbox.json`（1,227 盒）**；accept 57/57。
 **kind9 整关场景管线**（docs/32）：467/467 场景按 OSB kind9 组装，平台/出生/
 kind11 门线导出，`stage_manifest.json` + 五主角 773 步 `routes.json`；Area30
 保留手工关；五条路线均连续走查至终点（773/773 步，`tools/route_walk.mjs`）。

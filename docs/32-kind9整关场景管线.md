@@ -48,7 +48,8 @@ python3 -I tools/build_routes.py --verify
   线性关卡链；过关后保留 `route` 并 `step+1`。`routes.json` 按章号
   1..7 拼接 ORB 的 `scenes` 顺序，同一场景可在不同章接不同下一关。
 - 路线模式场景无 objective 时，HUD 显示「关卡 n/N：向右走到出口」；
-  走到右边界或门线即触发过关。
+  走到右边界或门线即触发过关。路线跨章的第一步自动显示该章 RE 繁中字幕
+  （`msgsheet/DramaMsg_<CODE><N>`，T 翻页、末页关闭）。
 - `?browse=1` 的 469 个场景列表同样取 `stage_manifest.json`。
 - `src/js/scene-loader.js`：相邻同纹理/同混合 quad 合并为一次 draw call
   （Area01_01 1933 quad → 511 批，调用数 4561→791）。
@@ -75,7 +76,7 @@ python3 -I tools/build_routes.py --verify
   `loadScene`（3 次）重试兜底，`?v` 固定数据版本 + 下一关纹理预热复用 HTTP 缓存。
 - 复现：`node tools/route_walk.mjs 300 gwen`（同理 cornelius / mercedes /
   oswald / velvet；前置与 accept_playable 相同）。
-- `accept_playable`：**56/56**（含 kind11 门线、场景层动画、五主角路线首步与路线连续推进）。
+- `accept_playable`：**57/57**（含 kind11 门线、场景层动画、五主角路线首步、路线章首字幕与连续推进）。
 
 ## 5. 未做 / 限制
 

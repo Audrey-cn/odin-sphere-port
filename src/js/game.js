@@ -58,7 +58,8 @@ addEventListener("keydown", e => {
   unlockAudio();
   keys[e.code] = true;
   if (story && !e.repeat && e.code === "KeyT") {
-    story.index = (story.index + 1) % story.entries.length;
+    if (story.index >= story.entries.length - 1) { hideStory(); return; }
+    story.index++;
     drawStory();
     return;
   }
@@ -114,7 +115,7 @@ async function stageScenes() {
   if (!stageManifest) await sceneDirOf("");
   return stageManifest.scenes || [];
 }
-let routes = null, routeName = null, routeStep = 0;
+let routes = null, routeName = null, routeStep = 0, routeCode = null;
 async function routeScene() {
   routeName = qs.get("route");
   if (!routeName) return null;
@@ -124,6 +125,7 @@ async function routeScene() {
   }
   const r = routes.chars && routes.chars[routeName];
   if (!r) return null;
+  routeCode = r.code;
   routeStep = Math.max(0, parseInt(qs.get("step") || "0", 10) || 0);
   return r.scenes[routeStep] || null;
 }
@@ -181,14 +183,15 @@ function resize() {
   drawStory();
 }
 
-// 字幕：SD_Font 图集逐格绘制（docs/29），缺字用系统字体兜底
+// 字幕：SD_Font 图集逐格绘制（docs/29），缺字用系统字体兜底；控制码 @w(6) 等不显示
+const storyText = t => String(t || "").replace(/@[A-Za-z]+(?:\([^)]*\))?/g, "");
 function drawStory() {
   const c = document.getElementById("story");
   if (!story || !c) return;
   const scale = 1.25, pad = 16;
   const lh = story.font.map.metrics.line_height * scale;
   const maxW = Math.min(innerWidth * 0.92, 900) - pad * 2;
-  const lines = wrapLines(story.font, story.entries[story.index].text, maxW, scale);
+  const lines = wrapLines(story.font, storyText(story.entries[story.index].text), maxW, scale);
   c.style.display = "block";
   c.width = Math.ceil(maxW + pad * 2);
   c.height = Math.ceil(lines.length * lh + pad * 2);
@@ -199,6 +202,28 @@ function drawStory() {
   ctx.font = "12px system-ui";
   ctx.textAlign = "right";
   ctx.fillText(`${story.index + 1}/${story.entries.length}  T`, c.width - pad, c.height - 4);
+}
+
+function hideStory() {
+  const c = document.getElementById("story");
+  if (c) c.style.display = "none";
+  story = null;
+}
+
+// 路线章首字幕：RE 繁中 msgsheet/DramaMsg_<角色码><章号>（docs/29）
+async function loadChapterStory(chapter) {
+  const n = parseInt(String(chapter), 10);
+  if (!(n >= 1) || !routeCode) return;
+  const table = `msgsheet/DramaMsg_${routeCode}${n}`;
+  try {
+    const idx = await fetchJSON("../../data/web/text/text_index.json" + V);
+    const hit = (idx.tables || []).find(t => t.table === table);
+    const file = hit ? hit.file : table;
+    const t = await fetchJSON("../../data/web/text/" + file + V);
+    story = { table: t.table, entries: t.entries, index: 0, font: await loadFont(V) };
+    console.log("chapter story:", table, t.entries.length);
+    drawStory();
+  } catch (e) { console.warn("chapter story skipped:", e.message); }
 }
 
 const moving = () => keys.ArrowLeft || keys.ArrowRight || keys.KeyA || keys.KeyD;
@@ -912,6 +937,13 @@ async function init() {
     ? routes.chars[routeName].scenes[routeStep + 1] : undefined;
   nextScene = routeName ? (routeNext ? routeNext.id : null)
     : (qs.get("next_scene") || (sceneObj && sceneObj.data.next_scene) || null);
+  // 路线进新章：显示该章 RE 繁中字幕（T 翻页，末页 T 关闭）
+  if (!qs.get("story") && routeName && routes && routes.chars[routeName]) {
+    const rr = routes.chars[routeName];
+    const curr = rr.scenes[routeStep];
+    const prev = routeStep > 0 ? rr.scenes[routeStep - 1] : null;
+    if (curr && (!prev || prev.chapter !== curr.chapter)) await loadChapterStory(curr.chapter);
+  }
   if (qs.get("browse") === "1") {
     try {
       browseList = await stageScenes();
