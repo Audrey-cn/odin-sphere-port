@@ -192,6 +192,14 @@ export async function loadScene(sceneId, V) {
     groundY: data.ground_y ?? 0,
     platforms: data.platforms || [],
     data,
+    // 释放本场景的几何/纹理（整页重载以外的切场路径用）
+    dispose() {
+      root.traverse(o => {
+        if (o.geometry) o.geometry.dispose();
+        if (o.material) o.material.dispose();
+      });
+      for (const t of textures) t?.dispose();
+    },
     // 清空动画时序（测试/重开时保证确定性）
     animReset() {
       for (const l of layers) if (l.anim) {

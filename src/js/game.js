@@ -144,7 +144,7 @@ const state = {
   hp: MAX_HP, invuln: 0,
   y: 0, vy: 0, grounded: true, jumpHeld: false,
   ko: false, koTimer: 0, koRespawned: false,
-  fade: 0, flash: 0,
+  fade: 0, flash: 0, switching: false,
   shakeT: 0, shakeAmp: 0, shakeDur: 0,
   bounds: { x1: -1500, x2: 1500 },
   vertical: null,             // 场景纵向范围（世界坐标 y）：{top,bottom}；null=不跟随
@@ -474,10 +474,13 @@ function step(dt) {
       nextT += dt;
       if (nextT >= 1.2) {
         nextDone = true;
-        const q = new URLSearchParams(location.search);
-        q.set("scene", nextScene); q.delete("next_scene");
-        if (routeName) { q.set("route", routeName); q.set("step", String(routeStep + 1)); }
-        location.search = q.toString();
+        if (routeName) {
+          switchRouteScene(nextScene);   // 路线：原地换场景，不重载整页
+        } else {
+          const q = new URLSearchParams(location.search);
+          q.set("scene", nextScene); q.delete("next_scene");
+          location.search = q.toString();
+        }
       }
     }
   }
@@ -855,6 +858,95 @@ function queueSceneSpawns(spawns, groundY) {
   return queued;
 }
 
+// 把场景数据写进运行时状态（bounds/平台/目标/出口/玩家出生）
+function applySceneData(obj) {
+  const b = obj.bounds;
+  state.bounds = { x1: b.x1, x2: b.x2 };
+  state.vertical = (b.y_top !== undefined && b.y_bottom !== undefined)
+    ? { top: -b.y_top, bottom: -b.y_bottom } : null;
+  // 平台 top 用场景数据坐标（y 向下为正，负值在地面之上）→ 运行时取反为高度
+  state.platforms = (obj.data.platforms || []).map(p => ({
+    x1: p.x1, x2: p.x2, top: -p.top,
+  }));
+  const sd = obj.data;
+  state.objective = sd.objective
+    ? (typeof sd.objective === "string" ? { text: sd.objective } : sd.objective)
+    : null;
+  const rr = routes && routes.chars[routeName];
+  if (!state.objective && rr) {
+    state.objective = { text: `关卡 ${routeStep + 1}/${rr.scenes.length}：向右走到出口`, done: false };
+  }
+  state.objectiveDone = false;
+  state.exits = Array.isArray(sd.exits) ? sd.exits : [];
+  const gy = obj.groundY ?? 0;
+  if (sd.player_spawn) {
+    const ps = sd.player_spawn;
+    state.x = clampPlayerX(ps.x);
+    state.y = ps.space === "height" ? (ps.y || 0) : Math.max(0, gy - (ps.y ?? gy));
+    state.vy = 0; state.grounded = true;
+  }
+  state.x = clampPlayerX(state.x);
+  state.camX = clampCamX(state.x);
+  state.camY = clampCamY(GROUND_Y + state.y + 120);
+}
+
+// 路线切关（不重载整页）：黑屏加载 → 换场景/清敌人/重排出生 → 更新 URL 与 HUD
+async function switchRouteScene(id) {
+  if (state.switching) return;
+  state.switching = true;
+  state.clearing = false;
+  state.fade = 1;
+  try {
+    const dir = await sceneDirOf(id);
+    let obj = null;
+    for (let i = 0; i < 3 && !obj; i++) {
+      try { obj = await loadScene(dir, V); }
+      catch (e) { if (i === 2) throw e; await new Promise(r => setTimeout(r, 300)); }
+    }
+    scene.remove(sceneObj.root);
+    sceneObj.dispose();
+    sceneObj = obj;
+    scene.add(obj.root);
+    obj.root.position.y = 0;
+    window.__sceneLoaded = obj.id + ":" + obj.layers.length;
+    console.log("scene loaded:", obj.id, obj.layers.length, "layers");
+    for (const e of enemies) scene.remove(e.anim.group);
+    enemies.length = 0; enemy = null;
+    for (const p of projectiles) scene.remove(p.anim.group);
+    projectiles.length = 0;
+    for (const p of props) scene.remove(p.anim.group);
+    props.length = 0;
+    pendingSpawns.length = 0; waveState = null;
+    const rr = routes.chars[routeName];
+    routeStep++;
+    const nextE = rr.scenes[routeStep + 1];
+    nextScene = nextE ? nextE.id : null;
+    applySceneData(obj);
+    if (obj.data.spawns && obj.data.spawns.length)
+      queueSceneSpawns(obj.data.spawns, obj.groundY ?? 0);
+    const prev = rr.scenes[routeStep - 1], curr = rr.scenes[routeStep];
+    if (curr && prev && prev.chapter !== curr.chapter) loadChapterStory(curr.chapter);
+    state.clearing = false; state.clearT = 0; state.clearDone = false;
+    state.objectiveDone = false; state.fade = 0;
+    nextDone = false; nextT = 0;
+    window.__stageClear = false;
+    const q = new URLSearchParams(location.search);
+    q.set("route", routeName);
+    q.set("step", String(routeStep));
+    q.set("scene", obj.data.id || id);
+    history.replaceState(null, "", location.pathname + "?" + q.toString());
+    setTimeout(() => prefetchScene(nextScene), 400);
+  } catch (e) {
+    console.warn("route switch failed:", e);
+    state.fade = 0;
+    // 保留当前场景，回到过关态以便下一帧重试切关
+    state.clearDone = true; state.clearing = true; state.clearT = 1.2;
+    nextDone = false; nextT = 0;
+  } finally {
+    state.switching = false;
+  }
+}
+
 async function init() {
   let data;
   try {
@@ -899,35 +991,7 @@ async function init() {
       sceneObj = null;
     }
   }
-  if (sceneObj) {
-    const b = sceneObj.bounds;
-    state.bounds = { x1: b.x1, x2: b.x2 };
-    state.vertical = (b.y_top !== undefined && b.y_bottom !== undefined)
-      ? { top: -b.y_top, bottom: -b.y_bottom } : null;
-    // 平台 top 用场景数据坐标（y 向下为正，负值在地面之上）→ 运行时取反为高度
-    state.platforms = (sceneObj.data.platforms || []).map(p => ({
-      x1: p.x1, x2: p.x2, top: -p.top,
-    }));
-    const sd = sceneObj.data;
-    state.objective = sd.objective
-      ? (typeof sd.objective === "string" ? { text: sd.objective } : sd.objective)
-      : null;
-    const rr = routes && routes.chars[routeName];
-    if (!state.objective && rr) {
-      state.objective = { text: `关卡 ${routeStep + 1}/${rr.scenes.length}：向右走到出口`, done: false };
-    }
-    state.exits = Array.isArray(sd.exits) ? sd.exits : [];
-    const gy = sceneObj.groundY ?? 0;
-    if (sd.player_spawn) {
-      const ps = sd.player_spawn;
-      state.x = clampPlayerX(ps.x);
-      state.y = ps.space === "height" ? (ps.y || 0) : Math.max(0, gy - (ps.y ?? gy));
-      state.vy = 0; state.grounded = true;
-    }
-  }
-  state.x = clampPlayerX(state.x);
-  state.camX = clampCamX(state.x);
-  state.camY = clampCamY(GROUND_Y + state.y + 120);
+  if (sceneObj) applySceneData(sceneObj);
   targets = new Targets(scene);
   targets.onScore = s => hud.score.textContent = String(s);
   let enemyData = data, enemyTexs = textures, enemyName = "gwen(镜像)";

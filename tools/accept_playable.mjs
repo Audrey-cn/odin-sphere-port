@@ -294,15 +294,20 @@ async function navReady(path, cond, tries = 3) {
 const sceneOk = {};
 // 15 整关场景冒烟：area01_01 / area03_03（kind9 stage 组装，经 stage_manifest 解析）
 for (const [sid, expect] of [["area01_01","Area01_01:417"], ["area03_03","Area03_03:259"]]) {
-  let got = null;
-  for (let attempt = 0; attempt < 2 && !got; attempt++) {
+  let got = null, diag = "";
+  for (let attempt = 0; attempt < 3 && !got; attempt++) {
     await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=" + sid +
       "&acc_scene=" + sid + "_" + attempt + "_" + results.length });
     await sleep(500);
     got = await waitScene(expect);
+    if (!got) {
+      try { diag = await ev("JSON.stringify({ready:window.__ready,sc:window.__sceneLoaded,rs:document.readyState,url:location.href})"); }
+      catch (e) { diag = "eval:" + e.message; }
+      console.log("scene retry diag", sid, diag);
+    }
   }
   sceneOk[sid] = got === expect;
-  check(`整关场景 ${sid} 加载`, got === expect, `sceneLoaded=${got}`);
+  check(`整关场景 ${sid} 加载`, got === expect, `sceneLoaded=${got}${diag ? " diag=" + diag : ""}`);
   if (sid === "area01_01") {
     let exits = null;
     try { exits = await ev("window.__test.objective().exits.length"); } catch (e) {}

@@ -47,6 +47,11 @@ python3 -I tools/build_routes.py --verify
 - `?route=gwen|cornelius|mercedes|oswald|velvet&step=N` 走 `routes.json`
   线性关卡链；过关后保留 `route` 并 `step+1`。`routes.json` 按章号
   1..7 拼接 ORB 的 `scenes` 顺序，同一场景可在不同章接不同下一关。
+- 路线切关**不重载整页**：过关 → 黑屏加载下一场景（3 次重试）→ 移除并
+  `dispose()` 旧场景（几何/材质/纹理）→ 清敌人/投射物/物件/待出生 →
+  `applySceneData` 重排出生点、边界、平台、出口、HUD → 更新 URL
+  （`history.replaceState`）与下一关纹理预热。加载失败保留当前场景，
+  1.2s 后自动重试。非路线模式仍整页跳转（`?scene=`/`next_scene`）。
 - 路线模式场景无 objective 时，HUD 显示「关卡 n/N：向右走到出口」；
   走到右边界或门线即触发过关。路线跨章的第一步自动显示该章 RE 繁中字幕
   （`msgsheet/DramaMsg_<CODE><N>`，T 翻页、末页关闭）。
@@ -68,12 +73,15 @@ python3 -I tools/build_routes.py --verify
 - `build_routes --verify`：5 主角 773 步（GWE 139 / COR 170 / MER 149 /
   OSW 151 / VEL 164），全部场景 id 命中库。
 - 运行时手工探针：`?scene=Area01_01` 417 层；`?route=gwen&step=0` 加载
-  `Area54_a_18`，走到右边界后自动切到 step1 `Area54_a_00`。
-- **路线端到端**：五条路线全部连续走到终点（右边界过关 → step+1 整页重载）：
+  `Area54_a_18`，走到右边界后原地切到 step1 `Area54_a_00`（3.5s，无整页重载）。
+- **路线端到端**：五条路线全部连续走到终点（右边界过关 → step+1 切下一场景）：
   Gwen **139/139**（131 唯一场景，995s）、Cornelius **170/170**（164，1129s）、
   Mercedes **149/149**（146，1203s）、Oswald **151/151**（149，1222s）、
   Velvet **164/164**（144，967s）。取数瞬时失败由 `fetchJSON`（3 次）与
   `loadScene`（3 次）重试兜底，`?v` 固定数据版本 + 下一关纹理预热复用 HTTP 缓存。
+- 原地切关抽查 `node tools/route_walk.mjs 12 gwen`：12 步 / 13 唯一场景，
+  70s 跑通，逐关 URL 与 objective 同步更新；随后整条 Gwen 路线复跑
+  **139/139**（131 唯一场景，698s，含加载失败自动重试）。
 - 复现：`node tools/route_walk.mjs 300 gwen`（同理 cornelius / mercedes /
   oswald / velvet；前置与 accept_playable 相同）。
 - `accept_playable`：**57/57**（含 kind11 门线、场景层动画、五主角路线首步、路线章首字幕与连续推进）。
