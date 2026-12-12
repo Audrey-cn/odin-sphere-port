@@ -32,7 +32,10 @@ const send=(m,p={})=>new Promise((res,rej)=>{const i=++id;pending.set(i,{res,rej
 await new Promise(r=>ws.addEventListener("open",r));
 ws.addEventListener("message",e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.rej(new Error(JSON.stringify(m.error))):p.res(m.result);}});
 const raw=async ex=>{
-  const r=await send("Runtime.evaluate",{expression:ex,returnByValue:true,awaitPromise:true});
+  const p=send("Runtime.evaluate",{expression:ex,returnByValue:true,awaitPromise:true});
+  const t=new Promise((_,rej)=>setTimeout(()=>rej(new Error("CDP timeout: "+ex)),20000));
+  t.catch(()=>{});
+  const r=await Promise.race([p,t]);
   if(r.exceptionDetails) throw new Error("eval failed: "+ex+" :: "+
     (r.exceptionDetails.exception?.description||r.exceptionDetails.text));
   return r;
@@ -86,9 +89,9 @@ await run("setKey('KeyJ',false)");
 r=await run("advance(60)");
 check("连段结束回 IDLE", r.state==="IDLE", r.state);
 
-// 4 击碎水晶（水晶在 -40）
-await run("reset()"); await run("place(-20)");
-await run("setKey('KeyJ',true)"); r=await run("advance(16)");
+// 4 击碎水晶（水晶在 -40；真实 hitbox 攻击盒前移，站到 -80 让其进入刺出范围）
+await run("reset()"); await run("place(-80)");
+await run("setKey('KeyJ',true)"); r=await run("advance(20)");
 check("水晶命中计分", r.score>0, `score=${r.score}`);
 
 // 5 跳跃（远离敌人，避免被打断）
@@ -191,26 +194,17 @@ check("受击后退", r.enemy.hp===1 && r.enemy.x>-172, `x=${r.enemy.x.toFixed(1
 await run("reset()"); await run("place(-235)");
 await run("spawnEnemy('elfknight',-60)");
 await run("spawnEnemy('elfknight',-400)");
-let maxAtt=0;
-for(let i=0;i<240;i++){
-  r=await run("advance(1)");
-  const n=r.enemies.filter(e=>e.state==="ATTACK").length;
-  if(n>maxAtt)maxAtt=n;
-}
+let maxAtt=await run("maxAttackers(240)");
 check("包夹上限（同时攻击≤2）", maxAtt>0 && maxAtt<=2, `maxAttackers=${maxAtt}`);
 
-await run("reset()"); await run("clearEnemies()"); await run("place(-235)");
+await run("reset()"); await run("clearEnemies()"); await run("clearProps()"); await run("place(-235)");
 await run("spawnEnemy('salamander',100)");
-let maxProj = 0;
-for (let i = 0; i < 120; i++) {
-  r = await run("advance(1)");
-  maxProj = Math.max(maxProj, r.projectiles);
-}
+const maxProj = await run("maxProjectiles(120)");
 check("投射物生成", maxProj > 0, `maxProjectiles=${maxProj}`);
 r=await run("advance(120)");
 check("投射物命中扣血", r.hp<3, `hp=${r.hp}`);
 
-await run("reset()"); await run("clearEnemies()"); await run("place(-235)");
+await run("reset()"); await run("clearEnemies()"); await run("clearProps()"); await run("place(-235)");
 await run("spawnEnemy('salamander',100)");
 await run("setKey('KeyK',true)");
 r=await run("advance(260)");
@@ -297,17 +291,24 @@ if (sceneOk.area03_03) {
 }
 
 // 17 M1：Area30 scene@2——加载 / 目标 / 出生（含 delay） / 出口触发
-await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=area30&acc_m1=area30" });
-await sleep(500);
-const got30 = await waitScene("Area30:123");
+let got30 = null;
+for (let attempt = 0; attempt < 3 && !got30; attempt++) {
+  await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=area30&acc_m1=" + attempt });
+  await sleep(500);
+  got30 = await waitScene("Area30:123");
+}
+if (!got30) {
+  console.error("FAIL Area30 page load after 3 attempts");
+  process.exit(1);
+}
 let o30 = null;
 for (let i = 0; i < 30 && !o30; i++) {
   o30 = await ev("window.__test ? window.__test.objective() : null");
   if (!o30) await sleep(200);
 }
-check("Area30 场景与目标数据", !!o30 && got30 === "Area30:123" && !!o30.text && o30.exits.length === 1 && o30.spawns === 2,
-  `scene=${got30} exits=${o30 ? o30.exits.length : "-"} spawns=${o30 ? o30.spawns : "-"}`);
-await run("freeze(true)");
+if (!o30) { console.error("FAIL Area30 __test.objective unavailable"); process.exit(1); }
+check("Area30 场景与目标数据", o30 && got30 === "Area30:123" && !!o30.text && o30.exits.length === 1 && o30.spawns === 2,
+  `scene=${got30} exits=${o30 ? o30.exits.length : "-"} spawns=${o30 ? o30.spawns : "-"}`);await run("freeze(true)");
 // 先推进到延迟出生点（60 帧），再轮询等待异步角色资源加载完成
 r = await run("advance(70)");
 for (let i = 0; i < 20 && r.enemies.length < 2; i++) {
@@ -354,6 +355,16 @@ const blkPlat = await ev("window.__test.projectileBlock(80,16.5)");
 const blkNone = await ev("window.__test.projectileBlock(700,10)");
 check("投射物阻挡判定", blkEnemy === "enemy" && blkProp === "prop" && blkPlat === "platform" && blkNone === null,
   `enemy=${blkEnemy} prop=${blkProp} platform=${blkPlat} none=${blkNone}`);
+// 21 M1：MBS hitbox 数据接入（攻击盒随段移动，不再固定）
+await run("reset()"); await run("setKey('KeyJ',true)");
+r = await run("advance(8)");
+const hbA = await run("hitbox()");
+r = await run("advance(12)");
+const hbB = await run("hitbox()");
+await run("setKey('KeyJ',false)");
+check("hitbox 数据接入", !!hbA.player && hbA.player.includes("ATTACK") &&
+  hbA.attack.x1 !== hbB.attack.x1,
+  `src=${hbA.player ? hbA.player.length : 0} x1 ${hbA.attack.x1.toFixed(1)}→${hbB.attack.x1.toFixed(1)}`);
 
 const passCount=results.filter(x=>x.pass).length;
 console.log(`\nACC: ${passCount}/${results.length} checks passed`);

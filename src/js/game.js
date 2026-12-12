@@ -6,6 +6,7 @@
 import * as THREE from "../vendor/three.module.js";
 import { AnimPlayer } from "./anim-player.js";
 import { World, GROUND_Y } from "./world.js";
+import { boxesAt, hurtBoxes, union } from "./hitbox.js";
 import { Targets } from "./targets.js";
 import { Enemy } from "./enemy.js";
 import { loadScene } from "./scene-loader.js";
@@ -54,6 +55,7 @@ const pendingSpawns = [];     // scene spawns 里带 delay 的条目
 const foeCache = {};         // kind -> {data,textures}
 let projectileAssets = null;
 let charManifest = null;
+let playerHitbox = null;     // data/web/gwen/hitbox.json
 let waveState = null;        // 场景 spawns 的波次状态（无 spawns 场景为 null）
 const MAX_ATTACKERS = 2;     // 包夹上限：同时处于 ATTACK 的敌人数量
 const state = {
@@ -254,11 +256,31 @@ function startCombo() {
   enterState(ATTACK_NAMES[0]);
 }
 
+function playerBoxes(role) {
+  if (!playerHitbox || !anim.anim) return [];
+  return boxesAt(playerHitbox, state.name, anim.segIndex,
+    anim.anim.segs[anim.segIndex], role, state.x, GROUND_Y + state.y, state.facing);
+}
+
 function attackHitbox() {
+  const u = union(playerBoxes("hit"));
+  if (u) return u;
   const y1 = GROUND_Y + state.y, y2 = y1 + 185;
   return state.facing > 0
     ? { x1: state.x - 10, x2: state.x + ATTACK_RANGE, y1, y2 }
     : { x1: state.x - ATTACK_RANGE, x2: state.x + 10, y1, y2 };
+}
+
+function playerBodyBox() {
+  if (!playerHitbox || !anim.anim) return {
+    x1: state.x - 40, x2: state.x + 40,
+    y1: GROUND_Y + state.y, y2: GROUND_Y + state.y + 180,
+  };
+  const u = union(hurtBoxes(playerHitbox, state.name, anim.segIndex,
+    anim.anim.segs[anim.segIndex], state.x, GROUND_Y + state.y, state.facing));
+  if (u) return u;
+  return { x1: state.x - 40, x2: state.x + 40,
+           y1: GROUND_Y + state.y, y2: GROUND_Y + state.y + 180 };
 }
 
 function hurtPlayer() {
@@ -448,8 +470,7 @@ function step(dt) {
 
   // 敌人 AI（包夹上限：同时 ATTACK 的不超过 MAX_ATTACKERS）+ 远程投射物
   let attackers = enemies.filter(e => e.state === "ATTACK").length;
-  const pb = { x1: state.x - 40, x2: state.x + 40,
-               y1: GROUND_Y + state.y, y2: GROUND_Y + state.y + 180 };
+  const pb = playerBodyBox();
   for (const e of enemies) {
     const wasAttacking = e.state === "ATTACK";
     e.update(dt, state.x, !state.clearing && (wasAttacking || attackers < MAX_ATTACKERS));
@@ -531,6 +552,11 @@ async function loadManifest() {
 async function loadChar(dir) {
   const base = "../../data/web/" + dir + "/";
   const data = await (await fetch(base + dir + ".json" + V, { cache: "no-store" })).json();
+  let hitbox = null;
+  try {
+    const r = await fetch(base + "hitbox.json" + V, { cache: "no-store" });
+    if (r.ok) hitbox = await r.json();
+  } catch (e) { /* 无命中盒数据的角色走固定盒 fallback */ }
   const texs = [];
   for (const t of data.textures) {
     if (!t) { texs.push(null); continue; }
@@ -542,7 +568,7 @@ async function loadChar(dir) {
     tex.generateMipmaps = true;
     texs.push(tex);
   }
-  return { data, textures: texs };
+  return { data, textures: texs, hitbox };
 }
 
 async function loadProjectileAssets() {
@@ -572,7 +598,7 @@ async function spawnEnemy(kind, x, height = 0) {
   const ranged = kind === "salamander";
   if (ranged) await loadProjectileAssets();
   const e = new Enemy(ch.data, ch.textures, scene, x, 10, {
-    kind, ranged, height, groundAt: (px, py) => groundSupport(px, py),
+    kind, ranged, height, hitbox: ch.hitbox, groundAt: (px, py) => groundSupport(px, py),
   });
   e.name = kind;
   e.anim.group.name = "enemy:" + kind;
@@ -669,6 +695,10 @@ function queueSceneSpawns(spawns, groundY) {
 
 async function init() {
   const data = await (await fetch(DATA + "gwen.json" + V, { cache: "no-store" })).json();
+  try {
+    const r = await fetch(DATA + "hitbox.json" + V, { cache: "no-store" });
+    if (r.ok) playerHitbox = await r.json();
+  } catch (e) { console.log("player hitbox skipped:", e.message); }
   const textures = [];
   for (const t of data.textures) textures.push(t ? await loadTex(t) : null);
 
@@ -733,15 +763,17 @@ async function init() {
     (manifest.characters.find(c => c.id === "elfknight")
       || manifest.characters.find(c => c.id === "brigand")
       || manifest.characters[0]);
+  let enemyHitbox = null;
   if (pick) {
     try {
       const ch = await loadChar(pick.dir);
       enemyData = ch.data; enemyTexs = ch.textures; enemyName = pick.id;
+      enemyHitbox = ch.hitbox;
     } catch (e) { console.warn("enemy load failed, fallback:", e); }
   }
-  enemy = new Enemy(enemyData, enemyTexs, scene, -180, 10, { kind: enemyName });
+  enemy = new Enemy(enemyData, enemyTexs, scene, -180, 10, { kind: enemyName, hitbox: enemyHitbox });
   enemies.push(enemy);
-  foeCache[enemyName] = { data: enemyData, textures: enemyTexs };   // 复用已载入的敌人资源
+  foeCache[enemyName] = { data: enemyData, textures: enemyTexs, hitbox: enemyHitbox };
   enemy.name = enemyName;
   enemy.anim.group.name = "enemy";
   }
@@ -867,6 +899,15 @@ window.__test = {
       box: () => ({ x1: x - 18, x2: x + 18, y1: y - 18, y2: y + 18 }) });
     return blk ? blk.kind : null;
   },
+  hitbox() {
+    return {
+      player: playerHitbox ? Object.keys(playerHitbox.actions) : null,
+      attack: attackHitbox(),
+      body: playerBodyBox(),
+      enemy: enemy ? { data: !!enemy.hitboxData, hurt: enemy.hitbox(),
+        attack: enemy.state === "ATTACK" ? enemy.attackBox() : null } : null,
+    };
+  },
   spawnEnemy(kind, x, height = 0) {
     return spawnEnemy(kind, x, height).then(() => enemies.length);
   },
@@ -878,6 +919,11 @@ window.__test = {
   clearProjectiles() {
     for (const p of projectiles) scene.remove(p.anim.group);
     projectiles.length = 0;
+    return 0;
+  },
+  clearProps() {
+    for (const p of props) scene.remove(p.anim.group);
+    props.length = 0;
     return 0;
   },
   advance(n) {
@@ -893,6 +939,21 @@ window.__test = {
       enemies: enemies.map(e => ({ kind: e.kind, x: e.x, y: e.y, state: e.state, hp: e.hp })),
       projectiles: projectiles.length,
     };
+  },
+  maxAttackers(n) {
+    let max = 0;
+    for (let i = 0; i < n; i++) {
+      step(1 / 60);
+      max = Math.max(max, enemies.filter(e => e.state === "ATTACK").length);
+    }
+    render();
+    return max;
+  },
+  maxProjectiles(n) {
+    let max = 0;
+    for (let i = 0; i < n; i++) { step(1 / 60); max = Math.max(max, projectiles.length); }
+    render();
+    return max;
   },
   reset() {
     state.name = "";

@@ -3,6 +3,8 @@
 // 受击硬直 + 后退；死亡倒地重生。MAX_ATTACKERS 由 game.js 统一发放（包夹上限）。
 
 import { AnimPlayer } from "./anim-player.js";
+import { boxesAt, hurtBoxes, union } from "./hitbox.js";
+import { GROUND_Y } from "./world.js";
 
 const AI = {
   melee: { attackRange: 105, chaseRange: 720, cooldown: 1.5, chaseSpeed: 52 },
@@ -36,6 +38,7 @@ export class Enemy {
     this.groundAt = opts.groundAt || null;   // game.js 传入的 groundSupport
     this.ranged = !!opts.ranged;
     this.kind = opts.kind || "?";
+    this.hitboxData = opts.hitbox || null;   // data/web/<char>/hitbox.json
     this.ai = this.ranged ? AI.ranged : AI.melee;
     this.anims = data.anims;
     this.name = "?";
@@ -73,12 +76,25 @@ export class Enemy {
     }
   }
 
+  boxes(role) {
+    if (!this.hitboxData || !this.anim.anim) return [];
+    return boxesAt(this.hitboxData, this.state, this.anim.segIndex,
+      this.anim.anim.segs[this.anim.segIndex], role, this.x, GROUND_Y + this.y, this.facing);
+  }
+
   hitbox() {
+    if (this.hitboxData && this.anim.anim) {
+      const u = union(hurtBoxes(this.hitboxData, this.state, this.anim.segIndex,
+        this.anim.anim.segs[this.anim.segIndex], this.x, GROUND_Y + this.y, this.facing));
+      if (u) return u;
+    }
     return { x1: this.x - 45, x2: this.x + 45,
              y1: -30 + this.y, y2: 160 + this.y };
   }
 
   attackBox() {
+    const u = union(this.boxes("hit"));
+    if (u) return u;
     return this.facing > 0
       ? { x1: this.x, x2: this.x + 100, y1: -30 + this.y, y2: 150 + this.y }
       : { x1: this.x - 100, x2: this.x, y1: -30 + this.y, y2: 150 + this.y };
