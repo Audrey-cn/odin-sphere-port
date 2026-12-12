@@ -368,11 +368,12 @@ check("hitbox 数据接入", !!hbA.player && hbA.player.includes("ATTACK") &&
 
 // 22 多主角：切到 Oswald 重新加载，确认动作/攻击可用
 await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?char=oswald&acc=" + Date.now() });
+await sleep(500);   // 先让旧上下文的 __ready 失效，避免误判
 for (let i = 0; i < 100; i++) {
   try {
-    if (await ev("window.__ready===true && typeof window.__test==='object'")) break;
+    if (await ev("location.search.indexOf('char=oswald')>=0 && document.readyState==='complete' && window.__ready===true && typeof window.__test==='object'")) break;
   } catch (e) {}
-  await sleep(200);
+  await sleep(250);
 }
 await run("freeze(true)"); await run("reset()");
 r = await run("advance(20)");

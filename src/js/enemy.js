@@ -28,6 +28,7 @@ export class Enemy {
     this.iframe = 0;
     this.hitDone = false;
     this.shotDone = false;
+    this.attackAlt = false;
     this.hurtT = 0;
     this.deadT = 0;
     this.dieDur = 0;
@@ -66,7 +67,9 @@ export class Enemy {
     else if (s === "WALK") this.play("WALK");
     else if (s === "ATTACK") {
       this.shotDone = false;
-      this.play("ATTACK", false);
+      // 有第二套攻击的敌人交替使用，动作集利用率更高
+      this.attackAlt = !this.attackAlt;
+      this.play(this.attackAlt && this.anims.ATTACK2 ? "ATTACK2" : "ATTACK", false);
       this.anim.onEnd = () => this.transition("ATTACK", "IDLE");
     } else if (s === "HURT") {
       this.hurtT = (this.anims.HURT ? this.anims.HURT.frames : 18) / 60;
