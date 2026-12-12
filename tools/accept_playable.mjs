@@ -12,11 +12,12 @@
  *        '--remote-allow-origins=*' --remote-debugging-port=9222 --window-size=1280,720 about:blank
  *   3) node tools/accept_playable.mjs
  *
- * 覆盖（38 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
+ * 覆盖（42 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
  *        跳跃高度·禁二段跳·重力落地 / 场景边界与镜头钳制 / 平台落地与走出平台 /
  *        敌人受伤·击破·加分·重生 / 玩家被击伤 / 格挡减伤 / 可击碎物件 / HUD /
  *        敌人巡逻 / 受击后退 / 包夹上限 / 投射物生成·命中·格挡 /
- *        跨动作交叉淡入·淡入结束无残留 / 击破特效·震屏·音效 / K.O. 演出与重生
+ *        跨动作交叉淡入·淡入结束无残留 / 击破特效·震屏·音效 / K.O. 演出与重生 /
+ *        整关场景加载 ×2 / M1 纵镜跟随 / Area30 目标·延迟出生·出口触发
  * 退出码：全过 0，否则 1。截图写入 /tmp/ref/game/（非仓库）。
  */
 const base="http://127.0.0.1:9222";
@@ -245,21 +246,63 @@ fx=await ev("window.__test.fx()");
 check("K.O. 黑屏后重生", r.state==="IDLE" && r.hp===3 && Math.abs(r.x+600)<1 && !fx.ko && fx.fade===0,
   `state=${r.state} hp=${r.hp} x=${r.x.toFixed(1)} fade=${fx.fade}`);
 
-// 15 整关场景冒烟：area01_01 / area03_03（目录小写、id 大写）
-for (const [sid, expect] of [["area01_01","Area01_01:59"], ["area03_03","Area03_03:59"]]) {
-  await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=" + sid + "&acc_scene=1" });
-  await sleep(500);
-  let got = null;
-  for (let i = 0; i < 80; i++) {
+// 等指定场景加载完成：用 __sceneLoaded 精确匹配，避免旧页面 __ready 造成的竞态
+async function waitScene(expect) {
+  for (let i = 0; i < 100; i++) {
     try {
-      if (await ev("location.search.includes('acc_scene') && window.__ready===true")) {
-        got = await ev("window.__sceneLoaded"); break;
-      }
+      if (await ev("window.__ready===true && window.__sceneLoaded===" + JSON.stringify(expect))) return expect;
     } catch (e) {}
     await sleep(200);
   }
+  return null;
+}
+
+const sceneOk = {};
+// 15 整关场景冒烟：area01_01 / area03_03（目录小写、id 大写）
+for (const [sid, expect] of [["area01_01","Area01_01:59"], ["area03_03","Area03_03:59"]]) {
+  let got = null;
+  for (let attempt = 0; attempt < 2 && !got; attempt++) {
+    await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=" + sid +
+      "&acc_scene=" + sid + "_" + attempt + "_" + results.length });
+    await sleep(500);
+    got = await waitScene(expect);
+  }
+  sceneOk[sid] = got === expect;
   check(`整关场景 ${sid} 加载`, got === expect, `sceneLoaded=${got}`);
 }
+
+// 16 M1：镜头纵向跟随（area03_03 纵向约 2098px；place 到高处后应抬镜）
+if (sceneOk.area03_03) {
+  await run("freeze(true)"); await run("reset()");
+  await run("place(0, 400)");
+  r = await run("advance(2)");
+  check("镜头纵向跟随", r.camY > 100, `camY=${r.camY.toFixed(1)}`);
+} else {
+  check("镜头纵向跟随", false, "area03_03 未加载");
+}
+
+// 17 M1：Area30 scene@2——加载 / 目标 / 出生（含 delay） / 出口触发
+await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=area30&acc_m1=area30" });
+await sleep(500);
+const got30 = await waitScene("Area30:123");
+const o30 = await ev("window.__test.objective()");
+check("Area30 场景与目标数据", got30 === "Area30:123" && !!o30.text && o30.exits.length === 1 && o30.spawns === 2,
+  `scene=${got30} exits=${o30.exits.length} spawns=${o30.spawns}`);
+await run("freeze(true)");
+// 先推进到延迟出生点（60 帧），再轮询等待异步角色资源加载完成
+r = await run("advance(70)");
+for (let i = 0; i < 20 && r.enemies.length < 2; i++) {
+  await sleep(200);
+  r = await run("advance(5)");
+}
+check("Area30 出生（含延迟）", r.enemies.length >= 2,
+  `enemies=${r.enemies.map(e => e.kind).join(",")}`);
+await run("setKey('ArrowLeft', true)");
+r = await run("advance(300)");
+await run("setKey('ArrowLeft', false)");
+const oAfter = await ev("window.__test.objective()");
+check("Area30 出口目标触发", oAfter.done === true && r.x >= -506 && r.x <= -335,
+  `done=${oAfter.done} x=${r.x.toFixed(1)}`);
 
 const passCount=results.filter(x=>x.pass).length;
 console.log(`\nACC: ${passCount}/${results.length} checks passed`);

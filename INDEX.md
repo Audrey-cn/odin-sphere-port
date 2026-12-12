@@ -24,7 +24,7 @@
 | `docs/03-CPK解析笔记.md` | CPK / UTF 表 / CRILAYLA 的实测与坑 |
 | `docs/04-FTEX与ODB格式笔记.md` | FTEX/GXT/DXT/Morton 实测解码 + ODB 演出时间线结构 |
 | `docs/05-FMBS格式笔记.md` | FMBS(.mbs) quad 动画库：10 节结构、字段表、坐标约定、端到端验证 |
-| `docs/06-可玩切片与运行时.md` | 可玩切片：操作、数据管线、运行时模块、38 项验收证据、已知限制 |
+| `docs/06-可玩切片与运行时.md` | 可玩切片：操作、数据管线、运行时模块、42 项验收证据、已知限制 |
 | `docs/07-场景包契约.md` | scene.json 契约（含 platforms[]）、运行时行为、已导出场景、限制 |
 | `docs/08-osb关卡拼装.md` | `.osb` 引用表语义（590/590 实测）与多 rig 整关拼装 |
 | `docs/09-音频格式笔记.md` | `.awb/.acb` 数量/体积、ATRAC9/VAG、可解码性、CPK 16 字节缺陷 |
@@ -36,6 +36,13 @@
 | `docs/15-剩余任务边界.md` | 轨道所有权、P0-P3 剩余任务与依赖（可派发表） |
 | `docs/16-场景s7变换与重导.md` | s7 旋转矩阵修复、4 场景重导与独立校验 |
 | `docs/17-独立复parse-MBS与ODB.md` | 第二实现逐字节复核 MBS/ODB：0 结构差异、6 处字段/结构修正 |
+| `docs/18-总工复审.md` | 整体移植完成度、Phase 3 阻塞链、全游戏差距、里程碑与决策点 |
+| `docs/19-舞台与世界坐标.md` | ORB payload 逐字节结构；placement 判定 c（需反汇编 Os2SceneMan） |
+| `docs/20-全场景烘焙管线.md` | 467 场景批量烘焙、源哈希锁定、独立矩阵校验 |
+| `docs/22-Area30单关数据包.md` | scene@2 单关样本：平台/出生/门/出口与拟合误差 |
+| `docs/21-字体与字形索引.md` | 主图集 3,723 格索引、验证与中文缺口 |
+| `docs/23-eboot放置反汇编.md` | SELF 提取、类元数据与 placement 负结论 |
+| `docs/24-Vita3K运行时trace.md` | gdbstub/内存映射打通；过场不载 MAPSTAGE 的负结果与地址映射修正 |
 | `docs/decisions/0001-源版本与路线选择.md` | 为什么选 Web + PSV `PCSG00524` |
 
 ## 代码
@@ -62,6 +69,16 @@
 | `tools/enemy_arrange.py` | `.oeb/.orb` 敌群编排与回合解析（unit/wave 记录、舞台坐标、spawns 导出） |
 | `tools/fmbs_reparse.py` | FMBS 独立第二实现（`--selftest`：1518 头/计数/blend 断言） |
 | `tools/odb_reparse.py` | ODB 独立第二实现（`--selftest`：1986 头/对象/记录/变体断言） |
+| `tools/orb_payload.py` | ORB payload 逐字节解析（3842 节点，`--selftest`） |
+| `tools/stage_map.py` | stage↔scene 变换候选与匹配评分 |
+| `tools/bake_all.py` | 467 场景几何烘焙（rig 哈希缓存 + manifest） |
+| `tools/verify_bake_all.py` | 全场景结构/独立矩阵校验 |
+| `tools/onelevel_check.py` | 单关数据包（平台/出生/门/出口）校验 |
+| `tools/font_map.py` | 字体图集网格与字符索引（`--selftest`） |
+| `tools/eboot_extract.py` | PSV SELF → 可分析 ELF（双段 SHA） |
+| `tools/placement_disasm.py` | 类元数据/引用扫描与 ARM 反汇编辅助 |
+| `tools/eboot_reloc.py` | SCE_RELA 解码/校验/应用与引用扫描（`--selftest`） |
+| `tools/scene_placement.py` | MAPSTAGE 锚点/槽对照与 placement 假设验证 |
 | `tools/verify_bake.py` | 烘焙产物校验（frames/UV/dst/层数，`--strict`） |
-| `tools/accept_playable.mjs` | 可玩性确定性逐帧验收（38 项，含击破特效/K.O./整关场景加载） |
+| `tools/accept_playable.mjs` | 可玩性确定性逐帧验收（42 项，含击破特效/K.O./整关场景/M1 纵镜·出生·出口） |
 | `src/` | three.js 运行时：quad 动画、玩家、敌人 AI、物理与场景包（见 src/README.md） |

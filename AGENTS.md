@@ -48,7 +48,7 @@ odin-sphere-port/
 ## 常用命令
 
 ```bash
-python3 tools/classify_assets.py data/dump/   # 资产分类统计（待实现）
+python3 tools/classify_assets.py data/dump/cpk   # 资产分类统计（22 类、unknown 0）
 python3 -m http.server 8765                 # 从仓库根起服务（页面 /src、数据 /data 都要可达）
 ```
 
@@ -59,6 +59,7 @@ python3 -m http.server 8765                 # 从仓库根起服务（页面 /sr
 - Phase 1：单角色（Gwen）待机动画在 three.js 中与 Vita3K 截图逐帧比对一致
   —— 运行时已跑通；Vita3K 基线素材仍缺（外部依赖）。
 - Phase 2：同一角色的行走 + 一刀，手感可辨认
-  —— **已交付并扩展**：三段连击/跳跃/格挡/敌人 AI/物理/K.O.，accept 38/38（docs/06）。
+  —— **已交付并扩展**：三段连击/跳跃/格挡/敌人 AI/物理/K.O.，accept 42/42（docs/06）。
 - Phase 3：一张地图端到端（start→objective→exit）—— 起步中：osb 拼装与 payload
-  已解析（docs/08、docs/12），缺 stage↔rig placement、spawns 与剧情触发。
+  已解析（docs/08、docs/12）；Area30 scene@2（平台/出生/目标/出口）与运行时消费已落地，
+  缺 stage↔rig placement（需反汇编 Os2SceneMan）与剧情触发。

@@ -14,7 +14,7 @@
 
 数据校验 `verify_bake --strict` **14 目录 PASS**（其中 8 个 bundle 与源 MBS
 全字段对齐，docs/11）；玩法验收 `accept_playable.mjs`
-**38/38 PASS（连续 3 次）**；逻辑耗时 **3.3 ms/帧**（SwiftShader，2026-12-11 实测）。
+**42/42 PASS（连续 3 次）**；逻辑耗时 **3.3 ms/帧**（SwiftShader，2026-12-11 实测）。
 
 P0-2 已落地（2026-12-11）：**重力/跳跃物理、地面与单向平台碰撞、场景 bounds
 钳制玩家与镜头**。跳跃不再纯动画：`y/vy` + 重力，平台契约 `scene.json.platforms[]`
@@ -30,8 +30,8 @@ P1-5 已落地（2026-12-11）：**击破粒子/闪屏/确定性震屏、WebAudi
 （hit/kill/hurt/guard/ko）、K.O. 演出（淡出黑屏→1s 回起点重生→淡出恢复）**；
 新钩子 `fx()` / `sfx()`。AT9 资产纯标准库不可解，音效先合成占位。
 
-**未提交 git**：HEAD 为 `46a6931`，工作区有 47 项改动（35 未跟踪；代码 + 文档），
-`data/` 全部未跟踪（符合纪律）。提交时机由你/用户决定。
+**已提交 git**：main 顶点 `a9ed10b`（`phase3-runtime-and-data` 快进合并），
+工作区 clean；`data/` 全部未跟踪（符合纪律）。
 
 ---
 
@@ -67,7 +67,7 @@ python3 -m http.server 8765
 open http://127.0.0.1:8765/src/index.html
 
 # (4) 玩法验收（需要 8765 服务 + 9222 可调试浏览器，见 §6）
-node tools/accept_playable.mjs                        # 期望 ACC: 38/38
+node tools/accept_playable.mjs                        # 期望 ACC: 42/42
 ```
 
 操作：`←→/AD` 走　`J/Z/X` 三段连击　`空格` 跳　`K/Shift` 格挡。
@@ -148,6 +148,13 @@ PKG/VPK ──cpk_extract──► data/dump/cpk/<pkg>/…（.ftx/.mbs/.odb/.osb
 | `docs/15-剩余任务边界.md` | 轨道所有权、P0-P3 剩余任务与依赖（派发表） |
 | `docs/16-场景s7变换与重导.md` | s7 旋转矩阵修复、4 场景重导与独立校验 |
 | `docs/17-独立复parse-MBS与ODB.md` | 第二实现复核：MBS 0 差异；ODB 2 结构 + 4 字段修正（FEOC 尾/TEST1 变体） |
+| `docs/18-总工复审.md` | 整体完成度、Phase 3 阻塞链（placement XL）、全游戏差距与里程碑 |
+| `docs/19-舞台与世界坐标.md` | ORB payload 结构；placement 不在容器内（需反汇编） |
+| `docs/20-全场景烘焙管线.md` | 467/467 场景烘焙、197 rig 哈希缓存、独立校验 0 差异 |
+| `docs/22-Area30单关数据包.md` | Area30 scene@2：4 平台/2 出生/1 门/1 出口 |
+| `docs/21-字体与字形索引.md` | 主图集 3,723 格；中文覆盖 87.7%，≥95% 不可达 |
+| `docs/23-eboot放置反汇编.md` | SELF/ELF 提取；Os2SceneMan 无 vtable/代码引用，placement 负结论 |
+| `docs/24-Vita3K运行时trace.md` | Vita3K 固件/启动、gdbstub 协议、guest RAM dump（+0x7000000000）、运行中对象图；过场不载 MAPSTAGE 负结论；rebuilt ELF 的 vaddr 即运行地址（docs/23 旧表高 0x1000） |
 | `docs/00-讨论日志.md` | 决策链与踩坑记录（含何时应重议） |
 
 ---
@@ -203,7 +210,7 @@ window.__game_x, window.__dbg{frames,steps}, window.__ready, window.__sceneLoade
   --disable-backgrounding-occluded-windows --disable-features=CalculateNativeWinOcclusion \
   '--remote-allow-origins=*' --remote-debugging-port=9222 --window-size=1280,720 about:blank &
 
-node tools/accept_playable.mjs      # 38 项：走位/朝向/连段/水晶/跳跃物理/边界镜头/平台/AI 巡逻·后退·包夹·投射物/交叉淡入/击破特效·震屏·音效/K.O. 演出/整关场景加载/敌人/格挡/物件/HUD
+node tools/accept_playable.mjs      # 42 项：走位/朝向/连段/水晶/跳跃物理/边界镜头/平台/AI 巡逻·后退·包夹·投射物/交叉淡入/击破特效·震屏·音效/K.O. 演出/整关场景加载/敌人/格挡/物件/HUD
 python3 -I tools/verify_bake.py data/web --strict
 node tools/bench_runtime.mjs        # 逻辑 ms/帧 + rAF fps（SwiftShader 下 ~14fps 属正常）
 python3 -I tools/frame_compare.py a.png b.png   # 像素比对回归（同帧渲染应 0.000%）
@@ -244,7 +251,9 @@ python3 -I tools/frame_compare.py a.png b.png   # 像素比对回归（同帧渲
 - 关卡已能按 `.osb` 引用拼装并在运行时加载（area01_01/area03_03 各 59 层，
   docs/08）；但**没有 stage ↔ rig 的 placement**，拼装只是各 rig 局部坐标系
   按块序叠加，宏观世界坐标仍未解。payload（docs/12）提供了 stage 空间的
-  传送点/道具/地面折线，同样缺这层映射。
+  传送点/道具/地面折线，同样缺这层映射。静态侧（docs/23）与 Vita3K 运行时
+  取证（docs/24）均未取到：序章/城堡过场不加载 MAPSTAGE 数据，需进入真实
+  关卡后 dump 或静态追 Osm 项注册。
 - 默认 1 个 ElfKnight；`?foes=full` 追加第二个 ElfKnight + 远程 salamander。
   巡逻/受击后退/包夹上限/投射物已实现；投射物只与玩家/场景边界判定、命中接粒子池，
   不与台基/其他敌人碰撞，敌人之间不互伤。

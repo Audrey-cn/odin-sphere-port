@@ -17,8 +17,8 @@
 | PS4 繁体中文版 | `CUSA03873`（香港），另有亚洲版 — 本次未使用 |
 | PSV 版解包体量 | **3.318 GB / 9748 个文件**（实测，见 `docs/02-体积账单.md`） |
 | PS2 版 CVM 解包体量 | 约 3.22 GB（社区实测，仅作参照） |
-| **汉化真相** | 「CHS」只汉化了档案室文档（繁中）；主线台词与系统 UI 仍是日文 |
-| 中间件 | CRIWARE：CPK 容器 + CRILAYLA 压缩 + ADX/AT9 音频 + USM 视频 |
+| **汉化现状** | 「CHS」包实为 RE（Refined）版：系统 UI 有 7,989 条繁中 `fms`，剧情短句/摘要 797 条；OR 主线 5,851 行中仅 762 行有对应中文，主线剧情未完成汉化 |
+| 中间件 | CRIWARE：CPK 容器 + CRILAYLA 压缩 + ADX/AT9 音频；本作无预渲染 USM 视频（op/ending 为 ODB 引擎内演出） |
 | 渲染模型 | Vanillaware 自研 **quad rendering**：只存四角坐标 + 翻转/缩放/旋转，不存帧 |
 | 纹理格式 | `FTEX`（`.ftx`，2613 个，2.1 GB）：外壳 + FTX0 块内嵌 PSV GXT；**99.6% DXT5**（11303 条），另有 DXT1×8、BGRA8888×10，无 mip/无调色板，Morton 扭纹（详见 `docs/04`） |
 | 演出格式 | `.odb`（1986 个）= 剧情舞台调度时间线（对象+按帧指令 MOVE2/PHOZON/FADE…），**不是** quad 动画 |
@@ -49,7 +49,7 @@ ODB 演出时间线（1986 文件零错误）、FMBS quad 动画库解析
 **Phase 1/2 可玩切片已跑通**：`src/index.html` 里 Gwen 可走位、三段连击、
 跳跃、格挡，击碎水晶并与真实敌人（ElfKnight，取自 MBS）交战、掉血、K.O.；
 数据侧已批烘 Gwendlyn（8 动作）+ 3 个敌人 rig（brigand/elfknight/salamander），
-`verify_bake --strict` 全 PASS，玩法验收 38/38。
+`verify_bake --strict` 全 PASS，玩法验收 42/42。
 **Phase 3 已起步**：`.osb` 多 rig 拼装（area01_01/area03_03 各 59 层）与表后
 payload（传送点/道具/地面折线，docs/12）已解析并在运行时加载。
 详见 `docs/06-可玩切片与运行时.md`、`docs/08`、`docs/12`。

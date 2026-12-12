@@ -30,6 +30,10 @@ export class Enemy {
     this.deadT = 0;
     this.kbv = 0;                 // 受击后退速度
     this.patrolDir = 1;
+    this.y = opts.height || 0;    // 离地高度（平台/台阶）
+    this.vy = 0;
+    this.spawnY = this.y;
+    this.groundAt = opts.groundAt || null;   // game.js 传入的 groundSupport
     this.ranged = !!opts.ranged;
     this.kind = opts.kind || "?";
     this.ai = this.ranged ? AI.ranged : AI.melee;
@@ -69,12 +73,27 @@ export class Enemy {
     }
   }
 
-  hitbox() { return { x1: this.x - 45, x2: this.x + 45, y1: -30, y2: 160 }; }
+  hitbox() {
+    return { x1: this.x - 45, x2: this.x + 45,
+             y1: -30 + this.y, y2: 160 + this.y };
+  }
 
   attackBox() {
     return this.facing > 0
-      ? { x1: this.x, x2: this.x + 100, y1: -30, y2: 150 }
-      : { x1: this.x - 100, x2: this.x, y1: -30, y2: 150 };
+      ? { x1: this.x, x2: this.x + 100, y1: -30 + this.y, y2: 150 + this.y }
+      : { x1: this.x - 100, x2: this.x, y1: -30 + this.y, y2: 150 + this.y };
+  }
+
+  // 位移前检查：台阶过高或前方悬崖则原地不动（粗糙的 ledge 感知）
+  stepX(dx) {
+    if (!dx) return;
+    const nx = this.x + dx;
+    if (this.groundAt) {
+      const sup = this.groundAt(nx, this.y + 0.1);
+      if (sup > this.y + 40) return;
+      if (this.y - sup > 80) return;
+    }
+    this.x = nx;
   }
 
   // 玩家攻击命中：返回 "hit" | "kill" | null；fromX 为攻击者实际站位（决定击退方向）
@@ -123,17 +142,18 @@ export class Enemy {
       if (this.deadT <= 0) {
         this.hp = this.maxHp;
         this.x = this.spawnX;
+        this.y = this.spawnY; this.vy = 0;
         this.anim.group.visible = true;
         this.state = "";
         this.setState("IDLE");
       }
-      this.anim.group.position.set(this.x, 3, 0);
+      this.anim.group.position.set(this.x, 3 + this.y, 0);
       return;
     }
 
     if (this.state === "HURT") {
       // 受击后退：短促滑移，指数衰减
-      this.x += this.kbv * dt;
+      this.stepX(this.kbv * dt);
       this.kbv *= Math.max(0, 1 - 10 * dt);
       this.hurtT -= dt;
       if (this.hurtT <= 0) { this.kbv = 0; this.setState("IDLE"); }
@@ -151,7 +171,7 @@ export class Enemy {
       } else if (absd <= this.ai.chaseRange) {
         this.facing = Math.sign(dist) || 1;
         if (this.state !== "WALK") this.setState("WALK");
-        this.x += this.facing * this.ai.chaseSpeed * dt;
+        this.stepX(this.facing * this.ai.chaseSpeed * dt);
       } else {
         // 玩家不在警戒范围 → 在出生点附近来回巡逻
         const lo = this.spawnX - AI.patrolRange, hi = this.spawnX + AI.patrolRange;
@@ -159,12 +179,23 @@ export class Enemy {
         else if (this.x >= hi) this.patrolDir = -1;
         this.facing = this.patrolDir;
         if (this.state !== "WALK") this.setState("WALK");
-        this.x += this.patrolDir * AI.patrolSpeed * dt;
+        this.stepX(this.patrolDir * AI.patrolSpeed * dt);
+      }
+    }
+
+    // 垂直物理：与玩家共用 groundSupport（单向平台：从上方落下才承接）
+    if (this.groundAt) {
+      const s = this.groundAt(this.x, this.y + 0.1);
+      if (s >= this.y - 0.01) { this.y = s; this.vy = 0; }
+      else {
+        this.vy -= 2400 * dt;
+        this.y += this.vy * dt;
+        if (this.y <= s) { this.y = s; this.vy = 0; }
       }
     }
 
     this.anim.setFlip(this.facing);
     this.anim.update(dt * 60);
-    this.anim.group.position.set(this.x, 3, 0);   // 地面 -30 + 27
+    this.anim.group.position.set(this.x, 3 + this.y, 0);
   }
 }

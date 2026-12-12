@@ -27,11 +27,21 @@
 | `enemy_arrange.py <path> [--out <root>]` | `.oeb/.orb` 解析：unit/wave 记录、舞台坐标、OEB↔OSB 引用、`scene_spawns.json` |
 | `fmbs_reparse.py <dump> --selftest` | MBS 独立第二实现：1518 头、quad/layer/obj/time、blend 分布断言 |
 | `odb_reparse.py <dump> [--ftx] --selftest` | ODB 独立第二实现：1986 头、对象/记录/类型/字段与 FEOC 尾断言 |
+| `orb_payload.py <orb...> --selftest` | ORB payload 逐字节解析：MAPSTAGE/PORTAL 节点与门户对账 |
+| `stage_map.py` | stage↔scene 变换候选、匹配评分与置信度 |
+| `bake_all.py` | 467 场景几何烘焙：rig 哈希缓存、场景 manifest、体积/耗时报告 |
+| `verify_bake_all.py` | 全场景结构自检 + 独立 4×4 矩阵校验 |
+| `onelevel_check.py <scene_dir>` | 单关数据包校验：平台/出生/门/出口越界与覆盖 |
+| `font_map.py --selftest` | 字体图集网格 + 字符索引（3,723 格，覆盖率报表） |
+| `eboot_extract.py --selftest` | PSV SELF → ELF 重建（两段 SHA、入口与映射自证） |
+| `placement_disasm.py --selftest` | eboot 类元数据/字符串引用扫描与反汇编摘要 |
+| `eboot_reloc.py --selftest` | SCE_RELA 12 字节重定位：解码、覆盖校验、应用与 133 条管理器引用 |
+| `scene_placement.py --selftest` | MAPSTAGE 锚点/槽记录对照与 placement 假设验证 |
 | `verify_bake.py <path> [--strict]` | 烘焙产物校验：段帧总和=frames、UV 在纹理内、dst 不退化、纹理文件存在 |
 | `verify_alignment.py [--all/--check ...]` | 逐字对齐复审：CPK↔dump、烘焙↔MBS、场景↔rig、文本、音频（0 差异基线） |
 | `frame_compare.py <ref.png> <test.png>` | 像素比对（白底 flatten），diff>2% 退出码 1 |
 | `bench_runtime.mjs` | CDP 连 9222 无头浏览器，测运行时逻辑耗时与 rAF 帧率 |
-| `accept_playable.mjs` | 可玩性验收：38 项确定性逐帧检查（连段/跳跃物理/边界/平台/敌人 AI/投射物/交叉淡入+形变匹配/击破特效/震屏/音效/K.O. 演出/整关场景加载/HUD），退出码 0/1 |
+| `accept_playable.mjs` | 可玩性验收：42 项确定性逐帧检查（连段/跳跃物理/边界/平台/敌人 AI/投射物/交叉淡入+形变匹配/击破特效/震屏/音效/K.O. 演出/整关场景加载/HUD），退出码 0/1 |
 
 格式细节见 `docs/03`（CPK）与 `docs/04`（FTEX/ODB）。
 
