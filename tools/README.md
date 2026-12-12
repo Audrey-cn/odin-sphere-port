@@ -35,6 +35,7 @@
 | `scene_library.py --verify` | 467 场景接入 data/web/scenes：硬链接、清单/哈希锁、HTTP 冒烟 |
 | `osb_stage_scene.py --all --workers 6` | kind9 逐实例整关组装：scene@2 + 平台/出生/门线，`--selftest` 三场景 |
 | `stage_library.py` | kind9 场景接入 `data/web/scenes/k9_*` + `stage_manifest.json`（非破坏） |
+| `dedupe_textures.py` | 跨场景同内容 PNG 硬链接去重（默认 work/stage_scenes + web/scenes，自带残留自检） |
 | `build_routes.py` | 五主角线性关卡链 `routes.json`（ORB 章号顺序） |
 | `hitbox_bake.py --selftest` | MBS s3/s5 命中盒导出：默认 Gwen/ElfKnight，可传其余已烘焙角色（复用 bake_characters 映射） |
 | `hitbox_check.mjs` | 命中盒契约自检：覆盖全部含 hitbox.json 的角色（段数对齐、盒范围有限、镜像翻转） |

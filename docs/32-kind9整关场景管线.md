@@ -93,5 +93,6 @@ python3 -I tools/build_routes.py --verify
 - stage_rect 只覆盖主战斗层，跨房间/上下层出生点可能被 bounds 限制。
 - 门线 y 与地面线在部分舞台不同域：出口按门的 x + 该 x 的平台层生成；
   仍对不上的场景用“路线模式右边界兜底”过关。
-- 纹理按场景独立导出（467 场景约 1.2 GB，硬链接进 data/web 不额外占盘）；
-  尚未做跨场景哈希去重。
+- 纹理按场景独立导出，`tools/dedupe_textures.py` 按 sha256 把同内容 PNG
+  硬链接成一份（799 种内容 / 14,816 个文件，释放 1.97 GiB；物理占用
+  data/web/scenes 纹理 0.12 GiB）。scene.json 仍按场景一份（合计约 454 MB）。

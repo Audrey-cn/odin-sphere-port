@@ -60,3 +60,4 @@
 2026-12-12  场景层动画（主控）：scene_extract.animation_of 导出 MBS 时间线（key/trans/time），osb_stage_scene 写 layers[].anim（place/keys/trans/times）；scene-loader 每 key 合批 mesh、60fps 时序换帧、2D 仿射矩阵（y 取反共轭），animReset 保证确定性；467/467 重烘（465/466 场景、50,880/89,773 层含动画，scene.json 159→454MB）；accept 56/56（场景层动画 moved 0→146）；gwen 路线抽查 13/13；docs/07/33、INDEX/HANDOFF/PANORAMA/README 同步
 2026-12-12  路线章首字幕（主控）：?route 跨章第一步自动加载 msgsheet/DramaMsg_<CODE><N>（GWE/COR/MER/OSW/VEL × 7 章），SD_Font 渲染、T 翻页末页关闭；剥离 @w(6)/@s/@F 等控制码；step14→GWE2、step115→GWE7、章中无字幕已验证；accept 57/57（新增路线章首字幕）
 2026-12-12  路线原地切关（主控）：过关后不再整页重载，黑屏加载→dispose 旧场景（几何/材质/纹理）→清敌人/投射物/物件→applySceneData 重排出生/边界/平台/出口/HUD→history.replaceState 更新 URL；加载失败保留当前场景并 1.2s 自动重试；accept 场景导航加第 3 次重试与失败诊断；12 步抽查 13 唯一场景 70s、整条 Gwen 路线 139/139（698s）、accept 57/57 PASS；docs/32 同步
+2026-12-12  纹理去重（主控）：新增 tools/dedupe_textures.py，按 sha256 把跨场景同内容 PNG 硬链接成一份（14,816 文件 → 799 内容，释放 1.97 GiB，纹理物理 0.12 GiB，残留自检 0）；docs/32、tools/README 同步
