@@ -55,6 +55,7 @@ payload（传送点/道具/地面折线，docs/12）已解析并在运行时加�
 详见 `docs/06-可玩切片与运行时.md`、`docs/08`、`docs/12`。
 
 本地预览：`python3 -m http.server 8765` → http://127.0.0.1:8765/src/index.html
+（`?scene=<关卡>` 看单关，`?route=gwen` 走五主角线性关卡链，`?browse=1` Q/E 浏览全部场景）
 
 ## 目录
 

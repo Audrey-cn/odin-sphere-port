@@ -227,7 +227,7 @@ def write_png(path: str, w: int, h: int, rgba: bytes):
     with open(path, "wb") as f:
         f.write(b"\x89PNG\r\n\x1a\n")
         f.write(_png_chunk(b"IHDR", ihdr))
-        f.write(_png_chunk(b"IDAT", zlib.compress(bytes(raw), 6)))
+        f.write(_png_chunk(b"IDAT", zlib.compress(bytes(raw), 1)))  # 整关批量：体积换速度
         f.write(_png_chunk(b"IEND", b""))
 
 

@@ -12,13 +12,14 @@
  *        '--remote-allow-origins=*' --remote-debugging-port=9222 --window-size=1280,720 about:blank
  *   3) node tools/accept_playable.mjs
  *
- * 覆盖（52 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
+ * 覆盖（54 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
  *        跳跃高度·禁二段跳·重力落地 / 场景边界与镜头钳制 / 平台落地与走出平台 /
  *        敌人受伤·击破·加分·重生 / 玩家被击伤 / 格挡减伤 / 可击碎物件 / HUD /
  *        敌人巡逻 / 受击后退 / 包夹上限 / 投射物生成·命中·格挡 /
  *        跨动作交叉淡入·淡入结束无残留 / 击破特效·震屏·音效 / K.O. 演出与重生 /
  *        整关场景加载 ×2 / M1 纵镜跟随 / Area30 目标·延迟出生·出口触发
  *        M1 过关演出 / 波次清场 / 投射物阻挡 / hitbox 数据接入 / 多主角（Oswald）/ 新增敌人 / 触屏按钮 / 全场景浏览 / 文本字幕 / 训练场全敌名单
+ *        kind11 门线出口 / 五主角路线链
  * 退出码：全过 0，否则 1。截图写入 /tmp/ref/game/（非仓库）。
  */
 const base="http://127.0.0.1:9222";
@@ -277,8 +278,8 @@ async function waitScene(expect) {
 }
 
 const sceneOk = {};
-// 15 整关场景冒烟：area01_01 / area03_03（目录小写、id 大写）
-for (const [sid, expect] of [["area01_01","Area01_01:59"], ["area03_03","Area03_03:59"]]) {
+// 15 整关场景冒烟：area01_01 / area03_03（kind9 stage 组装，经 stage_manifest 解析）
+for (const [sid, expect] of [["area01_01","Area01_01:417"], ["area03_03","Area03_03:259"]]) {
   let got = null;
   for (let attempt = 0; attempt < 2 && !got; attempt++) {
     await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=" + sid +
@@ -288,6 +289,11 @@ for (const [sid, expect] of [["area01_01","Area01_01:59"], ["area03_03","Area03_
   }
   sceneOk[sid] = got === expect;
   check(`整关场景 ${sid} 加载`, got === expect, `sceneLoaded=${got}`);
+  if (sid === "area01_01") {
+    let exits = null;
+    try { exits = await ev("window.__test.objective().exits.length"); } catch (e) {}
+    check("kind11 门线出口", exits > 0, `exits=${exits}`);
+  }
 }
 
 // 16 M1：镜头纵向跟随（area03_03 纵向约 2098px；place 到高处后应抬镜）
@@ -299,6 +305,20 @@ if (sceneOk.area03_03) {
 } else {
   check("镜头纵向跟随", false, "area03_03 未加载");
 }
+
+// 16b 五主角路线链：?route=gwen&step=0 应解析到 routes.json 首关
+let rt = null;
+for (let attempt = 0; attempt < 2 && !(rt && rt.scene); attempt++) {
+  await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?route=gwen&step=0&acc_route=" + attempt });
+  await sleep(500);
+  for (let i = 0; i < 100; i++) {
+    try { rt = await ev("window.__ready && window.__test ? window.__test.route() : null"); } catch (e) {}
+    if (rt && rt.scene) break;
+    await sleep(200);
+  }
+}
+check("五主角路线链", rt && rt.name === "gwen" && rt.step === 0 && rt.total > 100 && !!rt.scene && !!rt.next,
+  JSON.stringify(rt));
 
 // 17 M1：Area30 scene@2——加载 / 目标 / 出生（含 delay） / 出口触发
 let got30 = null;
@@ -414,15 +434,19 @@ await send("Emulation.clearDeviceMetricsOverride");
 await send("Emulation.setTouchEmulationEnabled",{enabled:false});
 
 // 25 全场景浏览：?browse=1 载入 469 场景清单并在 HUD 显示序号
-await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?browse=1&acc=" + Date.now() });
-await sleep(500);
-for (let i = 0; i < 120; i++) {
-  try {
-    if (await ev("location.search.indexOf('browse=1')>=0 && window.__ready===true && typeof window.__test==='object'")) break;
-  } catch (e) {}
-  await sleep(250);
+let browseHud = null;
+for (let attempt = 0; attempt < 2; attempt++) {
+  await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?browse=1&acc=" + Date.now() });
+  await sleep(500);
+  for (let i = 0; i < 120; i++) {
+    try {
+      if (await ev("location.search.indexOf('browse=1')>=0 && window.__ready===true && typeof window.__test==='object'")) break;
+    } catch (e) {}
+    await sleep(250);
+  }
+  browseHud = await ev("document.getElementById('objective').textContent");
+  if (/场景 \d+\/469/.test(browseHud || "")) break;
 }
-const browseHud = await ev("document.getElementById('objective').textContent");
 check("全场景浏览", /场景 \d+\/469/.test(browseHud || ""), browseHud);
 
 // 26 文本字幕：SD_Font 图集渲染 RE 繁中剧情表

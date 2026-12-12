@@ -49,6 +49,8 @@
 | `docs/28-角色与敌人烘焙.md` | 4 主角 + 10 战斗敌人烘焙；`verify_bake --strict` 14/14 |
 | `docs/29-字体与文本导出.md` | 字体图集/字形映射与 RE 繁中文本运行时契约 |
 | `docs/30-音频导出.md` | VAG 1,179 条导出 WAV + audio_manifest；AT9 缺解码器阻塞 |
+| `docs/31-placement反编译.md` | OSB kind9 逐实例放置公式；Area30 CHAIR handfit 吻合 |
+| `docs/32-kind9整关场景管线.md` | 467 场景 kind9 组装、平台/出生/门线、stage_manifest 与五主角路线 |
 | `docs/decisions/0001-源版本与路线选择.md` | 为什么选 Web + PSV `PCSG00524` |
 
 ## 代码

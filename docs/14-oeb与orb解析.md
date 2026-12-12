@@ -322,6 +322,17 @@ id21）与 wave1（kind=21、name=TREASURE、1 unit id88），即 docs/13 提到
 宝箱遭遇；坐标 x≈14,484..15,090 超出该 stage_rect 的 x2=12000，属跨房间/
 远端平台（round 并集上限更高），故不作为坐标反例。
 
+### 6.2 y 方向与场景坐标换算（2026-12 实测）
+
+OEB 与 OSB 同为舞台坐标、**y 向下为正**。地面敌人 y 集中在地面线 ±60 内
+（Area12：floor=142，warrior/valkyrie y≈116–174）；Geist 的 y=685–932 在
+Area01_01 主地面层之下，属于舞台矩形未覆盖的下层/画外点，不能据此翻 y 方向。
+
+场景坐标换算为相对 **最低水平可行走地面** 的 datum：
+`scene_y = oeb_y − floor_y`。±60 px 贴地差归零；低于 datum 或高得离谱
+（画外）也归零，避免敌人悬空。`tools/osb_stage_scene.py` 按此导出
+`spawns[].y`，运行时 `sceneSpawnHeight`（`groundY - y`）再换算成离地高度。
+
 ## 七、scene@1 扩展草案
 
 `data/work/enemy_arrange/scene_spawns.json` 每条：

@@ -13,7 +13,7 @@ open http://127.0.0.1:8765/src/index.html
 ```
 
 操作：`←→/AD` 行走，`J/Z/X` 三段连击，`空格` 跳跃，`K/Shift` 格挡。
-`?scene=none` 关闭场景包（用程序化天幕）；`?foes=full` 追加第二个 ElfKnight 与远程 salamander。
+`?scene=none` 关闭场景包（用程序化天幕）；`?route=gwen` 按 routes.json 走五主角关卡链；`?foes=full` 追加第二个 ElfKnight 与远程 salamander。
 测试钩子 `window.__test`（freeze/advance/reset/place/setPlatforms/spawnEnemy/clearEnemies/animFade/fx/sfx）。
 
 ## 数据准备
@@ -35,7 +35,7 @@ python3 tools/web_bake.py data/dump/cpk/Odin2_ORSD/Gwendlyn.mbs \
 | `js/projectile.js` | 投射物：复用 salamander `FIRE_SHOT` 烘焙动画，命中外放 `BREAK` |
 | `js/targets.js` | Phozon 水晶靶（世界坐标判定盒）、命中粒子、计分 |
 | `js/world.js` | 程序化夜空（星/月/地平雾）、地面、软阴影 |
-| `js/scene-loader.js` | 真实场景包加载（data/web/scenes/<id>/scene.json，见 docs/07），失败回退天幕 |
+| `js/scene-loader.js` | 真实场景包加载（stage_manifest.json → k9_* 目录 / 旧目录，见 docs/32），失败回退天幕；相邻同纹理 quad 合批 |
 | `js/game.js` | 主循环（固定 60fps 累加器）、玩家状态机（连段/跳跃/格挡/受击/K.O.）、垂直物理、场景 bounds/镜头钳制、多敌人与投射物调度、击破粒子/闪屏/震屏、HUD、测试钩子；`?char=` 选主角、`?foes=all` 训练场 |
 | `js/hitbox.js` | MBS s5 命中盒 → 世界 AABB：同一动画段 move/scale、镜像翻转、受击侧 hurt 分区 + body 盒并集 |
 | `js/font.js` | SD_Font 图集文本：glyph_map charmap 逐格绘制、自动换行、缺字系统字体兜底 |

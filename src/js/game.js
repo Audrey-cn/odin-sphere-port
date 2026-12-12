@@ -16,9 +16,11 @@ import { play as playSfx, unlockAudio, sfxStats } from "./sfx.js";
 import { loadFont, drawText, wrapLines } from "./font.js";
 
 const qs = new URLSearchParams(location.search);
-let charId = qs.get("char") || "gwen";          // ?char=cornelius|mercedes|oswald|velvet
+let charId = qs.get("char") || qs.get("route") || "gwen";  // ?char=cornelius|mercedes|oswald|velvet
 let DATA = "../../data/web/" + charId + "/";
 const MANIFEST = "../../data/web/manifest.json";
+const STAGE_MANIFEST = "../../data/web/scenes/stage_manifest.json";
+const ROUTES = "../../data/web/scenes/routes.json";
 const V = "?v=" + Date.now();   // 开发期绕开缓存（烘焙产物会频繁更新）
 const ZOOM = 1.6;
 const MAX_HP = 3;
@@ -84,6 +86,36 @@ let projectileAssets = null;
 let charManifest = null;
 let browseList = null;       // ?browse=1：Q/E 在 469 个烘焙场景间切换
 let browseIndex = -1;
+let stageManifest = null;    // kind9 场景库：id/旧目录 → k9 目录
+
+// 场景参数既可是 id 也可是目录名；kind9 库优先，未收录的回退旧目录（Area30 等）
+async function sceneDirOf(id) {
+  if (!stageManifest) {
+    try {
+      stageManifest = await (await fetch(STAGE_MANIFEST + V, { cache: "no-store" })).json();
+    } catch (e) { console.warn("stage manifest missing:", e.message); stageManifest = { scenes: [] }; }
+  }
+  const hit = (stageManifest.scenes || []).find(s =>
+    s.id === id || s.dir === id || s.id.toLowerCase() === String(id).toLowerCase());
+  return hit ? hit.dir : id;
+}
+async function stageScenes() {
+  if (!stageManifest) await sceneDirOf("");
+  return stageManifest.scenes || [];
+}
+let routes = null, routeName = null, routeStep = 0;
+async function routeScene() {
+  routeName = qs.get("route");
+  if (!routeName) return null;
+  if (!routes) {
+    try { routes = await (await fetch(ROUTES + V, { cache: "no-store" })).json(); }
+    catch (e) { console.warn("routes missing:", e.message); return null; }
+  }
+  const r = routes.chars && routes.chars[routeName];
+  if (!r) return null;
+  routeStep = Math.max(0, parseInt(qs.get("step") || "0", 10) || 0);
+  return r.scenes[routeStep] || null;
+}
 let story = null;            // ?story=msgsheet/DramaMsg_GWE4：T 键翻页的字幕
 let nextScene = null;        // ?next_scene=<dir>：过关后自动切场景
 let nextT = 0;
@@ -205,21 +237,28 @@ function clampCamY(y) {
 
 // 场景目标/出口：exits 用 scene 数据 x；可选的 y1/y2 为 scene 数据 y（向下为正）
 function checkObjective() {
-  if (state.objectiveDone || !state.exits.length) return;
+  // 路线模式兜底：门线坐标在部分舞台对不上地面时，走到右边界也算过关
+  const routeEdge = routeName && state.x >= state.bounds.x2 - BOUNDS_MARGIN - 1;
+  if (state.objectiveDone || (!state.exits.length && !routeEdge)) return;
   const feetDataY = -(GROUND_Y + state.y);
+  if (routeEdge) { triggerClear(); return; }
   for (const ex of state.exits) {
     if (state.x < ex.x1 || state.x > ex.x2) continue;
     if (ex.y1 !== undefined && ex.y2 !== undefined) {
       const lo = Math.min(ex.y1, ex.y2), hi = Math.max(ex.y1, ex.y2);
       if (feetDataY < lo - 20 || feetDataY > hi + 20) continue;
     }
-    state.objectiveDone = true;
-    state.clearing = true; state.clearT = 0;
-    for (const k in keys) keys[k] = false;   // 锁定输入，停在出口
-    setHud();
-    flashScreen(0.25);
+    triggerClear();
     return;
   }
+}
+
+function triggerClear() {
+  state.objectiveDone = true;
+  state.clearing = true; state.clearT = 0;
+  for (const k in keys) keys[k] = false;   // 锁定输入，停在出口
+  setHud();
+  flashScreen(0.25);
 }
 
 function shake(amp, dur) {
@@ -401,6 +440,7 @@ function step(dt) {
         nextDone = true;
         const q = new URLSearchParams(location.search);
         q.set("scene", nextScene); q.delete("next_scene");
+        if (routeName) { q.set("route", routeName); q.set("step", String(routeStep + 1)); }
         location.search = q.toString();
       }
     }
@@ -792,10 +832,13 @@ async function init() {
 
   world = new World(scene);
 
-  // 场景背景：优先真实场景包（data/web/scenes/<id>），缺失则用程序化天幕
-  const sceneId = new URLSearchParams(location.search).get("scene") || "area04_a04";  if (sceneId !== "none") {
+  // 场景背景：优先 kind9 整关场景（data/web/scenes/stage_manifest.json），缺失则用程序化天幕
+  const routeNow = await routeScene();
+  const sceneId = routeNow ? routeNow.id : (qs.get("scene") || "area04_a04");
+  if (sceneId !== "none") {
     try {
-      sceneObj = await loadScene(sceneId, V);
+      const sceneDir = await sceneDirOf(sceneId);
+      sceneObj = await loadScene(sceneDir, V);
       scene.add(sceneObj.root);
       // 场景 rig 的 data y=0 即地面线（ground_y 字段），不做纵向平移
       sceneObj.root.position.y = 0;
@@ -836,13 +879,20 @@ async function init() {
   let enemyData = data, enemyTexs = textures, enemyName = "gwen(镜像)";
   const manifest = await loadManifest();
   charManifest = manifest;
-  nextScene = qs.get("next_scene") || (sceneObj && sceneObj.data.next_scene) || null;
+  const routeNext = routeName && routes && routes.chars[routeName]
+    ? routes.chars[routeName].scenes[routeStep + 1] : undefined;
+  nextScene = routeName ? (routeNext ? routeNext.id : null)
+    : (qs.get("next_scene") || (sceneObj && sceneObj.data.next_scene) || null);
   if (qs.get("browse") === "1") {
     try {
-      const m = await (await fetch("../../data/web/scenes/manifest.json" + V,
-        { cache: "no-store" })).json();
-      browseList = m.scenes || [];
-      browseIndex = browseList.findIndex(s => s.dir === sceneId || s.id === sceneId);
+      browseList = await stageScenes();
+      if (!browseList.length) {
+        const m = await (await fetch("../../data/web/scenes/manifest.json" + V,
+          { cache: "no-store" })).json();
+        browseList = m.scenes || [];
+      }
+      const dir = await sceneDirOf(sceneId);
+      browseIndex = browseList.findIndex(s => s.dir === dir || s.id === sceneId);
       if (browseIndex < 0) browseIndex = 0;
     } catch (e) { console.warn("browse list failed:", e); }
   }
@@ -974,6 +1024,14 @@ window.__test = {
     };
   },
   sfx() { return sfxStats(); },
+  renderInfo() { return { ...renderer.info.render }; },
+  bounds() { return { ...state.bounds }; },
+  route() {
+    return routeName ? { name: routeName, step: routeStep, next: nextScene,
+      scene: sceneObj ? sceneObj.id : null,
+      total: routes && routes.chars[routeName] ? routes.chars[routeName].scenes.length : 0 }
+      : null;
+  },
   objective() {
     return {
       text: state.objective ? (state.objective.text || "") : null,

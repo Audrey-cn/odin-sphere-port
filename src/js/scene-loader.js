@@ -5,6 +5,18 @@
 import * as THREE from "../vendor/three.module.js";
 
 const GRID = 8;
+const matCache = new WeakMap();   // texture → blend → material（避免每个 quad 编译一个材质）
+
+function materialFor(tex, blend) {
+  let m = matCache.get(tex);
+  if (!m) matCache.set(tex, m = []);
+  return m[blend] || (m[blend] = new THREE.MeshBasicMaterial({
+    map: tex, transparent: true, depthTest: false, depthWrite: false,
+    side: THREE.DoubleSide,
+    blending: blend === 0 ? THREE.NormalBlending : THREE.AdditiveBlending,
+    opacity: blend === 1 ? 0.25 : 1,
+  }));
+}
 
 function bilinear(c0, c1, c2, c3, p, q) {
   return [
@@ -23,51 +35,40 @@ async function loadTex(base, file, V) {
   return tex;
 }
 
-function makeQuad(layer, quad, textures, order) {
-  const n = GRID + 1;
-  const pos = new Float32Array(n * n * 3);
-  const uv = new Float32Array(n * n * 2);
-  const tex = textures[quad.tex];
+function makeQuads(quads, tex, order) {
+  const n = GRID + 1, vc = n * n, ic = GRID * GRID * 6;
+  const pos = new Float32Array(quads.length * vc * 3);
+  const uv = new Float32Array(quads.length * vc * 2);
+  const idx = new Uint32Array(quads.length * ic);
   const tw = tex.image.width, th = tex.image.height;
-  const d = quad.dst, u = quad.uv;
-
-  for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) {
-      const p = i / GRID, q = j / GRID;
-      const xyz = bilinear(d[0], d[1], d[2], d[3], p, q);
-      const k = j * n + i;
-      pos[k * 3] = xyz[0];
-      pos[k * 3 + 1] = -xyz[1];      // 数据 y 向下 → three y 向上
+  quads.forEach((quad, qi) => {
+    const d = quad.dst, u = quad.uv, vo = qi * vc, io = qi * ic;
+    for (let j = 0; j < n; j++) {
+      for (let i = 0; i < n; i++) {
+        const p = i / GRID, q = j / GRID, k = j * n + i;
+        const xyz = bilinear(d[0], d[1], d[2], d[3], p, q);
+        pos[(vo + k) * 3] = xyz[0];
+        pos[(vo + k) * 3 + 1] = -xyz[1];   // 数据 y 向下 → three y 向上
+        const uvv = bilinear(u[0], u[1], u[2], u[3], p, q);
+        uv[(vo + k) * 2] = uvv[0] / tw;
+        uv[(vo + k) * 2 + 1] = uvv[1] / th;
+      }
     }
-  }
-  for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) {
-      const p = i / GRID, q = j / GRID;
-      const uvv = bilinear(u[0], u[1], u[2], u[3], p, q);
-      const k = j * n + i;
-      uv[k * 2] = uvv[0] / tw;
-      uv[k * 2 + 1] = uvv[1] / th;
-    }
-  }
-  const idx = [];
-  for (let j = 0; j < GRID; j++)
-    for (let i = 0; i < GRID; i++) {
-      const a = j * n + i, b = a + 1, c = a + n, dd = c + 1;
-      idx.push(a, c, b, b, c, dd);
-    }
+    let o = io;
+    for (let j = 0; j < GRID; j++)
+      for (let i = 0; i < GRID; i++) {
+        const a = vo + j * n + i, b = a + 1, c = a + n, dd = c + 1;
+        idx[o++] = a; idx[o++] = c; idx[o++] = b;
+        idx[o++] = b; idx[o++] = c; idx[o++] = dd;
+      }
+  });
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  geo.setIndex(idx);
-  const blend = quad.blend === 0 ? THREE.NormalBlending : THREE.AdditiveBlending;
-  const mat = new THREE.MeshBasicMaterial({
-    map: tex, transparent: true, depthTest: false, depthWrite: false,
-    side: THREE.DoubleSide, blending: blend,
-    opacity: quad.blend === 1 ? 0.25 : 1,
-  });
-  const mesh = new THREE.Mesh(geo, mat);
+  geo.setIndex(new THREE.BufferAttribute(idx, 1));
+  geo.computeBoundingSphere();
+  const mesh = new THREE.Mesh(geo, materialFor(tex, quads[0].blend));
   mesh.renderOrder = order;
-  mesh.frustumCulled = false;
   return mesh;
 }
 
@@ -85,10 +86,18 @@ export async function loadScene(sceneId, V) {
   for (const layer of (data.layers || [])) {
     const g = new THREE.Group();
     g.name = "scene:" + (layer.name || "layer");
+    // 相邻且同纹理/同混合的 quad 合成一次 draw call（图层内绘制顺序不变）
+    let run = [], runKey = "";
+    const flush = () => {
+      if (run.length) { g.add(makeQuads(run, textures[run[0].tex], order++)); run = []; }
+    };
     for (const q of (layer.quads || [])) {
       if (!textures[q.tex]) continue;
-      g.add(makeQuad(layer, q, textures, order++));
+      const key = q.tex + "|" + q.blend;
+      if (key !== runKey) { flush(); runKey = key; }
+      run.push(q);
     }
+    flush();
     root.add(g);
     // scene.json 的 parallax 是"远近度"（0=远、1=近，数据侧估计值）
     // 渲染跟随系数 k = 1 - depth：越大越贴近屏幕（视差越慢）

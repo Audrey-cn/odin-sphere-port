@@ -33,6 +33,9 @@
 | `bake_all.py` | 467 场景几何烘焙：rig 哈希缓存、场景 manifest、体积/耗时报告 |
 | `verify_bake_all.py` | 全场景结构自检 + 独立 4×4 矩阵校验 |
 | `scene_library.py --verify` | 467 场景接入 data/web/scenes：硬链接、清单/哈希锁、HTTP 冒烟 |
+| `osb_stage_scene.py --all --workers 6` | kind9 逐实例整关组装：scene@2 + 平台/出生/门线，`--selftest` 三场景 |
+| `stage_library.py` | kind9 场景接入 `data/web/scenes/k9_*` + `stage_manifest.json`（非破坏） |
+| `build_routes.py` | 五主角线性关卡链 `routes.json`（ORB 章号顺序） |
 | `hitbox_bake.py --selftest` | MBS s3/s5 命中盒导出：默认 Gwen/ElfKnight，可传其余已烘焙角色（复用 bake_characters 映射） |
 | `hitbox_check.mjs` | 命中盒契约自检：覆盖全部含 hitbox.json 的角色（段数对齐、盒范围有限、镜像翻转） |
 | `bake_characters.py --selftest` | 批量烘焙 4 主角 + 10 战斗敌人（14 rig，调用 web_bake） |
@@ -49,7 +52,7 @@
 | `verify_alignment.py [--all/--check ...]` | 逐字对齐复审：CPK↔dump、烘焙↔MBS、场景↔rig、文本、音频（0 差异基线） |
 | `frame_compare.py <ref.png> <test.png>` | 像素比对（白底 flatten），diff>2% 退出码 1 |
 | `bench_runtime.mjs` | CDP 连 9222 无头浏览器，测运行时逻辑耗时与 rAF 帧率 |
-| `accept_playable.mjs` | 可玩性验收：42 项确定性逐帧检查（连段/跳跃物理/边界/平台/敌人 AI/投射物/交叉淡入+形变匹配/击破特效/震屏/音效/K.O. 演出/整关场景加载/HUD），退出码 0/1 |
+| `accept_playable.mjs` | 可玩性验收：54 项确定性逐帧检查（连段/跳跃物理/边界/平台/敌人 AI/投射物/交叉淡入+形变匹配/击破特效/震屏/音效/K.O. 演出/整关场景加载/门线出口/路线链/HUD），退出码 0/1 |
 
 格式细节见 `docs/03`（CPK）与 `docs/04`（FTEX/ODB）。
 
