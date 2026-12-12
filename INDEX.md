@@ -51,6 +51,7 @@
 | `docs/30-音频导出.md` | VAG 1,179 条导出 WAV + audio_manifest；AT9 缺解码器阻塞 |
 | `docs/31-placement反编译.md` | OSB kind9 逐实例放置公式；Area30 CHAIR handfit 吻合 |
 | `docs/32-kind9整关场景管线.md` | 467 场景 kind9 组装、平台/出生/门线、stage_manifest 与五主角路线 |
+| `docs/33-场景层动画.md` | MBS 时间线动画契约/运行时/限制（`layers[].anim`，50,880 层） |
 | `docs/decisions/0001-源版本与路线选择.md` | 为什么选 Web + PSV `PCSG00524` |
 
 ## 代码
@@ -94,6 +95,6 @@
 | `tools/osm_registry_disasm.py` | Osm 注册表/工厂/MapStage 反汇编与引用扫描 |
 | `tools/hitbox_bake.py` | MBS s3/s5 命中盒导出（Gwen/ElfKnight，`--selftest`） |
 | `tools/hitbox_check.mjs` | 命中盒契约自检（16 角色 / 段数/范围/翻转，无需浏览器） |
-| `tools/accept_playable.mjs` | 可玩性确定性逐帧验收（55 项，含触屏/hitbox/多主角/新敌人/过关演出/波次/投射物阻挡/kind9 整关/路线连续推进） |
+| `tools/accept_playable.mjs` | 可玩性确定性逐帧验收（56 项，含触屏/hitbox/多主角/新敌人/过关演出/波次/投射物阻挡/kind9 整关/场景层动画/路线连续推进） |
 | `tools/route_walk.mjs` | 路线端到端走查：连续走完 `?route=<角色>` 全链（右边界过关 → 下一页重载） |
 | `src/` | three.js 运行时：quad 动画、玩家、敌人 AI、物理与场景包（见 src/README.md） |

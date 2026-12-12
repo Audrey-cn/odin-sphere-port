@@ -6,15 +6,16 @@
   （1518 文件零错误）。逐字对齐复审（docs/11）覆盖 6 个 CPK/9748 条、8 个烘焙产物、
   4 个场景、文本与音频，**0 差异**。
 - **Phase 1/2 可玩切片跑通**：走位 + 三段连击 + 跳跃 + 格挡 + 敌人交战 + 掉血/K.O.；
-  物理、多敌人 AI、投射物、交叉淡入+逐层形变匹配已落地；`accept_playable` **55/55**。
+  物理、多敌人 AI、投射物、交叉淡入+逐层形变匹配已落地；`accept_playable` **56/56**。
 - **Phase 3 已起步**：OSB kind9 逐实例组装 **467/467** 场景（89,776 层 / 655,132
   quad / 2,855 平台 / 1,024 出生点，docs/32），经 `stage_manifest` 加载；5 主角
   线性关卡链 `?route=`（773 步）；469 场景可浏览（`?browse=1` Q/E）、12 敌人可生成、
-  SD_Font 字幕；Area30 单关保留目标/出口/纵镜/延迟出生（accept 55/55）。
+  SD_Font 字幕；Area30 单关保留目标/出口/纵镜/延迟出生（accept 56/56）。
   五条路线均连续走查至终点（Gwen 139 / Cornelius 170 / Mercedes 149 /
   Oswald 151 / Velvet 164，773/773 步，`tools/route_walk.mjs`）。
-- 未完成：剧情事件/objective 文案、AT9 音频解码、Vita3K 同帧基线、animated 场景层、
-  场景纹理跨场景去重。stage↔rig placement 已由 kind9 实证（docs/31）。
+- 未完成：剧情事件/objective 文案、AT9 音频解码、Vita3K 同帧基线、场景纹理跨场景去重。
+  场景层动画已落地（docs/33：465/466 场景、50,880/89,773 层）；stage↔rig placement
+  已由 kind9 实证（docs/31）。
 
 ## 工程骨架
 

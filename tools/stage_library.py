@@ -77,16 +77,29 @@ def build():
     old_by_id = {s["id"]: s for s in old.get("scenes", [])}
     keep_lc = {k.lower() for k in KEEP_OLD}
     scenes, nfiles, k9_ids = [], 0, set()
+    # report 的 id 可能是旧目录名或 k9_* 派生名：按 scene.json id/目录名解析到工作目录
+    work = {}
+    for d in sorted(os.listdir(STAGE)):
+        j = os.path.join(STAGE, d, "scene.json")
+        if not os.path.isfile(j):
+            continue
+        work[d.lower()] = os.path.join(STAGE, d)
+        doc_id = (json.load(open(j)).get("id") or "").lower()
+        if doc_id:
+            work.setdefault(doc_id, os.path.join(STAGE, d))
     for r in report["results"]:
         if not r["ok"] or r["id"] in keep_lc:
             continue
-        src = os.path.join(STAGE, r["id"])
-        dst = os.path.join(WEB, "k9_" + r["id"])
+        rid = r["id"].lower()
+        if rid not in work and rid.startswith("k9_"):
+            rid = rid[3:]
+        src = work.get(rid) or os.path.join(STAGE, r["id"])
+        dst = os.path.join(WEB, "k9_" + os.path.basename(src))
         nf = link_tree(src, dst)
         nfiles += nf
         doc = json.load(open(os.path.join(dst, "scene.json")))
         k9_ids.add(doc.get("id") or r["id"])
-        scenes.append(entry(doc, "k9_" + r["id"], old_by_id.get(doc.get("id")), nf))
+        scenes.append(entry(doc, os.path.basename(dst), old_by_id.get(doc.get("id")), nf))
     # 未重建成功 / 特意保留的旧场景原样留在库里
     kept = [old_by_id[k] for k in sorted(old_by_id) if k not in k9_ids]
     scenes.extend(kept)

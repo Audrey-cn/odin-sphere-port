@@ -91,6 +91,46 @@ function makeQuads(quads, tex, order) {
   return mesh;
 }
 
+// 动画层：keys 为原始局部 quad（未过 trans），times 按帧推进，逐帧套用 2D 仿射
+function applyAnimFrame(anim) {
+  const t = anim.times[anim.idx];
+  for (let i = 0; i < anim.keys.length; i++) anim.keys[i].visible = i === t[0];
+  const [mx, my, rz, sxq, syq] = anim.trans[t[1]];
+  const { sx, sy, x: X, y: Y } = anim.place;
+  const cz = Math.cos(rz), sz = Math.sin(rz);
+  // 数据 y 向下；makeQuads 已取反，故矩阵按 diag(1,-1) 共轭后再写入
+  anim.root.matrix.set(
+    sx * sxq * cz, sx * syq * sz, 0, sx * mx + X,
+    -sy * sxq * sz, sy * syq * cz, 0, -(sy * my + Y),
+    0, 0, 1, 0,
+    0, 0, 0, 1);
+  anim.root.matrixWorldNeedsUpdate = true;
+}
+
+function makeAnimLayer(layer, texs, order) {
+  const root = new THREE.Group();
+  root.matrixAutoUpdate = false;
+  const keys = (layer.anim.keys || []).map(rows => {
+    const kg = new THREE.Group();
+    let run = [], runKey = "";
+    const flush = () => { if (run.length) { kg.add(makeQuads(run, texs[run[0].tex], order++)); run = []; } };
+    for (const r of rows) {
+      const [dst, uv, tex, blend, color] = r;
+      if (!texs[tex]) continue;
+      const key = tex + "|" + blend;
+      if (key !== runKey) { flush(); runKey = key; }
+      run.push({ dst, uv, tex, blend, color });
+    }
+    flush();
+    return kg;
+  });
+  for (const kg of keys) { root.add(kg); kg.visible = false; }
+  const anim = { root, keys, times: layer.anim.times, trans: layer.anim.trans,
+                 place: layer.anim.place, idx: 0, acc: 0 };
+  applyAnimFrame(anim);
+  return anim;
+}
+
 // base 形如 "../../data/web/scenes/<id>/"；目录名统一小写（兼容 macOS 大小写不敏感）
 // 本地服务/浏览器偶发连接重置：取数重试（最终仍失败才抛出，由调用方决定兜底）
 async function fetchJSON(url, tries = 3) {
@@ -112,10 +152,19 @@ export async function loadScene(sceneId, V) {
   const root = new THREE.Group();
   root.name = "scene";
   const layers = [];
+  const animLayers = [];
   let order = -800;   // 场景层全部落在世界层（地面 -90 之下）
   for (const layer of (data.layers || [])) {
     const g = new THREE.Group();
     g.name = "scene:" + (layer.name || "layer");
+    if (layer.anim) {
+      const anim = makeAnimLayer(layer, textures, order++);
+      g.add(anim.root);
+      root.add(g);
+      layers.push({ group: g, k: 1 - (layer.parallax ?? 0.5), anim });
+      animLayers.push({ name: layer.name, anim });
+      continue;
+    }
     // 相邻且同纹理/同混合的 quad 合成一次 draw call（图层内绘制顺序不变）
     let run = [], runKey = "";
     const flush = () => {
@@ -138,13 +187,33 @@ export async function loadScene(sceneId, V) {
     id: data.id || sceneId,
     root,
     layers,
+    animLayers,
     bounds: data.bounds || { x1: -1200, x2: 1200 },
     groundY: data.ground_y ?? 0,
     platforms: data.platforms || [],
     data,
-    // cameraX：视差平移
-    update(cameraX) {
-      for (const l of layers) l.group.position.x = cameraX * l.k;
+    // 清空动画时序（测试/重开时保证确定性）
+    animReset() {
+      for (const l of layers) if (l.anim) {
+        l.anim.idx = 0; l.anim.acc = 0;
+        applyAnimFrame(l.anim);
+      }
+    },
+    // cameraX：视差平移；dt：动画层按 60fps 帧时序推进（0 = 暂停）
+    update(cameraX, dt = 0) {
+      for (const l of layers) {
+        l.group.position.x = cameraX * l.k;
+        if (l.anim) {
+          const a = l.anim;
+          a.acc += dt * 60;
+          let guard = 0;
+          while (a.acc >= a.times[a.idx][2] && guard++ < 500) {
+            a.acc -= a.times[a.idx][2];
+            a.idx = (a.idx + 1) % a.times.length;
+            applyAnimFrame(a);
+          }
+        }
+      }
     },
   };
 }

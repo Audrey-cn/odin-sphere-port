@@ -12,14 +12,14 @@
  *        '--remote-allow-origins=*' --remote-debugging-port=9222 --window-size=1280,720 about:blank
  *   3) node tools/accept_playable.mjs
  *
- * 覆盖（55 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
+ * 覆盖（56 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
  *        跳跃高度·禁二段跳·重力落地 / 场景边界与镜头钳制 / 平台落地与走出平台 /
  *        敌人受伤·击破·加分·重生 / 玩家被击伤 / 格挡减伤 / 可击碎物件 / HUD /
  *        敌人巡逻 / 受击后退 / 包夹上限 / 投射物生成·命中·格挡 /
  *        跨动作交叉淡入·淡入结束无残留 / 击破特效·震屏·音效 / K.O. 演出与重生 /
  *        整关场景加载 ×2 / M1 纵镜跟随 / Area30 目标·延迟出生·出口触发
  *        M1 过关演出 / 波次清场 / 投射物阻挡 / hitbox 数据接入 / 多主角（Oswald）/ 新增敌人 / 触屏按钮 / 全场景浏览 / 文本字幕 / 训练场全敌名单
- *        kind11 门线出口 / 五主角路线链 / 路线连续推进
+ *        kind11 门线出口 / 场景层动画 / 五主角路线链 / 路线连续推进
  * 退出码：全过 0，否则 1。截图写入 /tmp/ref/game/（非仓库）。
  */
 const base="http://127.0.0.1:9222";
@@ -307,6 +307,16 @@ for (const [sid, expect] of [["area01_01","Area01_01:417"], ["area03_03","Area03
     let exits = null;
     try { exits = await ev("window.__test.objective().exits.length"); } catch (e) {}
     check("kind11 门线出口", exits > 0, `exits=${exits}`);
+    // 场景层动画：MBS 时间线导出的 anim 层应随确定性帧推进
+    let a0 = null, a1 = null;
+    try {
+      await run("freeze(true)"); await run("reset()");
+      a0 = await ev("window.__test.sceneAnim()");
+      await run("advance(60)");
+      a1 = await ev("window.__test.sceneAnim()");
+    } catch (e) {}
+    check("场景层动画", !!a0 && a0.layers > 0 && !!a1 && a1.moved > a0.moved,
+      `layers=${a0 ? a0.layers : "-"} moved=${a0 ? a0.moved : "-"}→${a1 ? a1.moved : "-"}`);
   }
 }
 

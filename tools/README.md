@@ -52,7 +52,7 @@
 | `verify_alignment.py [--all/--check ...]` | 逐字对齐复审：CPK↔dump、烘焙↔MBS、场景↔rig、文本、音频（0 差异基线） |
 | `frame_compare.py <ref.png> <test.png>` | 像素比对（白底 flatten），diff>2% 退出码 1 |
 | `bench_runtime.mjs` | CDP 连 9222 无头浏览器，测运行时逻辑耗时与 rAF 帧率 |
-| `accept_playable.mjs` | 可玩性验收：55 项确定性逐帧检查（连段/跳跃物理/边界/平台/敌人 AI/投射物/交叉淡入+形变匹配/击破特效/震屏/音效/K.O. 演出/整关场景加载/门线出口/路线链与连续推进/HUD），退出码 0/1 |
+| `accept_playable.mjs` | 可玩性验收：56 项确定性逐帧检查（连段/跳跃物理/边界/平台/敌人 AI/投射物/交叉淡入+形变匹配/击破特效/震屏/音效/K.O. 演出/整关场景加载/门线出口/场景层动画/路线链与连续推进/HUD），退出码 0/1 |
 | `route_walk.mjs` | 路线端到端走查：`node tools/route_walk.mjs 300 <角色>` 连续走完 `?route=` 全链（右边界过关 → 下一页重载），退出码 0 = 到终点 |
 
 格式细节见 `docs/03`（CPK）与 `docs/04`（FTEX/ODB）。

@@ -123,6 +123,55 @@ def key_signature(sect, key):
             tuple(round(v, 1) for p in q["uv"] for v in p))
 
 
+def animation_of(sect, e):
+    """轨道多段时间线 → 运行时动画数据（docs/33 契约）。
+
+    keys:   [[dst4, uv4, tex, blend, color], ...] 原始局部坐标（未 apply_trans）
+    trans:  [[moveX, moveY, rotZ, scaleX, scaleY], ...]
+    times:  [[keyIdx, transIdx, frames], ...]     按播放顺序
+    只处理 rotX/rotY≈0 的 2D 轨道；含 3D 旋转的对象保持静态（返回 None）。
+    """
+    tr = e["track"]
+    if tr["time_no"] <= 1:
+        return None
+    keys, kidx, trans, tidx, times = [], {}, [], {}, []
+    for k in range(tr["time_no"]):
+        ti = tr["time_id"] + k
+        if ti >= len(sect["time"]):
+            break
+        t = sect["time"][ti]
+        if t["key_id"] >= len(sect["key"]) or t["trans_id"] >= len(sect["trans"]):
+            continue
+        key = sect["key"][t["key_id"]]
+        trr = sect["trans"][t["trans_id"]]
+        if abs(trr["rotate"][0]) > 1e-6 or abs(trr["rotate"][1]) > 1e-6:
+            return None
+        if key["layer_set"] + key["layer_no"] > len(sect["layer"]):
+            continue
+        rows = layer_rows(sect, key)
+        if not rows:
+            continue
+        ki = kidx.get(key["i"])
+        if ki is None:
+            ki = len(keys)
+            keys.append([[[list(p) for p in q["dst"]], [list(p) for p in q["uv"]],
+                          L["tex"], L["blend"], q["color"]]
+                         for _j, L, q in rows])
+            kidx[key["i"]] = ki
+        tdi = tidx.get(trr["i"])
+        if tdi is None:
+            tdi = len(trans)
+            trans.append([trr["move"][0], trr["move"][1], trr["rotate"][2],
+                          trr["scale"][0], trr["scale"][1]])
+            tidx[trr["i"]] = tdi
+        times.append([ki, tdi, max(1, t["frames"])])
+    if not times:
+        return None
+    if len(keys) == 1 and len(trans) == 1:
+        return None
+    return {"keys": keys, "trans": trans, "times": times, "loop": 0}
+
+
 def parse_catalog(mbs_path):
     """把 MBS 解析成场景对象目录（不做去重）。"""
     sect = mbs_dump.parse_mbs(open(mbs_path, "rb").read(), mbs_path)["sect"]

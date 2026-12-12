@@ -185,11 +185,11 @@ def build(osb_path, out_root, dump_root=DUMP):
         if ref not in cat_cache:
             text = refs.get(ref)
             path = sp.find_mbs(text, dump_root) if text else None
-            objs = None
+            objs, sect = None, None
             if path:
-                _sect, kept, _bounds, _skipped = scene_extract.scene_catalog(path)
+                sect, kept, _bounds, _skipped = scene_extract.scene_catalog(path)
                 objs = {e["obj"]["i"]: e for e in kept}
-            cat_cache[ref] = (text, path, objs)
+            cat_cache[ref] = (text, path, objs, sect)
         return cat_cache[ref]
 
     def texmap(path, ref):
@@ -214,7 +214,7 @@ def build(osb_path, out_root, dump_root=DUMP):
         return m
 
     for n, r in enumerate(recs):
-        text, path, objs = catalog(r["mbs_ref"])
+        text, path, objs, sect = catalog(r["mbs_ref"])
         if not path:
             stats["no_res"] += 1
             continue
@@ -239,6 +239,24 @@ def build(osb_path, out_root, dump_root=DUMP):
             })
         if not quads:
             continue
+        # 轨道多段时间线 → 运行时逐帧动画（keys 原始坐标 + trans + 时序）
+        anim = None
+        if e.get("animated"):
+            a = scene_extract.animation_of(sect, e)
+            if a:
+                mapped = []
+                for kq in a["keys"]:
+                    mq = [[q[0], q[1], tm[q[2]], q[3], q[4]] for q in kq if q[2] in tm]
+                    if not mq:
+                        mapped = None
+                        break
+                    mapped.append(mq)
+                if mapped:
+                    anim = {"keys": mapped, "trans": a["trans"], "times": a["times"],
+                            "loop": a["loop"],
+                            "place": {"sx": sx, "sy": sy,
+                                      "x": px - x0, "y": py - y0}}
+                    stats["anim"] = stats.get("anim", 0) + 1
         obj = e["obj"]
         nm = obj["name"] or ("obj%02d" % obj["i"])
         if e["bg_plate"]:
@@ -250,6 +268,7 @@ def build(osb_path, out_root, dump_root=DUMP):
         layers.append({
             "name": "%s_%s_%d" % (os.path.splitext(os.path.basename(text))[0], nm, n),
             "parallax": e["parallax"], "quads": quads,
+            **({"anim": anim} if anim else {}),
         })
         stats["placed"] += 1
 
@@ -326,8 +345,8 @@ def scene_sources(scene_root, dump_root):
     """现有场景目录 → 对应 osb 路径（source 字段优先，缺失时按文件名在 dump 里找）。"""
     out = []
     for d in sorted(os.listdir(scene_root)):
-        if d.startswith("stage_preview_"):
-            continue
+        if d.startswith("stage_preview_") or d.startswith("k9_"):
+            continue          # k9_* 是本工具的派生目录，源在旧目录里
         f = os.path.join(scene_root, d, "scene.json")
         if not os.path.isfile(f):
             continue
@@ -385,6 +404,8 @@ def respawn_all(scene_root, out_root, dump_root):
                 for q in L.get("quads") or []:
                     for pt in q["dst"]:
                         pt[1] = round(pt[1] - delta, 3)
+                if L.get("anim"):
+                    L["anim"]["place"]["y"] = round(L["anim"]["place"]["y"] - delta, 3)
             for pl in doc.get("platforms") or []:
                 pl["top"] = round(pl["top"] - delta, 3)
             doc.setdefault("stage", {})["floor_y"] = floor
@@ -408,7 +429,15 @@ def respawn_all(scene_root, out_root, dump_root):
 
 
 def build_all(scene_root, out_root, dump_root, workers=1):
-    jobs = [(d, p, out_root, dump_root) for d, p in scene_sources(scene_root, dump_root)]
+    jobs = []
+    seen = set()
+    for d, p in scene_sources(scene_root, dump_root):
+        # k9_* 与旧目录可能指向同一 OSB：同一 out 目录只建一次
+        od = os.path.join(out_root, os.path.splitext(os.path.basename(p))[0].lower())
+        if od in seen:
+            continue
+        seen.add(od)
+        jobs.append((d, p, out_root, dump_root))
     if workers > 1:
         from concurrent.futures import ProcessPoolExecutor
         with ProcessPoolExecutor(max_workers=workers) as ex:

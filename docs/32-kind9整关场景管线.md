@@ -62,6 +62,8 @@ python3 -I tools/build_routes.py --verify
 - `stage_library`：**469 场景**（466 kind9 + 3 旧场景保留），89,905 层 /
   656,012 quad / 1,026 出生 / 2,858 平台；`--verify` 唯一 id、纹理齐全、
   旧 469 id 全覆盖。
+- 场景层动画（docs/33）：465/466 个 kind9 场景含 `layers[].anim`（50,880 /
+  89,773 层，56.7%），scene.json 总量 159→454 MB；帧 0 与静态 quad 逐角一致。
 - `build_routes --verify`：5 主角 773 步（GWE 139 / COR 170 / MER 149 /
   OSW 151 / VEL 164），全部场景 id 命中库。
 - 运行时手工探针：`?scene=Area01_01` 417 层；`?route=gwen&step=0` 加载
@@ -73,7 +75,7 @@ python3 -I tools/build_routes.py --verify
   `loadScene`（3 次）重试兜底，`?v` 固定数据版本 + 下一关纹理预热复用 HTTP 缓存。
 - 复现：`node tools/route_walk.mjs 300 gwen`（同理 cornelius / mercedes /
   oswald / velvet；前置与 accept_playable 相同）。
-- `accept_playable`：**55/55**（含 kind11 门线、五主角路线首步与路线连续推进）。
+- `accept_playable`：**56/56**（含 kind11 门线、场景层动画、五主角路线首步与路线连续推进）。
 
 ## 5. 未做 / 限制
 

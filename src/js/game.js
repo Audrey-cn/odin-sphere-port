@@ -652,7 +652,7 @@ function step(dt) {
   if (fadeEl) fadeEl.style.opacity = state.fade;
   if (flashEl) flashEl.style.opacity = state.flash;
   world.update(state.camX, state.x);
-  if (sceneObj) sceneObj.update(state.camX);
+  if (sceneObj) sceneObj.update(state.camX, dt);
   targets.update(dt);
   for (const p of props) p.update(dt);
   window.__game_x = state.x;
@@ -1056,6 +1056,12 @@ window.__test = {
   sfx() { return sfxStats(); },
   renderInfo() { return { ...renderer.info.render }; },
   bounds() { return { ...state.bounds }; },
+  sceneAnim() {
+    const a = sceneObj && sceneObj.animLayers;
+    return a ? { layers: a.length, idx: a.slice(0, 4).map(x => x.anim.idx),
+      times: a.slice(0, 4).map(x => x.anim.times.length),
+      moved: a.filter(x => x.anim.idx !== 0).length } : null;
+  },
   route() {
     return routeName ? { name: routeName, step: routeStep, next: nextScene,
       scene: sceneObj ? sceneObj.id : null,
@@ -1167,6 +1173,7 @@ window.__test = {
     state.facing = 1; state.hitDone = false; state.combo = 0;
     state.queued = false; state.hp = MAX_HP; state.invuln = 0;
     state.y = 0; state.vy = 0; state.grounded = true; state.jumpHeld = false;
+    sceneObj?.animReset?.();
     state.ko = false; state.koTimer = 0; state.koRespawned = false;
     state.fade = 0; state.flash = 0;
     state.shakeT = 0; state.shakeAmp = 0; state.shakeDur = 0;
