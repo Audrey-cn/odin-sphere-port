@@ -8,9 +8,11 @@
 - **Phase 1/2 可玩切片跑通**：走位 + 三段连击 + 跳跃 + 格挡 + 敌人交战 + 掉血/K.O.；
   物理、多敌人 AI、投射物、交叉淡入+逐层形变匹配已落地；`accept_playable` **42/42**。
 - **Phase 3 已起步**：`.osb` 多 rig 拼装（area01_01/area03_03 各 59 层）与表后
-  payload（传送点/道具/地面折线，docs/12）已解析并在运行时加载。
-- 未完成：stage↔rig 放置变换（整关世界坐标）、`platforms[]` 标注、s7 完整变换/
-  animated 场景层、Vita3K 同帧基线、音频解码与打包。
+  payload（传送点/道具/地面折线，docs/12）已解析并在运行时加载；Area30 单关
+  已有目标/出口/纵镜/延迟出生（accept 42/42，docs/22）。
+- 未完成：stage↔rig 放置变换（整关世界坐标；Vita3K 过场取证为负，docs/24）、
+  全场景 `platforms[]`、pass 过关切换与波次清场、s7 完整变换/animated 场景层、
+  hitbox、Vita3K 同帧基线、音频解码与打包。
 
 ## 工程骨架
 
