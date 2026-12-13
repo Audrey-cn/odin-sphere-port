@@ -5,7 +5,8 @@ import {readFileSync} from "node:fs";
 import {activePoints,nextPoint} from "../src/js/checkpoints.js";
 import {openGame} from "./playtest_browser.mjs";
 import {activateDoor} from "./playtest_door.mjs";
-const read=p=>JSON.parse(readFileSync(new URL("../data/web/"+p+".json",import.meta.url)));
+import {readJsonDisk} from "./lib/disk-json.mjs";
+const read=p=>readJsonDisk(new URL("../data/web/"+p+".json",import.meta.url));
 const graph=read("scenes/route_graph").chars,table=read("village/checkpoints");
 let total=0;
 for (const [hero,route] of Object.entries(graph)) {

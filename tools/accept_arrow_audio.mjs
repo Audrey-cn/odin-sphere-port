@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const sheet=read("action-audio"), cues=read("audio/runtime").actions.cues;
 assert.equal(sheet.voices.length,245);
 for (const name of ["MERCEDES_0268","GWENDLYN_0174","Moony"]) assert(sheet.voices.includes(name));

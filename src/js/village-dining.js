@@ -30,7 +30,7 @@ export class DiningRoom extends Kitchen {
     const [chef,furniture,guest,food,takeout,atlas,extra,...coins]=await Promise.all([
       pack("village/"+this.spec.server,this.load),pack("village/"+this.spec.furniture,this.load),
       pack("cooking/"+this.hero,this.load),pack("cooking/"+this.service,this.load),
-      pack("cooking/takeout",this.load),artwork(V),image("village/atlas.png",V),
+      pack("cooking/takeout",this.load),artwork(V),image("village/atlas.webp",V),
       ...this.dishes.coins.map(id=>image(this.bag.item(id).icon,V))
     ]);
     this.dishes.coins.forEach((id,i)=>this.pictures[id]=coins[i]);

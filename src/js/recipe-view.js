@@ -1,6 +1,6 @@
 // Inventory subpanels share the local MM_* atlas. Keep it out of the initial
 // download for the normal ring and retain controls if an image fails.
-const atlas=new URL("../../data/web/seed-pallet/panels.png",import.meta.url);
+const atlas=new URL("../../data/web/seed-pallet/panels.webp",import.meta.url);
 let pending,revision;
 export function loadPanels(version="") {
   if (!pending || revision!==version) {

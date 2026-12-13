@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import {readFileSync,existsSync} from "node:fs";
 import {archiveLevels,availableBooks,hasArchive} from "../src/js/archive.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 const base=new URL("../data/web/archive/",import.meta.url);
-const read=path=>JSON.parse(readFileSync(new URL(path,base),"utf8"));
+const read=path=>readJsonDisk(new URL(path,base),"utf8");
 const {books}=read("index.json");
 const rigs=new Map();
 function clip(bank,name) {

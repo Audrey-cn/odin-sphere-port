@@ -5,8 +5,9 @@ import {readFileSync} from "node:fs";
 import {terrain} from "../src/js/campaign.js";
 import {Inventory} from "../src/js/loot.js";
 import {goods,heldItems,quote,trade,transfer} from "../src/js/trade.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const loot=read("loot/manifest"),stock=read("shops/stock"),prices=read("shops/prices");
 Object.assign(loot,{prices,mix:read("mix/manifest"),cooking:read("cooking/manifest")});
 Object.assign(loot.items,loot.mix.itemOverrides,loot.cooking.itemOverrides);

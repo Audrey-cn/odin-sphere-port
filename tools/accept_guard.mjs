@@ -8,8 +8,9 @@ import {Powers} from "../src/js/powers.js";
 import {AnimPlayer} from "../src/js/anim-player.js";
 import {Berserk} from "../src/js/berserk.js";
 import {blockHit,startGuard,holdGuard,landGuard} from "../src/js/guard.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=path=>JSON.parse(readFileSync((process.env.ODIN_WEB||"data/web")+"/"+path+".json"));
+const read=path=>readJsonDisk((process.env.ODIN_WEB||"data/web")+"/"+path+".json");
 function restore() {
   // DRAI is behind three still-previewed nodes. Exercise its isolated
   // effect without changing the actual tree, purchase rules or a save.

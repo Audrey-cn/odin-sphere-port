@@ -4,7 +4,8 @@
 import {openGame} from "./playtest_browser.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const stock=JSON.parse(readFileSync(new URL("../data/web/shops/stock.json",import.meta.url)));
+import {readJsonDisk} from "./lib/disk-json.mjs";
+const stock=readJsonDisk(new URL("../data/web/shops/stock.json",import.meta.url));
 const sellers=Object.values(stock.rooms).flat().sort((a,b)=>a.index-b.index);
 const first="odin.room.1.gwen",resume="?campaign=gwen&resume=1";
 const b=await openGame({freezeAtStart:true});

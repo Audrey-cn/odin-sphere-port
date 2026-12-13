@@ -6,7 +6,8 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {FlightTimeline} from "../src/js/flight-stage.js";
 import {activateDoor} from "./playtest_door.mjs";
-const file=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+import {readJsonDisk} from "./lib/disk-json.mjs";
+const file=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const data=file("flight-stages"),reg=file("shooters/manifest");
 const growth=file("growth/manifest"),levels=file("levels");
 for(const [id,s] of Object.entries(data.stages)) {

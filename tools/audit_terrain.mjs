@@ -4,9 +4,10 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {guide, terrain} from "../src/js/campaign.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const data = new URL("../data/", import.meta.url);
-const json = file => JSON.parse(readFileSync(new URL("web/scenes/"+file+".json",data)));
+const json = file => readJsonDisk(new URL("web/scenes/"+file+".json",data));
 const routes = json("route_graph").chars;
 const motion = json("stage_motion").scenes;
 const selected = process.argv.find(s=>s.startsWith("--scene="))?.slice(8).toLowerCase();

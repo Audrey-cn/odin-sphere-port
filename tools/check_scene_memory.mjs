@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const args=process.argv.slice(2);
 const seed=args.find(a=>a.startsWith("--seed="))?.slice(7);
@@ -12,7 +13,7 @@ const hero=args.find(a=>a.startsWith("--hero="))?.slice(7)||"gwen";
 const count=Number(args.find(a=>a.startsWith("--steps="))?.slice(8)||30);
 assert(seed,"Usage: node tools/check_scene_memory.mjs --seed=<complete.json> [--hero=gwen] [--steps=30]");
 
-const graph=JSON.parse(readFileSync(new URL("../data/web/scenes/route_graph.json",import.meta.url))).chars[hero];
+const graph=readJsonDisk(new URL("../data/web/scenes/route_graph.json",import.meta.url)).chars[hero];
 const first=graph.chapters[0].start;
 const steps=[];
 for (let i=first;i<graph.scenes.length && steps.length<count;i++) steps.push(i);
@@ -22,7 +23,7 @@ const {ev,go,wait,send}=b;
 const page=p=>wait('document.querySelector(".game-stage")?.dataset.page==='+JSON.stringify(p));
 try {
   await go(""); await wait("window.__ready");
-  const backup=JSON.parse(readFileSync(seed,"utf8"));
+  const backup=readJsonDisk(seed,"utf8");
   const data={...backup.data};
   const saveKey="odin.room.1."+hero;
   const g=graph.scenes[first];

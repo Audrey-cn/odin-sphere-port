@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
 import {activateDoor} from "./playtest_door.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const b=await openGame({freezeAtStart:true});
 const {ev,send,wait,go,resize}=b;
@@ -91,7 +92,7 @@ async function failPayment() {
 
 async function playForMeal() {
   await go("?campaign=velvet&chapter=1");
-  const data=file=>JSON.parse(readFileSync(new URL("../data/web/"+file+".json",import.meta.url)));
+  const data=file=>readJsonDisk(new URL("../data/web/"+file+".json",import.meta.url));
   const pay=data("village/rewards"),{coins}=data("shops/prices");
   const rooms=data("scenes/route_graph").chars.velvet.scenes;
   const wallet=({money,coins})=>({money,coins});

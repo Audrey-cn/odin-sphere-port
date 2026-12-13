@@ -4,7 +4,8 @@
 import {openGame} from "./playtest_browser.mjs";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-const read=id=>JSON.parse(readFileSync(new URL("../data/web/"+id+".json",import.meta.url)));
+import {readJsonDisk} from "./lib/disk-json.mjs";
+const read=id=>readJsonDisk(new URL("../data/web/"+id+".json",import.meta.url));
 const {cues}=read("shops/ui");
 const routes=read("scenes/route_graph").chars;
 const book=read("story-flow").books;

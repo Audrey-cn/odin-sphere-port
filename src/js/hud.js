@@ -22,7 +22,7 @@ export function createHud({version="",onPortals}={}) {
   function start() {
     if (onPortals) Promise.all([
       fetch(url("../village/portal-art/manifest.json")).then(r=>r.json()),
-      loadImage(url("../village/portal-art/atlas.png"))
+      loadImage(url("../village/portal-art/atlas.webp"))
     ]).then(([data,image])=>{
       portals=portalRenderer(data,image);
       latest.portals=portals;
@@ -35,7 +35,7 @@ export function createHud({version="",onPortals}={}) {
         if (!r.ok) throw Error("HUD manifest: HTTP "+r.status);
         return r.json();
       }),
-      loadImage(url("atlas.png")),
+      loadImage(url("atlas.webp")),
     ]).then(([data,atlas])=>{
       if (data.schema!=="odin-sphere-port/hud@1") throw Error("HUD schema");
       const canvas = document.createElement("canvas");
@@ -56,7 +56,7 @@ export function createHud({version="",onPortals}={}) {
     model.portals=portals;
     if ((model.live || model.final) && !loading) {
       loading=Promise.all([fetch(url("../village/ranks.json")).then(r=>r.json()),
-        loadImage(url("../village/ranks.png"))]).then(([data,image])=>{
+        loadImage(url("../village/ranks.webp"))]).then(([data,image])=>{
         if (data.schema!=="odin-sphere-port/ranks@1") throw Error("rank schema");
         rank=createRankHud(data,image);
         latest.rank=rank;

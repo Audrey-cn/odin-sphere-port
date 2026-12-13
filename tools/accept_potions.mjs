@@ -8,8 +8,9 @@ import {selectSlot} from "./playtest_ring.mjs";
 import {Inventory} from "../src/js/loot.js";
 import {Powers} from "../src/js/powers.js";
 import {prepareMix} from "../src/js/mix.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=file=>JSON.parse(readFileSync(new URL("../data/web/"+file+".json",import.meta.url)));
+const read=file=>readJsonDisk(new URL("../data/web/"+file+".json",import.meta.url));
 const loot=read("loot/manifest"), mix=read("mix/manifest"), growth=read("growth/manifest");
 const powers=read("powers/gwen").powers, maxHp=growth.heroes.gwen.hp[0];
 Object.assign(loot.items,mix.itemOverrides);

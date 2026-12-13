@@ -4,8 +4,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const json=path=>JSON.parse(readFileSync(new URL("../data/web/"+path+".json",import.meta.url)));
+const json=path=>readJsonDisk(new URL("../data/web/"+path+".json",import.meta.url));
 const messages=json("text/re/msgsheet/SystemMsg").entries;
 const graph=json("scenes/route_graph").chars;
 const saves=Object.fromEntries(Object.entries(graph).map(([name,route])=>{

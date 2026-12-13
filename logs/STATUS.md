@@ -1,8 +1,8 @@
-- updated: 2026-12-14 06:40:00
-- stage: Stage1 控制层完成（三态输入/扇形触控/自定义/竖屏提示/手柄震动），Stage2 压缩工具开发中
+- updated: 2026-12-14 07:55:00
+- stage: Stage2 压缩落地（2,326→612 MiB, -73.7%），5 卷并发回归跑动中
 - state: RUNNING
-- active_job: none
+- active_job: walk_books_parallel (5 isolated browsers, start 07:45)
 - retry_count: 0
-- last_truth: accept_touchpad 全绿；accept_mobile 25 房 60.2fps min60.1；accept_controls/accept_pause/accept_menu_keys PASS；git ls-files data=0
+- last_truth: png 2119→509MiB; audio 691→316MiB; json gz 1239→124MiB; dedupe 9947 links/-440MiB; verify=0 problems; accept_audio/hud/loot/item_motion PASS
 - blocker: none
-- next: Stage1 checkpoint commit；Stage2 PNG→WebP / WAV→AAC / 大型 JSON gzip-static
+- next: 并发结果 → accept_mobile/touchpad 复跑 → docs/HANDOFF → Stage2 checkpoint

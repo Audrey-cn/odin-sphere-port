@@ -4,8 +4,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=id=>JSON.parse(readFileSync(new URL("../data/web/"+id+".json",import.meta.url)));
+const read=id=>readJsonDisk(new URL("../data/web/"+id+".json",import.meta.url));
 const bank=read("audio/runtime"),sheet=read("action-audio");
 const waves=name=>bank.actions.cues[name][0].map(([wave])=>wave);
 const snow=([,slot])=>waves(sheet.surfaces[slot][2]);

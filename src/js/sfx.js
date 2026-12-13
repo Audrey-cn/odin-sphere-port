@@ -363,10 +363,15 @@ function trimBuffers() {
 // decode once; the cache is LRU-bounded by trimBuffers above.
 function pcm(file) {
   if (!buffers.has(file)) {
-    const promise = fetch(root + file + version).then(r => {
+    // v1.5 stores decoded waves as AAC (.m4a). A stale pack that still has
+    // the PCM file falls back to .wav instead of going silent.
+    const playable = name => fetch(root + name + version).then(r => {
       if (!r.ok) throw Error("unavailable sample");
       return r.arrayBuffer();
-    }).then(bytes => context.decodeAudioData(bytes)).then(buffer => {
+    }).then(bytes => context.decodeAudioData(bytes));
+    const load = name => playable(name).catch(e =>
+      name.endsWith(PCM_EXT) ? playable(name.slice(0, -PCM_EXT.length) + ".wav") : Promise.reject(e));
+    const promise = load(file).then(buffer => {
       // Submit decoded footfalls on the exact simulation tick. Awaiting an
       // already-resolved promise still waits for render() and all catch-up ticks.
       if (buffers.get(file) === promise) {
@@ -383,7 +388,8 @@ function pcm(file) {
   }
   return buffers.get(file);
 }
-const wavePath = wave => "decoded/all_re/" + String(wave).padStart(4,"0") + ".wav";
+const PCM_EXT = ".m4a";
+const wavePath = wave => "decoded/all_re/" + String(wave).padStart(4,"0") + PCM_EXT;
 
 function warm() {
   const a = bank?.actions;

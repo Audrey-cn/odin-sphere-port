@@ -3,8 +3,9 @@ import {openGame} from "./playtest_browser.mjs";
 import {readFileSync} from "node:fs";
 import {Inventory} from "../src/js/loot.js";
 import assert from "node:assert/strict";
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 import {orderFor,finishMeal} from "../src/js/cooking.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 const loot=read("loot/manifest"),c=loot.cooking=read("cooking/manifest");
 Object.assign(loot.items,c.itemOverrides);
 for(const r of Object.values(c.recipes)){

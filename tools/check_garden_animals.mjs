@@ -6,8 +6,9 @@ import {readFileSync} from "node:fs";
 import {Garden} from "../src/js/garden.js";
 import {Inventory} from "../src/js/loot.js";
 import {animal,hitAnimal} from "../src/js/garden-animals.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=file=>JSON.parse(readFileSync(new URL("../data/web/"+file+".json",import.meta.url)));
+const read=file=>readJsonDisk(new URL("../data/web/"+file+".json",import.meta.url));
 const loot=read("loot/manifest"),cfg=loot.garden=read("garden/manifest");
 loot.pallet=read("seed-pallet/manifest");
 const data=read(cfg.dir+"/plants"),hitbox=read(cfg.dir+"/hitbox");

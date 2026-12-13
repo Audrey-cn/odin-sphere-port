@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const args=process.argv.slice(2);
 const seed=args.find(a=>a.startsWith("--seed="))?.slice(7);
@@ -13,14 +14,14 @@ const node=Number(args.find(a=>a.startsWith("--node="))?.slice(7)||144);
 const arrival=args.find(a=>a.startsWith("--arrival="))?.slice(10)||"PORTAL01";
 assert(seed,"Usage: node tools/accept_field_battle.mjs --seed=<complete.json> [--hero=gwen] [--node=144] [--arrival=PORTAL01]");
 
-const graph=JSON.parse(readFileSync(new URL("../data/web/scenes/route_graph.json",import.meta.url))).chars[hero];
+const graph=readJsonDisk(new URL("../data/web/scenes/route_graph.json",import.meta.url)).chars[hero];
 const room=graph.scenes[node];
 assert(room,"no scene at "+hero+"/"+node);
 const b=await openGame({freezeAtStart:true,commandTimeout:180000});
 const {ev,go,wait}=b;
 try {
   await go(""); await wait("window.__ready");
-  const backup=JSON.parse(readFileSync(seed,"utf8"));
+  const backup=readJsonDisk(seed,"utf8");
   const data={...backup.data};
   const s=JSON.parse(data["odin.room.1."+hero]);
   Object.assign(s,{node,chapter:room.chapter,stage:room.stage,id:room.id,arrival,complete:false,explore:false});

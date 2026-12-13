@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const source=JSON.parse(readFileSync(new URL("../data/web/audio/decoded/audio_manifest.json",import.meta.url)));
+const source=readJsonDisk(new URL("../data/web/audio/decoded/audio_manifest.json",import.meta.url));
 const cues=new Map(source.cues.filter(c=>c.container==="all_re").map(c=>[c.name,c]));
 const waves=new Map(source.waveforms.filter(w=>w.container==="all_re").map(w=>[w.wave,w]));
 const b=await openGame({freezeAtStart:true});

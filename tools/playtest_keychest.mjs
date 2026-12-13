@@ -2,8 +2,9 @@
 // The caller owns a frozen playtest_browser context in a room with no battle lock.
 import {readFileSync} from "node:fs";
 import {heightScript} from "./playtest_height.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const routes=read("scenes/route_graph").chars;
 const loot=read("loot/manifest");
 

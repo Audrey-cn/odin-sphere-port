@@ -4,7 +4,8 @@ import {depart,fieldPath} from "./playtest_departure.mjs";
 import {activateDoor} from "./playtest_door.mjs";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
-const flow=JSON.parse(readFileSync(new URL("../data/web/story-flow.json",import.meta.url)));
+import {readJsonDisk} from "./lib/disk-json.mjs";
+const flow=readJsonDisk(new URL("../data/web/story-flow.json",import.meta.url));
 const b=await openGame({freezeAtStart:true});
 const {ev,send,wait,resize,go,shot}=b;
 const tap=async code=>{

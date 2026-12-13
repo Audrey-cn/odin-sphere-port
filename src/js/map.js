@@ -222,7 +222,7 @@ export function battleMap(route,points,edges,data,{inventory:bag,player,selected
     const chests=Math.min(2,flags.filter(id=>!Object.hasOwn(bag?.opened||{},"flag"+id)).length);
     const award=info.item && !p.won && !bag?.rewards?.[key]?info.item:0;
     const item=award && (bag?.item?.(award) || bag?.source?.items?.[award]);
-    const icon=/^loot\/icons\/[\w.-]+\.png$/.test(item?.icon)?item.icon:null;
+    const icon=/^loot\/icons\/[\w.-]+\.webp$/.test(item?.icon)?item.icon:null;
     const [w,h]=size;
     const tip=frame<3?vec(treasure,w+16):vec(treasure,w/2+24,(w/2+24)*h/w);
     const plate=frame<3?vec(treasure,w+80):add(tip,vec(treasure,64));
@@ -315,7 +315,7 @@ function draw(host,{shown,links,focus},options,title,hint,attributes) {
     </div>
     <svg data-battle-map="${sheet}" role="img" aria-label="${title}。${hint}" preserveAspectRatio="xMidYMid meet"
       style="display:block;width:100%;height:20cqw;max-height:none;margin:.4cqw 0;cursor:grab;touch-action:none;background:#09060470;border-block:1px solid #c7a07766">
-      <defs><image id="map-paper" href="${root}${sheet}.png${v}" width="1024" height="512"/><image id="map-marks" href="${root}markers.png${v}" width="${mw}" height="${mh}"/>${[...patterns.values()].join("")}</defs>
+      <defs><image id="map-paper" href="${root}${sheet}.webp${v}" width="1024" height="512"/><image id="map-marks" href="${root}markers.webp${v}" width="${mw}" height="${mh}"/>${[...patterns.values()].join("")}</defs>
       <svg overflow="visible" fill="none" stroke-linejoin="round" pointer-events="none">${routes.join("")}</svg>
       ${nodes.join("")}
       <svg overflow="visible" pointer-events="none">${joins}${decorations.join("")}${indicators.join("")}</svg>

@@ -5,6 +5,7 @@ import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {openGame} from "./playtest_browser.mjs";
 import {selectSlot} from "./playtest_ring.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const cases={gwen:17,cornelius:52,mercedes:3,oswald:15,velvet:17};
 const b=await openGame({freezeAtStart:true});
@@ -42,7 +43,7 @@ async function visible(hero,expected) {
   if (hero==="gwen") await shot("item-"+(await item()).clip);
 }
 async function run(hero,node) {
-  const m=JSON.parse(readFileSync(new URL("../data/web/item-actions/"+hero+".json",import.meta.url))).marks;
+  const m=readJsonDisk(new URL("../data/web/item-actions/"+hero+".json",import.meta.url)).marks;
   const saveKey="odin.room.1."+hero;
   const base="?campaign="+hero+"&mode=explore&bgm=off";
   const save=()=>ev("JSON.parse(localStorage.getItem('"+saveKey+"'))");

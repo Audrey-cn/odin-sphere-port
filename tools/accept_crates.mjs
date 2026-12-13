@@ -4,7 +4,8 @@ import {openGame} from "./playtest_browser.mjs";
 import {readFileSync} from "node:fs";
 import {Inventory} from "../src/js/loot.js";
 import assert from "node:assert/strict";
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+import {readJsonDisk} from "./lib/disk-json.mjs";
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const loot=read("loot/manifest"),routes=read("scenes/route_graph").chars;
 let count=0;
 for (const {scenes} of Object.values(routes)) for (const room of scenes) {

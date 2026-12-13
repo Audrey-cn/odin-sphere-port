@@ -3,6 +3,7 @@ import {openGame} from "./playtest_browser.mjs";
 import {activateDoor} from "./playtest_door.mjs";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 const b=await openGame({freezeAtStart:true});
 const {ev,send,go,wait,shot,resize}=b;
 const tap=async code=>{for(let type of ["keyDown","keyUp"])await send("Input.dispatchKeyEvent",{type,code,key:code})};
@@ -65,7 +66,7 @@ try{
   console.log("PASS original portal, interlude, chest, reload, learn, shot, return",samples);
   // Exercise the remaining exported skills in a separate synthetic save.
   for(const hero of ["gwen","cornelius","mercedes","oswald","velvet"]) {
-    const sheet=JSON.parse(readFileSync("data/web/powers/"+hero+".json"));
+    const sheet=readJsonDisk("data/web/powers/"+hero+".json");
     await go("?campaign="+hero+"&mode=explore");
     for (const [id,entry] of Object.entries(sheet.powers)) {
       await ev(`{

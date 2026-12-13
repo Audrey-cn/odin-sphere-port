@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
 import {Abilities} from "../src/js/growth.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const file=p=>JSON.parse(readFileSync(new URL("../data/web/"+p+".json",import.meta.url)));
+const file=p=>readJsonDisk(new URL("../data/web/"+p+".json",import.meta.url));
 const b=await openGame({freezeAtStart:true});
 const {ev,go,shot}=b;
 const frame=async (n=1,draw=false)=>ev(`(()=>{

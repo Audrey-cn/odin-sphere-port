@@ -34,7 +34,7 @@ async function checkIcon(hero,action) {
     const draw=ctx.drawImage;
     ctx.drawImage=function(img,u,v,...args) {
       const m=this.getTransform();
-      if (img.src.endsWith("/hud/atlas.png") || img.src.includes("/hud/atlas.png?")) draws.push([u,v,m.e,m.f]);
+      if (img.src.endsWith("/hud/atlas.webp") || img.src.includes("/hud/atlas.webp?")) draws.push([u,v,m.e,m.f]);
       return draw.call(this,img,u,v,...args);
     };
     try { return {state:__test.advance(0), motion:__test.motion(), draws}; }
@@ -157,8 +157,10 @@ try {
   await key("Escape",false);
   await wait("!__test.route().paused");
   assert.equal(await ev('getComputedStyle(document.querySelector("#battleHud")).visibility'),"visible");
+  // v1.5: portrait is a dismissible hint, not a wall. The HUD keeps running.
   await resize(390,844,true);
-  await wait('!document.querySelector("#battleHud").getClientRects().length');
+  await wait("document.body.classList.contains('rotate')");
+  assert.notEqual(await ev('getComputedStyle(document.getElementById("rotation")).display'),"none");
   assert.deepEqual(b.errors,[]);
   console.log("PASS HUD · HP 3→2→3, digits, foot gauges, tutorial radar, door, adjacent rooms, five weapons, boss, touch map, pause, portrait");
 } finally { await b.close(); }

@@ -14,8 +14,9 @@ import {activateDoor} from "./playtest_door.mjs";
 import {farm} from "./playtest_farm.mjs";
 import {selectSlot} from "./playtest_ring.mjs";
 import {progressAt} from "../src/js/growth.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=path=>JSON.parse(readFileSync(new URL("../data/web/"+path+".json",import.meta.url)));
+const read=path=>readJsonDisk(new URL("../data/web/"+path+".json",import.meta.url));
 const flow=read("story-flow"), graphs=read("scenes/route_graph").chars;
 const heroes=["gwen","cornelius","mercedes","oswald","velvet"];
 const books=[...heroes,"ragnarok","epilogue"];
@@ -137,7 +138,7 @@ async function start() {
     // Dev single-book run: seed the shelf from a completed run, then remove
     // the target hero's save/tutorial/story so the book starts fresh while
     // the other four books remain unlocked.
-    const backup=JSON.parse(readFileSync(seed,"utf8"));
+    const backup=readJsonDisk(seed,"utf8");
     assert.equal(backup.schema,"odin-reading-test@1");
     const data={...backup.data};
     delete data["odin.room.1."+heroArg];
@@ -158,7 +159,7 @@ async function start() {
   }
   if (resume) {
     // Never touch another tab. openGame created an empty private browser context.
-    const backup=JSON.parse(readFileSync(resume,"utf8"));
+    const backup=readJsonDisk(resume,"utf8");
     assert.equal(backup.schema,"odin-reading-test@1");
     assert.ok(Object.entries(backup.data).every(([k,v])=>stateKeys.test(k)&&typeof v==="string"));
     reports.push(...backup.reports);

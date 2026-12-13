@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {isManualMessage,messageFrame,messageStrip} from "../src/js/message-strip.js";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const {strip:rig}=read("text/dialogue"),{text,firstStage}=read("story-flow");
 assert.deepEqual(rig.title,[197,284,294,312]);
 assert.deepEqual(rig.center,[206,208,290,291,299,303,335,336,340]);

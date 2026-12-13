@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {terrain, encounter, guide} from "../src/js/campaign.js";
-const read = path=>JSON.parse(readFileSync("data/web/"+path+".json"));
+import {readJsonDisk} from "./lib/disk-json.mjs";
+const read = path=>readJsonDisk("data/web/"+path+".json");
 const motion=read("scenes/stage_motion").scenes;
 const graph=read("scenes/route_graph").chars;
 const bosses=read("foes/manifest");

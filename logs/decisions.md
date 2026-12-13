@@ -36,3 +36,8 @@
 | D30 | 切房内存：纹理/几何计数有界，JS heap 在 GC 后 +6 MB/30 房；音频缓存加 64 条上限 | 30 场景 `check_scene_memory` 结果；未 GC 的 451 MB 属垃圾/缓存，不是每房强引用；3.85 GB RSS 主要来自未回收垃圾与驱动缓存 | 已执行（docs/134） |
 | D31 | 野外波战斗专项：`accept_field_battle.mjs` 在 Area01_01/Area06_a_05 实打各 4 只 | 连续走查只穿越；两房 fieldChest 均未生成（随机），掉落路径待会掉落房复测 | 已执行（B） |
 | D32 | THROW/DUMP 效果：证据未闭合前保持「无法使用」且不扣物 | 投掷物生成/落地与 `+0xd44` 伤害公式缺失；按 AGENTS 不猜 | 阻塞（docs/133） |
+| D33 | 触控布局：攻击大圆键为圆心、5 键 120° 弧、右侧边缘紧凑列；位置存归一化坐标 | 实测 873×393 下 5 键半径 190–192 px、包围盒零重叠；`accept_touchpad` 覆盖拖拽/预设/持久化 | 已执行（B，docs/135） |
+| D34 | 竖屏改为**可关闭轻提示**，输入按主指针 `(pointer: coarse)` 判定 | PC 窄窗/分屏不再弹遮罩；手机竖屏仍提示但不阻塞加载与音频；`accept_controls`/`accept_hud` 断言同步更新 | 已执行（B） |
+| D35 | 音频编码用 **AAC-LC（m4a）** 而非 Opus | 本机 afconvert 只有 Opus 解码注册，编码实测 `!dat` 失败；无 ffmpeg/opusenc/brew。AAC 全量 3901/3901 经 afinfo 回读通过 | 已执行（B，docs/v1.5-compression-report） |
+| D36 | 大 JSON 用 **gzip_static**（磁盘只留 `.json.gz`），离线工具直读的 1411 个小文件保留明文 | 读写链路：浏览器靠 `Content-Encoding` 零改动解压；74 个 mjs 改走 `readJsonDisk`；`play.py` 内置映射 | 已执行（B） |
+| D37 | 纹理 lossy q92 / alpha100；UI·字体·像素图 lossless+exact | 抽样 12 张：场景 6.2%（PSNR 44.6）、CG 25%、Boss/角色 33–36%（可见区 MAE 2–4/255）、字体无损；alpha 误差 0 | 已执行（B） |

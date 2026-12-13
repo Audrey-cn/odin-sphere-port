@@ -6,9 +6,10 @@ import {approachSwitch,hearAll,switches} from "./playtest_npc.mjs";
 import {openGame} from "./playtest_browser.mjs";
 import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 const name=process.argv[2] || "gwen", chapter=Number(process.argv[3] || 1);
 const count=Number(process.argv[4] || 1), explore=process.argv.includes("--explore");
-const route=JSON.parse(readFileSync("data/web/scenes/route_graph.json")).chars[name];
+const route=readJsonDisk("data/web/scenes/route_graph.json").chars[name];
 assert.ok(route?.chapters[chapter-1] && count>0 && count+chapter<=8);
 // --branches visits every connected room, with round trips through side
 // branches and one pause-menu trip to each chapter home. An unpaired
@@ -35,8 +36,8 @@ function tour(ch) {
 const chapters=route.chapters.slice(chapter-1,chapter-1+count);
 const itinerary=branches ? chapters.flatMap(tour) : [];
 const visited=new Set();
-const events=(branches || homesOnly) && JSON.parse(readFileSync("data/web/text/story_events.json")).chapters[route.code];
-const stores=events && JSON.parse(readFileSync("data/web/shops/stock.json")).rooms;
+const events=(branches || homesOnly) && readJsonDisk("data/web/text/story_events.json").chapters[route.code];
+const stores=events && readJsonDisk("data/web/shops/stock.json").rooms;
 let homes=0, sideRooms=0, conversations=0, lines=0, shops=0, overheard=0;
 
 const activate=id=>activateDoor(b,id);
@@ -142,7 +143,7 @@ async function checkHomes() {
 const cinema=process.argv.includes("--cinema");
 assert.ok(!cinema || !homesOnly,"--cinema needs a chapter route");
 const book={gwen:"A",cornelius:"B",mercedes:"C",oswald:"D",velvet:"E"}[name];
-const films=cinema && JSON.parse(readFileSync("data/web/drama/manifest.json")).chapters;
+const films=cinema && readJsonDisk("data/web/drama/manifest.json").chapters;
 const seenFilms=[];
 const b=await openGame({freezeAtStart:cinema});
 async function playGroup(number,kind) {

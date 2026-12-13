@@ -5,8 +5,9 @@ import {readFileSync} from "node:fs";
 import assert from "node:assert/strict";
 import {openGame} from "./playtest_browser.mjs";
 import {approachSwitch} from "./playtest_npc.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=path=>JSON.parse(readFileSync(new URL("../data/web/"+path+".json",import.meta.url)));
+const read=path=>readJsonDisk(new URL("../data/web/"+path+".json",import.meta.url));
 const {choices,preview}=read("text/dialogue");
 const dialogue=read("text/story_events").chapters;
 const rooms=read("scenes/route_graph").chars;

@@ -4,8 +4,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const audio = path=>JSON.parse(readFileSync(new URL("../data/web/audio/"+path,import.meta.url)));
+const audio = path=>readJsonDisk(new URL("../data/web/audio/"+path,import.meta.url));
 const map=audio("bgm.json"), bank=audio("runtime.json");
 assert.equal(map.schema,"os-bgm@1");
 assert.equal(Object.keys(map.areas).length,8);

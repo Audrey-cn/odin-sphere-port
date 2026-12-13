@@ -47,6 +47,8 @@
 - [敌方 AI 数据](docs/132-敌方AI数据与取证明细.md) 由 `tools/probe_enemy_ai.py` 从 PATCH1 `DbReg` 导出 `data/web/enemy-ai.json`；RANGE 语义与冷却仍待静态/动态证明。
 - [投掷与特殊道具](docs/133-投掷与特殊道具效果.md) 汇总 THROW/DUMP 分派、脱手帧与待取证的效果表。
 - [切房内存与显存](docs/134-切房内存与显存.md) 记录 `check_scene_memory.mjs` 的 30 场景基线、`sfx.js` 音频缓存上限与测量限制。
+- [三态输入与扇形触控](docs/135-三态输入与扇形触控.md) v1.5 输入层：键盘/触控/手柄状态机、右拇指扇形布局、拖拽编辑器、竖屏轻提示、震动。
+- [v1.5 资产瘦身](docs/v1.5-compression-report.md) 2326→612 MiB：WebP/AAC/gzip_static 口径、抽样 PSNR/SSIM、编解码选择证据与复现命令。
 
 ### 门牌、检查点和出生
 

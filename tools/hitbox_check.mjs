@@ -1,18 +1,19 @@
 // hitbox 契约自检：不需要浏览器，验证 s5 盒的坐标变换与翻转（覆盖所有已导出角色）
 import { readdirSync, readFileSync } from "node:fs";
 import { boxesAt, hurtBoxes, union } from "../src/js/hitbox.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const root = new URL("../", import.meta.url);
 const ids = readdirSync(new URL("data/web/", root))
   .filter(id => { try { readFileSync(new URL(`data/web/${id}/hitbox.json`, root)); return true; } catch (e) { return false; } });
 for (const pack of ["heroes", "foes"]) {
-  const manifest = JSON.parse(readFileSync(new URL(`data/web/${pack}/manifest.json`, root)));
+  const manifest = readJsonDisk(new URL(`data/web/${pack}/manifest.json`, root));
   ids.push(...manifest.characters.map(c => c.dir));
 }
 let n = 0, bad = 0, flipOk = true;
 for (const id of ids) {
-  const hb = JSON.parse(readFileSync(new URL(`data/web/${id}/hitbox.json`, root)));
-  const anim = JSON.parse(readFileSync(new URL(`data/web/${id}/${id.split("/").at(-1)}.json`, root)));
+  const hb = readJsonDisk(new URL(`data/web/${id}/hitbox.json`, root));
+  const anim = readJsonDisk(new URL(`data/web/${id}/${id.split("/").at(-1)}.json`, root));
   for (const [action, act] of Object.entries(hb.actions)) {
     const segs = anim.anims[action] && anim.anims[action].segs;
     if (!segs || segs.length !== act.segs.length) {

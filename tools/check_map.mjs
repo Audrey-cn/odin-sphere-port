@@ -3,9 +3,10 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {chapterMap, renderMap} from "../src/js/map.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const path = new URL("../data/web/scenes/route_graph.json",import.meta.url);
-const {chars} = JSON.parse(readFileSync(path,"utf8"));
+const {chars} = readJsonDisk(path,"utf8");
 const branch=chars.velvet.scenes[51].portals;
 assert.equal(branch.find(p=>p.target===52).portalType,4);
 assert.equal(branch.find(p=>p.target===44).portalType,2);

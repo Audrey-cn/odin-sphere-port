@@ -4,8 +4,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=k=>JSON.parse(readFileSync(new URL("../data/web/"+k+".json",import.meta.url)));
+const read=k=>readJsonDisk(new URL("../data/web/"+k+".json",import.meta.url));
 const graph=read("scenes/route_graph").chars,locks=read("village/battle-locks").rooms;
 const cases=process.argv.slice(2);
 for(const arg of cases) assert.ok(["--gwen","--cornelius","--nest"].includes(arg),"Unknown case "+arg);

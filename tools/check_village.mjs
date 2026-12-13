@@ -5,8 +5,9 @@ import {readFileSync} from "node:fs";
 import {Inventory,capacity} from "../src/js/loot.js";
 import {goods} from "../src/js/trade.js";
 import {canVisit,townScene,townDoors,townStores,restaurantMenu,quoteMeal,payMeal} from "../src/js/village.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=file=>JSON.parse(readFileSync(new URL("../data/web/"+file+".json",import.meta.url)));
+const read=file=>readJsonDisk(new URL("../data/web/"+file+".json",import.meta.url));
 const route=read("village/route"),graph=read("scenes/route_graph").chars,extra=read("shops/stock").extra;
 const dishes=read("village/dishes"),cooking=read("cooking/manifest"),loot=read("loot/manifest");
 Object.assign(loot,{dishes,cooking,prices:read("shops/prices"),mix:read("mix/manifest")});

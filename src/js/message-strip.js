@@ -91,8 +91,8 @@ async function art(version) {
     img.onerror=reject;
     img.src="../../data/web/"+file+version;
   });
-  const [font,light,...images]=await Promise.all([loadFont(version),load("phozons/light.png").catch(()=>null),
-    ...[0,1,2].map(i=>load("menu/Interface/"+i+".png"))]);
+  const [font,light,...images]=await Promise.all([loadFont(version),load("phozons/light.webp").catch(()=>null),
+    ...[0,1,2].map(i=>load("menu/Interface/"+i+".webp"))]);
   return {rig:strip,font,images,light};
 }
 

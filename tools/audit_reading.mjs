@@ -4,6 +4,7 @@
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import assert from "node:assert/strict";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const folder=process.argv[2];
 assert(folder,"Usage: node tools/audit_reading.mjs PATH_TO_RUN_DIRECTORY");
@@ -18,7 +19,7 @@ const heroes=["gwen","cornelius","mercedes","oswald","velvet"];
 assert.deepEqual(reports.map(r=>r.hero),heroes);
 const rooms=find("room"),homes=find("departure"),maps=find("atlas");
 const keyed=find("key route").length>0;
-const locks=keyed && JSON.parse(readFileSync(new URL("../data/web/village/locks.json",import.meta.url)));
+const locks=keyed && readJsonDisk(new URL("../data/web/village/locks.json",import.meta.url));
 let unlocks=0,boxes=0;
 
 for (const {hero:h,rooms:n,battles,bosses,complete} of reports) {
@@ -92,7 +93,7 @@ for(const e of flights) {
 }
 const cards=find("card");
 if (cards.length) {
-  const index=JSON.parse(readFileSync(new URL("../data/web/drama-ui/index.json",import.meta.url))).books;
+  const index=readJsonDisk(new URL("../data/web/drama-ui/index.json",import.meta.url)).books;
   const expected=[];
   for (const hero of heroes) for (let chapter=0;chapter<=7;chapter++) {
     for (let act=1;act<=(chapter?6:3);act++) {

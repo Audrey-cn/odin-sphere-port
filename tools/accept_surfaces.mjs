@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
 import {floorMaterial} from "../src/js/action-audio.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=k=>JSON.parse(readFileSync(new URL("../data/web/"+k+".json",import.meta.url)));
+const read=k=>readJsonDisk(new URL("../data/web/"+k+".json",import.meta.url));
 const materials=read("surfaces"),audio=read("action-audio"),runtime=read("audio/runtime");
 const stages=read("scenes/stage_motion").scenes;
 let rows=0;

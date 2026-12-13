@@ -4,8 +4,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const json = file => JSON.parse(readFileSync(new URL("../data/web/audio/"+file,import.meta.url)));
+const json = file => readJsonDisk(new URL("../data/web/audio/"+file,import.meta.url));
 const bank = json("runtime.json").actions;
 const otm=json("../action-audio.json").heroes;
 const source = json("decoded/audio_manifest.json");

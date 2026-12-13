@@ -140,7 +140,8 @@ try {
   await step(4);const hold=await phase();
   await resize(390,844,true);
   await wait("document.body.classList.contains('rotate')");
-  assert.ok(await ev("!document.getElementById('library').getClientRects().length"));
+  // v1.5: portrait shows a dismissible hint instead of hiding the title.
+  assert.notEqual(await ev('getComputedStyle(document.getElementById("rotation")).display'),"none");
   await resize(844,390,true);
   await wait("!document.body.classList.contains('rotate')");
   await screen("carry");

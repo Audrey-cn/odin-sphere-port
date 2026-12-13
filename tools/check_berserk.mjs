@@ -4,9 +4,10 @@ import {readFileSync} from "node:fs";
 import {AnimPlayer} from "../src/js/anim-player.js";
 import {Berserk} from "../src/js/berserk.js";
 import {ActionAudio} from "../src/js/action-audio.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const web=process.env.ODIN_WEB||"data/web";
-const get=path=>JSON.parse(readFileSync(web+"/"+path+".json"));
+const get=path=>readJsonDisk(web+"/"+path+".json");
 const rig=get("heroes/oswald/oswald"),hits=get("heroes/oswald/hitbox");
 const pack=get("techniques/oswald"),base=rig.anims,baseHits=hits.actions;
 for (const p of [get("footwork/oswald"),get("phozons/oswald"),pack]) {

@@ -2,8 +2,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {Attic,CHAIR,SHELF} from "../src/js/attic.js";
-const {clips,poses}=JSON.parse(readFileSync(new URL("../data/web/menu/Alice/rig.json",import.meta.url)));
-const schedule=JSON.parse(readFileSync(new URL("../data/web/attic-audio.json",import.meta.url)));
+import {readJsonDisk} from "./lib/disk-json.mjs";
+const {clips,poses}=readJsonDisk(new URL("../data/web/menu/Alice/rig.json",import.meta.url));
+const schedule=readJsonDisk(new URL("../data/web/attic-audio.json",import.meta.url));
 const heard=[];
 const make=random=>new Attic({clips,books:[0],selected:0,catRandom:()=>.99,schedule,sound:k=>heard.push(k),random});
 const to=(a,phase)=>{

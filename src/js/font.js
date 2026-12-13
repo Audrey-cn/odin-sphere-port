@@ -7,7 +7,7 @@ export async function loadFont(V = "") {
   await new Promise((resolve,reject) => {
     img.onload = resolve;
     img.onerror = () => reject(Error("SD_Font.png"));
-    img.src = "../../data/web/font/SD_Font.png" + V;
+    img.src = "../../data/web/font/SD_Font.webp" + V;
   });
   return { map, img };
 }

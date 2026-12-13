@@ -54,7 +54,7 @@ let atlas;
 export async function artwork(version) {
   if (atlas) return atlas;
   const image=new Image();
-  image.src=new URL("../../data/web/cooking/atlas.png",import.meta.url).href+version;
+  image.src=new URL("../../data/web/cooking/atlas.webp",import.meta.url).href+version;
   await image.decode();
   return atlas=image;
 }

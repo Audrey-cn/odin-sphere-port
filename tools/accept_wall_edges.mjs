@@ -4,8 +4,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read = path => JSON.parse(readFileSync(new URL("../data/web/"+path+".json",import.meta.url)));
+const read = path => readJsonDisk(new URL("../data/web/"+path+".json",import.meta.url));
 const rooms=read("scenes/route_graph").chars.gwen.scenes;
 const lessons=read("loot/manifest").interludes;
 // Independent kind 8 lower chains in local coordinates, +Y upwards. Do

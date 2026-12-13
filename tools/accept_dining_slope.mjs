@@ -6,8 +6,9 @@ import {mkdtempSync,readFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const routes=read("scenes/route_graph").chars;
 const motion=read("scenes/stage_motion").scenes;
 const {params:p,recipes,first}=read("cooking/manifest");

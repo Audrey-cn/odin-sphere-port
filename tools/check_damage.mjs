@@ -7,9 +7,10 @@ import {fileURLToPath} from "node:url";
 import {damage,combatAttributes} from "../src/js/damage.js";
 import {Powers} from "../src/js/powers.js";
 import {enemyStats} from "../src/js/growth.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const root=fileURLToPath(new URL("../",import.meta.url));
-const data=JSON.parse(readFileSync(root+"data/web/growth/manifest.json"));
+const data=readJsonDisk(root+"data/web/growth/manifest.json");
 const cases=JSON.parse(execFileSync("python3",["-IB","tools/probe_damage.py","--samples"],
   {cwd:root,encoding:"utf8"}));
 const powers={},foes=new Set();

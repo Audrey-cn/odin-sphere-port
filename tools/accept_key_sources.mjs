@@ -6,6 +6,7 @@ import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
 import {heightScript} from "./playtest_height.mjs";
 import {activateDoor} from "./playtest_door.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 const routes=[
   ["gwen",80,627,78,60.01,0,[76,75,73,74,77,78,80,81,82,83]],
   ["cornelius",184,620,52,1830,6,[184,180,183,182,183,180,179,178,171,185,186,187,188,189,190,191,190,189,188,187,197,198,199]],
@@ -146,7 +147,7 @@ async function traverse({hero,chapter,path,take,flags}) {
 try {
   await resize(960,540);
   if (process.argv[2]==="--routes") {
-    const rows=JSON.parse(readFileSync(process.argv[3],"utf8"));
+    const rows=readJsonDisk(process.argv[3],"utf8");
     const chosen=rows.filter(r=>process.argv.length===4 || process.argv.slice(4).includes(r.hero+"-"+r.chapter));
     assert(chosen.length);
     for(const row of chosen) await traverse(row);

@@ -5,8 +5,9 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {keyRoute} from "../src/js/keys.js";
 import {Inventory} from "../src/js/loot.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=k=>JSON.parse(readFileSync(new URL("../data/web/"+k+".json",import.meta.url)));
+const read=k=>readJsonDisk(new URL("../data/web/"+k+".json",import.meta.url));
 const graph=read("scenes/route_graph").chars;
 const locks=read("village/locks"), loot=read("loot/manifest");
 loot.locks=locks;

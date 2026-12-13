@@ -5,10 +5,11 @@ import assert from "node:assert/strict";
 import {existsSync, readFileSync, statSync} from "node:fs";
 import {basename} from "node:path";
 import {guide, encounter, floorMap, terrain} from "../src/js/campaign.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const data = new URL("../data/", import.meta.url);
 const web = path => new URL("web/" + path, data);
-const json = path => JSON.parse(readFileSync(web(path), "utf8"));
+const json = path => readJsonDisk(web(path), "utf8");
 function source(path) {
   const patch = new URL("dump/cpk/Odin2_PATCH1_RE/" + path, data);
   return readFileSync(existsSync(patch) ? patch : new URL("dump/cpk/Odin2_RE/" + path, data));

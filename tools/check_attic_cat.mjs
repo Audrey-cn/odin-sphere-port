@@ -3,8 +3,9 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {Attic} from "../src/js/attic.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const load=file=>JSON.parse(readFileSync(new URL("../data/web/"+file,import.meta.url)));
+const load=file=>readJsonDisk(new URL("../data/web/"+file,import.meta.url));
 const {clips}=load("menu/Alice/rig.json");
 const schedule=load("attic-audio.json");
 function make(rolls=[],books=[0]) {

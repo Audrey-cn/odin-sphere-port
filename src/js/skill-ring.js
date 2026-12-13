@@ -15,7 +15,7 @@ async function load(version) {
   const data=await response.json();
   if (data.schema!=="odin-sphere-port/skill-ring@1" || data.limit!==6) throw Error("skill ring schema");
   const image=new Image();
-  image.src=new URL("skill-ring/atlas.png",root).href+version;
+  image.src=new URL("skill-ring/atlas.webp",root).href+version;
   await image.decode();
   for (const name of ["baseA","baseB","lineA","lineB","focusA","focusB","ppA","ppB","pow","slider"]) {
     for (const f of data.clips[name].frames) for (const [key] of f.groups) {

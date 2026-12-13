@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {entryPose,terrain} from "../src/js/campaign.js";
 import {reset,follow} from "../src/js/camera.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const close=(x,y,tol=1e-6)=>assert.ok(Math.abs(x-y)<=tol,`${x} differs from ${y}`);
 const player=()=>({x:0,y:0,vy:0,grounded:true,facing:1});
 const steps=(c,p,n,dx=0,opts)=>{

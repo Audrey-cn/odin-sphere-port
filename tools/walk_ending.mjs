@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {activateDoor} from "./playtest_door.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 // A standing Mercedes bolt clears the cauldron's low eye. Release down + J
 // after the first charge threshold to fire LOW_SHOT from farther back.
@@ -35,7 +36,7 @@ async function lowShots(b) {
 export async function finishBooks({b,flow,openBook,films,storage,click,tick,tap,page,history,checkpoint,log,position}) {
   const {ev,wait}=b;
   const f=flow.finale;
-  const bosses=JSON.parse(readFileSync(new URL("../data/web/finale/manifest.json",import.meta.url)));
+  const bosses=readJsonDisk(new URL("../data/web/finale/manifest.json",import.meta.url));
   // Read the ordinary epilogue after fulfilling the prophecy. Then rotate
   // the line-up to cover all 25 hero / encounter pairs, including variants
   // sharing a single flag, before reading the complete epilogue.

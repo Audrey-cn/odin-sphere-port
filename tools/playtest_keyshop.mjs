@@ -1,8 +1,9 @@
 // branch_paths.py shop task. Operates on the caller's frozen campaign tab.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const shops=read("shops/stock");
 const sellers=Object.values(shops.rooms).flat();
 

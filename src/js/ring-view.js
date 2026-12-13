@@ -80,7 +80,7 @@ async function load(version) {
   const data = await response.json();
   if (data.schema!=="odin-sphere-port/ring@1") throw Error("ring schema");
   const image = new Image();
-  image.src = new URL("atlas.png",base).href+version;
+  image.src = new URL("atlas.webp",base).href+version;
   await image.decode();
   const names = ["ITEM_HELP_2","RINGICON_CURSOR","R_ITEM_NAME_BASE","CATEGORY_CURSOR",
     ...data.categories.map(c=>"CATEGORY_"+c),...Array.from({length:8},(_,i)=>"R_ITEM_NAME_"+(i+1))];
@@ -347,7 +347,7 @@ export async function drawPallet(box,version,table,seeds,hero,stored) {
     img.src="../../data/web/"+path+version;
     return img.decode().then(()=>img,()=>null);
   }
-  const [art,...icons]=await Promise.all([loadImage("seed-pallet/atlas.png"),...seeds.map(it=>loadImage(it.icon))]);
+  const [art,...icons]=await Promise.all([loadImage("seed-pallet/atlas.webp"),...seeds.map(it=>loadImage(it.icon))]);
   if (!canvas.isConnected) return;
   function draw(frame,x=0,y=0) {
     if (!art || !frame) return;

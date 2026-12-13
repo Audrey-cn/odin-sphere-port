@@ -5,15 +5,16 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
 import {activateDoor} from "./playtest_door.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const bank=read("audio/runtime"),art=read("village/art"),dishes=read("village/dishes");
 const otm=read("action-audio");
 const hero=otm.heroes.gwen;
 const bite=read("cooking/gwen/gwen").anims.HT_EAT_A1.endFrame;
 const menu=name=>art.cues[name][0].cue;
 const foot=slot=>otm.surfaces[slot][1];
-const wave=id=>"decoded/all_re/"+String(id).padStart(4,"0")+".wav";
+const wave=id=>"decoded/all_re/"+String(id).padStart(4,"0")+".m4a";
 
 // Trace each fetch through the real decoder so two equal-length samples
 // cannot be mistaken for each other. Meter each source after its gain and

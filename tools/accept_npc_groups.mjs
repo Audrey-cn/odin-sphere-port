@@ -6,8 +6,9 @@ import {readFileSync} from "node:fs";
 import {terrain} from "../src/js/campaign.js";
 import {openGame} from "./playtest_browser.mjs";
 import {approachSwitch,hearAll,switches} from "./playtest_npc.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=p=>JSON.parse(readFileSync(new URL("../data/web/"+p+".json",import.meta.url)));
+const read=p=>readJsonDisk(new URL("../data/web/"+p+".json",import.meta.url));
 const graph=read("scenes/route_graph").chars, events=read("text/story_events").chapters;
 const {groups,byEvent}=read("npcs/manifest");
 const motion=read("scenes/stage_motion").scenes;

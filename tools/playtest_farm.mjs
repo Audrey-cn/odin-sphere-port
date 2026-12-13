@@ -3,8 +3,9 @@
 import {readFileSync} from "node:fs";
 import {selectSlot} from "./playtest_ring.mjs";
 import {packedSize} from "../src/js/loot.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=path=>JSON.parse(readFileSync(new URL("../data/web/"+path+".json",import.meta.url)));
+const read=path=>readJsonDisk(new URL("../data/web/"+path+".json",import.meta.url));
 const garden=read("garden/manifest"),growth=read("growth/manifest"),{items}=read("loot/manifest");
 
 export async function farm(b,oeb,log=console.log) {

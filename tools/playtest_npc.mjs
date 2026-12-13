@@ -2,8 +2,9 @@
 // from outside. A passive conversation deliberately has no action button.
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-export const {switches}=JSON.parse(readFileSync(new URL("../data/web/npcs/manifest.json",import.meta.url)));
+export const {switches}=readJsonDisk(new URL("../data/web/npcs/manifest.json",import.meta.url));
 
 export async function approachSwitch(b,event) {
   const {id,x}=event, spec=switches[id];

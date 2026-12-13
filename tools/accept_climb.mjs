@@ -9,8 +9,9 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
 import {activateDoor} from "./playtest_door.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const graph=JSON.parse(readFileSync("data/web/scenes/route_graph.json")).chars;
+const graph=readJsonDisk("data/web/scenes/route_graph.json").chars;
 const option=key=>process.argv.slice(2).find(s=>s.startsWith(key+"="))?.slice(key.length+1);
 const events=option("--events"), ringford=process.argv.includes("--ringford");
 const nebulapolis=process.argv.includes("--nebulapolis");
@@ -19,7 +20,7 @@ assert.ok([events,ringford,nebulapolis].filter(Boolean).length<=1,"choose one pr
 assert.ok(Number.isInteger(limit) && limit>=0);
 const probes=[];
 if (nebulapolis) {
-  const {routes}=JSON.parse(readFileSync("data/web/village/locks.json"));
+  const {routes}=readJsonDisk("data/web/village/locks.json");
   const path=routes.cornelius[2].path, start=path.indexOf(38);
   const segment=path.slice(start,start+4);
   assert.deepEqual(segment,[38,45,26,29],"check the second-chapter key detour");

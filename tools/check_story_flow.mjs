@@ -5,9 +5,10 @@ import {readFileSync,statSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {resolve} from "node:path";
 import {storyQueue,finaleQueue,completeEnding} from "../src/js/story-flow.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const root=process.argv[2]||fileURLToPath(new URL("../data/web/",import.meta.url));
-const read=name=>JSON.parse(readFileSync(resolve(root,name+".json"),"utf8"));
+const read=name=>readJsonDisk(resolve(root,name+".json"),"utf8");
 const flow=read("story-flow");
 const manifest=read("drama/manifest");
 const bank=read("audio/runtime").event;

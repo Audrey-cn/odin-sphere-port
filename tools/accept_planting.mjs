@@ -6,8 +6,9 @@ import {mkdtempSync,readFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const garden=read("garden/manifest"),seed=read("loot/manifest").items[1];
 const routes=read("scenes/route_graph").chars;
 const cases={gwen:17,cornelius:52,mercedes:3,oswald:15,velvet:17};

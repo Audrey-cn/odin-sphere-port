@@ -4,7 +4,8 @@ import {readFileSync} from "node:fs";
 import {blend,prepareMix} from "../src/js/mix.js";
 import {Inventory} from "../src/js/loot.js";
 import assert from "node:assert/strict";
-const read=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+import {readJsonDisk} from "./lib/disk-json.mjs";
+const read=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const loot=read("loot/manifest"),mix=read("mix/manifest"),rooms=read("scenes/route_graph").chars.gwen.scenes;
 Object.assign(loot.items,mix.itemOverrides);
 for (const s of Object.values(mix.lessons)) {

@@ -4,8 +4,9 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {battleMap,chapterMap} from "../src/js/map.js";
 import {openGame} from "./playtest_browser.mjs";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const load=name=>JSON.parse(readFileSync(new URL("../data/web/"+name+".json",import.meta.url)));
+const load=name=>readJsonDisk(new URL("../data/web/"+name+".json",import.meta.url));
 const {chars}=load("scenes/route_graph"), art=load("battle-map/manifest"), source=load("loot/manifest");
 assert.equal(art.schema,"odin-sphere-port/map-icons@1");
 let total=0,edges=0,rest=0,mid=0,boss=0,points=0,chests=0,items=0,maxError=0;

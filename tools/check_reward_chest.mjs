@@ -6,8 +6,9 @@ import {readFileSync} from "node:fs";
 import {Group} from "../src/vendor/three.module.js";
 import {BattleRating} from "../src/js/rating.js";
 import {Inventory,LootRoom} from "../src/js/loot.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
-const read=file=>JSON.parse(readFileSync(new URL("../data/web/"+file+".json",import.meta.url)));
+const read=file=>readJsonDisk(new URL("../data/web/"+file+".json",import.meta.url));
 const loot=read("loot/manifest"), pay=loot.battlePay=read("village/rewards");
 loot.prices=read("shops/prices");
 loot.mix=read("mix/manifest");

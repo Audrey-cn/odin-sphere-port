@@ -30,7 +30,7 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
   const sheets=new Map();
   const path=name=>url("../battle-map/"+name);
   function start() {
-    loading=Promise.all([fetch(path("manifest.json")).then(r=>r.json()),loadImage(path("markers.png"))])
+    loading=Promise.all([fetch(path("manifest.json")).then(r=>r.json()),loadImage(path("markers.webp"))])
       .then(([data,markers])=>{
         if (data.schema!=="odin-sphere-port/map-icons@1") throw Error("map icons");
         Object.assign(data.rooms,tutorial);
@@ -41,7 +41,7 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
   function sheet(id) {
     if (!sheets.has(id)) {
       sheets.set(id,null);
-      loadImage(path(id+".png")).then(img=>{
+      loadImage(path(id+".webp")).then(img=>{
         sheets.set(id,img);
         repaint();
       }).catch(e=>console.warn("小地圖圖集",e));

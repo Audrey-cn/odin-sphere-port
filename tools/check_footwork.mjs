@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
 import {inflateSync} from "node:zlib";
 import {gait} from "../src/js/footwork.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 // One stance sample per actor/action. [start frame, quad, end frame, quad].
 // The layer index can change if another track appears in front of the body.
@@ -95,7 +96,7 @@ function traverse(clip,clock,dx,laps) {
 
 for (const [hero,pairs] of Object.entries(stance)) {
   const dir=new URL("../data/web/heroes/"+hero+"/",import.meta.url);
-  const data=JSON.parse(readFileSync(new URL(hero+".json",dir)));
+  const data=readJsonDisk(new URL(hero+".json",dir));
   const textures=data.textures.map(t=>t&&readTexture(new URL(t.file,dir)));
   for (const [i,[[a,ia,b,ib],initial,period]] of pairs.entries()) {
     const name=i?"RUN":"WALK", clip=data.anims[name], speed=i?410:165;

@@ -4,9 +4,10 @@
 import assert from "node:assert/strict";
 import {existsSync, readFileSync} from "node:fs";
 import {BattleRating} from "../src/js/rating.js";
+import {readJsonDisk} from "./lib/disk-json.mjs";
 
 const root = new URL("../data/",import.meta.url);
-const json = p => JSON.parse(readFileSync(new URL("web/"+p,root),"utf8"));
+const json = p => readJsonDisk(new URL("web/"+p,root),"utf8");
 function source(name) {
   const patch = new URL("dump/cpk/Odin2_PATCH1_RE/"+name,root);
   return readFileSync(existsSync(patch)?patch:new URL("dump/cpk/Odin2_RE/"+name,root));

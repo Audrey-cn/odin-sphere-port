@@ -5,7 +5,8 @@ import {readFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
 import {selectSlot} from "./playtest_ring.mjs";
 import {categoryIndex,ringGroups,ringPages,ringPoint,ringSide} from "../src/js/ring-view.js";
-const read=path=>JSON.parse(readFileSync(new URL("../data/web/"+path+".json",import.meta.url)));
+import {readJsonDisk} from "./lib/disk-json.mjs";
+const read=path=>readJsonDisk(new URL("../data/web/"+path+".json",import.meta.url));
 const table=read("seed-pallet/manifest"),art=read("ring/manifest"),items=read("loot/manifest").items;
 assert.deepEqual(table.categories,ringGroups);
 assert.deepEqual(table.categoryIds.map(id=>table.messages[id]),["食物","魔藥","原質溶液","食材‧其他","裝備","曼陀羅草","種子"]);
@@ -197,7 +198,7 @@ try {
   assert.equal(await ev('document.querySelectorAll("#itemRing .ring-category:disabled").length'),2);
   await ev("testRing.key('KeyK')");
   await send("Network.enable");
-  await send("Network.setBlockedURLs",{urls:["*/data/web/ring/atlas.png*"]});
+  await send("Network.setBlockedURLs",{urls:["*/data/web/ring/atlas.webp*"]});
   await ev("window.testRing=ringFixture({8:1},'missing');true");
   await wait("document.querySelector('#itemRing[data-ring=fallback]')");
   assert.equal(await ev('document.querySelector("#itemRing .ring-use").textContent'),table.messages[839]);
