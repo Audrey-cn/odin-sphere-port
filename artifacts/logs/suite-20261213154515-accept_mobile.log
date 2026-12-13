@@ -1,0 +1,18 @@
+boot retry 1 / 1 Error: Error creating WebGL context.
+    at new WebGLRenderer (http://127.0.0.1:8765/src/vendor/three.module.js:28672:13)
+    at http://127.0.0.1:8765/src/js/game.js:201:14 {"errors":["error: Uncaught Error: Error creating WebGL context. @http://127.0.0.1:8765/src/vendor/three.module.js:28672"],"loading":"此浏览器无法启动 WebGL。请在开启硬件加速的 Safari、Edge 或 Chrome 中打开。","ready":false}
+FAIL mobile Error: Error creating WebGL context.
+    at new WebGLRenderer (http://127.0.0.1:8765/src/vendor/three.module.js:28672:13)
+    at http://127.0.0.1:8765/src/js/game.js:201:14
+file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:59
+      if (errors.length) throw Error(errors.join("\n"));
+                               ^
+
+Error: Error: Error creating WebGL context.
+    at new WebGLRenderer (http://127.0.0.1:8765/src/vendor/three.module.js:28672:13)
+    at http://127.0.0.1:8765/src/js/game.js:201:14
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:59:32)
+    at go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:100:15)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_mobile.mjs:55:3
+
+Node.js v26.12.1

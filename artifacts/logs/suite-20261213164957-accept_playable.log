@@ -1,0 +1,60 @@
+PASS  IDLE 帧推进  progress 0.00→0.03
+PASS  行走(左)+朝向  x=-670 facing=-1
+PASS  行走(右)+朝向  x=-418 facing=1
+PASS  连段 1→2  ATTACK→ATTACK2
+PASS  连段结束回 IDLE  IDLE
+PASS  水晶命中计分  score=2
+PASS  跳跃状态  JUMP
+PASS  落地回 IDLE  IDLE
+PASS  跳跃有高度  state=JUMP y=145.5
+PASS  二段跳  vy=768.0 y=262.8
+PASS  关德琳不能无限跳  vy=642.0
+PASS  重力落地  grounded=true y=0.00 state=IDLE
+PASS  场景左边界钳制玩家  x=-1166.56
+PASS  镜头左边界钳制  camX=-779.90
+PASS  场景右边界钳制玩家  x=268.00
+PASS  平台落地  grounded=true y=60.0
+PASS  走出平台落回地面  grounded=true y=0.0 x=-912.5
+PASS  敌人被击伤  hp 1
+PASS  敌人被击破  DEAD
+PASS  击破加分  score=4
+PASS  敌人重生  IDLE/hp2
+PASS  玩家可被击伤  hp=1 x=-235
+PASS  格挡减免  hp=3
+PASS  可互动物件被击碎/计分  score 0→4
+PASS  HUD 同步  {"s":"ATTACK3","h":"♥♥♥","n":"4"}
+PASS  敌人巡逻（玩家在警戒范围外）  state=WALK x=-66.0
+PASS  受击后退  x=-138.4 hp=1
+PASS  包夹上限（同时攻击≤2）  maxAttackers=2
+PASS  投射物生成  maxProjectiles=1
+PASS  投射物命中扣血  hp=1
+PASS  格挡投射物  hp=3
+PASS  动作切换交叉淡入  fade=0.44 ghosts=25 matched=23
+PASS  淡入结束无残留  fade=1.00 ghosts=0
+PASS  击破特效与震屏  dead=true shake=0.17 particles=28
+PASS  击破/命中音效触发  {"S_DEFAULT_S102":14,"S_DEFAULT_S103":9,"enemyAttack":22,"GWENDLYN_0167":6,"GWENDLYN_0104":6,"GWENDLYN_0100":12,"break":5,"GWENDLYN_0169":4,"GWENDLYN_0105":4,"hit":5,"S_DEFAULT_S111":4,"S_DEFAULT_S116":4,"GWENDLYN_0115":1,"kill":3,"GWENDLYN_0171":2,"GWENDLYN_0106":2,"GWENDLYN_DMG":7,"OSWALD_0348":2,"guard":5,"ko":1,"step":9,"jump":5,"land":4}
+PASS  K.O. 演出触发  state=KO fade=0.10
+PASS  K.O. 黑屏后重生  state=IDLE hp=3 x=-600.0 fade=0
+PASS  整关场景 area01_01 加载  sceneLoaded=Area01_01:743 base=417 extra=326
+PASS  kind11 门线出口  exits=2
+PASS  场景层动画  layers=585 moved=0→346
+PASS  整关场景 area03_03 加载  sceneLoaded=Area03_03:284 base=259 extra=25
+PASS  镜头纵向跟随  camY=399.2
+PASS  Gwen 线性场景回放  {"name":"gwen","step":0,"next":"Area54_a_00","scene":"Area54_a_18","chapter":"1_Valentine","stage":"MAPSTAGE07","residents":[],"mode":"linear","complete":false,"paused":false,"transit":false,"switching":false,"actions":[],"total":139}
+PASS  路线房间字幕  story={"table":"msgsheet/DramaMsg_GWE_REST1","count":3,"index":0,"text":"關德琳殿下"} canvas=block
+PASS  线性回放原地切换  step=1 Area54_a_00 inPlace=true
+PASS  Area30 场景与目标数据  scene=Area30:123 exits=1 spawns=2
+PASS  Area30 出生（含延迟）  59f=1 61f=brigand,elfknight
+PASS  Area30 出口目标触发  done=true x=-336.6 hp=3 frames=188
+PASS  Area30 过关演出  clearDone=true
+PASS  波次清场推进  kill=kill wave=1 enemies=brigand
+PASS  投射物阻挡判定  enemy=enemy prop=prop platform=platform none=null
+PASS  hitbox 数据接入  [null,[-13,163],[-13,163],null]
+PASS  多主角加载（Oswald）  title=Odin Sphere Port — oswald state=IDLE→ATTACK
+PASS  新增敌人生成  enemies=axeknight,mage
+PASS  触屏按钮  display=flex state=ATTACK
+PASS  全场景浏览  场景 80/469：area04_a04（Q/E 切换）
+PASS  文本字幕（SD_Font）  table=msgsheet/DramaMsg_GWE4 n=15 canvas=block
+PASS  训练场全敌名单  missing=- n=14
+
+ACC: 58/58 checks passed

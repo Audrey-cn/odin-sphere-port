@@ -27,6 +27,7 @@
 | `accept_garden.mjs`、`accept_planting.mjs` | 浏览器播种、击落、存读、野生花、孵鸡和五人放手帧 |
 | `bake_item_use.py`、`bake_item_actions.py` | 提取道具用途、时序、手持轨迹与分级瓶身，先于动作声音烘焙 |
 | `accept_item_motion.mjs`、`accept_item_effects.mjs`、`accept_menu_keys.mjs` | 五人下蹲/食用/药剂动作，THROW/DUMP 八类药瓶效果（释放帧扣物、伤害/状态、视觉音效与清理），菜单方向及翻页改键 |
+| `remote_sv1_browser.mjs`、`accept_remote_suite.mjs`、`run_final5_remote.mjs` | sv1-win 远端硬解浏览器（SSH 反向服务 + CDP 转发，Intel Iris Xe/D3D11）；专项套件与 final5 全量收口 |
 | `probe_bodies.py`、`accept_bodies.mjs` | 地面角色体宽、挤压、近身命中和脱身 |
 | `bake_mix.py`、`bake_cooking.py`、`bake_transmute.py` | 调合、料理、地面掉落物变换 |
 | `bake_attic_audio.py`、`bake_action_audio.py`、`bake_surfaces.py` | 声音注册表、动作时间线、脚下材质 |

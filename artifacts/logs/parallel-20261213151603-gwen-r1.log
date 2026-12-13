@@ -1,0 +1,26 @@
+(node:9429) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+boot retry 1 / 2 Runtime.evaluate: CDP disconnected {}
+boot retry 2 / 2 CDP disconnected: Page.reload {}
+reading stopped Error: CDP disconnected: Page.reload
+    at file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:18:57
+    at new Promise (<anonymous>)
+    at command (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:17:57)
+    at send (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:50:35)
+    at Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:94:17)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18 null
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: CDP disconnected: Page.reload
+    at file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:18:57
+    at new Promise (<anonymous>)
+    at command (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:17:57)
+    at send (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:50:35)
+    at Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:94:17)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1

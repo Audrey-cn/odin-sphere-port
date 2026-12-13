@@ -50,7 +50,7 @@ const fps = frames => ev(`(async()=>{const t=[];let prev=performance.now();await
 
 const report = {viewport: null, coldStartMs: null, layout: {}, touch: {}, potion: {}, switches: [], fps: null, memory: []};
 try {
-  await resizeMobile(873, 393, 2.75);
+  await resizeMobile(873, 393, Number(process.env.ODIN_MOBILE_DPR || 2.75), process.env.ODIN_MOBILE_ISMOBILE !== "0");
   // First pass creates the node=9 save, second resumes into the room.
   await go("?campaign=gwen&node=9");
   await go("?campaign=gwen&resume=1&bgm=off");
@@ -78,6 +78,41 @@ try {
   assert.equal(outside.length, 0, "touch controls outside viewport: " + JSON.stringify(outside));
   assert.equal(overlap.length, 0, "touch controls overlap: " + JSON.stringify(overlap));
   console.log("PASS mobile layout", report.layout.viewport, report.layout.buttons, "buttons");
+
+  // Touch mode must not advertise keyboard keys on the centred action prompt.
+  const prompts = await ev(`[...document.querySelectorAll("#actions button")].map(b=>b.textContent)`);
+  assert.ok(prompts.length > 0, "no action prompt at spawn");
+  assert.ok(prompts.every(t => !/^(↑ \+ )?F/.test(t)), "keyboard prefix still shown on touch: " + JSON.stringify(prompts));
+  report.layout.prompts = prompts;
+  const promptRect = (await rects("#actions button")).list.find(q => q.w > 0);
+  assert.ok(promptRect, "action prompt not visible");
+  const beforeStep = await ev("__test.route()?.step ?? -1");
+  await shot("mobile-05-prompt-before");
+  await touch(promptRect.x + promptRect.w / 2, promptRect.y + promptRect.h / 2);
+  let responded = false;
+  try {
+    await wait(`document.getElementById("overlay")?.hidden===false || document.querySelector("#travelQuestion") || document.querySelector("#worldAtlas") || __test.route()?.step!==${beforeStep}`, 3500, "prompt tap response");
+    responded = true;
+  } catch {}
+  await shot(responded ? "mobile-06-touch-prompt" : "mobile-06-prompt-failed");
+  // A world-map gate opens the travel question; dismiss it before testing
+  // jump/attack so the remaining touch checks are not blocked by a dialog.
+  if (await ev('!!document.querySelector("#travelQuestion")')) {
+    const no = (await rects("#travelQuestion button")).list.at(-1);
+    if (no) await touch(no.x + no.w / 2, no.y + no.h / 2);
+    await wait('!document.querySelector("#travelQuestion")', 2500, "travel question closed");
+  }
+  if (!responded) {
+    const diag = await ev(`JSON.stringify({prompts:[...document.querySelectorAll("#actions button")].map(b=>b.textContent),
+      rect:(()=>{const b=document.querySelector("#actions button");if(!b)return null;const r=b.getBoundingClientRect();
+        return {x:r.x,y:r.y,w:r.width,h:r.height,pe:getComputedStyle(b).pointerEvents};})(),
+      overlay:document.getElementById("overlay")?.hidden,
+      page:document.querySelector(".game-stage")?.dataset.page,
+      state:__test.advance(0).state,step:__test.route()?.step})`);
+    throw Error("action prompt did not respond to touch: " + diag);
+  }
+  if (await ev('document.getElementById("overlay")?.hidden===false'))
+    await ev('document.getElementById("unpause")?.click()');
 
   const y0 = await ev("__test.advance(0).y");
   await tapKey("Space");
@@ -131,6 +166,7 @@ try {
     await wait(`window.__ready && __test.route()?.step===${step} && !__test.route().switching && !__test.route().transit`,
       20000, "switch " + step);
     const r = await fps(60);
+    if (i % 5 === 0) { try { await send("HeapProfiler.collectGarbage"); } catch {} await new Promise(x=>setTimeout(x,120)); }
     const m = await ev("__test.memory()");
     samples.push({step, fps: r.fps, p95Ms: r.p95Ms, textures: m.textures, geometries: m.geometries,
       heapMB: Math.round((m.heap || 0) / 1048576)});

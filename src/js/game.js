@@ -92,6 +92,18 @@ function insertedLesson(dest,loot) {
   const item=loot.interludes?.[dest.oeb];
   if (item && (item.stage==="PSYPHER" || item.stage==="MAURY_COOKING" || loot.mix?.rules && loot.mix.lessons[item.oeb]) && !courses.has(item.tutorialIndex)) return {...item,exit:false};
 }
+// Touch layouts replace keyboard names with the on-screen button labels.
+function touchHintText(text) {
+  if (!(touchScreen.matches || navigator.maxTouchPoints > 0)) return text;
+  const map = [["attack","攻"],["jump","跳"],["guard","挡"],["dodge","闪"],
+    ["absorb","吸"],["emit","放"],["bag","物"],["map","地圖"],["list","術"],
+    ["pageLeft","左"],["pageRight","右"]];
+  let out=text;
+  for (const [action,label] of map) out=out.replaceAll(actionKey(action),label);
+  return out.replaceAll("↓","降").replaceAll("↑","跃")
+    .replaceAll(" F "," 互動 ").replaceAll("\nF","\n互動");
+}
+
 function updateCourse() {
   if (!interlude || state.switching) return;
   const note=$("lesson");
@@ -104,7 +116,7 @@ function updateCourse() {
     if (courseStage===stage) return;
     courseStage=stage;
     note.hidden=false;
-    note.textContent=text;
+    note.textContent=touchHintText(text);
     note.onclick=()=>{note.hidden=true;};
   };
   if (interlude.stage==="MAURY_COOKING") {
@@ -303,7 +315,11 @@ function paintActions() {
   $("actions").replaceChildren();
   available.forEach((m,i)=>{
     const active = i===selectedAction;
-    const b = actionButton($("actions"), (active ? (m.lock?"↑ + F　":"F　") : "") + m.label,m.run);
+    // Touch layouts must not advertise keyboard keys. The prompt keeps the
+    // hold-Up affordance for a locked gate and drops the "F" prefix.
+    const touchHint=touchScreen.matches || navigator.maxTouchPoints>0;
+    const prefix=!active?"":touchHint?(m.lock?"↑　":""):(m.lock?"↑ + F　":"F　");
+    const b = actionButton($("actions"), prefix + m.label,m.run);
     b.dataset.id=m.id;
     if (m.sign && !m.lock) b.dataset.sign="";
     b.setAttribute("aria-pressed",active);
@@ -896,7 +912,7 @@ function showPause(v,map=false,confirmed=false) {
       }
     });
     if (village && !sideTrip && !battleLocked(waveState)) {
-      actionButton(area,"世界地圖　"+actionKey("map"),()=>{showPause(false,false,true);travel({world:true});}).dataset.world="";
+      actionButton(area,(touchScreen.matches||navigator.maxTouchPoints>0)?"世界地圖":"世界地圖　"+actionKey("map"),()=>{showPause(false,false,true);travel({world:true});}).dataset.world="";
       if (points.size && !state.ko && !transit && !state.switching && !waveState?.showResult) {
         pointMenu=pointSelector({route:chapterRoute,node:routeStep,points,entries:pointTable.entries[charId],
           messages:pointTable.messages,redraw,sound:playSfx,

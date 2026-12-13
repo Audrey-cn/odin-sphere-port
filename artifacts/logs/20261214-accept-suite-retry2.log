@@ -1,0 +1,5 @@
+suite browser odin-edge-suite-20261213165805 port 9300 Edg/159.0.4402.55
+PASS accept_mobile.mjs --steps=20 log artifacts/logs/suite-20261213165805-accept_mobile.log
+PASS accept_potions.mjs  log artifacts/logs/suite-20261213165805-accept_potions.log
+PASS accept_field_battle.mjs --seed=artifacts/evidence/20261213-final4-odin-reading-fVRxjr/complete.json log artifacts/logs/suite-20261213165805-accept_field_battle.log
+SUITE PASS 3/3

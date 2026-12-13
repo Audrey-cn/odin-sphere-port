@@ -1,0 +1,8 @@
+parallel regression 20261213151932 jobs 3 heroes gwen,cornelius,mercedes,oswald,velvet shared browser
+shared remote browser odin-edge-20261213151932-shared port 9300
+PASS gwen exit 0 log artifacts/logs/parallel-20261213151932-gwen.log
+PASS cornelius exit 0 log artifacts/logs/parallel-20261213151932-cornelius.log
+PASS mercedes exit 0 log artifacts/logs/parallel-20261213151932-mercedes.log
+PASS oswald exit 0 log artifacts/logs/parallel-20261213151932-oswald.log
+PASS velvet exit 0 log artifacts/logs/parallel-20261213151932-velvet.log
+PASS 5/5 books

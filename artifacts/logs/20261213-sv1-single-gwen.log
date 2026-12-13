@@ -1,0 +1,3 @@
+parallel regression 20261213150638 jobs 1 heroes gwen isolated remote sv1-win
+PASS gwen exit 0 log artifacts/logs/parallel-20261213150638-gwen.log
+PASS 1/1 books

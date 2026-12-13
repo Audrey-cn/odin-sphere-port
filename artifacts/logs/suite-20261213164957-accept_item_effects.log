@@ -1,0 +1,9 @@
+PASS item 376 fire THROW values 50/20
+PASS item 377 cyclone DUMP values 100/5
+PASS item 378 drain THROW values 20/2
+PASS item 387 morph THROW values 100
+PASS item 393 flash THROW values 120/300
+PASS item 394 poison THROW values 120/100
+PASS item 396 volcano DUMP values 150/100
+PASS item 403 ooze THROW values 120
+PASS all 8 THROW/DUMP potions: release debit, effect object, damage/status, sound, cleanup

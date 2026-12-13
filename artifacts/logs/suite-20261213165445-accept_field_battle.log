@@ -1,0 +1,15 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: field wave not cleared: {"done":false,"alive":0,"kills":0,"kos":0,"steps":30000,"xp":0,"money":0,"coins":{},"ground":0}
+    at file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_field_battle.mjs:58:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.12.1

@@ -1,0 +1,46 @@
+suite browser odin-edge-suite-20261213164957 port 9300 Edg/159.0.4402.55
+FAIL accept_mobile.mjs --steps=20 log artifacts/logs/suite-20261213164957-accept_mobile.log
+file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64
+    throw Error("Timeout " + expr + " " + await ev("location.href+' '+document.querySelector('#loading')?.textContent"));
+          ^
+
+Error: Timeout __test.advance(0).y>3.738716891891892 http://127.0.0.1:8765/src/index.html?campaign=gwen&resume=1&bgm=off&node=9 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_mobile.mjs:112:3
+
+Node.js v26.12.1
+
+PASS accept_playable.mjs  log artifacts/logs/suite-20261213164957-accept_playable.log
+PASS accept_item_effects.mjs  log artifacts/logs/suite-20261213164957-accept_item_effects.log
+PASS accept_item_motion.mjs gwen log artifacts/logs/suite-20261213164957-accept_item_motion.log
+FAIL accept_potions.mjs  log artifacts/logs/suite-20261213164957-accept_potions.log
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'IDLE',
+  expected: 'ATTACK',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.12.1
+
+PASS accept_loot.mjs  log artifacts/logs/suite-20261213164957-accept_loot.log
+PASS accept_mix.mjs  log artifacts/logs/suite-20261213164957-accept_mix.log
+PASS accept_cooking.mjs  log artifacts/logs/suite-20261213164957-accept_cooking.log
+PASS accept_saves.mjs  log artifacts/logs/suite-20261213164957-accept_saves.log
+PASS accept_menu.mjs  log artifacts/logs/suite-20261213164957-accept_menu.log
+PASS accept_guard.mjs  log artifacts/logs/suite-20261213164957-accept_guard.log
+PASS accept_combo.mjs  log artifacts/logs/suite-20261213164957-accept_combo.log
+PASS accept_garden.mjs  log artifacts/logs/suite-20261213164957-accept_garden.log
+FAIL accept_field_battle.mjs  log artifacts/logs/suite-20261213164957-accept_field_battle.log
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.12.1
+
+SUITE FAIL 3/14

@@ -85,3 +85,16 @@
 | 环境与数据清单 | `manifests/` |
 | 方法论 | `methodology/` |
 | 复现脚本 | `scripts/` |
+
+## 2026-12-14 · v1.0 准毕业（远端硬解收口）
+
+- 新增 sv1-win 远端硬解浏览器通道：Mac `tools/play.py` 提供零拷贝服务，单条 SSH
+  同时 `-R 8765` 与 `-L 9300..`；远端 Edge 由**交互式计划任务**拉起（SSH session 0
+  无 DirectComposition 权限会导致 ANGLE/D3D11 设备丢失、GPU 进程反复退出），
+  使用 Intel Iris Xe D3D11。
+- 五卷并发（单 Edge 多上下文，jobs=3）：**gwen 97 / cornelius 132 / mercedes 99 /
+  oswald 118 / velvet 90 房全部 PASS**（`PASS 5/5 books`）。
+- final5 串行 + audit：**536 房 / 226 战 / `lifts: []` / 204 独立剧情 / 223 幕卡
+  / 245 影片 / 25 终焉战 / 30 结局**，audit exit 0。
+- 触屏模式去掉交互提示的键盘前缀（`F 世界地圖` → `世界地圖`），教学提示把键名
+  换成屏幕按钮名；`accept_mobile` 增加无键位断言与点击截图。

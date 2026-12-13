@@ -1,0 +1,72 @@
+parallel regression 20261213151603 jobs 3 heroes gwen,cornelius,mercedes,oswald,velvet isolated remote sv1-win
+book retry mercedes 1 / 1 boot-only failure
+book retry cornelius 1 / 1 boot-only failure
+book retry gwen 1 / 1 boot-only failure
+book retry velvet 1 / 1 boot-only failure
+book retry oswald 1 / 1 boot-only failure
+FAIL gwen exit 1 log artifacts/logs/parallel-20261213151603-gwen-r1.log
+
+Error: CDP disconnected: Page.reload
+    at file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:18:57
+    at new Promise (<anonymous>)
+    at command (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:17:57)
+    at send (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:50:35)
+    at Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:94:17)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1
+
+FAIL cornelius exit 1 log artifacts/logs/parallel-20261213151603-cornelius-r1.log
+
+Error: CDP disconnected: Page.reload
+    at file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:18:57
+    at new Promise (<anonymous>)
+    at command (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:17:57)
+    at send (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:50:35)
+    at Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:94:17)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1
+
+FAIL mercedes exit 1 log artifacts/logs/parallel-20261213151603-mercedes-r1.log
+    at finish (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:24:27)
+    at ws.onclose (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:31:44)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:872:20)
+    at WebSocket.dispatchEvent (node:internal/event_target:813:26)
+    at fireEvent (node:internal/deps/undici/undici:15681:14)
+    at #onSocketClose (node:internal/deps/undici/undici:17070:9)
+    at Socket.onSocketClose (node:internal/deps/undici/undici:16752:72)
+    at Socket.emit (node:events:526:24)
+    at TCP.<anonymous> (node:net:362:12)
+
+Node.js v26.12.1
+
+FAIL oswald exit 1 log artifacts/logs/parallel-20261213151603-oswald-r1.log
+    at finish (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:24:27)
+    at ws.onclose (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:31:44)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:872:20)
+    at WebSocket.dispatchEvent (node:internal/event_target:813:26)
+    at fireEvent (node:internal/deps/undici/undici:15681:14)
+    at #onSocketClose (node:internal/deps/undici/undici:17070:9)
+    at Socket.onSocketClose (node:internal/deps/undici/undici:16752:72)
+    at Socket.emit (node:events:526:24)
+    at TCP.<anonymous> (node:net:362:12)
+
+Node.js v26.12.1
+
+FAIL velvet exit 1 log artifacts/logs/parallel-20261213151603-velvet-r1.log
+    at finish (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:24:27)
+    at ws.onclose (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:31:44)
+    at [nodejs.internal.kHybridDispatch] (node:internal/event_target:872:20)
+    at WebSocket.dispatchEvent (node:internal/event_target:813:26)
+    at fireEvent (node:internal/deps/undici/undici:15681:14)
+    at #onSocketClose (node:internal/deps/undici/undici:17070:9)
+    at Socket.onSocketClose (node:internal/deps/undici/undici:16752:72)
+    at Socket.emit (node:events:526:24)
+    at TCP.<anonymous> (node:net:362:12)
+
+Node.js v26.12.1
+
+FAIL 5/5

@@ -1,0 +1,5 @@
+parallel regression 20261213151744 jobs 3 heroes gwen,cornelius,mercedes,oswald,velvet isolated remote sv1-win
+book retry gwen 1 / 1 boot-only failure
+book retry cornelius 1 / 1 boot-only failure
+book retry mercedes 1 / 1 boot-only failure
+book retry oswald 1 / 1 boot-only failure

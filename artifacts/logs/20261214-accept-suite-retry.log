@@ -1,0 +1,35 @@
+suite browser odin-edge-suite-20261213165445 port 9300 Edg/159.0.4402.55
+FAIL accept_mobile.mjs --steps=20 log artifacts/logs/suite-20261213165445-accept_mobile.log
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.12.1
+
+FAIL accept_potions.mjs  log artifacts/logs/suite-20261213165445-accept_potions.log
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'IDLE',
+  expected: 'ATTACK',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.12.1
+
+FAIL accept_field_battle.mjs --seed=artifacts/evidence/20261213155827-final5/odin-reading-vUhiQM/complete.json log artifacts/logs/suite-20261213165445-accept_field_battle.log
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.12.1
+
+SUITE FAIL 3/3

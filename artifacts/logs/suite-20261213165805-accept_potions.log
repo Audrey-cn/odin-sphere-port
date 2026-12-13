@@ -1,0 +1,13 @@
+PASS 90 grade rows, expiry, restoration checks, mixture, food and equipment bonuses
+(node:77319) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS HP, yoghurt food EXP, POW on eating, PP cap and save
+PASS timed stacking, pause, guard/skill cancellation, last free cast, cost and POW recovery
+PASS all six potion lights persist after collection in a room without enemies
+PASS live combat, incoming and outgoing effects {
+  '0': { hp: 101, hurt: true, remaining: 112, score: 1 },
+  '379': { hp: 115, hurt: false, remaining: 112, score: 1 },
+  '389': { hp: 101, hurt: true, remaining: 109, score: 1 },
+  '390': { hp: 103, hurt: false, remaining: 112, score: 1 },
+  '395': { hp: 115, hurt: false, remaining: 128, score: 0 }
+}

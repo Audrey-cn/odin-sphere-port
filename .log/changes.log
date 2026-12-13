@@ -88,3 +88,4 @@
 2026-12-13  内存：`switchStep/memory` 测试钩子 + 30 场景检查（textures 24/geometries 216/GC 后 heap 154→160 MB）；`sfx.js` 音频缓存 64 条上限。见 docs/134。
 2026-12-13  道具效果取证：item id 分派、subtype 参数行、持续帧/数量/威力字段；投掷物生成与 `+0xd44` 伤害公式缺失，THROW/DUMP 保持提示不扣物（D32）。见 docs/133。
 2026-12-13  投掷/倾倒药瓶落地：ItemMotion 在 release 帧扣物；item-effects 按 item id 分派 376/377/378/387/393/394/396/403，持续帧/生成数量/威力列按 docs/133 静态表接入（387/393/394/403 的网页时长标 B）；accept_item_effects 8/8、accept_item_motion 关德琳 THROW 通过；check_scene_memory 30 房 textures 24/geometries 216。见 docs/133。
+2026-12-14  v1.0 准毕业：新增 sv1-win 远端硬解通道（交互式计划任务绕开 SSH session0 的 DirectComposition 限制，Iris Xe/D3D11）；five-book 并发 5/5 PASS；final5 串行+audit 536 房/226 战/lifts[]/204 剧情/30 结局；accept 套件 14/14（含移动仿真 20 房 58.6fps、触屏去键位与投掷药瓶）；触屏提示改为屏幕按钮名。见 docs/133、HISTORY.md。

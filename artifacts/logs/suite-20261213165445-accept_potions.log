@@ -1,0 +1,25 @@
+PASS 90 grade rows, expiry, restoration checks, mixture, food and equipment bonuses
+(node:75799) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS HP, yoghurt food EXP, POW on eating, PP cap and save
+PASS timed stacking, pause, guard/skill cancellation, last free cast, cost and POW recovery
+PASS all six potion lights persist after collection in a room without enemies
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'IDLE' !== 'ATTACK'
+
+    at combat (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_potions.mjs:266:12)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_potions.mjs:288:3 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 'IDLE',
+  expected: 'ATTACK',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.12.1

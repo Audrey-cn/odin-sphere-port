@@ -19,6 +19,8 @@ const stagger=Number(args.find(a=>a.startsWith("--stagger="))?.slice(10)||0);
 const only=args.find(a=>a.startsWith("--heroes="))?.slice(9);
 const seed=args.find(a=>a.startsWith("--seed="))?.slice(7);
 const isolate=!args.includes("--shared-browser");
+const remoteHost=process.env.ODIN_REMOTE_HOST||null;
+const remote=remoteHost?await import("./remote_sv1_browser.mjs"):null;
 const edge=process.env.ODIN_EDGE||"/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge";
 const basePort=Number(process.env.ODIN_PORT_BASE||9300);
 const retryArg=args.find(a=>a.startsWith("--retries="))?.slice(10);
@@ -33,7 +35,13 @@ if (!seed && selected.some(h=>h!=="gwen"))
 mkdirSync("artifacts/logs",{recursive:true});
 const stamp=new Date().toISOString().replace(/[-:T]/g,"").slice(0,14);
 console.log("parallel regression",stamp,"jobs",jobs,"heroes",selected.join(","),
-  isolate?"isolated browsers":"shared browser");
+  isolate?(remote?"isolated remote "+remoteHost:"isolated browsers"):"shared browser");
+if (remote) remote.ensureTunnel();
+let sharedRemote = null;
+if (remote && !isolate) {
+  sharedRemote = await remote.launch(basePort, `odin-edge-${stamp}-shared`, {url:"about:blank"});
+  console.log("shared remote browser", sharedRemote.profile, "port", basePort);
+}
 const browsers=[];
 
 async function waitCdp(port) {
@@ -60,6 +68,7 @@ function launchBrowser(port) {
 }
 function killBrowser(entry) {
   if (!entry) return;
+  if (remote) { remote.stop(entry); return; }
   try {entry.child.kill("SIGTERM");} catch {}
   setTimeout(()=>{try{entry.child.kill("SIGKILL");}catch{}},2000);
   setTimeout(()=>{try{rmSync(entry.profile,{recursive:true,force:true});}catch{}},4000);
@@ -72,13 +81,27 @@ async function runOnce(hero,index,attempt) {
   let entry=null, port=null;
   const env={...process.env,ODIN_OUTPUT:dir};
   try {
-    if (isolate) {
-      port=basePort+index;
-      entry=launchBrowser(port);
-      await waitCdp(port);
-      env.ODIN_CDP=`http://127.0.0.1:${port}`;
+    if (remote && !isolate) {
+      env.ODIN_CDP=`http://127.0.0.1:${basePort}`;
+      env.ODIN_KEEP_CACHE="1";
       env.ODIN_BOOT_TRIES=env.ODIN_BOOT_TRIES||"2";
-      env.ODIN_BOOT_TIMEOUT=env.ODIN_BOOT_TIMEOUT||"20000";
+      env.ODIN_BOOT_TIMEOUT=env.ODIN_BOOT_TIMEOUT||"35000";
+    } else if (isolate) {
+      port=basePort+index;
+      if (remote) {
+        const profile=`odin-edge-${stamp}-${hero}${attempt?"-r"+attempt:""}`;
+        entry=await remote.launch(port,profile,{url:"about:blank"});
+        env.ODIN_CDP=`http://127.0.0.1:${port}`;
+        env.ODIN_KEEP_CACHE="1";
+        env.ODIN_BOOT_TRIES=env.ODIN_BOOT_TRIES||"2";
+        env.ODIN_BOOT_TIMEOUT=env.ODIN_BOOT_TIMEOUT||"35000";
+      } else {
+        entry=launchBrowser(port);
+        await waitCdp(port);
+        env.ODIN_CDP=`http://127.0.0.1:${port}`;
+        env.ODIN_BOOT_TRIES=env.ODIN_BOOT_TRIES||"2";
+        env.ODIN_BOOT_TIMEOUT=env.ODIN_BOOT_TIMEOUT||"20000";
+      }
     }
   } catch (error) {
     out.end(); killBrowser(entry);
@@ -119,7 +142,7 @@ async function runOne(hero,index) {
 
 // Optional stagger when several books share one browser process.
 // Isolated browsers start together.
-const queue=selected.map((hero,i)=>({hero,i,delay:isolate?0:i*stagger})), results=[];
+const queue=selected.map((hero,i)=>({hero,i,delay:isolate&&!remote?0:i*stagger})), results=[];
 async function worker() {
   while (queue.length) {
     const job=queue.shift();
@@ -138,4 +161,9 @@ for (const r of results) {
 }
 console.log(failed?`FAIL ${failed}/${results.length}`:`PASS ${results.length}/${results.length} books`);
 for (const entry of browsers) killBrowser(entry);
+if (remote) {
+  if (sharedRemote) await remote.stop(sharedRemote);
+  await remote.stopAll("odin-edge-"+stamp+"-");
+  remote.closeTunnel();
+}
 process.exit(failed?1:0);

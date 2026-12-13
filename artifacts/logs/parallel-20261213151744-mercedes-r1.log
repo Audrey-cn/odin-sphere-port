@@ -1,0 +1,34 @@
+(node:10486) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+boot retry 1 / 2 Error: Error creating WebGL context.
+    at new WebGLRenderer (http://127.0.0.1:8765/src/vendor/three.module.js:28672:13)
+    at http://127.0.0.1:8765/src/js/game.js:189:14 {"errors":["error: Uncaught Error: Error creating WebGL context. @http://127.0.0.1:8765/src/vendor/three.module.js:28672"],"loading":"此浏览器无法启动 WebGL。请在开启硬件加速的 Safari、Edge 或 Chrome 中打开。","ready":false}
+boot retry 2 / 2 Error: Error creating WebGL context.
+    at new WebGLRenderer (http://127.0.0.1:8765/src/vendor/three.module.js:28672:13)
+    at http://127.0.0.1:8765/src/js/game.js:189:14 {"errors":[],"loading":"正在展开书卷…","ready":false}
+reading stopped Error: Error: Error creating WebGL context.
+    at new WebGLRenderer (http://127.0.0.1:8765/src/vendor/three.module.js:28672:13)
+    at http://127.0.0.1:8765/src/js/game.js:189:14
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:59:32)
+    at Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:100:15)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18 {
+  url: 'http://127.0.0.1:8765/src/index.html',
+  ready: false,
+  frozen: false,
+  state: null,
+  inventory: false
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Error: Error creating WebGL context.
+    at new WebGLRenderer (http://127.0.0.1:8765/src/vendor/three.module.js:28672:13)
+    at http://127.0.0.1:8765/src/js/game.js:189:14
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:59:32)
+    at Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:100:15)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1

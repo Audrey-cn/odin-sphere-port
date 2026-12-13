@@ -70,8 +70,8 @@ export async function openGame({freezeAtStart=false,commandTimeout=45000}={}) {
   // Phone landscape emulation for the mobile acceptance. Keeps a coarse
   // pointer and a real device pixel ratio so #touch and the viewport math
   // match the 1080x2400 class of device.
-  const resizeMobile = async (width,height,dpr=2.75) => {
-    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:dpr,mobile:true,
+  const resizeMobile = async (width,height,dpr=2.75,isMobile=true) => {
+    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:dpr,mobile:isMobile,
       screenOrientation:{type:"landscapePrimary",angle:90}});
     await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5});
   };
@@ -131,7 +131,8 @@ export async function openGame({freezeAtStart=false,commandTimeout=45000}={}) {
     ({sessionId} = await command("Target.attachToTarget",{targetId,flatten:true}));
     if (!sessionId) throw Error("CDP target attachment failed");
     await send("Network.enable");
-    await send("Network.setCacheDisabled",{cacheDisabled:true});
+    // Remote-tunnel runs keep the HTTP cache: assets cross the link once.
+    if (!process.env.ODIN_KEEP_CACHE) await send("Network.setCacheDisabled",{cacheDisabled:true});
     await send("Page.enable");
     await send("Runtime.enable");
     // Isolated contexts open as background tabs. Without focus emulation

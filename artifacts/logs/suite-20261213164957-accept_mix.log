@@ -1,0 +1,39 @@
+(node:74067) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+carrot { phase: 'idle', x: 557.644, y: -15.131692307692305 } 486.26
+MAGIC_MIX_01 [
+  {
+    key: 'flag259',
+    kind: 'crate',
+    x: 970.612,
+    y: -56.9732,
+    opened: true,
+    locked: false,
+    clip: 'OPEN'
+  }
+]
+PASS 18 MAGIC_MIX_01 382@0+30
+MAGIC_MIX_02 [
+  {
+    key: 'flag261',
+    kind: 'crate',
+    x: 588.081,
+    y: -12.790384615384614,
+    opened: true,
+    locked: false,
+    clip: 'OPEN'
+  }
+]
+PASS 20 MAGIC_MIX_02 382@0+30
+MAGIC_MIX_03 [
+  {
+    key: 'flag260',
+    kind: 'crate',
+    x: 587.057,
+    y: -12.869153846153843,
+    opened: true,
+    locked: false,
+    clip: 'OPEN'
+  }
+]
+PASS 25 MAGIC_MIX_03 382@1+2

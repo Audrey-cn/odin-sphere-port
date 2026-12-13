@@ -1,0 +1,11 @@
+PASS mobile layout [ 873, 393 ] 12 buttons
+FAIL mobile SyntaxError: Unexpected token ')'
+file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53
+    if (r.exceptionDetails) throw Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+                                  ^
+
+Error: SyntaxError: Unexpected token ')'
+    at ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_mobile.mjs:99:18
+
+Node.js v26.12.1

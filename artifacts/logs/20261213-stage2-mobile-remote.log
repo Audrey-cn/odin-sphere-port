@@ -1,0 +1,13 @@
+suite browser odin-edge-suite-20261213154047 port 9300 Edg/159.0.4402.55
+FAIL accept_mobile.mjs --steps=20 log artifacts/logs/suite-20261213154047-accept_mobile.log
+
+Error: Error: Error creating WebGL context.
+    at new WebGLRenderer (http://127.0.0.1:8765/src/vendor/three.module.js:28672:13)
+    at http://127.0.0.1:8765/src/js/game.js:201:14
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:59:32)
+    at go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:100:15)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_mobile.mjs:55:3
+
+Node.js v26.12.1
+
+SUITE FAIL 1/1

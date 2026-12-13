@@ -1,0 +1,9 @@
+PASS DRAI isolated effect, projectile only, PP cap
+PASS Oswald active berserk guard animation and body aliases
+(node:74647) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS gwen tap, re-press, turn, release, air, landing, front/rear and ranged block
+PASS cornelius tap, re-press, turn, release, air, landing, front/rear and ranged block
+PASS mercedes tap, re-press, turn, release, air, landing, front/rear and ranged block
+PASS oswald tap, re-press, turn, release, air, landing, front/rear and ranged block
+PASS velvet tap, re-press, turn, release, air, landing, front/rear and ranged block

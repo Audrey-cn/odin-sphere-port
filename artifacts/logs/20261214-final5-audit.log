@@ -1,0 +1,19 @@
+gwen 97 45 7 0
+cornelius 132 54 7 0
+mercedes 99 45 7 0
+oswald 118 40 7 0
+velvet 90 42 7 0
+{
+  rooms: 536,
+  departures: 48,
+  atlas: 35,
+  unlocks: 27,
+  boxes: 6,
+  battles: 226,
+  lifts: [],
+  cards: 223,
+  films: 245,
+  distinct: 204,
+  finale: 25,
+  seconds: 2993
+}

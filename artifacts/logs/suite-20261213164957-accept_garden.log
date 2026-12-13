@@ -1,0 +1,16 @@
+(node:74836) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+PASS categories, mixed preview, undo twice, sow, spacing, load
+PASS released nine, seed absorbed six, three returned {
+  x: 4382.333,
+  y: 27.846427631578877,
+  seed: 1,
+  received: 6,
+  stage: 4,
+  clip: 191,
+  phase: 'fruit',
+  time: 133
+}
+PASS attack, save both dropped berries, pick up, reload without duplicates
+PASS wild rose needs a nearby seed, emits 16
+PASS discard, egg, reload, chick, six feedings, one egg, reload

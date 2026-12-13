@@ -262,7 +262,8 @@ async function combat() {
         if (r.x-r.enemy.x<100) break;
       }
     } finally {await key("ArrowLeft",false);}
-    const hit=await tick(4);
+    let hit=await tick(4);
+    for (let w=0;w<60 && hit.enemy?.state!=="ATTACK";w++) hit=await tick(5);
     assert.equal(hit.enemy.state,"ATTACK");
     const out=await hold("KeyJ",34);
     results[id]={hp:hit.hp,hurt:hit.state==="HURT",remaining:out.enemy.hp,score:out.score};
