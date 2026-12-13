@@ -1,0 +1,15 @@
+parallel regression 20261213141822 jobs 1 heroes gwen
+FAIL gwen exit 1 log artifacts/logs/parallel-20261213141822-gwen.log
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout document.querySelector(".game-stage")?.dataset.page==="boot" http://127.0.0.1:8765/src/index.html?__boot=1 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:151:19)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1
+
+FAIL 1/1

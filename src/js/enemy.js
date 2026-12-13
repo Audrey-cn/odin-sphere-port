@@ -44,6 +44,12 @@ export class Enemy {
     this.deadT = 0;
     this.dieDur = 0;
     this.kbv = 0;                 // 受击后退速度
+    // Potion status timers (docs/133 effects; durations marked B where the
+    // original data does not record one). They never alter authored AI values.
+    this.morphT = 0;
+    this.stunT = 0;
+    this.slowT = 0;
+    this.slowFactor = .4;
     this.patrolDir = 1;
     this.y = opts.height || 0;    // 离地高度（平台/台阶）
     this.vy = 0;
@@ -160,9 +166,20 @@ export class Enemy {
       : { x1: this.x - 100, x2: this.x, y1: -30 + this.y, y2: 150 + this.y };
   }
 
+  // Potion effects. morph/stun stop AI decisions; slow scales walking speed.
+  // lift is a short upward pulse handled by the shared vertical physics.
+  applyEffect({morph=0,stun=0,slow=0,factor=0,lift=0}={}) {
+    if (morph>0) this.morphT=Math.max(this.morphT,morph);
+    if (stun>0) this.stunT=Math.max(this.stunT,stun);
+    if (slow>0) this.slowT=Math.max(this.slowT,slow);
+    if (factor>0) this.slowFactor=factor;
+    if (lift>0 && this.hp>0 && this.state!=="DEAD") this.vy=Math.max(this.vy,260);
+  }
+
   // 位移前检查：台阶过高或前方悬崖则原地不动（粗糙的 ledge 感知）
   stepX(dx) {
     if (!this.anims.ATTACK || this.kind==="boss_cauldron") return;
+    if (this.slowT>0) dx*=this.slowFactor;
     if (!dx) return;
     const nx = this.bounds ? Math.max(this.bounds.x1+40, Math.min(this.bounds.x2-40,this.x+dx)) : this.x+dx;
     if (this.groundAt && this.kind!=="extra_beehive") {
@@ -233,6 +250,9 @@ export class Enemy {
   update(dt, playerX, allowAttack = true, playerY = 0) {
     this.cool = Math.max(0, this.cool - dt);
     this.iframe = Math.max(0, this.iframe - dt);
+    this.morphT = Math.max(0, this.morphT - dt);
+    this.stunT = Math.max(0, this.stunT - dt);
+    this.slowT = Math.max(0, this.slowT - dt);
 
     if (this.state === "DEAD") {
       this.deadT -= dt;
@@ -259,6 +279,11 @@ export class Enemy {
       this.kbv *= Math.max(0, 1 - 10 * dt);
       this.hurtT -= dt;
       if (this.hurtT <= 0) { this.kbv = 0; this.setState("IDLE"); }
+    } else if (this.stunT > 0 || this.morphT > 0) {
+      // Flash/poison stagger and metamorphosis suppress decisions, but the
+      // actor still animates and falls. The exact original immunity boundary
+      // is unproven, so this is a documented web status layer.
+      if (this.state !== "IDLE") this.setState("IDLE");
     } else if (!this.anims.ATTACK) {
       this.setState("IDLE");
     } else if (this.state !== "ATTACK") {

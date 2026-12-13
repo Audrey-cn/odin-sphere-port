@@ -1,0 +1,67 @@
+parallel regression 20261213133618 jobs 5 heroes gwen,cornelius,mercedes,oswald,velvet
+FAIL gwen exit 1 log artifacts/logs/parallel-20261213133618-gwen.log
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:19327
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 19327
+  }
+}
+
+Node.js v26.12.1
+
+FAIL cornelius exit 1 log artifacts/logs/parallel-20261213133618-cornelius.log
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:19327
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 19327
+  }
+}
+
+Node.js v26.12.1
+
+FAIL mercedes exit 1 log artifacts/logs/parallel-20261213133618-mercedes.log
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:19327
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 19327
+  }
+}
+
+Node.js v26.12.1
+
+FAIL oswald exit 1 log artifacts/logs/parallel-20261213133618-oswald.log
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:19327
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 19327
+  }
+}
+
+Node.js v26.12.1
+
+FAIL velvet exit 1 log artifacts/logs/parallel-20261213133618-velvet.log
+  [cause]: Error: connect ECONNREFUSED 127.0.0.1:19327
+      at TCPConnectWrap.afterConnect [as oncomplete] (node:net:2083:16) {
+    errno: -61,
+    code: 'ECONNREFUSED',
+    syscall: 'connect',
+    address: '127.0.0.1',
+    port: 19327
+  }
+}
+
+Node.js v26.12.1
+
+FAIL 5/5

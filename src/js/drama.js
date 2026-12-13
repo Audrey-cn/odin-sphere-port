@@ -146,6 +146,25 @@ export function stageView(renderer) {
     });
     return set;
   }
+  // Image decode can remain pending indefinitely in a starved/headless GPU
+  // process (observed as CVDisplayLink -6670 and no __ready). Retry the image
+  // load a few times with a hard timeout instead of hanging the title forever.
+  // Web-only robustness; marked B in docs/44.
+  async function loadTexture(url,tries=3) {
+    let last;
+    for (let i=0;i<tries;i++) {
+      try {
+        return await Promise.race([
+          new THREE.TextureLoader().loadAsync(url),
+          new Promise((_,reject)=>setTimeout(()=>reject(Error("texture timeout "+url)),8000)),
+        ]);
+      } catch (error) {
+        last=error;
+        await new Promise(r=>setTimeout(r,150));
+      }
+    }
+    throw last;
+  }
   async function loadRigs(names,V="",root=base,prepare) {
     await Promise.all([...names].map(async name=>{
       if (rigs.has(name)) return;
@@ -154,7 +173,7 @@ export function stageView(renderer) {
       const rig=await res.json();
       prepare?.(rig);
       await Promise.all(Object.entries(rig.textures).map(async ([i,row])=>{
-        const tex=await new THREE.TextureLoader().loadAsync(root+name+"/"+row.file+V);
+        const tex=await loadTexture(root+name+"/"+row.file+V);
         if (disposed) { tex.dispose(); return; }
         tex.flipY=false;
         tex.colorSpace=THREE.SRGBColorSpace;
@@ -491,6 +510,10 @@ export async function openDrama({version="",id="A1_2_1",autoClose=false,hero}={}
   const closing=current;
   let renderer,view,cast,set,font,raf,generation=0,frame=0,stamp=0,stalled=0,caption,translation,score;
   let playing=false,scrub=false,translated=true,busy=true,pause=null;
+  // A seek far ahead of the decoded voice (or a headless/blocked audio clock
+  // that never advances) must still let the picture reach the cut. Web-only
+  // fallback; marked B in docs/24.
+  let voiceFallback=false;
   const portrait=()=>document.body.classList.contains("rotate") || matchMedia("(orientation:portrait) and (any-pointer:coarse)").matches;
   const active=()=>playing && !pause && !scrub && !busy && !portrait() && !document.hidden;
   function render() {
@@ -531,6 +554,7 @@ export async function openDrama({version="",id="A1_2_1",autoClose=false,hero}={}
     }
     stamp=performance.now();
     stalled=0;
+    voiceFallback=false;
     play.textContent=playing?"暂停":cast && frame>=cast.frames?"重播":"播放";
     mute.textContent=audioStatus().enabled?"静音":"开声音";
     root.dataset.playing=String(active());
@@ -542,8 +566,15 @@ export async function openDrama({version="",id="A1_2_1",autoClose=false,hero}={}
       // Follow the decoded track. A silent user preference, a blocked autoplay
       // or a shorter voice track must still let the picture reach the last cue.
       if (a.playing && a.voiceId===cast.audio && !a.ended && a.voice>0) {
-        frame=Math.max(0,a.voice*60-(cast.audioOffset||0));
-        if (score && Math.abs(score.currentTime-a.voice)>.15) score.currentTime=a.voice;
+        const voiceFrame=a.voice*60-(cast.audioOffset||0);
+        // Dramatic seeks can be much later than the voice clock (a blocked
+        // autoplay keeps it near zero). Do not pull the picture back.
+        if (frame>voiceFrame+600) voiceFallback=true;
+        if (voiceFallback) frame+=elapsed*.06;
+        else {
+          frame=Math.max(0,voiceFrame);
+          if (score && Math.abs(score.currentTime-a.voice)>.15) score.currentTime=a.voice;
+        }
         stalled=0;
       } else if (!a.enabled || a.ended || !a.playing || (stalled+=elapsed)>1500) {
         frame+=elapsed*.06;

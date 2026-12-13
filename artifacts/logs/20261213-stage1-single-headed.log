@@ -1,0 +1,15 @@
+parallel regression 20261213143119 jobs 1 heroes gwen isolated browsers
+FAIL gwen exit 1 log artifacts/logs/parallel-20261213143119-gwen.log
+
+Error: Timeout window.__ready && window.__test?.route()?.name==="gwen" &&
+      __test.route().step===6 && __test.route().chapter==="1_Valentine" &&
+      !__test.route().switching && !__test.motion().viewingDrama http://127.0.0.1:8765/src/index.html?campaign=gwen&chapter=1&cinema=1&graduate=1&reading=1 正在展开书卷…
+    at Object.wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async depart (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_departure.mjs:22:5)
+    at async startChapter (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:239:3)
+    at async tutorial (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:236:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:531:32
+
+Node.js v26.12.1
+
+FAIL 1/1

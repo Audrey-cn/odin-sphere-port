@@ -12,6 +12,7 @@ import * as THREE from "../vendor/three.module.js";
 import { AnimPlayer } from "./anim-player.js";
 import {Shop,loadShopUI,vendorPose} from "./shop.js";
 import {ItemMotion} from "./item-motion.js";
+import {ItemEffects} from "./item-effects.js";
 import {Garden} from "./garden.js";
 import {Inventory,LootRoom,itemRing,edible} from "./loot.js";
 import {Abilities,progressAt,enemyStats,earnedExperience,killExperience} from "./growth.js";
@@ -700,6 +701,9 @@ function consumeItems(items,result) {
 }
 
 function applyItem(item) {
+  // THROW/DUMP potions are consumed by releaseItem at the authored release
+  // frame; the direct-use fallback (no ItemMotion) must not eat them.
+  if (item.effect?.potion) return "無法使用這個道具。";
   if (!inventory.carried[item.slot]) return false;
   if (item.effect?.transform && !lootRoom?.transform(item.effect.transform-1)) {
     announce("目前沒有可以變換的掉落物。");
@@ -709,11 +713,43 @@ function applyItem(item) {
   return !!e && consumeItems([item],{...e,rows:[e]});
 }
 
+// docs/133: THROW/DUMP release frame debits one item and starts the effect.
+function floorWorld(x) {
+  const h = terrainNow ? terrainNow.support(x, 100) : (groundAtX ? groundAtX(x) : 0);
+  return GROUND_Y + h;
+}
+// Effect damage bypasses the attack chain but still uses the same enemy hit
+// and kill bookkeeping (docs/133 §6: +0xd44 is only a power scalar, A−).
+function effectHit(e, damage, fromX) {
+  if (!e || e.hp <= 0 || e.state === "DEAD") return null;
+  const hpBefore = e.hp;
+  const result = e.takeHit({x1: e.x - 40, x2: e.x + 40, y1: -9999, y2: 9999}, fromX, damage);
+  if (!result) return null;
+  if (e.stats) currentRating()?.hit(damage, hpBefore, e.stats.classKey);
+  targets.burst(e.x, GROUND_Y + e.y + 70);
+  if (result === "kill") { shake(5, .22); flashScreen(.2); onEnemyKilled(e); }
+  else playSfx("hit", e.kind);
+  return result;
+}
+function releaseItem(item, mode) {
+  if (!item || !inventory.carried[item.slot]) return false;
+  if (!--inventory.carried[item.slot]) delete inventory.carried[item.slot];
+  const grade = item.grade || 0;
+  const row = inventory.source.items[item.id]?.grades?.[grade] || [];
+  if (item.kind === "potion") currentRating()?.record(8);
+  itemEffects?.cast({id: item.id, grade, values: row, dir: item.dir, idle: item.idle}, mode,
+    {x: state.x, y: heroY() + 96, facing: state.facing});
+  playCue("ON_MEMORY_0625", .2);
+  announce(item.name + "　" + (mode === "DUMP" ? "傾倒" : "投擲"));
+  storeRoom();
+  return true;
+}
 function useItems(items) {
   if (items[0].effect?.transform && !lootRoom?.canTransform(items[0].effect.transform-1))
     return "目前沒有可以變換的掉落物。";
   if (techniques.items && lootRoom) return techniques.items.begin(lootRoom,items);
   // Old local asset packs still allow instant use.
+  if (items[0].effect?.potion) return "無法使用這個道具。";
   if (items.length===1) return applyItem(items[0]);
   const result=inventory.eatMany(items,skill("GOUR"));
   return result?consumeItems(items,result):"無法使用這個道具。";
@@ -1197,6 +1233,7 @@ let nextScene = null;        // ?next_scene=<dir>：过关后自动切场景
 let nextT = 0;
 let nextDone = false;
 let playerHitbox = null;     // data/web/heroes/<hero>/hitbox.json
+let itemEffects = null;      // THROW/DUMP 药瓶效果（docs/133）
 let waveState = null;        // 场景 spawns 的波次状态（无 spawns 场景为 null）
 const MAX_ATTACKERS = 2;     // 包夹上限：同时处于 ATTACK 的敌人数量
 // 远程敌人：攻击段发射投射物（其余走近战）
@@ -2589,6 +2626,7 @@ function step(dt) {
   // Resolve attacks on the final active frame before expiring the buff.
   if (inventory && (inventory.tickEffects() || (invisible && !inventory.effectsLeft[395]))) storeRoom();
   techniques.items?.step();
+  itemEffects?.update(dt);
   window.__game_x = state.x;
 }
 
@@ -3029,6 +3067,7 @@ function clearRoom() {
   }
   kitchen?.dispose();kitchen=null;
   itemBox?.actor.dispose();itemBox=null;
+  itemEffects?.clear();
   lootRoom?.dispose();lootRoom=null;
   lights?.clear();
   $("find").hidden=true;noticeTicks=0;
@@ -4279,9 +4318,27 @@ async function init() {
     exit(){enterState(locomotion());},
   },physics);
   if (hero.itemPack) {
-    techniques.items=new ItemMotion(hero.itemPack,techniques,applyItem,heroY);
+    techniques.items=new ItemMotion(hero.itemPack,techniques,applyItem,heroY,releaseItem);
     warmCues([...Object.values(hero.itemPack.pickup),"ON_MEMORY_0625"]);
   }
+  // THROW/DUMP potions (docs/133). The runtime owns transient meshes only;
+  // every effect is bounded by the documented frame count or a marked web
+  // duration and disposed on expiry or room switch.
+  itemEffects=new ItemEffects(scene,{
+    enemies:()=>enemies,
+    strike:effectHit,
+    status:(e,s)=>e.applyEffect?.(s),
+    heal:n=>refreshHealth(n,false),
+    phozons:(x,y,n)=>lights?.scatter(x,y,n,"potion"),
+    flash:v=>flashScreen(v),
+    shake:(a,d)=>shake(a,d),
+    ground:floorWorld,
+    bounds:()=>state.bounds,
+    viewW:()=>state.viewW,
+    cameraX:()=>state.camX,
+    spawnRig:(dir,clip,x,y)=>lootRoom?.spawn(dir,clip,x,y,460),
+    shatter:()=>playSfx("break"),
+  });
   anim.group.name = "player";
   scene.add(anim.group);
   anim.play("IDLE", { loop: true });
@@ -4608,6 +4665,30 @@ window.__test = {
   checkpoints() {return {active:[...points],selected:pointMenu?.selected??null};},
   onPlatform,
   itemMotion() { return techniques?.items?.snapshot()??null; },
+  potion() { return itemEffects?.snapshot()??null; },
+  // Test-only: seed inventory and run the same useItems path as the ring.
+  giveItem(id, grade = 0, count = 1) {
+    if (!inventory) return null;
+    const key = grade ? String(id) + "@" + grade : String(id);
+    if (!inventory.item(key)) return null;
+    inventory.carried[key] = (inventory.carried[key] || 0) + count;
+    return inventory.carried[key];
+  },
+  useItem(id, grade = 0) {
+    const key = grade ? String(id) + "@" + grade : String(id);
+    const item = inventory?.item(key);
+    if (!item) return "缺少道具";
+    return useItems([item]);
+  },
+  // Test-only: one pacified foe at a fixed offset for potion effect checks.
+  async itemTarget(kind = "extra_elfknight", x = 150) {
+    for (const e of enemies) e.anim.dispose();
+    enemies.length = 0; enemy = null; roomEpoch++; waveState = null; pendingSpawns.length = 0;
+    state.facing = 1;   // deterministic throw direction; test-only
+    const e = await spawnEnemy(kind, x, 0);
+    if (e) { e.cool = 1e9; e.ai = {...e.ai, attackRange: 0, chaseSpeed: 0}; }
+    return e ? {kind: e.kind, x: e.x, hp: e.hp, maxHp: e.maxHp} : null;
+  },
   groundItems() {
     return lootRoom?.drops.filter(d=>d.drop.count).map(d=>({id:d.drop.id,x:d.x,y:d.y,age:d.age,visible:!!d.actor}));
   },

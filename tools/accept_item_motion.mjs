@@ -163,8 +163,22 @@ async function run(hero,node) {
     await wait('document.querySelector("#itemRing[data-ring=ready]")');
     await selectSlot(ev,tap,"376");
     await tap("KeyF");
-    assert.match(await ev('document.querySelector("#itemRing .ring-info").textContent'),/未實裝/);
-    assert.equal((await bag()).carried[376],1);
+    assert.ok(await ev('!document.getElementById("itemRing")'));
+    // docs/133 §3: THROW commits at the authored release frame (18 for
+    // Gwendolyn), not at the ITEM wait. The ring no longer rejects it.
+    await tick(17);
+    assert.equal((await bag()).carried[376],1,"no early debit");
+    await tick(1);
+    assert.equal((await item()).clip,"THROW");
+    assert.equal((await bag()).carried[376],undefined,"release frame debits one");
+    const cast=await ev("__test.potion()");
+    assert.equal(cast.stats.casts,1);
+    assert.equal(cast.last.id,376);
+    assert.equal(cast.last.mode,"THROW");
+    assert.equal(cast.last.values[0],50);
+    await tick(90);
+    assert.equal(await item(),null,"THROW ends at its authored frame");
+    assert.equal((await ev("__test.potion()")).stats.landed,1);
     await tap("KeyK");
     await tap("KeyJ");await tick(2);
     const mid=await ev("__test.motion()");

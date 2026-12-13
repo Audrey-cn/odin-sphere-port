@@ -3,11 +3,12 @@ import {playCue} from "./sfx.js";
 // The ITEM table supplies the wait. It is independent of pose loops and
 // of the actor's bite marker. The inventory is only changed at commit.
 export class ItemMotion {
-  constructor(pack,techniques,commit,origin) {
+  constructor(pack,techniques,commit,origin,release) {
     this.pack=pack;
     this.tech=techniques;
     this.commit=commit;
     this.origin=origin;
+    this.release=release;
     this.clear();
   }
   get active() {return !!this.clip;}
@@ -103,8 +104,11 @@ export class ItemMotion {
     const left={...room.bag.carried};
     for (const item of items) {
       const row=this.pack.use[item.id];
-      if (!item.effect || !row || !["EAT","DRINK","HOIST"].includes(row.mode) || !(left[item.slot]>0))
+      const mode=row?.mode;
+      if (!item.effect || !row || !["EAT","DRINK","HOIST","THROW","DUMP"].includes(mode) || !(left[item.slot]>0))
         return "無法使用這個道具。";
+      if ((mode==="THROW" || mode==="DUMP") && items.length>1)
+        return "一次只能使用一瓶。";
       left[item.slot]--;
     }
     this.batch=items.length>1;
@@ -126,6 +130,7 @@ export class ItemMotion {
     // returns to state 123, separate from another bite of the same item.
     if (mode==="EAT") this.play(this.batch ? "I2_IDLE" : "I_IDLE",true);
     else if (mode==="HOIST") this.play("HOIST");
+    else if (mode==="THROW" || mode==="DUMP") this.play(mode);
     else this.play("I2_IDLE",true);
     this.delay=delay;
     if (mode==="EAT") {
@@ -133,6 +138,8 @@ export class ItemMotion {
       this.delay+=this.pack.marks.EAT_1.release;
     }
     const dir=this.model(item);
+    // Thrown/dumped potions are the "mix" bottle rig; the shared bottle
+    // pack only exists for the drinkable grades.
     this.prop=this.bottle?(mode==="DRINK"?"U1":"IDLE"):item.idle;
     const token=this.token={};
     this.room.spawn(dir,this.prop,0,0,465).then(obj=>{
@@ -203,13 +210,19 @@ export class ItemMotion {
       }
     } else {
       const mode=this.rule.mode,delay=this.delay;
-      const bite=mode==="EAT";
-      if (!this.applied && this.time>=(bite?this.mark.release:delay)) {
-        if (!this.commit(this.item)) return this.stop();
+      const bite=mode==="EAT",therm=mode==="THROW"||mode==="DUMP";
+      // THROW/DUMP commit at the recorded release frame (18/4 for Gwendolyn),
+      // not at the ITEM wait. docs/128 marks.release.
+      const gate=therm?this.mark.release:bite?this.mark.release:delay;
+      if (!this.applied && this.time>=gate) {
+        const ok=therm?this.release(this.item,mode):this.commit(this.item);
+        if (!ok) return this.stop();
         this.applied=true;
-        if (bite || mode==="HOIST") this.dropHand();
+        if (bite || mode==="HOIST" || therm) this.dropHand();
       }
-      if (this.applied && this.time>=delay) {
+      if (therm) {
+        if (end) return this.stop();
+      } else if (this.applied && this.time>=delay) {
         if (this.queue.length) return this.next();
         this.ending=true;
         this.play(mode+"_END");

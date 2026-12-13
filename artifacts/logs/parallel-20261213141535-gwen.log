@@ -1,0 +1,27 @@
+(node:29692) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+boot retry 1 / 3 Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html 加载失败 · undefined重试返回书架
+boot retry 2 / 3 Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html&__boot=1 undefined
+boot retry 3 / 3 Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html&__boot=2 undefined
+reading stopped Error: Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html&__boot=3 undefined
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:87:9)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18 {
+  url: 'http://127.0.0.1:8765/src/index.html&__boot=3',
+  ready: false,
+  frozen: false,
+  state: null,
+  inventory: false
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html&__boot=3 undefined
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:87:9)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1

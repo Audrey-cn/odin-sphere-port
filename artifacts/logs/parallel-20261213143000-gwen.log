@@ -1,0 +1,46 @@
+(node:38016) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading gwen new book
+card gwen 0 1 04_3 A0_2
+film A0_2_3 30 / 2160
+film A0_2_2 1 / 5640
+reading stopped Error: Timeout (()=>{
+      const t=document.querySelector("#theatre");
+      if (!t?.dataset.id || !(+t.dataset.frame>0) || !window.__test?.audio().drama) return;
+      const bar=t.querySelector('input[type="range"]');
+      if (!bar || bar.disabled || !t.querySelector("select").hidden) return;
+      return {id:t.dataset.id,frame:+t.dataset.frame,end:+bar.max};
+    })() http://127.0.0.1:8765/src/index.html 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async films (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:81:16)
+    at async tutorial (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:209:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:531:32 {
+  url: 'http://127.0.0.1:8765/src/index.html',
+  page: {},
+  ready: true,
+  frozen: true,
+  steps: 0,
+  loadingClass: 'hide',
+  state: 'carry',
+  inventory: true,
+  scene: '',
+  route: null,
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout (()=>{
+      const t=document.querySelector("#theatre");
+      if (!t?.dataset.id || !(+t.dataset.frame>0) || !window.__test?.audio().drama) return;
+      const bar=t.querySelector('input[type="range"]');
+      if (!bar || bar.disabled || !t.querySelector("select").hidden) return;
+      return {id:t.dataset.id,frame:+t.dataset.frame,end:+bar.max};
+    })() http://127.0.0.1:8765/src/index.html 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async films (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:81:16)
+    at async tutorial (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:209:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:531:32
+
+Node.js v26.12.1

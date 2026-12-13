@@ -225,4 +225,14 @@ python3 -m http.server 8765                 # 从仓库根起服务（页面 /sr
 6. **子代理清晰契约 + 小步快跑**：
    - 派发子代理必须明确**任务边界 + 只读/写域 + 产物与 `--verify` 命令 + ≤15 分钟预算**，只回传结构化结论与证据路径；并在 `logs/STATUS.md` 持续更新精准断点，确保长线多阶段推进与上下文切换零损耗。
 
+### 5. 测试环境分层与移动端仿真守则（三仓协同防冲突）
+
+1. **日常禁止占用 ADB 真机或常驻 AVD**：备用 Android 真机（`marble`）日常专供「月之民」独占验证原生 Vulkan/Turnip，**本仓日常禁止私自连接/操作 ADB 真机，也不得常驻启动 Android AVD 模拟器**。
+2. **95% 日常验证在 Mac 本机闭环**：
+   - **原包数据/反汇编取证**：静态 Python 脚本（带 `--verify`）；
+   - **主线与战斗/道具回归**：日常走 **5 卷并发**（`tools/walk_books_parallel.mjs`）+ 靶向脚本（`accept_item_effects.mjs` 等），仅大里程碑收官跑 1 次完整串行 `fresh`；
+   - **移动端横屏排版、触屏操控与切房内存水位（`tools/check_scene_memory.mjs`）**：走 **Mac 本机无头 Edge/Chromium Mobile Emulation**（`hasTouch: true, isMobile: true`，覆盖 `1080×2400` 横屏视口并截屏留证）。
+3. **真机抽验仅限大里程碑收官**：仅在整阶段并发回归与本机移动端仿真全绿、且获用户/总工程师明确预约批准后，才上真机做 2 分钟 Adreno WebGL 抽验；测完立即关闭手机测试页、移除 `adb reverse` 并清理本地静态服务与无头浏览器进程。
+
+
 

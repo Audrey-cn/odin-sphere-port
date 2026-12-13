@@ -1,0 +1,67 @@
+parallel regression 20261213133955 jobs 5 heroes gwen,cornelius,mercedes,oswald,velvet
+FAIL gwen exit 1 log artifacts/logs/parallel-20261213133955-gwen.log
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:78:5)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1
+
+FAIL cornelius exit 1 log artifacts/logs/parallel-20261213133955-cornelius.log
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:78:5)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1
+
+FAIL mercedes exit 1 log artifacts/logs/parallel-20261213133955-mercedes.log
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:78:5)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1
+
+FAIL oswald exit 1 log artifacts/logs/parallel-20261213133955-oswald.log
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:78:5)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1
+
+FAIL velvet exit 1 log artifacts/logs/parallel-20261213133955-velvet.log
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:78:5)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1
+
+FAIL 5/5

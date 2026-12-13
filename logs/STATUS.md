@@ -1,8 +1,8 @@
-- updated: 2026-12-13 20:52:00
-- stage: Stage 0 安全落袋：建状态信标 + 本地 checkpoint commit（424 项改动）
-- state: RUNNING
-- active_job: none
-- retry_count: 0
-- last_truth: final4 走查 536 房/226 战/lifts []/204 剧情/30 结局（artifacts/logs/20261213-final4-walk-reading.log）；git ls-files data = 0
-- blocker: none
-- next: 提交 checkpoint → 读 docs/133 落地投掷/药瓶 → accept_item_effects 回归
+- updated: 2026-12-13 22:59:00
+- stage: Stage 1 代码与专项回归完成；全量并发回归被浏览器环境阻塞，按 2-Strike 收板
+- state: BLOCKED
+- active_job: none（已清理所有测试浏览器/进程）
+- retry_count: 已止损，不再重跑
+- last_truth: accept_item_effects 8/8 PASS；accept_item_motion gwen PASS；check_scene_memory 30 房 PASS（tex24/geo216）；headed 单卷通过序章全部 films/cards 后，第 2 次页面导航 boot 再挂起；移动仿真已过布局/触控/THROW 与 15 房
+- blocker: 本机 Edge 无显示源（CVDisplayLink -6670）时页面二次导航偶发永不 ready（纹理/演出初始化 pending）；已加 8s×3 纹理重试、boot reload 重试、每卷独立浏览器；仍无法稳定跑满全量
+- next: 需在有活跃 GUI 的机器/或获准使用真机时跑 1 次 5 卷或串行收官；代码已本地 commit

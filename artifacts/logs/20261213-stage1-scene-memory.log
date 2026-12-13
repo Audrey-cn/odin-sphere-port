@@ -1,0 +1,9 @@
+scene-memory samples [{"step":9,"textures":5,"geometries":139,"heap":135517274},{"step":10,"textures":5,"geometries":148,"heap":154034656},{"step":11,"textures":9,"geometries":172,"heap":184593102},{"step":12,"textures":6,"geometries":148,"heap":196414877},{"step":13,"textures":25,"geometries":245,"heap":176582637}] ...
+{
+  finalTextures: 24,
+  finalGeometries: 216,
+  peakFirst5: 245,
+  heapMB0: 129,
+  heapMBN: 160
+}
+PASS scene memory bounded

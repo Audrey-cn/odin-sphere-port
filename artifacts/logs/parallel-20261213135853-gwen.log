@@ -1,0 +1,33 @@
+(node:19710) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading gwen new book
+card gwen 0 1 04_3 A0_2
+film A0_2_3 1 / 2160
+reading stopped Error: Timeout document.querySelector("#theatre")?.dataset.id!=="A0_2_3" http://127.0.0.1:8765/src/index.html 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async films (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:101:5)
+    at async tutorial (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:209:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:531:32 {
+  url: 'http://127.0.0.1:8765/src/index.html',
+  page: {},
+  ready: true,
+  frozen: true,
+  steps: 0,
+  loadingClass: 'hide',
+  state: 'carry',
+  inventory: true,
+  scene: 'A0_2_3',
+  route: null,
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout document.querySelector("#theatre")?.dataset.id!=="A0_2_3" http://127.0.0.1:8765/src/index.html 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async films (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:101:5)
+    at async tutorial (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:209:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:531:32
+
+Node.js v26.12.1

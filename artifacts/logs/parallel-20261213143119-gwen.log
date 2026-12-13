@@ -1,0 +1,111 @@
+(node:38715) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading gwen new book
+card gwen 0 1 04_3 A0_2
+film A0_2_3 1 / 2160
+film A0_2_2 1 / 5640
+film A0_2_4 14 / 4740
+card gwen 0 2 04_3 A0_5
+tutorial 0 FIRST_STAGE { steps: 256, battle: false, lift: false, hp: 115, score: 0 }
+tutorial 1 FIRST_STAGE_02 {
+  steps: 331,
+  battle: false,
+  lift: false,
+  hp: 115,
+  score: 0,
+  climb: {
+    steps: 152,
+    jumps: 2,
+    drops: 0,
+    flights: 0,
+    startY: -446,
+    endY: -11,
+    gap: -3.982805773621495,
+    grounded: true
+  }
+}
+tutorial 2 FIRST_STAGE_03 {
+  steps: 123,
+  battle: false,
+  lift: false,
+  hp: 115,
+  score: 0,
+  climb: {
+    steps: 31,
+    jumps: 0,
+    drops: 1,
+    flights: 0,
+    startY: -390,
+    endY: -694,
+    gap: -28.268939789155183,
+    grounded: true
+  }
+}
+tutorial 3 FIRST_STAGE_04 {
+  steps: 6847,
+  battle: true,
+  lift: false,
+  hp: 118,
+  score: 81,
+  training: [
+    'IDLE',                 'ATTACK',
+    'ATTACK2',              'ATTACK3',
+    'ATTACK4',              'WALK',
+    'RUN_START',            'HURT',
+    'CHARGE_START',         'SLIDE',
+    'TURN',                 'GUARD_START',
+    'GUARD',                'GUARD_END',
+    'DODGE',                'CHARGE2',
+    'DASH_ATTACK',          'DASH_ATTACK_END',
+    'UP_ATTACK',            'JUMP',
+    'RISE',                 'DOWN_ATTACK',
+    'DOWN_ATTACK_END',      'GLIDE_START',
+    'GLIDE_ATTACK_START',   'GLIDE_ATTACK',
+    'GLIDE_ATTACK_RECOVER', 'FALL',
+    'LAND'
+  ],
+  harvest: [
+    'seed:wait',     'delay-197',
+    'message-197',   'message-337',
+    'message-199',   'message-338',
+    'seed:plant',    'message-206',
+    'seed:grow',     'message-208',
+    'fruit:harvest', 'fruit:pickup',
+    'fruit:eat',     'message-340',
+    'delay-211',     'message-211'
+  ]
+}
+card gwen 0 3 41 A0_6
+film A0_6_1 1 / 5820
+card gwen 1 1 12 A1_1_H1
+reading stopped Error: Timeout window.__ready && window.__test?.route()?.name==="gwen" &&
+      __test.route().step===6 && __test.route().chapter==="1_Valentine" &&
+      !__test.route().switching && !__test.motion().viewingDrama http://127.0.0.1:8765/src/index.html?campaign=gwen&chapter=1&cinema=1&graduate=1&reading=1 正在展开书卷…
+    at Object.wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async depart (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_departure.mjs:22:5)
+    at async startChapter (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:239:3)
+    at async tutorial (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:236:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:531:32 {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=gwen&chapter=1&cinema=1&graduate=1&reading=1',
+  ready: false,
+  frozen: false,
+  loading: '正在展开书卷…',
+  loadingClass: '',
+  state: null,
+  inventory: false,
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout window.__ready && window.__test?.route()?.name==="gwen" &&
+      __test.route().step===6 && __test.route().chapter==="1_Valentine" &&
+      !__test.route().switching && !__test.motion().viewingDrama http://127.0.0.1:8765/src/index.html?campaign=gwen&chapter=1&cinema=1&graduate=1&reading=1 正在展开书卷…
+    at Object.wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async depart (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_departure.mjs:22:5)
+    at async startChapter (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:239:3)
+    at async tutorial (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:236:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:531:32
+
+Node.js v26.12.1

@@ -13,8 +13,15 @@ import {rollFieldDrop} from "./field-drops.js";
 export const capacity=32;
 export const edible=item=>!!item?.effect && (item.kind==="food" || item.kind==="ingredient");
 const timed=new Map([[379,1],[389,1],[390,1],[391,2],[395,0],[399,1],[400,0]]);
+// THROW/DUMP potions are dispatched by item id (docs/133 §3). The row is the
+// 9-grade tuple from the bottle table at 0x81822ba8 +0x1c+12*grade. This marker
+// makes the item ring treat them as implemented; the runtime release path in
+// game.js consumes them, never Inventory.eat().
+const thrown=new Map([[376,"THROW"],[377,"DUMP"],[378,"THROW"],[387,"THROW"],
+  [393,"THROW"],[394,"THROW"],[396,"DUMP"],[403,"THROW"]]);
 function bottle(id,row) {
   if (!row) return;
+  if (thrown.has(id)) return {potion:{id,mode:thrown.get(id),values:row}};
   if (id===384) return {transform:row[0]};
   if (id===382) return {hp:row[0]};
   if (id===392) return {pp:row[0]};

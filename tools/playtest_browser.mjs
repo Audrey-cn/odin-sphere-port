@@ -67,14 +67,49 @@ export async function openGame({freezeAtStart=false,commandTimeout=45000}={}) {
     await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:touch});
     await send("Emulation.setTouchEmulationEnabled",{enabled:touch,maxTouchPoints:5});
   };
+  // Phone landscape emulation for the mobile acceptance. Keeps a coarse
+  // pointer and a real device pixel ratio so #touch and the viewport math
+  // match the 1080x2400 class of device.
+  const resizeMobile = async (width,height,dpr=2.75) => {
+    await send("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:dpr,mobile:true,
+      screenOrientation:{type:"landscapePrimary",angle:90}});
+    await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5});
+  };
   const loader = async () => (await send("Page.getFrameTree")).frameTree.frame.loaderId;
   const go = async (query="") => {
-    await ev("window.__previousPage = true");
-    const nav = await send("Page.navigate",{url:origin+"/src/index.html"+query});
-    if (nav.errorText) throw Error("Page.navigate: "+nav.errorText);
-    await wait("!window.__previousPage && window.__ready && document.readyState==='complete'");
-    if (freezeAtStart && !await ev("window.__frozen && __dbg.steps===0"))
-      throw Error("Game advanced before the fixed-step test started");
+    // Headless Edge without a display link (CVDisplayLink -6670) intermittently
+    // leaves the title texture load pending: the page reports no exception,
+    // no pending request, and no portrait gate, but never sets __ready.
+    // Re-navigate a bounded number of times instead of failing the whole run.
+    const tries=Number(process.env.ODIN_BOOT_TRIES||1);
+    const bootMs=Number(process.env.ODIN_BOOT_TIMEOUT||30000);
+    let failure;
+    for (let attempt=0; attempt<=tries; attempt++) {
+      try {
+        try { await send("Page.bringToFront"); } catch {}
+        const url=origin+"/src/index.html"+query;
+        if (attempt) {
+          // Retry in place. A different query string changes the boot semantics
+          // (title vs direct room), so reload the exact same URL instead.
+          await send("Page.reload",{ignoreCache:true});
+        } else {
+          await ev("window.__previousPage = true");
+          const nav = await send("Page.navigate",{url});
+          if (nav.errorText) throw Error("Page.navigate: "+nav.errorText);
+        }
+        await wait("!window.__previousPage && window.__ready && document.readyState==='complete'",bootMs);
+        if (freezeAtStart && !await ev("window.__frozen && __dbg.steps===0"))
+          throw Error("Game advanced before the fixed-step test started");
+        return;
+      } catch (error) {
+        failure=error;
+        if (attempt<tries) {
+          const page=await ev("JSON.stringify({errors:window.__pageErrors||[],loading:document.getElementById('loading')?.textContent,ready:!!window.__ready})").catch(()=>"{}");
+          console.warn("boot retry",attempt+1,"/",tries,error.message,page);
+        }
+      }
+    }
+    throw failure;
   };
   const shot = async name => {
     const out = process.env.ODIN_OUTPUT || "/tmp/ref/game";
@@ -99,9 +134,19 @@ export async function openGame({freezeAtStart=false,commandTimeout=45000}={}) {
     await send("Network.setCacheDisabled",{cacheDisabled:true});
     await send("Page.enable");
     await send("Runtime.enable");
+    // Isolated contexts open as background tabs. Without focus emulation
+    // requestAnimationFrame stops and the cinematic/drama walkers never
+    // advance. Keep the target active even when another tab is frontmost.
+    try { await send("Emulation.setFocusEmulationEnabled",{enabled:true}); } catch {}
+    try { await send("Page.setWebLifecycleState",{state:"active"}); } catch {}
     // The loading indicator is hidden in the same task that sets __ready.
     // Freeze via the public hook before the first animation frame. Waiting
     // for a CDP round trip can otherwise advance a variable number of ticks.
+    await send("Page.addScriptToEvaluateOnNewDocument", {source:`{
+      window.__pageErrors = [];
+      addEventListener("error", e => window.__pageErrors.push("error: " + (e.message || "?") + " @" + (e.filename||"") + ":" + e.lineno));
+      addEventListener("unhandledrejection", e => { window.__pageErrors.push("reject: " + (e.reason?.message || String(e.reason))); });
+    }`});
     if (freezeAtStart) await send("Page.addScriptToEvaluateOnNewDocument", {source:`{
       const observer = new MutationObserver(() => {
         if (!window.__ready || !window.__test) return;
@@ -110,7 +155,7 @@ export async function openGame({freezeAtStart=false,commandTimeout=45000}={}) {
       });
       observer.observe(document,{subtree:true,attributeFilter:["class"]});
     }`});
-    return {send,ev,wait,go,shot,resize,loader,close,errors};
+    return {send,ev,wait,go,shot,resize,resizeMobile,loader,close,errors};
   } catch (error) {
     await close();
     throw error;

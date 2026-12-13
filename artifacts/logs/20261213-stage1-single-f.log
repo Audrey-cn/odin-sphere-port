@@ -1,0 +1,15 @@
+parallel regression 20261213141730 jobs 1 heroes gwen
+FAIL gwen exit 1 log artifacts/logs/parallel-20261213141730-gwen.log
+    ^
+
+Error: SyntaxError: missing ) after argument list
+SyntaxError: missing ) after argument list
+SyntaxError: missing ) after argument list
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:59:32)
+    at Object.go (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:95:15)
+    at async start (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:132:3)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:527:18
+
+Node.js v26.12.1
+
+FAIL 1/1
