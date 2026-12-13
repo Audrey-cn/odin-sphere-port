@@ -1,8 +1,8 @@
-- updated: 2026-12-14 07:55:00
-- stage: Stage2 压缩落地（2,326→612 MiB, -73.7%），5 卷并发回归跑动中
-- state: RUNNING
-- active_job: walk_books_parallel (5 isolated browsers, start 07:45)
+- updated: 2026-12-14 08:55:00
+- stage: v1.5 Stage1+Stage2 完成并各自 commit；Stage3 验收收口中
+- state: READY_FOR_REVIEW
+- active_job: none
 - retry_count: 0
-- last_truth: png 2119→509MiB; audio 691→316MiB; json gz 1239→124MiB; dedupe 9947 links/-440MiB; verify=0 problems; accept_audio/hud/loot/item_motion PASS
-- blocker: none
-- next: 并发结果 → accept_mobile/touchpad 复跑 → docs/HANDOFF → Stage2 checkpoint
+- last_truth: data/web 2326→601 MiB(-74.2%)；verify=0；五卷并发 5/5（97/132/99/118/90 房）；accept_mobile 25 房 60.2fps(min 59.3)；accept_playable 58/58；触控/controls/pause/menu/menu_keys/hud/audio/bgm/village/planting… PASS
+- blocker: accept_finale 在 MAPSTAGE00 卡死（boss stats 空→伤害 1，疑为既有缺口）；accept_village_audio 同一 wave 双行
+- next: 7 段式汇报；两个失败项待用户裁决定优先级

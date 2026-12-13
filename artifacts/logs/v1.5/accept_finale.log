@@ -1,0 +1,11 @@
+START MAPSTAGE00 boss_darkover 922.499 -13.428647619047617 2015.451036666667 -1.727042669616452
+file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:20
+    const timer = setTimeout(() => { pending.delete(id); reject(Error("Timeout " + method)); }, commandTimeout);
+                                                                ^
+
+Error: Timeout Runtime.evaluate
+    at Timeout._onTimeout (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:20:65)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+
+Node.js v26.12.1

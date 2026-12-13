@@ -1,0 +1,61 @@
+AssertionError [ERR_ASSERTION]: ON_MEMORY_0805
++ actual - expected
+
+  [
+    'decoded/all_re/0394.m4a',
++   'decoded/all_re/0394.m4a'
+  ]
+
+    at cue (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_village_audio.mjs:98:10)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_village_audio.mjs:202:3 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: [Array],
+  expected: [Array],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+} []
+{
+  audio: {
+    enabled: true,
+    loaded: true,
+    music: 0,
+    voiceId: null,
+    ended: false,
+    playing: false,
+    track: '',
+    musicId: 'BGM04',
+    musicMode: 'auto',
+    musicRole: 'worldMap',
+    holdMusic: false,
+    musicSource: 'RE',
+    loop: [ 58.67008333333333, 116.52847916666667 ],
+    musicPlaying: true,
+    ambiencePlaying: false,
+    eventMix: false,
+    drama: false,
+    samples: 4,
+    lastCue: 'ON_MEMORY_0805',
+    effects: 4
+  },
+  sfx: { menu: 1, confirm: 2 },
+  rows: [
+    {
+      file: 'decoded/bgm/0040.m4a',
+      peak: 0.036493927240371704,
+      active: false,
+      seconds: 0
+    },
+    {
+      file: 'decoded/bgm/0063.m4a',
+      peak: 0.010526973754167557,
+      active: false,
+      seconds: 0
+    },
+    { file: 'decoded/all_re/0389.m4a', peak: 0.00976201519370079 },
+    { file: 'decoded/all_re/0389.m4a', peak: 0.00976201519370079 },
+    { file: 'decoded/all_re/0394.m4a', peak: 0.15470317006111145 },
+    { file: 'decoded/all_re/0394.m4a', peak: 0.15470317006111145 },
+    { file: 'decoded/bgm/0002.m4a', peak: 0, active: true, seconds: 0 }
+  ]
+}

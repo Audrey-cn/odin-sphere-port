@@ -1,0 +1,94 @@
+[1214/073244.304142:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:209] open /Users/audrey/Library/Application Support/Microsoft Edge/Crashpad/throttle_store.dat: Operation not permitted (1)
+[1214/073244.307140:ERROR:third_party/crashpad/crashpad/util/file/file_io_posix.cc:209] open /Users/audrey/Library/Application Support/Microsoft Edge/Crashpad/throttle_store.dat: Operation not permitted (1)
+[94134:141752020:1214/073244.482011:ERROR:components/crash/core/app/crashpad.cc:658] Could not update Watson retry experiment state
+
+DevTools listening on ws://127.0.0.1:19327/devtools/browser/b8adbc04-0de1-4b20-ac98-fb58d2e6bb39
+[94153:141752250:1214/073244.991172:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073244.991905:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073244.993355:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073244.993513:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073244.993846:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073244.994478:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073245.065460:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073245.065540:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073245.070882:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073245.074045:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073245.074299:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073245.074359:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073245.074485:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073245.074570:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073245.207416:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073245.207527:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073245.290652:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073245.290751:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+Trying to load the allocator multiple times. This is *not* supported.
+[94153:141752250:1214/073248.415066:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073248.415172:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073248.420654:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073248.423488:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073248.423725:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073248.423793:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073257.856103:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073257.856227:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073301.807770:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073301.807874:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94422:141754609:1214/073303.624467:VERBOSE1:chrome/updater/util/util.cc:269] Version 160.0.4442.0, log file **PII**/Library/Application Support/Microsoft/EdgeUpdater/updater.log
+[94422:141754609:1214/073303.632206:VERBOSE1:chrome/updater/updater.cc:415] Version: 160.0.4442.0, opt, ARM_64, command line: **PII**/Library/Application Support/Microsoft/EdgeUpdater/160.0.4442.0/EdgeUpdater.app/Contents/MacOS/EdgeUpdater --wake-all --enable-logging --vmodule=*/components/update_client/*=2,*/chrome/enterprise_companion/*=2,*/chrome/updater/*=2
+[94422:141754609:1214/073303.632278:VERBOSE1:chrome/updater/updater.cc:423] OS version: 27.2.1, arch: arm64, System uptime (seconds): 2509563, parent pid: 94134
+[94422:141754609:1214/073303.635640:VERBOSE1:chrome/updater/updater.cc:428] Available disk space in install directory (**PII**/Library/Application Support/Microsoft/EdgeUpdater): 450541797376B (419.600GiB) / 994662584320B (926.352GiB)
+[94422:141754609:1214/073303.635669:VERBOSE1:chrome/updater/updater.cc:432] Available disk space in temporary directory (/var/folders/6f/1dz7k1mx6mlbk4vwbrg2n00c0000gn/T/): 450541797376B (419.600GiB) / 994662584320B (926.352GiB)
+[94422:141754609:1214/073303.635788:VERBOSE2:chrome/updater/event_history.cc:273] Emitted a UPDATER_PROCESS START event to the history log
+[94425:141754615:1214/073303.654767:VERBOSE1:chrome/updater/util/util.cc:269] Version 160.0.4442.0, log file **PII**/Library/Application Support/Microsoft/EdgeUpdater/updater.log
+[94425:141754615:1214/073303.657806:VERBOSE1:chrome/updater/updater.cc:415] Version: 160.0.4442.0, opt, ARM_64, command line: **PII**/Library/Application Support/Microsoft/EdgeUpdater/160.0.4442.0/EdgeUpdater.app/Contents/MacOS/EdgeUpdater --crash-handler --database=**PII**/Library/Application Support/Microsoft/EdgeUpdater/160.0.4442.0/Crashpad --annotation=IsOfficialBuild=1 --annotation=plat=OS X --annotation=prod=EdgeUpdater --annotation=ver=160.0.4442.0 --attachment=**PII**/Library/Application Support/Microsoft/EdgeUpdater/updater.log --attachment=**PII**/Library/Application Support/Microsoft/EdgeUpdater/updater_history.jsonl --handshake-fd=6 --enable-logging --vmodule=*/components/update_client/*=2,*/chrome/enterprise_companion/*=2,*/chrome/updater/*=2
+[94425:141754615:1214/073303.659547:VERBOSE1:chrome/updater/updater.cc:423] OS version: 27.2.1, arch: arm64, System uptime (seconds): 2509563, parent pid: 1
+[94425:141754615:1214/073303.663753:VERBOSE1:chrome/updater/updater.cc:428] Available disk space in install directory (**PII**/Library/Application Support/Microsoft/EdgeUpdater): 450541789184B (419.600GiB) / 994662584320B (926.352GiB)
+[94425:141754615:1214/073303.663786:VERBOSE1:chrome/updater/updater.cc:432] Available disk space in temporary directory (/var/folders/6f/1dz7k1mx6mlbk4vwbrg2n00c0000gn/T/): 450541789184B (419.600GiB) / 994662584320B (926.352GiB)
+[94425:141754615:1214/073303.663906:VERBOSE2:chrome/updater/event_history.cc:273] Emitted a UPDATER_PROCESS START event to the history log
+[94422:141754609:1214/073303.665331:VERBOSE1:chrome/updater/crash_reporter.cc:141] Crash handler launched and ready.
+[94422:141754609:1214/073303.666685:VERBOSE1:chrome/updater/crash_client.cc:121] Found 0 completed crash reports
+[94422:141754609:1214/073303.666927:VERBOSE1:chrome/updater/crash_client.cc:144] Found 0 pending crash reports
+[94422:141754609:1214/073303.667073:VERBOSE1:chrome/updater/updater.cc:118] Crash reporting initialized.
+[94422:141754609:1214/073303.698497:VERBOSE1:components/update_client/edge/component_update_utils_mac.mm:209] Device is not MDM enrolled.
+[94422:141754609:1214/073303.698580:VERBOSE1:chrome/updater/util/edge_mac_utils.mm:646] IsInternalAadJoinedMac: device is not MDM enrolled
+[94422:141754628:1214/073303.698832:VERBOSE1:chrome/updater/app/app_wakeall.cc:58] Launching `**PII**/Library/Application Support/Microsoft/EdgeUpdater/160.0.4442.0/EdgeUpdater.app/Contents/MacOS/EdgeUpdater --wake`
+[94427:141754644:1214/073303.716270:VERBOSE1:chrome/updater/util/util.cc:269] Version 160.0.4442.0, log file **PII**/Library/Application Support/Microsoft/EdgeUpdater/updater.log
+[94427:141754644:1214/073303.717944:VERBOSE1:chrome/updater/updater.cc:415] Version: 160.0.4442.0, opt, ARM_64, command line: **PII**/Library/Application Support/Microsoft/EdgeUpdater/160.0.4442.0/EdgeUpdater.app/Contents/MacOS/EdgeUpdater --wake --enable-logging --vmodule=*/components/update_client/*=2,*/chrome/enterprise_companion/*=2,*/chrome/updater/*=2
+[94427:141754644:1214/073303.717990:VERBOSE1:chrome/updater/updater.cc:423] OS version: 27.2.1, arch: arm64, System uptime (seconds): 2509563, parent pid: 94422
+[94427:141754644:1214/073303.721241:VERBOSE1:chrome/updater/updater.cc:428] Available disk space in install directory (**PII**/Library/Application Support/Microsoft/EdgeUpdater): 450540732416B (419.599GiB) / 994662584320B (926.352GiB)
+[94427:141754644:1214/073303.721269:VERBOSE1:chrome/updater/updater.cc:432] Available disk space in temporary directory (/var/folders/6f/1dz7k1mx6mlbk4vwbrg2n00c0000gn/T/): 450540732416B (419.599GiB) / 994662584320B (926.352GiB)
+[94427:141754644:1214/073303.721380:VERBOSE2:chrome/updater/event_history.cc:273] Emitted a UPDATER_PROCESS START event to the history log
+[94429:141754648:1214/073303.734776:VERBOSE1:chrome/updater/util/util.cc:269] Version 160.0.4442.0, log file **PII**/Library/Application Support/Microsoft/EdgeUpdater/updater.log
+[94429:141754648:1214/073303.736414:VERBOSE1:chrome/updater/updater.cc:415] Version: 160.0.4442.0, opt, ARM_64, command line: **PII**/Library/Application Support/Microsoft/EdgeUpdater/160.0.4442.0/EdgeUpdater.app/Contents/MacOS/EdgeUpdater --crash-handler --database=**PII**/Library/Application Support/Microsoft/EdgeUpdater/160.0.4442.0/Crashpad --annotation=IsOfficialBuild=1 --annotation=plat=OS X --annotation=prod=EdgeUpdater --annotation=ver=160.0.4442.0 --attachment=**PII**/Library/Application Support/Microsoft/EdgeUpdater/updater.log --attachment=**PII**/Library/Application Support/Microsoft/EdgeUpdater/updater_history.jsonl --handshake-fd=6 --enable-logging --vmodule=*/components/update_client/*=2,*/chrome/enterprise_companion/*=2,*/chrome/updater/*=2
+[94429:141754648:1214/073303.736469:VERBOSE1:chrome/updater/updater.cc:423] OS version: 27.2.1, arch: arm64, System uptime (seconds): 2509563, parent pid: 1
+[94429:141754648:1214/073303.738941:VERBOSE1:chrome/updater/updater.cc:428] Available disk space in install directory (**PII**/Library/Application Support/Microsoft/EdgeUpdater): 450540732416B (419.599GiB) / 994662584320B (926.352GiB)
+[94429:141754648:1214/073303.738965:VERBOSE1:chrome/updater/updater.cc:432] Available disk space in temporary directory (/var/folders/6f/1dz7k1mx6mlbk4vwbrg2n00c0000gn/T/): 450540732416B (419.599GiB) / 994662584320B (926.352GiB)
+[94429:141754648:1214/073303.739075:VERBOSE2:chrome/updater/event_history.cc:273] Emitted a UPDATER_PROCESS START event to the history log
+[94427:141754644:1214/073303.739923:VERBOSE1:chrome/updater/crash_reporter.cc:141] Crash handler launched and ready.
+[94427:141754644:1214/073303.740720:VERBOSE1:chrome/updater/crash_client.cc:121] Found 0 completed crash reports
+[94427:141754644:1214/073303.740825:VERBOSE1:chrome/updater/crash_client.cc:144] Found 0 pending crash reports
+[94427:141754644:1214/073303.741059:VERBOSE1:chrome/updater/updater.cc:118] Crash reporting initialized.
+[94427:141754644:1214/073303.770811:VERBOSE1:components/update_client/edge/component_update_utils_mac.mm:209] Device is not MDM enrolled.
+[94427:141754644:1214/073303.770870:VERBOSE1:chrome/updater/util/edge_mac_utils.mm:646] IsInternalAadJoinedMac: device is not MDM enrolled
+[94427:141754644:1214/073303.770903:VERBOSE1:chrome/updater/ipc/update_service_internal_proxy_mojo.cc:64] Run
+[94134:141752248:1214/073307.492910:ERROR:base/process/process_mac.cc:90] task_policy_set TASK_SUPPRESSION_POLICY: (os/kern) invalid argument (4)
+[94153:141752250:1214/073309.670604:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073309.673670:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073311.808648:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073311.808765:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073311.809772:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073311.809851:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752250:1214/073311.809985:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94153:141752327:1214/073311.810039:ERROR:ui/display/mac/cv_display_link_mac.mm:221] CVDisplayLinkCreateWithCGDisplay failed. CVReturn: -6670
+[94427:141754644:1214/073321.983200:VERBOSE1:chrome/updater/app/app.cc:96] Shutdown: 0
+[94427:141754644:1214/073321.983781:VERBOSE2:chrome/updater/event_history.cc:273] Emitted a UPDATER_PROCESS END event to the history log
+[94427:141754644:1214/073321.983814:VERBOSE1:chrome/updater/updater.cc:465] UpdaterMain (--wake) returned 0.
+[94422:141754628:1214/073322.090094:VERBOSE1:chrome/updater/app/app_wakeall.cc:68] `**PII**/Library/Application Support/Microsoft/EdgeUpdater/160.0.4442.0/EdgeUpdater.app/Contents/MacOS/EdgeUpdater --wake` exited 0
+[94422:141754609:1214/073322.090231:VERBOSE1:chrome/updater/app/app.cc:96] Shutdown: 0
+[94422:141754609:1214/073322.090701:VERBOSE2:chrome/updater/event_history.cc:273] Emitted a UPDATER_PROCESS END event to the history log
+[94422:141754609:1214/073322.090728:VERBOSE1:chrome/updater/updater.cc:465] UpdaterMain (--wake-all) returned 0.
+[94429:141754648:1214/073331.998492:VERBOSE1:chrome/updater/util/util.cc:269] Version 160.0.4442.0, log file **PII**/Library/Application Support/Microsoft/EdgeUpdater/updater.log
+[94429:141754648:1214/073331.998624:VERBOSE2:chrome/updater/event_history.cc:273] Emitted a UPDATER_PROCESS END event to the history log
+[94429:141754648:1214/073331.998644:VERBOSE1:chrome/updater/updater.cc:465] UpdaterMain (--crash-handler) returned 0.
+[94425:141754615:1214/073331.999956:VERBOSE1:chrome/updater/util/util.cc:269] Version 160.0.4442.0, log file **PII**/Library/Application Support/Microsoft/EdgeUpdater/updater.log
+[94425:141754615:1214/073331.999993:VERBOSE2:chrome/updater/event_history.cc:273] Emitted a UPDATER_PROCESS END event to the history log
+[94425:141754615:1214/073332.000010:VERBOSE1:chrome/updater/updater.cc:465] UpdaterMain (--crash-handler) returned 0.
