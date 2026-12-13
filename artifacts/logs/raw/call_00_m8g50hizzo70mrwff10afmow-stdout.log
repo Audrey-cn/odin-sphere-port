@@ -1,0 +1,924 @@
+RESUME=/tmp/odin-resume-RPs2Mw
+Test directory /tmp/odin-resume-RPs2Mw/odin-reading-8hHN3e restored from /tmp/odin-resume-PYe7KK/odin-reading-hPJDbq/latest.json
+(node:26217) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading gwen restored
+room gwen 7_Endelphia 145 Area51_11_R PORTAL00 {
+  steps: 5512,
+  battle: true,
+  lift: false,
+  hp: 363,
+  score: 8706,
+  flight: undefined
+}
+room gwen 7_Endelphia 146 Area51_01 PORTAL01 { steps: 607, battle: false, lift: false, hp: 51, score: 8706 }
+room gwen 7_Endelphia 147 Area01_04_R PORTAL00 {
+  steps: 26672,
+  battle: true,
+  lift: false,
+  hp: 346,
+  score: 9368,
+  flight: undefined
+}
+room gwen 7_Endelphia 148 Area01_08 PORTAL01 { steps: 1163, battle: false, lift: false, hp: 401, score: 9368 }
+room gwen 7_Endelphia 149 Area01_01_R PORTAL01 {
+  steps: 32639,
+  battle: true,
+  lift: false,
+  hp: 582,
+  score: 9963,
+  flight: undefined
+}
+room gwen 7_Endelphia 148 Area01_08 PORTAL00 { steps: 1101, battle: false, lift: false, hp: 402, score: 9963 }
+room gwen 7_Endelphia 147 Area01_04_R PORTAL02 { steps: 449, battle: false, lift: false, hp: 402, score: 9963 }
+room gwen 7_Endelphia 146 Area51_01 PORTAL00 { steps: 652, battle: false, lift: false, hp: 19, score: 9963 }
+room gwen 7_Endelphia 145 Area51_11_R PORTAL01 {
+  steps: 441,
+  battle: false,
+  lift: false,
+  unlocked: 101,
+  hp: 19,
+  score: 9963
+}
+room gwen 7_Endelphia 166 Area01_c_05 PORTAL01 { steps: 716, battle: false, lift: false, hp: 19, score: 9963 }
+room gwen 7_Endelphia 155 Area51_12_R PORTAL03 {
+  steps: 18032,
+  battle: true,
+  lift: false,
+  hp: 404,
+  score: 10371,
+  flight: undefined
+}
+room gwen 7_Endelphia 162 Area01_08 PORTAL01 { steps: 1032, battle: false, lift: false, hp: 361, score: 10371 }
+room gwen 7_Endelphia 163 Area01_01_R PORTAL01 {
+  steps: 55330,
+  battle: true,
+  lift: false,
+  hp: 305,
+  score: 11842,
+  flight: undefined
+}
+enhance gwen 4 5 150
+room gwen 7_Endelphia 164 Area51_05 PORTAL01 { steps: 869, battle: false, lift: false, hp: 305, score: 11842 }
+card gwen 7 4 10 A7_4
+film A7_4_1 1 / 6630
+card gwen 7 5 57 A7_4_B
+room gwen 7_Endelphia 165 Area10_00_R finish { steps: 75041, battle: true, lift: false, hp: 373, score: 12566 }
+card gwen 7 6 10 A7_6
+film A7_6_1 21 / 3420
+film A7_6_2 1 / 8880
+film A7_6_3 13 / 4380
+PASS {"hero":"gwen","stop":"attic","node":165,"complete":true,"rooms":97,"battles":[2,4,7,11,3,18,20,25,35,32,54,43,46,50,53,40,65,68,70,73,76,77,78,81,61,87,89,107,92,98,110,106,139,118,122,130,135,113,143,145,147,149,155,163,165],"bosses":[3,32,40,61,106,113,165],"courses":[7,4,5,6,2],"offRouteLessons":[],"films":["A0_2_3","A0_2_2","A0_2_4","A0_6_1","A1_2_1","A1_4_1","A1_6_1","A1_6_2","A2_2_1","A2_4_1","A2_6_1","A2_6_2","A3_2_1","A3_4_1","A3_6_1","A3_6_2","A4_2_1","A4_2_2","A4_3_1","A4_4_1","A4_6_1","A5_2_1","A5_2_2","A5_4_1","A5_6_1","A6_2_1","A6_2_2","A6_4_1","A6_6_1","A6_6_3","A7_2_1","A7_2_2","A7_4_1","A7_6_1","A7_6_2","A7_6_3"],"level":29}
+Reading cornelius new book
+card cornelius 0 1 43 B0_2
+film B0_2_2 2 / 7680
+film B0_2_4 1 / 5430
+film B0_6_1 2 / 7530
+card cornelius 0 2 01_b B0_5
+tutorial 0 CORNELIUS {
+  steps: 2562,
+  battle: true,
+  lift: false,
+  hp: 75,
+  score: 25,
+  training: [ 'IDLE' ]
+}
+card cornelius 0 3 06 B0_6
+film B0_2_3 16 / 1890
+card cornelius 1 1 01 B1_1_H1
+departure cornelius 1_Endelphia 20 Area01_c_00 PORTAL01 { steps: 392, battle: false, lift: false, hp: 120, score: 0 }
+atlas cornelius 1 7
+card cornelius 1 2 01_b B1_2
+film B1_2_1 2 / 5730
+card cornelius 1 3 01_b B1_3
+key route cornelius 132
+room cornelius 1_Endelphia 0 Area01_c_03 PORTAL00 { steps: 190, battle: false, lift: false, hp: 120, score: 0 }
+room cornelius 1_Endelphia 1 Area01_c_04_R PORTAL00 {
+  steps: 928,
+  battle: true,
+  lift: false,
+  hp: 109,
+  score: 14,
+  flight: undefined
+}
+eat cornelius 桑椹 30 2
+room cornelius 1_Endelphia 2 Area51_08 PORTAL01 { steps: 243, battle: false, lift: false, hp: 127, score: 14 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE03.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE03.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: 6,
+  xp: 60,
+  level: 3
+}
+room cornelius 1_Endelphia 3 Area01_04_R PORTAL01 {
+  steps: 1609,
+  battle: true,
+  lift: false,
+  hp: 138,
+  score: 53,
+  flight: undefined
+}
+room cornelius 1_Endelphia 5 Area01_08 PORTAL01 { steps: 535, battle: false, lift: false, hp: 138, score: 53 }
+room cornelius 1_Endelphia 6 Area51_a_01 PORTAL01 { steps: 731, battle: false, lift: false, hp: 138, score: 53 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE09.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE09.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: 6,
+  xp: 60,
+  level: 4
+}
+room cornelius 1_Endelphia 7 Area51_a_07_R PORTAL02 {
+  steps: 1998,
+  battle: true,
+  lift: false,
+  hp: 133,
+  score: 79,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE10.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE10.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: 6,
+  xp: 60,
+  level: 4
+}
+room cornelius 1_Endelphia 8 Area51_15_R PORTAL01 {
+  steps: 1675,
+  battle: true,
+  lift: false,
+  hp: 152,
+  score: 104,
+  flight: undefined
+}
+room cornelius 1_Endelphia 12 Area51_16 PORTAL02 { steps: 534, battle: false, lift: false, hp: 131, score: 104 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE16.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room cornelius 1_Endelphia 14 Area51_a_01_R PORTAL02 {
+  steps: 2307,
+  battle: true,
+  lift: false,
+  hp: 12,
+  score: 177,
+  flight: undefined
+}
+room cornelius 1_Endelphia 19 Area01_08 PORTAL01 { steps: 537, battle: false, lift: false, hp: 12, score: 177 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE17.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE17.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: -6,
+  xp: 60,
+  level: 5
+}
+room cornelius 1_Endelphia 15 Area01_03_R PORTAL01 {
+  steps: 3287,
+  battle: true,
+  lift: false,
+  hp: 152,
+  score: 231,
+  flight: undefined
+}
+enhance cornelius 1 2 20
+room cornelius 1_Endelphia 17 Area51_26 PORTAL01 { steps: 720, battle: false, lift: false, hp: 152, score: 231 }
+card cornelius 1 4 10 B1_4
+film B1_4_1 33 / 4410
+card cornelius 1 5 57 B1_4_B
+room cornelius 1_Endelphia 18 Area10_00_R finish { steps: 2624, battle: true, lift: false, hp: 164, score: 273 }
+card cornelius 1 6 10 B1_6
+film B1_6_1 2 / 6000
+film G0_2_1 52 / 712
+card cornelius 2 1 12 B2_1_H1
+departure cornelius 2_Nebulapolis 25 Area12_00 PORTAL04 { steps: 401, battle: false, lift: false, hp: 169, score: 273 }
+atlas cornelius 2 4
+card cornelius 2 2 41 B2_2
+film B2_2_1 1 / 5280
+film B2_2_2 2 / 2430
+card cornelius 2 3 03 B2_3
+room cornelius 2_Nebulapolis 27 Area03_04 PORTAL02 { steps: 245, battle: false, lift: false, hp: 169, score: 273 }
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE03.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE03.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 7
+}
+room cornelius 2_Nebulapolis 32 Area03_00_R-M252 PORTAL00 {
+  steps: 4447,
+  battle: true,
+  lift: false,
+  hp: 180,
+  score: 377,
+  flight: undefined
+}
+room cornelius 2_Nebulapolis 30 Area03_11 PORTAL02 { steps: 396, battle: false, lift: false, hp: 180, score: 377 }
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE06.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE06.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 7
+}
+room cornelius 2_Nebulapolis 33 Area03_00_R-M252 PORTAL00 {
+  steps: 3602,
+  battle: true,
+  lift: false,
+  hp: 184,
+  score: 458,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE04.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE04.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 8
+}
+room cornelius 2_Nebulapolis 34 Area53_a_07_R PORTAL00 {
+  steps: 3025,
+  battle: true,
+  lift: false,
+  hp: 199,
+  score: 558,
+  flight: undefined
+}
+room cornelius 2_Nebulapolis 28 Area53_a_08 PORTAL02 { steps: 402, battle: false, lift: false, hp: 199, score: 558 }
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE01.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE01.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 8
+}
+room cornelius 2_Nebulapolis 24 Area03_05_R PORTAL00 {
+  steps: 2871,
+  battle: true,
+  lift: false,
+  hp: 203,
+  score: 605,
+  flight: undefined
+}
+room cornelius 2_Nebulapolis 36 Area53_a_08 PORTAL02 { steps: 475, battle: false, lift: false, hp: 203, score: 605 }
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE24.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE24.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 9
+}
+room cornelius 2_Nebulapolis 38 Area03_05_R PORTAL00 {
+  steps: 2298,
+  battle: true,
+  lift: false,
+  hp: 215,
+  score: 709,
+  flight: undefined
+}
+room cornelius 2_Nebulapolis 45 Area53_11 PORTAL02 { steps: 1388, battle: false, lift: false, hp: 215, score: 709 }
+room cornelius 2_Nebulapolis 26 Area53_03 PORTAL01 {
+  steps: 470,
+  battle: false,
+  lift: false,
+  hp: 215,
+  score: 709,
+  climb: {
+    steps: 378,
+    jumps: 5,
+    drops: 0,
+    flights: 0,
+    startY: 0,
+    endY: 1504,
+    gap: 0.05108507389513761,
+    grounded: true
+  }
+}
+room cornelius 2_Nebulapolis 29 Area53_02 PORTAL00 { steps: 360, battle: false, lift: false, hp: 215, score: 709 }
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE26.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE26.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 9
+}
+room cornelius 2_Nebulapolis 39 Area53_a_05_R-M253 PORTAL03 {
+  steps: 6797,
+  battle: true,
+  lift: false,
+  hp: 214,
+  score: 975,
+  flight: undefined
+}
+room cornelius 2_Nebulapolis 44 Area53_08 PORTAL00 {
+  steps: 64,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 214,
+  score: 975
+}
+room cornelius 2_Nebulapolis 42 Area53_07 PORTAL00 {
+  steps: 183,
+  battle: false,
+  lift: false,
+  hp: 214,
+  score: 975,
+  climb: {
+    steps: 70,
+    jumps: 0,
+    drops: 1,
+    flights: 0,
+    startY: 1641,
+    endY: 0,
+    gap: -0.20955908008537524,
+    grounded: true
+  }
+}
+room cornelius 2_Nebulapolis 30 Area03_11 PORTAL02 { steps: 212, battle: false, lift: false, hp: 214, score: 975 }
+room cornelius 2_Nebulapolis 33 Area03_00_R-M252 PORTAL00 { steps: 519, battle: false, lift: false, hp: 214, score: 975 }
+room cornelius 2_Nebulapolis 34 Area53_a_07_R PORTAL02 {
+  steps: 389,
+  battle: false,
+  lift: false,
+  unlocked: 13,
+  hp: 214,
+  score: 975
+}
+room cornelius 2_Nebulapolis 43 Area53_a_00 PORTAL01 { steps: 360, battle: false, lift: false, hp: 214, score: 975 }
+card cornelius 2 4 12 B2_4
+film B2_4_1 1 / 4020
+card cornelius 2 5 54 B2_4_B
+room cornelius 2_Nebulapolis 23 Area12_01_R finish { steps: 2706, battle: true, lift: false, hp: 19, score: 1036 }
+card cornelius 2 6 41 B2_6
+film B2_6_1 1 / 5520
+card cornelius 3 1 05 B3_1_H1
+departure cornelius 3_Elrit 51 Area05_a_05 PORTAL02 { steps: 392, battle: false, lift: false, hp: 233, score: 1036 }
+atlas cornelius 3 2
+card cornelius 3 2 43 B3_2
+film B3_2_1 1 / 12420
+film B3_2_2 35 / 2370
+card cornelius 3 3 06 B3_3
+room cornelius 3_Elrit 52 Area06_a_12 PORTAL02 { steps: 246, battle: false, lift: false, hp: 233, score: 1036 }
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE23.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE23.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 11
+}
+room cornelius 3_Elrit 53 Area06_a_22_R PORTAL00 {
+  steps: 2678,
+  battle: true,
+  lift: false,
+  hp: 249,
+  score: 1124,
+  flight: undefined
+}
+room cornelius 3_Elrit 50 Area06_a_16 PORTAL00 { steps: 385, battle: false, lift: false, hp: 249, score: 1124 }
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE25.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE25.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 11
+}
+room cornelius 3_Elrit 54 Area06_a_18_R PORTAL01 {
+  steps: 2429,
+  battle: true,
+  lift: false,
+  hp: 193,
+  score: 1184,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE29.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE29.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 12
+}
+room cornelius 3_Elrit 58 Area06_a_32_R PORTAL03 {
+  steps: 2640,
+  battle: true,
+  lift: false,
+  hp: 277,
+  score: 1249,
+  flight: undefined
+}
+room cornelius 3_Elrit 64 Area06_a_05 PORTAL02 {
+  steps: 618,
+  battle: false,
+  lift: false,
+  hp: 237,
+  score: 1250,
+  climb: {
+    steps: 104,
+    jumps: 1,
+    drops: 0,
+    flights: 0,
+    startY: -177,
+    falls: 1,
+    endY: -460,
+    gap: -0.04199519613752045,
+    grounded: true
+  }
+}
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE34.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE34.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 13
+}
+room cornelius 3_Elrit 63 Area56_06_R PORTAL01 {
+  steps: 7077,
+  battle: true,
+  lift: false,
+  hp: 299,
+  score: 1402,
+  flight: undefined
+}
+room cornelius 3_Elrit 65 Area56_03 PORTAL00 { steps: 287, battle: false, lift: false, hp: 299, score: 1402 }
+room cornelius 3_Elrit 49 Area56_02 PORTAL01 { steps: 704, battle: false, lift: false, hp: 299, score: 1402 }
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE13.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE13.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 13
+}
+room cornelius 3_Elrit 66 Area56_a_04_R PORTAL00 {
+  steps: 3065,
+  battle: true,
+  lift: false,
+  hp: 303,
+  score: 1474,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE38.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE38.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 14
+}
+room cornelius 3_Elrit 67 Area56_a_04_R PORTAL01 {
+  steps: 5360,
+  battle: true,
+  lift: false,
+  hp: 330,
+  score: 1747,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE42.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE42.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 14
+}
+room cornelius 3_Elrit 71 Area56_a_06_R PORTAL00 {
+  steps: 7988,
+  battle: true,
+  lift: false,
+  hp: 338,
+  score: 2094,
+  flight: undefined
+}
+eat cornelius 復活節麵包 200 15
+room cornelius 3_Elrit 72 Area56_a_02 PORTAL00 { steps: 720, battle: false, lift: false, hp: 358, score: 2094 }
+card cornelius 3 4 06 B3_4
+film B3_4_1 1 / 5880
+card cornelius 3 5 68 B3_4_B
+eat cornelius 復活節麵包 200 15
+room cornelius 3_Elrit 73 Area15_00_R finish { steps: 7132, battle: true, lift: false, hp: 63, score: 2183 }
+card cornelius 3 6 06 B3_6
+film B3_6_1 2 / 9240
+card cornelius 4 1 05 B4_1_H1
+departure cornelius 4_Winterhorn 78 Area05_a_05 PORTAL02 { steps: 392, battle: false, lift: false, hp: 382, score: 2183 }
+atlas cornelius 4 3
+card cornelius 4 2 05_2 B4_2
+film B4_2_1 2 / 6900
+card cornelius 4 3 02 B4_3
+room cornelius 4_Winterhorn 74 Area02_a_09 PORTAL04 { steps: 172, battle: false, lift: false, hp: 382, score: 2183 }
+farm start cornelius EnemyArrange/COR/4_Winterhorn_ARRANGE05.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/4_Winterhorn_ARRANGE05.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 16
+}
+room cornelius 4_Winterhorn 75 Area52_a_06_R PORTAL00 {
+  steps: 2798,
+  battle: true,
+  lift: false,
+  hp: 390,
+  score: 2312,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 105 Area52_a_07 PORTAL00 { steps: 228, battle: false, lift: false, hp: 390, score: 2312 }
+room cornelius 4_Winterhorn 80 Area02_a_13 PORTAL00 { steps: 618, battle: false, lift: false, hp: 390, score: 2312 }
+room cornelius 4_Winterhorn 102 Area52_b_12 PORTAL01 {
+  steps: 40,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 390,
+  score: 2312
+}
+room cornelius 4_Winterhorn 81 Area52_b_06 PORTAL00 {
+  steps: 140,
+  battle: false,
+  lift: false,
+  hp: 390,
+  score: 2312,
+  climb: {
+    steps: 75,
+    jumps: 0,
+    drops: 0,
+    flights: 0,
+    startY: 2137,
+    falls: 1,
+    endY: 10,
+    gap: 2.719866699218745,
+    grounded: true
+  }
+}
+farm start cornelius EnemyArrange/COR/4_Winterhorn_ARRANGE00.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/4_Winterhorn_ARRANGE00.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 16
+}
+room cornelius 4_Winterhorn 83 Area02_a_15_R PORTAL00 {
+  steps: 6041,
+  battle: true,
+  lift: false,
+  hp: 394,
+  score: 2660,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 77 Area02_a_01 PORTAL00 { steps: 817, battle: false, lift: false, hp: 394, score: 2660 }
+farm start cornelius EnemyArrange/COR/4_Winterhorn_ARRANGE27.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/4_Winterhorn_ARRANGE27.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 17
+}
+room cornelius 4_Winterhorn 87 Area02_a_06_R PORTAL02 {
+  steps: 5194,
+  battle: true,
+  lift: false,
+  hp: 341,
+  score: 2761,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 88 Area02_a_08 PORTAL00 { steps: 731, battle: false, lift: false, hp: 247, score: 2761 }
+farm start cornelius EnemyArrange/COR/4_Winterhorn_ARRANGE28.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/4_Winterhorn_ARRANGE28.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 17
+}
+room cornelius 4_Winterhorn 89 Area52_a_06_R PORTAL00 {
+  steps: 1989,
+  battle: true,
+  lift: false,
+  hp: 388,
+  score: 2793,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 76 Area52_b_08-M254 PORTAL00 {
+  steps: 496,
+  battle: false,
+  lift: false,
+  hp: 388,
+  score: 2793,
+  climb: {
+    steps: 496,
+    jumps: 7,
+    drops: 0,
+    flights: 0,
+    startY: 534,
+    endY: 2222,
+    gap: -29.99685515463898,
+    grounded: true
+  }
+}
+farm start cornelius EnemyArrange/COR/4_Winterhorn_ARRANGE32.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/4_Winterhorn_ARRANGE32.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 18
+}
+room cornelius 4_Winterhorn 92 Area02_a_06_R PORTAL02 {
+  steps: 7723,
+  battle: true,
+  lift: false,
+  hp: 387,
+  score: 3057,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 94 Area02_a_15_R PORTAL01 {
+  steps: 6666,
+  battle: true,
+  lift: false,
+  hp: 217,
+  score: 3372,
+  flight: undefined
+}
+enhance cornelius 2 3 55
+room cornelius 4_Winterhorn 97 Area52_b_10-M254 PORTAL01 {
+  steps: 599,
+  battle: false,
+  lift: false,
+  hp: 217,
+  score: 3372,
+  climb: {
+    steps: 514,
+    jumps: 8,
+    drops: 0,
+    flights: 0,
+    startY: 50,
+    endY: 2825,
+    gap: 19.89114130434791,
+    grounded: true
+  }
+}
+room cornelius 4_Winterhorn 98 Area52_a_01_R PORTAL00 {
+  steps: 4835,
+  battle: true,
+  lift: false,
+  hp: 276,
+  score: 3575,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 100 Area02_a_01 PORTAL00 { steps: 817, battle: false, lift: false, hp: 276, score: 3575 }
+card cornelius 4 4 11 B4_4
+film B4_4_1 1 / 7890
+card cornelius 4 5 51 B4_4_B
+room cornelius 4_Winterhorn 79 Area11_a_00 finish { steps: 11437, battle: true, lift: false, hp: 394, score: 3727 }
+card cornelius 4 6 04_4 B4_6
+film B4_6_1 2 / 6720
+film B4_6_2 1 / 1920
+film B4_6_3 2 / 8310
+card cornelius 5 1 40 B5_1_H1
+departure cornelius 5_Valentine 111 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 485, score: 3727 }
+departure cornelius 5_Valentine 131 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 485, score: 3727 }
+atlas cornelius 5 1
+card cornelius 5 2 04 B5_2
+film B5_2_1 2 / 7770
+card cornelius 5 3 13_3 B5_3
+room cornelius 5_Valentine 106 Area04_09 PORTAL01 { steps: 256, battle: false, lift: false, hp: 485, score: 3727 }
+room cornelius 5_Valentine 112 Area04_14_R PORTAL03 {
+  steps: 8010,
+  battle: true,
+  lift: false,
+  hp: 82,
+  score: 3903,
+  flight: undefined
+}
+room cornelius 5_Valentine 115 Area04_03_R PORTAL02 {
+  steps: 4364,
+  battle: true,
+  lift: false,
+  hp: 110,
+  score: 3985,
+  flight: undefined
+}
+room cornelius 5_Valentine 118 Area54_a_19 PORTAL00 {
+  steps: 1266,
+  battle: false,
+  lift: false,
+  hp: 269,
+  score: 3985,
+  climb: {
+    steps: 45,
+    jumps: 0,
+    drops: 1,
+    flights: 0,
+    startY: 74,
+    endY: -203,
+    gap: -14.958390682804549,
+    grounded: true
+  }
+}
+room cornelius 5_Valentine 119 Area04_17_R PORTAL01 {
+  steps: 7069,
+  battle: true,
+  lift: false,
+  hp: 343,
+  score: 4238,
+  flight: undefined
+}
+room cornelius 5_Valentine 118 Area54_a_19 PORTAL02 { steps: 765, battle: false, lift: false, hp: 21, score: 4238 }
+room cornelius 5_Valentine 115 Area04_03_R PORTAL01 { steps: 463, battle: false, lift: false, hp: 21, score: 4238 }
+room cornelius 5_Valentine 112 Area04_14_R PORTAL00 { steps: 841, battle: false, lift: false, hp: 21, score: 4238 }
+reading stopped Error: Error: no progress {"steps":6973,"budget":61587,"lastProgress":2170,"r":{"state":"DODGE","x":6512.525057095474,"facing":-1,"score":4240,"progress":0.18181818181818182,"hp":9,"y":372.66261141909473,"vy":0,"grounded":true,"camX":6221.356333333333,"camY":522.662608063167,"objectiveDone":false,"clearDone":false,"enemy":{"x":2373.573310039149,"y":-168.90967249021276,"state":"WALK","hp":1,"kind":"extra_dwarf"},"enemies":[{"kind":"extra_dwarf","x":2373.573310039149,"y":-168.90967249021276,"state":"WALK","hp":1,"maxHp":1,"level":24,"contact":0},{"kind":"extra_dwarf","x":3525.2949833333573,"y":-119.02074583333933,"state":"WALK","hp":1,"maxHp":1,"level":24,"contact":0},{"kind":"extra_dwarf","x":4114.538586666688,"y":-117.66835333332799,"state":"WALK","hp":1,"maxHp":1,"level":24,"contact":0},{"kind":"extra_dwarf","x":2411.1857086508207,"y":-159.5065728372948,"state":"WALK","hp":1,"maxHp":1,"level":24,"contact":0},{"kind":"extra_dwarf","x":2937.4180466666908,"y":-164.0515116666727,"state":"WALK","hp":1,"maxHp":1,"level":24,"contact":0},{"kind":"extra_warrior","x":6407.765480118861,"y":-32.72325994056973,"state":"ATTACK","hp":1081,"maxHp":1157,"level":24,"contact":0},{"kind":"extra_warrior","x":5223.360593345692,"y":-159.5371483364229,"state":"WALK","hp":1157,"maxHp":1157,"level":24,"contact":0},{"kind":"extra_warrior","x":5137.240433869958,"y":-138.0071084674894,"state":"WALK","hp":1157,"maxHp":1157,"level":24,"contact":0},{"kind":"extra_warrior","x":5049.853607727558,"y":-116.16040193188928,"state":"WALK","hp":1157,"maxHp":1157,"level":24,"contact":0},{"kind":"extra_warrior","x":4961.73558285747,"y":-97.8691042856326,"state":"WALK","hp":1157,"maxHp":1157,"level":24,"contact":0}],"projectiles":0},"wave":{"index":0,"alive":10,"pending":0,"done":false,"failed":false,"field":true,"locked":false},"route":{"name":"cornelius","step":109,"next":"Area54_08","scene":"Area54_a_16","chapter":"5_Valentine","stage":"MAPSTAGE04","arrival":"PORTAL00","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":120,"remaining":11},"actions":[{"id":"PORTAL00","x":59.01,"height":-186.051,"target":112,"preferred":false,"lock":false},{"id":"PORTAL01","x":6588.013,"height":-91.201,"target":120,"preferred":true,"gate":{"id":625,"count":1,"flag":34,"label":"A","target":120,"actors":["DOOR_A01"]},"lock":true}],"total":200},"motion":{"name":"DODGE","invulnerable":true,"object":"N_AVOID","frame":8,"frames":44,"material":1,"segment":2,"layers":30,"counts":[30,0,0],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","C_IDLE","C_TURN","CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_23","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","DOUBLE_JUMP_3","UP_ATTACK","AIR_UP_ATTACK","DASH_ATTACK","DASH_ATTACK2","DASH_ATTACK3","DOWN_ATTACK","DOWN_ATTACK_END","DOWN_THRUST","GLIDE","SPIN","SPIN_END","CHARGE","CHARGE2","CHARGE3","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":6477.975057095474,"x2":6525.125057095474,"y1":371.25561141909475,"y2":416.8456114190947,"b02":1},"enemy":{"data":true,"hurt":{"x1":2349.573310039149,"x2":2397.573310039149,"y1":-166.90967249021276,"y2":-65.90967249021276,"b02":0},"attack":null}},"trace":[{"steps":6735,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6742,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6749,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6750,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6757,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6764,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6771,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6778,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6785,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6786,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6793,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6800,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6807,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6814,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6821,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6822,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6829,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6836,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6843,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6850,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6857,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6858,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6865,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6872,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6879,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6886,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6893,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6894,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6901,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6908,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6915,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6922,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6929,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6930,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6937,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6944,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6951,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6958,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6965,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6966,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true}]}
+    at stuck (<anonymous>:308:27)
+    at <anonymous>:455:17
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5 {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=cornelius&cinema=1&reading=1&node=109&resume=1',
+  page: {},
+  ready: true,
+  frozen: true,
+  steps: 202961,
+  loadingClass: 'hide',
+  state: 'DODGE',
+  switching: false,
+  inventory: true,
+  route: {
+    name: 'cornelius',
+    step: 109,
+    next: 'Area54_08',
+    scene: 'Area54_a_16',
+    chapter: '5_Valentine',
+    stage: 'MAPSTAGE04',
+    arrival: 'PORTAL00',
+    residents: [],
+    mode: 'campaign',
+    complete: false,
+    paused: false,
+    transit: false,
+    switching: false,
+    advice: { target: 120, remaining: 11 },
+    actions: [ [Object], [Object] ],
+    total: 200
+  },
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Error: no progress {"steps":6973,"budget":61587,"lastProgress":2170,"r":{"state":"DODGE","x":6512.525057095474,"facing":-1,"score":4240,"progress":0.18181818181818182,"hp":9,"y":372.66261141909473,"vy":0,"grounded":true,"camX":6221.356333333333,"camY":522.662608063167,"objectiveDone":false,"clearDone":false,"enemy":{"x":2373.573310039149,"y":-168.90967249021276,"state":"WALK","hp":1,"kind":"extra_dwarf"},"enemies":[{"kind":"extra_dwarf","x":2373.573310039149,"y":-168.90967249021276,"state":"WALK","hp":1,"maxHp":1,"level":24,"contact":0},{"kind":"extra_dwarf","x":3525.2949833333573,"y":-119.02074583333933,"state":"WALK","hp":1,"maxHp":1,"level":24,"contact":0},{"kind":"extra_dwarf","x":4114.538586666688,"y":-117.66835333332799,"state":"WALK","hp":1,"maxHp":1,"level":24,"contact":0},{"kind":"extra_dwarf","x":2411.1857086508207,"y":-159.5065728372948,"state":"WALK","hp":1,"maxHp":1,"level":24,"contact":0},{"kind":"extra_dwarf","x":2937.4180466666908,"y":-164.0515116666727,"state":"WALK","hp":1,"maxHp":1,"level":24,"contact":0},{"kind":"extra_warrior","x":6407.765480118861,"y":-32.72325994056973,"state":"ATTACK","hp":1081,"maxHp":1157,"level":24,"contact":0},{"kind":"extra_warrior","x":5223.360593345692,"y":-159.5371483364229,"state":"WALK","hp":1157,"maxHp":1157,"level":24,"contact":0},{"kind":"extra_warrior","x":5137.240433869958,"y":-138.0071084674894,"state":"WALK","hp":1157,"maxHp":1157,"level":24,"contact":0},{"kind":"extra_warrior","x":5049.853607727558,"y":-116.16040193188928,"state":"WALK","hp":1157,"maxHp":1157,"level":24,"contact":0},{"kind":"extra_warrior","x":4961.73558285747,"y":-97.8691042856326,"state":"WALK","hp":1157,"maxHp":1157,"level":24,"contact":0}],"projectiles":0},"wave":{"index":0,"alive":10,"pending":0,"done":false,"failed":false,"field":true,"locked":false},"route":{"name":"cornelius","step":109,"next":"Area54_08","scene":"Area54_a_16","chapter":"5_Valentine","stage":"MAPSTAGE04","arrival":"PORTAL00","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":120,"remaining":11},"actions":[{"id":"PORTAL00","x":59.01,"height":-186.051,"target":112,"preferred":false,"lock":false},{"id":"PORTAL01","x":6588.013,"height":-91.201,"target":120,"preferred":true,"gate":{"id":625,"count":1,"flag":34,"label":"A","target":120,"actors":["DOOR_A01"]},"lock":true}],"total":200},"motion":{"name":"DODGE","invulnerable":true,"object":"N_AVOID","frame":8,"frames":44,"material":1,"segment":2,"layers":30,"counts":[30,0,0],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","C_IDLE","C_TURN","CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_23","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","DOUBLE_JUMP_3","UP_ATTACK","AIR_UP_ATTACK","DASH_ATTACK","DASH_ATTACK2","DASH_ATTACK3","DOWN_ATTACK","DOWN_ATTACK_END","DOWN_THRUST","GLIDE","SPIN","SPIN_END","CHARGE","CHARGE2","CHARGE3","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":6477.975057095474,"x2":6525.125057095474,"y1":371.25561141909475,"y2":416.8456114190947,"b02":1},"enemy":{"data":true,"hurt":{"x1":2349.573310039149,"x2":2397.573310039149,"y1":-166.90967249021276,"y2":-65.90967249021276,"b02":0},"attack":null}},"trace":[{"steps":6735,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6742,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6749,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6750,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6757,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6764,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6771,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6778,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6785,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6786,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6793,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6800,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6807,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6814,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6821,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6822,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6829,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6836,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6843,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6850,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6857,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6858,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6865,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6872,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6879,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6886,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6893,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6894,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6901,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6908,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6915,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6922,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6929,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6930,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6937,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6944,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6951,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6958,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6965,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true},{"steps":6966,"x":6513,"y":373,"state":"DODGE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":71,"lastProgress":2170,"wallJumps":2,"prevDir":1,"grounded":true}]}
+    at stuck (<anonymous>:308:27)
+    at <anonymous>:455:17
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5
+
+Node.js v26.12.1

@@ -1,0 +1,363 @@
+START {"route":{"name":"gwen","step":46,"next":"Area52_b_04-M235","scene":"Area02_a_15_R","chapter":"3_Winterhorn","stage":"MAPSTAGE14","arrival":"PORTAL00","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":49,"remaining":6},"actions":[{"id":"PORTAL00","x":2563.149,"height":0,"target":38,"preferred":false,"lock":false},{"id":"PORTAL01","x":6466,"height":0,"target":49,"preferred":true,"lock":false},{"id":"PORTAL02","x":4317.314,"height":0,"target":47,"preferred":false,"lock":false}],"total":168},"state":{"x":2563.149,"y":0,"state":"IDLE","hp":211},"enemies":[],"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","C_IDLE","C_TURN","CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_1","POWER_2","POWER_2_AIR","POWER_3","POWER_3_AIR","POWER_6","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","UP_ATTACK","AIR_UP_ATTACK","DOWN_ATTACK","DOWN_ATTACK_END","DASH_ATTACK","DASH_ATTACK_END","GLIDE_START","GLIDE","GLIDE_END","GLIDE_ATTACK_START","GLIDE_ATTACK","GLIDE_ATTACK_RECOVER","GLIDE_ATTACK_END","AIR_DASH_ATTACK","AIR_DASH_ATTACK_END","CHARGE","CHARGE2","CHARGE3","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":2543.149,"x2":2583.149,"y1":-3,"y2":177,"b02":0},"enemy":null}}
+[
+ {
+  "phase": "before",
+  "i": 0,
+  "px": 4020.9347683333144,
+  "py": 0,
+  "state": "IDLE",
+  "foes": [
+   {
+    "x": 4125.934768333314,
+    "y": 0,
+    "hp": 1535,
+    "state": "ATTACK",
+    "contact": 105
+   }
+  ],
+  "attack": null,
+  "body": {
+   "x1": 4000.9347683333144,
+   "x2": 4040.9347683333144,
+   "y1": -3,
+   "y2": 177,
+   "b02": 0
+  },
+  "hurt": {
+   "x1": 4079.171379474278,
+   "x2": 4120.253235107451,
+   "y1": 162.51997134157264,
+   "y2": 234.19469819093678,
+   "b02": 2
+  }
+ },
+ {
+  "phase": "after",
+  "i": 0,
+  "px": 4020.9347683333144,
+  "score": 625,
+  "hp": 76,
+  "foes": [
+   {
+    "x": 4125.934768333314,
+    "hp": 1535,
+    "state": "IDLE"
+   }
+  ]
+ },
+ {
+  "phase": "before",
+  "i": 1,
+  "px": 4020.9347683333144,
+  "py": 0,
+  "state": "IDLE",
+  "foes": [
+   {
+    "x": 4125.934768333314,
+    "y": 0,
+    "hp": 1535,
+    "state": "IDLE",
+    "contact": 105
+   }
+  ],
+  "attack": null,
+  "body": {
+   "x1": 4000.9347683333144,
+   "x2": 4040.9347683333144,
+   "y1": -3,
+   "y2": 177,
+   "b02": 0
+  },
+  "hurt": {
+   "x1": 4070.430559126795,
+   "x2": 4111.512414759967,
+   "y1": 123.1862797778972,
+   "y2": 194.86100662726133,
+   "b02": 2
+  }
+ },
+ {
+  "phase": "after",
+  "i": 1,
+  "px": 4020.9347683333144,
+  "score": 626,
+  "hp": 76,
+  "foes": [
+   {
+    "x": 4130.985751844875,
+    "hp": 1516,
+    "state": "WALK"
+   }
+  ]
+ },
+ {
+  "phase": "before",
+  "i": 2,
+  "px": 4020.9347683333144,
+  "py": 0,
+  "state": "ATTACK",
+  "foes": [
+   {
+    "x": 4130.985751844875,
+    "y": 0,
+    "hp": 1516,
+    "state": "WALK",
+    "contact": 105
+   }
+  ],
+  "attack": null,
+  "body": {
+   "x1": 4000.9347683333144,
+   "x2": 4040.9347683333144,
+   "y1": -3,
+   "y2": 177,
+   "b02": 0
+  },
+  "hurt": {
+   "x1": 4075.4815426383557,
+   "x2": 4116.563398271528,
+   "y1": 131.92710012538063,
+   "y2": 203.60182697474477,
+   "b02": 2
+  }
+ },
+ {
+  "phase": "after",
+  "i": 2,
+  "px": 4020.9347683333144,
+  "score": 627,
+  "hp": 76,
+  "foes": [
+   {
+    "x": 4135.319085178209,
+    "hp": 1496,
+    "state": "WALK"
+   }
+  ]
+ },
+ {
+  "phase": "before",
+  "i": 3,
+  "px": 4020.9347683333144,
+  "py": 0,
+  "state": "ATTACK2",
+  "foes": [
+   {
+    "x": 4135.319085178209,
+    "y": 0,
+    "hp": 1496,
+    "state": "WALK",
+    "contact": 105
+   }
+  ],
+  "attack": null,
+  "body": {
+   "x1": 4020.9347683333144,
+   "x2": 4060.9347683333144,
+   "y1": -3,
+   "y2": 177,
+   "b02": 0
+  },
+  "hurt": {
+   "x1": 4084.1852861454313,
+   "x2": 4125.267141778603,
+   "y1": 118.81586960415548,
+   "y2": 190.49059645351963,
+   "b02": 2
+  }
+ },
+ {
+  "phase": "after",
+  "i": 3,
+  "px": 4020.9347683333144,
+  "score": 628,
+  "hp": 76,
+  "foes": [
+   {
+    "x": 4137.052418511543,
+    "hp": 1474,
+    "state": "WALK"
+   }
+  ]
+ },
+ {
+  "phase": "before",
+  "i": 4,
+  "px": 4020.9347683333144,
+  "py": 0,
+  "state": "ATTACK3",
+  "foes": [
+   {
+    "x": 4137.052418511543,
+    "y": 0,
+    "hp": 1474,
+    "state": "WALK",
+    "contact": 105
+   }
+  ],
+  "attack": null,
+  "body": {
+   "x1": 4000.9347683333144,
+   "x2": 4040.9347683333144,
+   "y1": -3,
+   "y2": 177,
+   "b02": 0
+  },
+  "hurt": {
+   "x1": 4085.918619478765,
+   "x2": 4127.000475111937,
+   "y1": 110.07504925667205,
+   "y2": 181.7497761060362,
+   "b02": 2
+  }
+ },
+ {
+  "phase": "after",
+  "i": 4,
+  "px": 4020.9347683333144,
+  "score": 629,
+  "hp": 76,
+  "foes": [
+   {
+    "x": 4139.652418511543,
+    "hp": 1443,
+    "state": "WALK"
+   }
+  ]
+ },
+ {
+  "phase": "before",
+  "i": 5,
+  "px": 4020.9347683333144,
+  "py": 0,
+  "state": "ATTACK4",
+  "foes": [
+   {
+    "x": 4139.652418511543,
+    "y": 0,
+    "hp": 1443,
+    "state": "WALK",
+    "contact": 105
+   }
+  ],
+  "attack": null,
+  "body": {
+   "x1": 4040.9347683333144,
+   "x2": 4120.934768333314,
+   "y1": -3,
+   "y2": 159,
+   "b02": 0
+  },
+  "hurt": {
+   "x1": 4088.5186194787652,
+   "x2": 4129.600475111937,
+   "y1": 105.70463908293033,
+   "y2": 177.37936593229446,
+   "b02": 2
+  }
+ },
+ {
+  "phase": "after",
+  "i": 5,
+  "px": 4020.9347683333144,
+  "score": 629,
+  "hp": 76,
+  "foes": [
+   {
+    "x": 4125.934768333314,
+    "hp": 1443,
+    "state": "IDLE"
+   }
+  ]
+ },
+ {
+  "phase": "before",
+  "i": 6,
+  "px": 4020.9347683333144,
+  "py": 0,
+  "state": "IDLE",
+  "foes": [
+   {
+    "x": 4125.934768333314,
+    "y": 0,
+    "hp": 1443,
+    "state": "IDLE",
+    "contact": 105
+   }
+  ],
+  "attack": null,
+  "body": {
+   "x1": 4000.9347683333144,
+   "x2": 4040.9347683333144,
+   "y1": -3,
+   "y2": 177,
+   "b02": 0
+  },
+  "hurt": {
+   "x1": 4070.430559126795,
+   "x2": 4111.512414759967,
+   "y1": 123.1862797778972,
+   "y2": 194.86100662726133,
+   "b02": 2
+  }
+ },
+ {
+  "phase": "after",
+  "i": 6,
+  "px": 4020.9347683333144,
+  "score": 630,
+  "hp": 76,
+  "foes": [
+   {
+    "x": 4130.985751844875,
+    "hp": 1424,
+    "state": "WALK"
+   }
+  ]
+ },
+ {
+  "phase": "before",
+  "i": 7,
+  "px": 4020.9347683333144,
+  "py": 0,
+  "state": "ATTACK",
+  "foes": [
+   {
+    "x": 4130.985751844875,
+    "y": 0,
+    "hp": 1424,
+    "state": "WALK",
+    "contact": 105
+   }
+  ],
+  "attack": null,
+  "body": {
+   "x1": 4000.9347683333144,
+   "x2": 4040.9347683333144,
+   "y1": -3,
+   "y2": 177,
+   "b02": 0
+  },
+  "hurt": {
+   "x1": 4075.4815426383557,
+   "x2": 4116.563398271528,
+   "y1": 131.92710012538063,
+   "y2": 203.60182697474477,
+   "b02": 2
+  }
+ },
+ {
+  "phase": "after",
+  "i": 7,
+  "px": 4020.9347683333144,
+  "score": 630,
+  "hp": 31,
+  "foes": [
+   {
+    "x": 4125.934768333314,
+    "hp": 1424,
+    "state": "IDLE"
+   }
+  ]
+ }
+]

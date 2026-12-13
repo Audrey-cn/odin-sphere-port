@@ -3,75 +3,43 @@
  * 可玩性验收（确定性逐帧，不依赖真实时钟）
  *
  * 前置：
- *   1) 仓库根目录起服务：python3 -m http.server 8765
+ *   1) 仓库根目录起服务：python3 -I tools/play.py --port 8765
  *   2) 起一个可调试浏览器（SwiftShader 软件渲染即可）：
  *      "/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --headless=new \
- *        --disable-gpu --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader \
+ *        --user-data-dir="$(mktemp -d)" --no-first-run \
+ *        --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader \
  *        --disable-background-timer-throttling --disable-renderer-backgrounding \
  *        --disable-backgrounding-occluded-windows --disable-features=CalculateNativeWinOcclusion \
- *        '--remote-allow-origins=*' --remote-debugging-port=9222 --window-size=1280,720 about:blank
- *   3) node tools/accept_playable.mjs
+ *        --remote-debugging-port=9222 --window-size=1280,720 about:blank
+ *   3) node tools/accept_playable.mjs。ODIN_CDP、ODIN_ORIGIN、ODIN_OUTPUT 可覆盖默认值。
  *
- * 覆盖（57 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
- *        跳跃高度·禁二段跳·重力落地 / 场景边界与镜头钳制 / 平台落地与走出平台 /
+ * 覆盖（58 项）：待机推进 / 双向行走+朝向 / 三段连段 / 水晶计分 / 跳跃与落地 /
+ *        跳跃高度·二段跳与第三次输入·重力落地 / 场景边界与镜头钳制 / 平台落地与走出平台 /
  *        敌人受伤·击破·加分·重生 / 玩家被击伤 / 格挡减伤 / 可击碎物件 / HUD /
  *        敌人巡逻 / 受击后退 / 包夹上限 / 投射物生成·命中·格挡 /
  *        跨动作交叉淡入·淡入结束无残留 / 击破特效·震屏·音效 / K.O. 演出与重生 /
  *        整关场景加载 ×2 / M1 纵镜跟随 / Area30 目标·延迟出生·出口触发
  *        M1 过关演出 / 波次清场 / 投射物阻挡 / hitbox 数据接入 / 多主角（Oswald）/ 新增敌人 / 触屏按钮 / 全场景浏览 / 文本字幕 / 训练场全敌名单
- *        kind11 门线出口 / 场景层动画 / 五主角路线链 / 路线章首字幕 / 路线连续推进
+ *        kind11 门线出口 / 场景层动画 / Gwen 线性回放 / 路线房间字幕 / 原地切场景
  * 退出码：全过 0，否则 1。截图写入 /tmp/ref/game/（非仓库）。
  */
-const base="http://127.0.0.1:9222";
-// 自建专用标签页，避免与其它自动化工具抢同一个 page target
-const URL0 = "http://127.0.0.1:8765/src/index.html?acc=" + Date.now();
-const tab = await (await fetch(
-  base + "/json/new?" + encodeURIComponent(URL0), { method: "PUT" })).json();
-const ws=new WebSocket(tab.webSocketDebuggerUrl);
-let id=0;const pending=new Map();
-const send=(m,p={})=>new Promise((res,rej)=>{const i=++id;pending.set(i,{res,rej});ws.send(JSON.stringify({id:i,method:m,params:p}));});
-await new Promise(r=>ws.addEventListener("open",r));
-ws.addEventListener("message",e=>{const m=JSON.parse(e.data);if(m.id&&pending.has(m.id)){const p=pending.get(m.id);pending.delete(m.id);m.error?p.rej(new Error(JSON.stringify(m.error))):p.res(m.result);}});
-const raw=async ex=>{
-  const p=send("Runtime.evaluate",{expression:ex,returnByValue:true,awaitPromise:true});
-  const t=new Promise((_,rej)=>setTimeout(()=>rej(new Error("CDP timeout: "+ex)),20000));
-  t.catch(()=>{});
-  const r=await Promise.race([p,t]);
-  if(r.exceptionDetails) throw new Error("eval failed: "+ex+" :: "+
-    (r.exceptionDetails.exception?.description||r.exceptionDetails.text));
-  return r;
-};
-const ev=async ex=>(await raw(ex)).result.value;
-const sleep=ms=>new Promise(r=>setTimeout(r));
-await send("Page.enable"); await send("Network.enable");
-await send("Network.setCacheDisabled",{cacheDisabled:true});
-await send("Emulation.setDeviceMetricsOverride",{width:1280,height:720,deviceScaleFactor:1,mobile:false});
-for(let i=0;i<80;i++){
-  try{
-    if(await ev("window.__ready===true && document.readyState==='complete'")) break;
-  }catch(e){}
-  await sleep(200);
-}
-for(let i=0;i<50;i++){
-  try{ if(await ev("typeof window.__test==='object'")) break; }catch(e){}
-  await sleep(200);
-}
-// 偶发页面初始化卡住：重载一次再等（清掉旧上下文/连接占满的情况）
-let hasTest=false;
-try{ hasTest = (await ev("typeof window.__test")) === "object"; }catch(e){}
-if(!hasTest){
-  await send("Page.reload",{ignoreCache:true});
-  for(let i=0;i<100;i++){
-    try{ if(await ev("window.__ready===true && typeof window.__test==='object'")) break; }catch(e){}
-    await sleep(250);
-  }
-}
-const run=async e=>ev("window.__test."+e);
+import {mkdirSync,writeFileSync} from "node:fs";
+import {setTimeout as sleep} from "node:timers/promises";
+import {openGame} from "./playtest_browser.mjs";
+const out = process.env.ODIN_OUTPUT || "/tmp/ref";
+mkdirSync(out + "/game", {recursive:true});
 const results=[];
+let browser;
+try {
+browser = await openGame({freezeAtStart:true});
+const {send,ev,wait,go,resize,loader,errors} = browser;
+await resize(1280,720);
+await go("?practice=1");
+const run=async e=>ev("window.__test."+e);
 const check=(name,cond,detail)=>{results.push({name,pass:!!cond,detail});console.log((cond?"PASS":"FAIL")+"  "+name+"  "+(detail||""));};
 const hasKind=(r,k)=>r.enemies.some(e=>e.kind===k);
-const {writeFileSync}=await import("node:fs");
-const shot=async(n)=>{const p=await send("Page.captureScreenshot",{format:"png",clip:{x:0,y:0,width:1280,height:720,scale:1}});writeFileSync("/tmp/ref/game/acc_"+n+".png",Buffer.from(p.data,"base64"));};
+
+const shot=async(n)=>{const p=await send("Page.captureScreenshot",{format:"png",clip:{x:0,y:0,width:1280,height:720,scale:1}});writeFileSync(out + "/game/acc_"+n+".png",Buffer.from(p.data,"base64"));};
 
 await run("freeze(true)"); await run("reset()");
 
@@ -111,20 +79,24 @@ await run("reset()"); await run("place(700)");
 await run("setKey('Space',true)"); r=await run("advance(4)");
 check("跳跃状态", r.state==="JUMP", r.state);
 await run("setKey('Space',false)");
-r=await run("advance(30)");
+r=await run("advance(51)");
 check("落地回 IDLE", r.state==="IDLE", r.state);
 
-// 5b 垂直物理（P0-2）：跳跃有高度、重力回落、禁二段跳
+// 5b 垂直物理（P0-2）：跳跃有高度、重力回落、二段跳与第三次输入
 await run("reset()"); await run("place(200)");
 await run("setKey('Space',true)"); r=await run("advance(10)");
 const jumpY=r.y, jumpState=r.state;
 r=await run("advance(2)");                 // 到约第 12 帧，仍在上升
 check("跳跃有高度", jumpState==="JUMP" && jumpY>40, `state=${jumpState} y=${jumpY.toFixed(1)}`);
 await run("setKey('Space',false)"); await run("advance(1)");
-await run("setKey('Space',true)"); r=await run("advance(6)");   // 空中再按不应重置上升速度
-check("禁止二段跳", r.vy<=0 && r.y<120, `vy=${r.vy.toFixed(1)} y=${r.y.toFixed(1)}`);
+await run("setKey('Space',true)"); r=await run("advance(6)");   // SystemMsg 317 明确第二次起跳
+check("二段跳", r.vy>0 && r.y>jumpY+30, `vy=${r.vy.toFixed(1)} y=${r.y.toFixed(1)}`);
+const secondVy=r.vy;
+await run("setKey('Space',false)");await run("advance(2)");
+await run("setKey('Space',true)");r=await run("advance(1)");
+check("关德琳不能无限跳",r.vy<secondVy && r.y>jumpY+30,`vy=${r.vy.toFixed(1)}`);
 await run("setKey('Space',false)");
-r=await run("advance(40)");
+r=await run("advance(58)");
 check("重力落地", r.grounded===true && Math.abs(r.y)<0.01 && r.state==="IDLE",
   `grounded=${r.grounded} y=${r.y.toFixed(2)} state=${r.state}`);
 
@@ -266,48 +238,21 @@ fx=await ev("window.__test.fx()");
 check("K.O. 黑屏后重生", r.state==="IDLE" && r.hp===3 && Math.abs(r.x+600)<1 && !fx.ko && fx.fade===0,
   `state=${r.state} hp=${r.hp} x=${r.x.toFixed(1)} fade=${fx.fade}`);
 
-// 等指定场景加载完成：用 __sceneLoaded 精确匹配，避免旧页面 __ready 造成的竞态
-async function waitScene(expect) {
-  for (let i = 0; i < 100; i++) {
-    try {
-      if (await ev("window.__ready===true && window.__sceneLoaded===" + JSON.stringify(expect))) return expect;
-    } catch (e) {}
-    await sleep(200);
-  }
-  return null;
-}
-
-// 导航并等条件成立；init 偶发卡死（资源竞争）时换 acc 重新导航，返回条件值或 null
-async function navReady(path, cond, tries = 3) {
-  let v = null;
-  for (let a = 0; a < tries; a++) {
-    await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html" + path + "&acc=" + a + "_" + Date.now() });
-    await sleep(500);
-    for (let i = 0; i < 120; i++) {
-      try { v = await ev(cond); if (v) return v; } catch (e) {}
-      await sleep(250);
-    }
-  }
-  return null;
+async function navReady(query, cond) {
+  await go(query);
+  return ev(cond);
 }
 
 const sceneOk = {};
 // 15 整关场景冒烟：area01_01 / area03_03（kind9 stage 组装，经 stage_manifest 解析）
-for (const [sid, expect] of [["area01_01","Area01_01:417"], ["area03_03","Area03_03:259"]]) {
-  let got = null, diag = "";
-  for (let attempt = 0; attempt < 3 && !got; attempt++) {
-    await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=" + sid +
-      "&acc_scene=" + sid + "_" + attempt + "_" + results.length });
-    await sleep(500);
-    got = await waitScene(expect);
-    if (!got) {
-      try { diag = await ev("JSON.stringify({ready:window.__ready,sc:window.__sceneLoaded,rs:document.readyState,url:location.href})"); }
-      catch (e) { diag = "eval:" + e.message; }
-      console.log("scene retry diag", sid, diag);
-    }
-  }
-  sceneOk[sid] = got === expect;
-  check(`整关场景 ${sid} 加载`, got === expect, `sceneLoaded=${got}${diag ? " diag=" + diag : ""}`);
+// Count base placements separately from visible sibling tracks.
+for (const [sid,base,extra] of [["area01_01",417,326],["area03_03",259,25]]) {
+  await go("?scene="+sid);
+  const got = await ev("window.__sceneLoaded");
+  const info = await ev("window.__test.stageInfo()");
+  const total=base+extra;
+  sceneOk[sid] = got === "A"+sid.slice(1)+":"+total && info?.extra===extra && info.layers===total;
+  check(`整关场景 ${sid} 加载`, sceneOk[sid], `sceneLoaded=${got} base=${info.layers-info.extra} extra=${info.extra}`);
   if (sid === "area01_01") {
     let exits = null;
     try { exits = await ev("window.__test.objective().exits.length"); } catch (e) {}
@@ -335,81 +280,74 @@ if (sceneOk.area03_03) {
   check("镜头纵向跟随", false, "area03_03 未加载");
 }
 
-// 16b 五主角路线链：?route=gwen&step=0 应解析到 routes.json 首关
-let rt = null;
-for (let attempt = 0; attempt < 2 && !(rt && rt.scene); attempt++) {
-  await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?route=gwen&step=0&acc_route=" + attempt });
-  await sleep(500);
-  for (let i = 0; i < 100; i++) {
-    try { rt = await ev("window.__ready && window.__test ? window.__test.route() : null"); } catch (e) {}
-    if (rt && rt.scene) break;
-    await sleep(200);
-  }
-}
-check("五主角路线链", rt && rt.name === "gwen" && rt.step === 0 && rt.total > 100 && !!rt.scene && !!rt.next,
-  JSON.stringify(rt));
+// 16b 旧路径池首步与下一场景。此处不声称验证章节可通行性。
+await go("?route=gwen&step=0");
+await run("freeze(true)");
+const rt = await run("route()");
+check("Gwen 线性场景回放", rt?.name === "gwen" && rt.mode === "linear" && rt.step === 0 &&
+  rt.total === 139 && rt.scene === "Area54_a_18" && rt.next === "Area54_a_00", JSON.stringify(rt));
 
-// 16b2 路线章首字幕：step0 属第 1 章 → RE 繁中 DramaMsg_GWE1 显示
+// 16b2 路线房间字幕：step0 是 MAPSTAGE07，战士 A1_3_1 对应 REST1 的 0..2 行
 const chStory = await ev("JSON.stringify(window.__test.story())");
 const storyShown = await ev("document.getElementById('story').style.display");
 let chOk = false;
 try {
   const s = JSON.parse(chStory || "null");
-  chOk = !!s && /DramaMsg_GWE1/.test(s.table) && s.count > 0 && storyShown === "block";
+  chOk = !!s && s.table === "msgsheet/DramaMsg_GWE_REST1" && s.count === 3 && storyShown === "block";
 } catch (e) {}
-check("路线章首字幕", chOk, `story=${chStory} canvas=${storyShown}`);
+check("路线房间字幕", chOk, `story=${chStory} canvas=${storyShown}`);
 
-// 16c 路线连续推进：走到右边界后应切到 step1 并加载下一场景
-let rt2 = null;
-if (rt && rt.scene) {
-  try {
-    const b = await ev("window.__test.bounds()");
-    await ev(`window.__test.place(${b.x2 - 41}, 0)`);
-    await ev("window.__test.freeze(false)");
-  } catch (e) {}
-  for (let i = 0; i < 120; i++) {
-    try {
-      const x = await ev("window.__ready && window.__test ? window.__test.route() : null");
-      if (x && x.step === 1 && x.scene) { rt2 = x; break; }
-    } catch (e) {}
-    await sleep(250);
-  }
-}
-check("路线连续推进", !!rt2 && rt2.scene !== rt.scene, rt2 ? `step=${rt2.step} ${rt2.scene}` : "no transition");
+// 16c 只检验旧路径池模式的边界触发和原地切换，等待完整装载。
+const beforeLoader = await loader();
+await run("place(__test.bounds().x2 - 41,0)");
+await run("advance(180)");
+await wait("window.__ready && __test.route().step === 1 && !__test.route().switching");
+const rt2 = await run("route()");
+const inPlace = await loader() === beforeLoader;
+check("线性回放原地切换", inPlace && await ev("window.__frozen") && rt2.name === rt.name &&
+  rt2.scene === rt.next && await ev('new URLSearchParams(location.search).get("step")==="1"'),
+  `step=${rt2.step} ${rt2.scene} inPlace=${inPlace}`);
 
 // 17 M1：Area30 scene@2——加载 / 目标 / 出生（含 delay） / 出口触发
-let got30 = null;
-for (let attempt = 0; attempt < 3 && !got30; attempt++) {
-  await send("Page.navigate", { url: "http://127.0.0.1:8765/src/index.html?scene=area30&acc_m1=" + attempt });
-  await sleep(500);
-  got30 = await waitScene("Area30:123");
-}
-if (!got30) {
-  console.error("FAIL Area30 page load after 3 attempts");
-  process.exit(1);
-}
-let o30 = null;
-for (let i = 0; i < 30 && !o30; i++) {
-  o30 = await ev("window.__test ? window.__test.objective() : null");
-  if (!o30) await sleep(200);
-}
-if (!o30) { console.error("FAIL Area30 __test.objective unavailable"); process.exit(1); }
+await go("?scene=area30");
+const got30 = await ev("window.__sceneLoaded");
+const o30 = await run("objective()");
 check("Area30 场景与目标数据", o30 && got30 === "Area30:123" && !!o30.text && o30.exits.length === 1 && o30.spawns === 2,
-  `scene=${got30} exits=${o30 ? o30.exits.length : "-"} spawns=${o30 ? o30.spawns : "-"}`);await run("freeze(true)");
-// 先推进到延迟出生点（60 帧），再轮询等待异步角色资源加载完成
-r = await run("advance(70)");
-for (let i = 0; i < 20 && r.enemies.length < 2; i++) {
-  await sleep(200);
-  r = await run("advance(5)");
-}
-check("Area30 出生（含延迟）", r.enemies.length >= 2,
-  `enemies=${r.enemies.map(e => e.kind).join(",")}`);
-await run("setKey('ArrowLeft', true)");
-r = await run("advance(300)");
-await run("setKey('ArrowLeft', false)");
+  `scene=${got30} exits=${o30 ? o30.exits.length : "-"} spawns=${o30 ? o30.spawns : "-"}`);
+// 素材异步加载期间停钟。60 帧计时器逐帧减 1/60，浮点误差容许到第 61 帧。
+await wait("__test.wave()?.alive===1");
+const early = await run("advance(59,false)");
+await run("advance(2,false)");
+await wait("__test.wave()?.alive===2");
+r = await run("advance(0,false)");
+check("Area30 出生（含延迟）", early.enemies.length===1 && hasKind(early,"brigand") &&
+  r.enemies.length===2 && hasKind(r,"elfknight") && hasKind(r,"brigand"),
+  `59f=${early.enemies.length} 61f=${r.enemies.map(e=>e.kind).join(",")}`);
+// 只靠走和攻击清场，再步行到门。径直向左会在第三次受击后重生。
+r = await ev(`(()=>{
+ const t=__test;
+ let r=t.advance(0,false);
+ let frames=0;
+ while (!r.objectiveDone && frames<1200) {
+    const foe=r.enemies.filter(e=>e.hp>0).sort((a,b)=>Math.abs(a.x-r.x)-Math.abs(b.x-r.x))[0];
+    const dx=(foe?.x??-400)-r.x;
+    t.setKey("ArrowRight",dx>0);t.setKey("ArrowLeft",dx<=0);
+    // Strike inside the first FMBS sweep (+163), before trying to walk
+    // through the opponent. Holding direction + attack would dash past
+    // both targets and into the exit, violating this clean-sweep test.
+    if (foe && Math.abs(dx)<140) {
+      t.setKey("KeyJ",true);
+      t.setKey("KeyJ",false);
+    }
+    r=t.advance(4,false);
+    frames+=4;
+ }
+ for(const code of ["ArrowLeft","ArrowRight","KeyJ"]) t.setKey(code,false);
+ return {frames,wave:t.wave(),...t.advance(0)};
+})()`);
 const oAfter = await ev("window.__test.objective()");
-check("Area30 出口目标触发", oAfter.done === true && r.x >= -506 && r.x <= -335,
-  `done=${oAfter.done} x=${r.x.toFixed(1)}`);
+check("Area30 出口目标触发", r.wave.done && r.hp>0 && oAfter.done === true && r.x >= -506 && r.x <= -335,
+  `done=${oAfter.done} x=${r.x.toFixed(1)} hp=${r.hp} frames=${r.frames}`);
 // 18 M1：过关演出（淡黑→STAGE CLEAR），不再只是置标志
 r = await run("advance(120)");
 check("Area30 过关演出", r.clearDone === true && (await ev("window.__stageClear===true")),
@@ -430,8 +368,11 @@ for (let i = 0; i < 12 && !hasKind(r, "brigand"); i++) {
 check("波次清场推进", killRes === "kill" && w && w.index === 1 && hasKind(r, "brigand"),
   `kill=${killRes} wave=${w ? w.index : "-"} enemies=${r.enemies.map(e => e.kind).join(",")}`);
 // 20 M1：投射物阻挡——先把敌人固定在 200，避免与物件/台面重叠
+// Area30's final swing may also have destroyed the prop by the gate.
+// Restore the fixtures and stand clear of the target's contact distance.
+await run("reset()");
 await run("setSpawns([{kind:'elfknight',x:200,y:0,wave:0}])");
-await run("place(200)");
+await run("place(340)");
 r = await run("advance(5)");
 for (let i = 0; i < 20 && r.enemies.length < 1; i++) {
   await sleep(200); r = await run("advance(5)");
@@ -442,16 +383,20 @@ const blkPlat = await ev("window.__test.projectileBlock(80,16.5)");
 const blkNone = await ev("window.__test.projectileBlock(700,10)");
 check("投射物阻挡判定", blkEnemy === "enemy" && blkProp === "prop" && blkPlat === "platform" && blkNone === null,
   `enemy=${blkEnemy} prop=${blkProp} platform=${blkPlat} none=${blkNone}`);
-// 21 M1：MBS hitbox 数据接入（攻击盒随段移动，不再固定）
+// RE N_ATTACK1 has one box on frames 7..24, including several sprite changes.
 await run("reset()"); await run("setKey('KeyJ',true)");
-r = await run("advance(8)");
-const hbA = await run("hitbox()");
-r = await run("advance(12)");
-const hbB = await run("hitbox()");
+const samples=await ev(`(()=>{
+  const t=window.__test;
+  return [6,1,17,1].map(n=>{
+    const r=t.advance(n,false), a=t.hitbox().attack;
+    return a ? [a.x1-r.x,a.x2-r.x] : null;
+  });
+})()`);
 await run("setKey('KeyJ',false)");
-check("hitbox 数据接入", !!hbA.player && hbA.player.includes("ATTACK") &&
-  hbA.attack.x1 !== hbB.attack.x1,
-  `src=${hbA.player ? hbA.player.length : 0} x1 ${hbA.attack.x1.toFixed(1)}→${hbB.attack.x1.toFixed(1)}`);
+check("hitbox 数据接入", (await run("hitbox()")).player.includes("ATTACK") &&
+  samples[0]===null && samples[3]===null &&
+  samples.slice(1,3).every(b=>b && Math.abs(b[0]+13)<0.1 && Math.abs(b[1]-163)<0.1),
+  JSON.stringify(samples));
 
 // 22 多主角：切到 Oswald 重新加载，确认动作/攻击可用
 const osw = await navReady("?char=oswald",
@@ -477,7 +422,7 @@ check("新增敌人生成", hasKind(r, "axeknight") && hasKind(r, "mage"),
   `enemies=${r.enemies.map(e => e.kind).join(",")}`);
 
 // 24 触屏：粗指针下显示按钮，按下 J 触发攻击
-await send("Emulation.setDeviceMetricsOverride",{width:390,height:844,deviceScaleFactor:2,mobile:true});
+await send("Emulation.setDeviceMetricsOverride",{width:844,height:390,deviceScaleFactor:2,mobile:true});
 await send("Emulation.setTouchEmulationEnabled",{enabled:true,maxTouchPoints:5});
 await run("reset()");
 const touchDisplay = await ev("getComputedStyle(document.getElementById('touch')).display");
@@ -517,8 +462,15 @@ if (foesReady) {
 }
 check("训练场全敌名单", !missing.length, `missing=${missing.join(",") || "-"} n=${foeN}`);
 
+if (errors.length) throw Error(errors.join("\n"));
+} catch (e) {
+  results.push({name:"验收中断",pass:false,detail:e.message});
+  console.error(e);
+} finally {
+  try { await browser?.close(); }
+  catch (e) { results.push({name:"关闭测试上下文",pass:false,detail:e.message}); }
+}
 const passCount=results.filter(x=>x.pass).length;
 console.log(`\nACC: ${passCount}/${results.length} checks passed`);
-writeFileSync("/tmp/ref/acceptance.json",JSON.stringify(results,null,1));
-try { await fetch(base + "/json/close/" + tab.id); } catch (e) {}
-ws.close();process.exit(passCount===results.length?0:1);
+writeFileSync(out + "/acceptance.json",JSON.stringify(results,null,1));
+process.exitCode=passCount===58 && results.length===58 ? 0 : 1;

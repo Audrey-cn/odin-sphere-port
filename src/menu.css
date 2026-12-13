@@ -1,0 +1,364 @@
+#hint{display:none}
+#library.original{justify-content:center;background:#050306}
+.game-stage{position:relative;width:min(100vw,177.77778vh);aspect-ratio:16/9;color:#fff6e8;container-type:inline-size}
+.game-stage canvas,.menu-input{position:absolute;inset:0;width:100%;height:100%}
+.menu-input{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.3cqw;font:2.2cqw/1.3 "Songti SC","Noto Serif CJK SC",serif;text-shadow:0 1px 3px black}
+.hotspot{position:absolute;background:transparent;border:none;box-shadow:none;padding:0;border-radius:0}
+#library.original .hotspot:focus:not(:focus-visible){outline:none}
+#pressStart{inset:0}
+#newGame,#loadGame,#classic{width:40%;left:30%;height:7.5%}
+#newGame{top:66%}
+#loadGame{top:73.5%}
+#classic{top:81%}
+.object{width:10%;height:11%;bottom:8%;transform:translateX(-50%)}
+/* Leave the row of book centres at y=390 reachable as the cat crosses. */
+#cat{width:15%;height:27%;bottom:15%}
+.caption,.gui-back,.save-row,.load-heading{margin:0;border:none;border-radius:0;background:linear-gradient(to right,transparent,#090405ed 20%,#090405ed 80%,transparent);padding:.4cqw 5cqw;text-shadow:inherit;letter-spacing:.08em}
+.caption{position:absolute;bottom:1.4%;white-space:nowrap}
+.gui-back{position:absolute;right:2%;bottom:1.5%;padding:.4cqw 3cqw;color:#f9dfb2}
+.load-heading{color:#edd6a1;font:3cqw Georgia,serif;letter-spacing:.1em}
+.save-row{display:flex;justify-content:space-between;width:56%;font-size:2cqw;padding:.9cqw 6cqw}
+.save-row[aria-current=true]{color:#2c1510;text-shadow:none;background:linear-gradient(to right,transparent,#ffefce 15%,#e7c892 85%,transparent)}
+.game-stage[data-page=load] .caption{bottom:32%}
+.game-stage[data-page=attic] .object:focus-visible{outline-color:#fff1c2}
+#actions button,#markers button{background:linear-gradient(90deg,transparent,#100705e6 12%,#100705e6 88%,transparent);border:0;border-radius:0;text-shadow:1px 1px 2px #000;box-shadow:none;font-family:"Songti SC",serif;padding-inline:2em}
+
+#overlay.original{padding:0;backdrop-filter:none;background:transparent;overflow:hidden}
+.pause-stage:not(.subpage,.field-map){width:min(100vw,176.47059vh);aspect-ratio:960/544}
+/* The list is flush with the screen. Its tabs, the status fields and the
+   centred option pages still use the fitted Vita layout for their sizes. */
+.pause-stage:not(.subpage,.field-map,.with-options)>canvas,.pause-stage>canvas.pause-still{
+  inset:calc(50% - 50vh) auto auto calc(50% - 50vw);width:100vw;height:100vh
+}
+.pause-item{left:calc(50% - 50vw);width:20%;height:10.5%;transform:translateY(-50%);font:2cqw Georgia,serif}
+.pause-stage:not(.drawn) .pause-item{background:#190e12de;border-block:1px solid #ac8f5d}
+.drawn .pause-item{color:transparent}
+#overlay.original .pause-item:focus:not(:focus-visible){outline:0}
+.pause-label{position:absolute;bottom:0;left:0;width:100%;padding:4.5cqw 2cqw 2.25cqw;font:2.05cqw/1.24 "Songti TC","Songti SC",serif;color:#fff;text-shadow:0 .15cqw .25cqw #000;text-align:center;background:linear-gradient(transparent,#000b 52%,#000e);pointer-events:none}
+.pause-label:empty{display:none}
+.pause-stage .pause-label{left:calc(50% - 50vw);width:100vw;bottom:calc(50% - 50vh)}
+.original .paper{position:absolute;top:50%;transform:translateY(-50%);right:6%;width:54%;max-height:81%;padding:1.8cqw 2cqw .8cqw;font:1.65cqw/1.5 "Songti SC","Noto Serif CJK SC",serif;background:linear-gradient(#0c1128db 0%,#030511cc 25%,#0d0c14cf 70%,#100b05eb 100%);border:1px solid #998365;border-radius:.8cqw;box-shadow:0 0 0 .18cqw #211b24,0 .15cqw 1cqw #0008}
+.original .overline{font:1.6cqw "Songti SC",serif;color:#efce86;letter-spacing:.14em;float:right}
+.original h2#heading{font-size:2.35cqw;letter-spacing:.16em;line-height:1.2;margin:0 0 1cqw}
+.hero-status,.hero-status span{display:flex;justify-content:space-between;align-items:center}
+.hero-status{clear:both;gap:1cqw;padding:.5cqw 0;border-block:1px solid #c3a87077}
+.hero-status span{flex:1;gap:.6cqw;padding:.25cqw 1cqw;font:2.2cqw Georgia,serif;letter-spacing:.05em;background:#070510b3}
+.hero-status small{color:#d7bc70}
+.hero-status b{font-weight:400}
+.original #progress,.original #help,.category-info{margin:.8cqw 0;font:inherit;color:#eee3cf}
+#overlay.original .paper .row{background:#0d0909c9;bottom:-.8cqw;margin:.8cqw -1cqw 0;padding:.45cqw 1cqw;gap:.4cqw;border-top:1px solid #ae8f5a77}
+#overlay.original .paper :is(button,select,a){font:inherit;color:#f6edda;background:linear-gradient(#3b2a21,#100708 70%);border:1px solid #b8a177;padding:.45cqw 1.5cqw;max-width:28cqw;border-radius:.4cqw}
+#overlay.original .paper :is(button,a):hover{border-color:white;color:#ffdb88}
+.original #map svg[role=img]{max-height:24vh}
+.original #map{font-size:1.35cqw}
+#overlay.original .paper #unpause{background:linear-gradient(#534b27,#281d10);border-color:#e2c171}
+
+
+/* PLAYERINFO is an 800 × 448 anchored layout. The game uses distinct
+   alignments for the wallet amount, counts, titles and time fields. */
+.status-fields{position:absolute;inset:0;pointer-events:none;font:1.95cqw "Times New Roman","Songti TC","Songti SC",serif;color:#fff;text-shadow:0 .12cqw .2cqw #000;font-variant-numeric:tabular-nums}
+.status-fields span{position:absolute;line-height:1;transform:translate(-50%,-50%);white-space:nowrap}
+.status-fields span:is(.pause-time,.phozon-count){transform:translateY(-50%)}
+.status-fields span.gold-count{transform:translate(-100%,-50%)}
+.status-fields :is(.coin-count,.phozon-count)::before{content:"×";margin-right:.3cqw;font-size:.8em}
+.status-fields img{position:absolute;width:5.25cqw;height:5.25cqw;transform:translate(-50%,-50%);object-fit:contain}
+.status-fields .coin-count img{margin-left:50%;margin-top:.975cqw}
+.status-fields .gold-icon img{width:4.2cqw;height:4.2cqw}
+.status-fields .book-place{overflow:hidden;text-overflow:ellipsis}
+#overlay.original .paper.display-status{inset:calc(50% - 50vh) auto auto calc(50% - 50vw);max-height:none;padding:0;width:100vw;height:100vh;border:none;transform:none;background:none;box-shadow:none;pointer-events:none}
+#overlay.original .display-status>:not(.row){display:none}
+#overlay.original .paper.display-status .row{position:absolute;inset:0;border:0;margin:0;padding:0;background:none}
+#overlay.original .display-status .row :is(button,a){display:none}
+#overlay.original .paper.display-status .row :is(#unpause,#roomMap){display:block;position:absolute;left:1%;bottom:2%;pointer-events:auto;border:none;background:linear-gradient(to right,transparent,#080506df 20% 80%,transparent);padding:.65cqw 2.3cqw;font-size:1.8cqw;color:white;text-shadow:0 1px 2px #000;opacity:0}
+#overlay.original .paper.display-status .row #roomMap{left:auto;right:1%}
+#overlay.original .paper.display-status .row :is(#unpause,#roomMap):is(:hover,:focus-visible){opacity:1}
+@media (any-pointer:coarse),(max-width:680px){
+  #overlay.original .paper.display-status .row :is(#unpause,#roomMap){opacity:1;min-height:32px;font-size:max(13px,2cqw);min-width:12cqw}
+}
+#markers span{background:linear-gradient(to right,transparent,#0e0908c9 15% 85%,transparent);border:0;border-radius:0;letter-spacing:.05em;font:clamp(12px,1.45vw,20px) "Songti SC",serif;padding:.24em 1.25em;text-shadow:0 1px 2px #110804}
+body.paused :is(#markers,#actions){visibility:hidden}
+
+
+.book-fields{position:absolute;pointer-events:none;top:6.1%;height:17%;left:50%;width:10.5%;display:grid;text-align:right;align-items:center;color:white;font:1.9cqw Georgia,serif;font-variant-numeric:tabular-nums}
+#overlay.original .drawn .pause-item:hover{color:transparent}
+.pause-stage.with-options>.pause-label,.pause-stage.with-options>.paper.display-status{display:none}
+.pause-stage.with-options>:not(#gameOptions){pointer-events:none!important}
+#overlay.original #gameOptions{position:absolute;inset:0;outline:none;touch-action:none;text-shadow:0 .15cqw .22cqw black}
+#gameOptions :is(button,h2){position:absolute;transform:translate(-50%,-50%);padding:0;margin:0;border:none;background:none;font:2cqw/1.06 "Songti TC","Songti SC",serif;white-space:nowrap;text-shadow:inherit;color:#fff}
+#gameOptions .option-title{font:2.6cqw Georgia,serif;letter-spacing:.12cqw}
+#gameOptions :is(.option-name,.option-value){width:40cqw;height:3.72cqw}
+#gameOptions .option-value.volume{text-align:right;padding-inline-end:1.4cqw;font-size:1.7cqw}
+#gameOptions .option-value .message-preview{position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:auto;height:3.65cqw;pointer-events:none}
+#gameOptions .option-value:has(.message-preview[data-message]){color:transparent;text-shadow:none}
+#gameOptions .option-name[aria-current=true]{color:#ffe287}
+#gameOptions [aria-disabled=true]{color:#c8bdad}
+#gameOptions .pause-label{margin:0}
+#gameOptions .option-scroll{width:4cqw;height:4cqw;font-size:1.35cqw}
+#gameOptions :is(.option-back,.option-browser){padding:.7cqw 2cqw;font-size:1.65cqw;background:linear-gradient(to right,transparent,#080506df 20% 80%,transparent)}
+#gameOptions button:hover{color:#ffd890}
+
+/* The chair and scroll have authored art. Only their hit targets are HTML. */
+#chair{width:18%;height:42%;bottom:21%;transform:translateX(-50%)}
+#shelf{width:20%;height:57%;top:19%;transform:translateX(-50%)}
+#walkLeft,#walkRight{top:0;width:15%;height:93%;touch-action:none}
+#walkLeft{left:0}
+#walkRight{right:0}
+#library.original :is(#chair,#shelf){z-index:1}
+#library.original .object{z-index:2}
+#library.original :is(.caption,.gui-back){z-index:3}
+.game-stage[data-page=carry] #readBook{left:20%}
+#putDown{right:20%}
+.answer{left:44.5%;width:11%;height:7.8%}
+#answerYes{top:42.2%}
+#answerNo{top:50%}
+.game-stage[data-page=ask] #answerYes{top:54.3%}
+.game-stage[data-page=ask] #answerNo{top:62.2%}
+#library.original .game-stage[data-page=ask] .question{
+  top:34.7%;bottom:auto;box-sizing:border-box;width:100%;min-height:8.2%;margin:0;
+  display:grid;place-items:center;text-align:center;background:#000d;color:white;
+  border-block:1px solid #ddd7;font-size:2.04cqw;letter-spacing:.015em;text-wrap:balance
+}
+.object-name{
+  position:absolute;pointer-events:none;transform:translate(-50%,-50%);z-index:2;
+  color:#fff;white-space:nowrap;font:2.1cqw/1.4 "Songti SC","Noto Serif CJK TC",serif;
+  background:black;border:.16cqw solid #887a75;border-radius:.45cqw;
+  padding:0 .8cqw;min-width:6.7cqw;text-align:center
+}
+.object-name::after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);
+  border:.65cqw solid transparent;border-top:1.1cqw solid black;filter:drop-shadow(0 1px 1px #887a75)}
+.menu-input.has-hint{background:linear-gradient(transparent 86%,#0009 91%,#000b)}
+#library.original .has-hint .caption{background:none;bottom:2.2%;font-size:2.12cqw;letter-spacing:0;color:white}
+#library.original .has-hint #putDown{right:auto;left:50%;padding-left:1.35cqw}
+#library.original .has-hint #putDown::before{content:"／";position:absolute;left:-1.05cqw}
+#library.original .has-hint #readBook:not(:only-of-type):has(+ #putDown){left:auto;right:50%;padding-right:1.35cqw}
+#library.original .game-stage:is([data-page=attic],[data-page=carry]) .gui-back,
+#library.original .on-chair .caption{opacity:0}
+#library.original .game-stage:is([data-page=attic],[data-page=carry]) .gui-back:is(:focus-visible,:hover),
+#library.original .on-chair .caption:is(:focus-visible,:hover){opacity:1}
+@media (pointer:coarse){
+  #library.original .game-stage:is([data-page=attic],[data-page=carry]) .gui-back,
+  #library.original .on-chair .caption{opacity:1}
+}
+#lesson,#difficulty{position:fixed;left:50%;transform:translateX(-50%);font:clamp(13px,2.15vh,22px)/1.5 "Songti SC","Noto Serif CJK SC",serif;white-space:pre-line;text-align:center;text-shadow:0 1px 2px black;color:#fff5e6;background:linear-gradient(90deg,transparent,#07040ae3 12% 88%,transparent);border:0;padding:.6em 5em;width:max-content;max-width:94vw;z-index:12}
+#notices{position:fixed;inset:20vh 0 auto;display:flex;align-items:center;flex-direction:column;gap:1vh;z-index:15;pointer-events:none}
+#notices :is(#lesson,#find){position:static;transform:none;max-width:96vw}
+#notices #lesson{font-size:clamp(12px,2.2vh,22px);line-height:1.34;padding:.5em min(7vw,5em);pointer-events:auto}
+#notices #lesson.air-hint{position:fixed;inset:auto auto 5vh;pointer-events:none}
+#notices #find{font-size:clamp(12px,2.5vh,24px)}
+/* The intro uses a fixed FMBS strip across the upper/central screen.
+   A flex gap cannot reserve space for its overlaid text. */
+#notices #lesson.lesson-intro:not([hidden]) + #find{
+  position:fixed;inset:auto auto 7vh 50%;transform:translateX(-50%);box-sizing:border-box;
+}
+body:is(.paused,.reading) #notices{display:none}
+body:has(#lesson:not([hidden])) #hud #objective{visibility:hidden}
+body.paused #lesson,body.rotate :is(#difficulty,#lesson){display:none}
+#difficulty{top:32vh;z-index:34;padding:3vh 14vw}
+#difficulty h2{font-size:1.3em;letter-spacing:.15em}
+#difficulty button{font:1.5em Georgia,serif;display:block;background:none;margin:.2em auto;border:0;width:100%;padding:.2em 1.6em}
+#difficulty button[aria-current=true]{background:linear-gradient(90deg,transparent,#a76921c2,transparent);color:#fff1b2}
+body:has(#difficulty) :is(#hud,#notices,#markers,#actions,#touch,#hint){visibility:hidden}
+#difficulty:not([data-art])[data-phase=enter]{opacity:0}
+#difficulty[data-art=ready]{inset:0;width:100%;height:100%;max-width:none;padding:0;margin:0;transform:none;background:none;touch-action:none}
+#difficulty .difficulty-targets{position:absolute;inset:0;width:min(100%,178.57143vh);margin:auto}
+#difficulty[data-art=ready] button{position:absolute;opacity:0;cursor:pointer;padding:0;margin:0}
+#difficulty .difficulty-shade{position:fixed;inset:0;pointer-events:none;background:black;opacity:0}
+#skipEntry{inset:0}
+.gallery{width:90%;height:81%;display:grid;grid-template-columns:52% 48%;grid-template-rows:13% 87%;background:linear-gradient(170deg,#150b0ae8,#100710e6 68%,#201311ed);border:double .5cqw #ac855b;box-shadow:0 .5cqw 2cqw #160703;position:relative;font-size:1.95cqw}
+.gallery h2{grid-column:1/-1;text-align:center;letter-spacing:.25em;font-size:2.3cqw;color:#ffe2b6;margin:.9cqw 0 0}
+.history-list{overflow-y:auto;scrollbar-width:thin;border-right:1px solid #ae906560;margin:1cqw 0 2.5cqw;padding:0 1cqw;touch-action:pan-y}
+.history-list .scene-title,.replay-scene{display:block;text-align:left;border:0;background:none;width:100%;padding:1cqw 2cqw}
+.history-list .scene-title[aria-current=true],.replay-scene[aria-current=true]{background:linear-gradient(90deg,transparent,#b97e3c9c 15% 85%,transparent);color:#fff0aa}
+.history-detail{text-align:center;padding:.5cqw}
+.history-detail h3{font:inherit;color:#ecd3b0;margin:1cqw}
+.history-detail p{line-height:1.45;font-size:1.8cqw;white-space:pre-line;height:14cqw;margin:1.5cqw;overflow:auto}
+.history-detail button{display:inline-block;width:42%;font:2.5cqw Georgia,serif;text-align:center}
+.gallery .empty{position:absolute;top:45%;left:0;width:100%;text-align:center}
+.gallery:has(.empty) .history-list{display:none}
+.choose-hero,.used-hero{position:absolute;left:35.6%;width:29.6%;height:6.66%}
+.used-hero{background:#130f0f95;pointer-events:none}
+.calamity{bottom:29%;letter-spacing:.16em}
+#itemRing{position:fixed;z-index:38;inset:0;background:radial-gradient(ellipse 46vh 42vh,#08070ed9,#08070e55 98%,#07060a44);font:clamp(13px,2.6vh,22px)/1.4 "Songti SC","Noto Serif CJK SC",serif;text-align:center;text-shadow:1px 1px 3px #000}
+#itemRing>*{position:absolute;margin:0;left:50%;transform:translate(-50%,-50%)}
+.ring-slot{width:13vh;height:13vh;background:radial-gradient(#000c,transparent);padding:0;border-radius:50%;border:none;font:2.5vh Georgia,serif}
+.ring-slot img{display:block;width:100%;height:75%;object-fit:contain}
+.ring-slot[aria-current=true]{filter:drop-shadow(0 0 .4em #ffdb67);border:1px solid #ffe195}
+#itemRing .ring-slot{left:auto}
+.ring-title{top:39%;font-size:1.22em;color:#ffe9af}
+.ring-info{width:44vh;top:51%;white-space:pre-line;font-size:.85em}
+#itemRing{font-family:"Songti TC","Noto Serif CJK TC","STSong",serif;color:#fff3cd}
+#itemRing button{color:inherit;text-shadow:inherit;font-family:inherit;white-space:nowrap;touch-action:manipulation}
+#itemRing .ring-category-name{top:10%;white-space:nowrap;pointer-events:none}
+#itemRing :is(.ring-prev,.ring-next,.ring-category){top:9%;background:none;padding:0;border:0;color:#ffefc0}
+#itemRing .ring-prev{left:32%}
+#itemRing .ring-next{left:68%}
+#itemRing:not([data-ring=ready]) .ring-category{visibility:hidden}
+#itemRing .ring-slot span{position:absolute;right:1%;top:66%;color:#fff4c4;font-weight:bold}
+#itemRing .ring-equip{border:0;background:linear-gradient(90deg,transparent,#130e0ed9 15% 85%,transparent)}
+#itemRing .ring-equip[aria-current=true]{color:#ffdb67;text-decoration:underline}
+#itemRing [data-key]::before{content:attr(data-key);color:#fff4c2;display:inline-block;min-width:1.5em;line-height:1.4;font:inherit;font-weight:bold;box-shadow:inset 0 0 0 1px #e1c78c83;border-radius:.25em;margin-right:.5em}
+#itemRing button:focus-visible{outline:2px solid #ffdb67;outline-offset:1px}
+#itemRing .ring-close,.ring-use{top:64%;border:0;padding:.1em 2em;background:linear-gradient(90deg,transparent,#4f392bef,transparent)}
+#itemRing .ring-close{top:93%;left:88%}
+#find{position:fixed;top:23%;left:50%;transform:translateX(-50%);z-index:15;color:#fff2c8;pointer-events:none;font:clamp(14px,3vh,24px)/1.6 "Songti SC",serif;background:linear-gradient(90deg,transparent,#08060aea 15% 85%,transparent);padding:.16em 3em;text-shadow:1px 1px 2px black}
+#find img{height:2em;vertical-align:middle;margin-right:1em}
+#touch #ringKey{position:absolute;right:0;bottom:calc(var(--size) + .5em)}
+@media(orientation:landscape) and (max-width:600px){#touch .tbtn{--size:clamp(35px,8.8vw,48px)}#touch .side{gap:1vw}}
+.pause-stage.subpage>:not(canvas,#skills,#equipment){display:none!important}
+#skills,#equipment{position:absolute;inset:0;font:1.75cqw/1.4 "Songti SC","Noto Serif CJK SC",serif;text-shadow:0 .1em .2em #100923;color:#fff5de}
+#skills button,#equipment button{background:transparent;border:0;padding:0;text-shadow:inherit}
+#overlay.original:has(#skills){background:#06050d}
+#skills{isolation:isolate;overflow:clip}
+.skill-window,.skill-plane{position:absolute;inset:0}
+.skill-window{clip-path:inset(0 45.31% 10% 0);overflow:clip}
+.expanded .skill-window{clip-path:inset(0 0 10% 0)}
+.skill-plane{transform-origin:0 0;transition:transform .4s cubic-bezier(.18,.7,.28,1)}
+.skill-plane svg{position:absolute;inset:0;overflow:visible;stroke:#99c8ebc9;fill:none;stroke-width:4;filter:drop-shadow(0 0 .45cqw #0c70ed);pointer-events:none}
+#skills .skill-node{position:absolute;transform:translate(-50%,-75%);width:8.33cqw;height:13.54cqw;border-radius:40%;display:grid;place-items:start center}
+#skills .skill-node:before,.skill-pointer{position:absolute;content:"";left:50%;transform:translate(-50%,-50%);background-size:contain;pointer-events:none}
+#skills .skill-node:before{width:20cqw;height:14.583cqw;top:75%;background-image:var(--skill-seat-0);z-index:-1}
+#skills .skill-node[data-seat="1"]:before{background-image:var(--skill-seat-1)}
+#skills .skill-node[data-seat="2"]:before{background-image:var(--skill-seat-2)}
+#skills .skill-node[data-seat="3"]:before{background-image:var(--skill-seat-3)}
+#skills .skill-node[aria-current=true]{z-index:1}
+.skill-pointer{width:10.4167cqw;height:6.25cqw;margin-top:-14.14cqw;z-index:2;background-image:var(--skill-cursor);animation:skill-pointer 1.4s ease-in-out infinite alternate;transition:left .4s,top .4s;transition-timing-function:cubic-bezier(.18,.7,.28,1)}
+#skills>button:disabled{opacity:.4;cursor:default}
+@keyframes skill-pointer{to{transform:translate(-50%,-39%)}}
+.skill-node img,.skill-emblem{object-fit:contain;width:100%;height:100%}
+.skill-node img,.skill-node span{height:8.33cqw;filter:drop-shadow(0 0 .5cqw #648dfa)}
+#skills .skill-node span{font-size:1.63cqw;text-align:center;display:grid;align-items:center;line-height:1.2;text-shadow:0 .1cqw .25cqw #020617}
+.skill-node:is(:hover,[aria-current=true],.acquired) :is(img,span){filter:drop-shadow(0 0 .75cqw #ffd859)}
+#skills.expanded :is(.skill-name,.skill-cost,.skill-emblem,.skill-detail){display:none}
+.skill-caption{position:absolute;left:55%;width:40%;bottom:2%;text-align:center;color:#ffeaac;font-size:2.3cqw}
+#skills:not(.expanded) .skill-caption{display:none}
+@media(prefers-reduced-motion:reduce){.skill-plane{transition:none}.skill-pointer{transition:none;animation:none}}
+.skill-name,.skill-cost,.skill-detail{position:absolute;left:59%;width:34%;text-align:center;white-space:pre-line;margin:0}
+.skill-name{top:16%;font-size:2.5cqw;letter-spacing:.1em;color:#f4d999}
+.skill-cost{top:32%;font-size:1.56cqw}
+.skill-emblem{position:absolute;left:90%;top:31%;width:4.6%;height:7%}
+.skill-detail{top:48%;height:41.5%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font-size:1.6cqw;line-height:1.3}
+.skill-detail strong{font:bold 1.7cqw Georgia;color:#a6d9ff}
+.skill-detail p{margin:.25em 0}
+#skills .skill-detail:has(.cast-learn) .skill-learn{margin:.15em .35em;padding:.1em .25em}
+.skill-detail:has(.cast-learn){font-size:1.52cqw;line-height:1.22}
+.skill-hint{color:#fce296;font-size:1.48cqw}
+.skill-upgrade{color:#9df2f7}
+#skills .skill-levels button{width:3cqw;line-height:2.6cqw;font-family:Georgia}
+#skills .skill-levels button[aria-current=true]{color:#ffe267;box-shadow:inset 0 -.13em #ffe267}
+#skills>button,#equipment>button{position:absolute;bottom:1%;min-width:6cqw;padding:.2em 1em;border-bottom:1px solid #9c8545}
+#skills>button,#skills .skill-nav button{min-height:4.5cqw;padding:0 .35em;min-width:5.4cqw;font-size:1.8cqw}
+#skills>button:is(:hover,:focus-visible),#skills .skill-nav button:hover{color:#ffdf8d}
+.skill-back{left:1.2%}.skill-swap{left:8%}.skill-expand{left:17.5%}.skill-minus{left:40.5%}.skill-plus{left:47%}
+.skill-nav{position:absolute;display:flex;left:24%;bottom:1%}
+#skills .skill-nav button{font-size:2cqw;min-width:3.8cqw;padding:0}
+#skills:has(.skill-swap[hidden]) .skill-expand{left:9%}
+#skills:has(.skill-swap[hidden]) .skill-nav{left:17%}
+#skills:has(.skill-swap[hidden]) .skill-nav button{min-width:5.25cqw}
+body:has(#itemRing) :is(#hud,#lesson,#find,#touch,#markers,#actions){visibility:hidden}
+#equipment>button.equip-row{display:flex;align-items:center;gap:1.25em;transform:translateY(-50%);bottom:auto;left:57%;width:34%;padding:0 .7em;line-height:4.1cqw;border:none;text-align:left}
+#equipment>button.worn{left:9.7%;width:39%}
+#equipment>button.equip-row[aria-current=true]{background:linear-gradient(90deg,#b0935e77,transparent);box-shadow:inset 3px 0 #efce91}
+.equip-row img{width:4cqw;height:4cqw;object-fit:contain}
+.equip-row img:not([src]){visibility:hidden}
+.equip-details{position:absolute;white-space:pre-line;left:9%;top:49%;width:41%;text-align:left}
+#skills.fit .skill-node{transform-origin:50% 75%;transform:translate(-50%,-75%) scale(1.26)}
+#skills.fit .skill-node[aria-current=true]{filter:drop-shadow(0 0 1.2cqw #f3cc5e)}
+#skills.fit .skill-node span{font-size:2.55cqw}
+#skills.fit .skill-pointer{margin-top:-15.7cqw;width:13.125cqw;height:7.875cqw}
+#skills.fit .skill-plane svg{stroke-width:7}
+#skills .skill-learn{color:#fada82;border-bottom:1px solid #aa873d;margin:.4em 0;padding:.15em 1em}
+#skills .skill-learn:disabled{color:#c8e1fc;border:none;opacity:1}
+#touch #rageKey{position:absolute;right:0;bottom:calc(2 * var(--size) + 1em)}
+#touch #skillKey{position:absolute;right:calc(var(--size) + 1.3em);bottom:calc(var(--size) + .5em)}
+#skills .skill-node.acquired:not([aria-current=true]) img{filter:drop-shadow(0 0 1.2cqw #bc82ff)}
+#touch #listKey,#touch #absorbKey,#touch #emitKey{position:absolute;bottom:calc(var(--size) + .5em)}
+#touch #listKey{right:calc(2 * var(--size) + 2.6em)}
+#touch #absorbKey{left:0}
+#touch #emitKey{left:calc(var(--size) + 1.3em)}
+#itemRing .ring-discard{left:13%;top:72%;background:linear-gradient(90deg,transparent,#1b1110cf,transparent);border:0;color:#fff2ca;white-space:nowrap}
+#itemRing :is(.ring-combine,.ring-search,.ring-view){top:68%;color:#ffecaa;border:0;padding:.25em 1em;background:linear-gradient(90deg,transparent,#2f2034ee 18% 82%,transparent);font-size:3.2vh;white-space:nowrap}
+#itemRing .ring-view{top:9%;left:85%}
+#itemRing .ring-search{top:78%}
+#itemRing .ring-panel-label{line-height:1.16}
+#itemRing .ring-art{pointer-events:none}
+#itemRing .ring-result{padding:0;display:flex;align-items:center;justify-content:center;background:none;border:0}
+#itemRing .ring-result[data-available=false]{opacity:.65}
+#itemRing .ring-result[aria-current=true]{color:#fff2a0;opacity:1;outline:1px solid #e3bb62;border-radius:6px;background:#d3a55835}
+#itemRing .ring-result img{object-fit:contain}
+#itemRing .ring-result-info{display:grid;place-items:center}
+#itemRing .ring-result-title{color:#ffdd85}
+#itemRing[data-search]{background:#08050bd6!important}
+#itemRing[data-search] .ring-use{padding:0}
+#itemRing[data-search] .ring-close{padding:0}
+#saveWarning{position:fixed;z-index:70;top:env(safe-area-inset-top,0);left:50%;transform:translateX(-50%);max-width:90vw;margin:0;padding:.24em 1.4em;background:#45120ef5;color:#ffe4b3;font:clamp(12px,2.45vh,20px)/1.4 "Songti SC",serif;pointer-events:none;text-align:center}
+#cookMenu{position:fixed;inset:0;width:min(100vw,177.77778vh);height:auto;margin:auto;z-index:30;cursor:pointer;touch-action:none}
+body:is(.dining,:has(#cookMenu)) :is(#hud,#hint,#notices,#markers,#actions,#touch){visibility:hidden}
+#eatFast{position:fixed;bottom:var(--bottom);right:var(--right);z-index:25;touch-action:none}
+
+/* Restaurants are scripted scenes. The travel layer follows the map's
+   original 800 × 450 coordinate system and reuses the game renderer. */
+body.dining :is(#pause,#objective,#find,#lesson,#vitals,#notice),body:has(#worldAtlas) :is(#pause,#hud,#objective,#markers,#actions,#touch,#find,#vitals,#lesson){visibility:hidden}
+#serviceText{position:fixed;z-index:25;left:50%;bottom:14%;transform:translateX(-50%);width:max-content;max-width:83vw;text-align:center;padding:.5em 2.6em;white-space:pre-line;background:linear-gradient(90deg,transparent,#0b0605dc 15% 85%,transparent);font:bold min(4vh,2.2vw) "Songti SC",serif;color:#fff3db;text-shadow:1px 1px 3px #000}
+#worldAtlas,#travelQuestion{position:fixed;inset:0;z-index:31;display:grid;place-content:center;place-items:center;font-family:Georgia,"Songti SC",serif}
+#worldAtlas section{position:relative;width:100vw;height:100vh;container-type:size}
+#worldAtlas nav,#worldAtlas p{position:absolute;left:0;right:0;margin:0;text-align:center;background:linear-gradient(to right,transparent,#160c04eb 22% 78%,transparent);color:#fff0c6;text-shadow:0 1px 4px black}
+#worldAtlas p{top:1%;line-height:1.8;font-size:min(2.3vw,4vh);pointer-events:none}
+#worldAtlas nav{bottom:0;z-index:1}
+#worldAtlas button,#travelQuestion button{border:none;background:transparent;box-shadow:none;color:#ffe6a3;font:bold min(1.85vw,3.25vh) "Songti SC",serif;padding:.55em .92em}
+#worldAtlas button[data-round]{position:absolute;width:11%;height:15%;transform:translate(-20%,-62%);padding:0}
+#worldAtlas button:hover,#travelQuestion button[aria-pressed=true]{color:white;text-shadow:0 0 7px #fb4,0 0 14px #f90}
+#travelQuestion{z-index:32;background:#06040999;grid-template-columns:auto auto;gap:0 3vw}
+#travelQuestion p{grid-column:span 2;color:#fff2cc;text-shadow:0 1px 3px #000;background:linear-gradient(to right,transparent,#0a0604ef 12% 88%,transparent);padding:1em 3em;font-size:min(2.6vw,4.6vh);white-space:pre-line;text-align:center}
+#travelQuestion button[aria-pressed=true]::before{content:"◆　";color:#ffdc78}
+
+/* The battlefield map floats over the stopped scene (manual, page 16).
+   Keep the status page and the plain-text fallback usable without the atlas. */
+#overlay.original:has(.field-map [data-battle-map]) {
+  background:linear-gradient(#050405b0,#07030470 45%,#050407b0);
+}
+.field-map:has([data-battle-map]) > :not(.paper) {display:none!important}
+.field-map:has([data-battle-map]) .paper > :not(#map,#options,.row),
+.field-map:has([data-battle-map]) #map > div > span:first-child {display:none}
+#overlay.original .field-map:has([data-battle-map]) .paper {
+  inset:0; width:100%; max-height:none; height:100%; overflow:hidden;
+  border:0; background:none; box-shadow:none; padding:0; transform:none;
+}
+.field-map:has([data-battle-map]) #map {position:absolute; inset:0}
+.field-map #map > svg[data-battle-map] {
+  height:100%!important; margin:0!important; border:none!important; background:none!important;
+}
+.field-map:has([data-battle-map]) #map > div {
+  position:absolute; z-index:1; top:1.1%; right:1.5%;
+}
+#overlay.original .field-map:has([data-battle-map]) :is(.paper .row,#options) {
+  position:absolute; bottom:1.1%; right:1.5%; gap:.2cqw;
+  border:0; padding:0; margin:0; background:none;
+}
+#overlay.original .field-map:has([data-battle-map]) #options {right:auto; left:1.5%}
+#overlay.original .field-map:has([data-battle-map]) button {
+  border:none; border-radius:0; box-shadow:none; color:#fff1cc;
+  font:clamp(12px,1.8cqw,30px)/1.3 "Songti SC","Noto Serif CJK SC",serif;
+  padding:.55cqw 1.7cqw; min-height:max(32px,4cqw); min-width:4cqw;
+  text-shadow:0 1px 3px #000,0 0 4px #160600;
+  background:linear-gradient(90deg,transparent,#130a06dc 17% 83%,transparent);
+}
+#overlay.original .field-map:has([data-battle-map]) button:is(:focus-visible,:hover) {color:#ffce5b}
+
+/* SystemMsg directions. Interface page 2, 256 × 128. */
+.direction-icon{display:inline-block;vertical-align:middle;position:relative;top:-.06em;width:1.17em;height:1.09em;color:transparent;text-shadow:none;background:url(../data/web/menu/Interface/2.png) 0 74.2574%/882.7586% 474.0741% no-repeat;transform:rotate(var(--turn));pointer-events:none}
+#notices #lesson.story-lesson{position:fixed;inset:auto 0 0;box-sizing:border-box;width:100%;max-width:none;margin:0;background:linear-gradient(transparent,#0008 43%,#000c);color:white;padding:1.65em 1em 1.02em;font-size:clamp(13px,min(3.78vh,2.25vw),40px);line-height:1.34;text-shadow:0 2px 2px #000,0 0 3px #000;font-weight:600}
+#notices #lesson.long-lesson{font-size:clamp(12px,min(3vh,1.86vw),32px);padding-top:1.1em;padding-bottom:.45em}
+#lesson .emphasis{color:#ffff00}
+#lesson .poison{color:#88ff88}
+@media (pointer:coarse){
+  #notices #lesson.story-lesson{padding-inline:22vw;font-size:clamp(12px,3.2vh,24px)}
+  #notices #lesson.long-lesson{font-size:clamp(11px,2.8vh,22px)}
+}
+body.hide-tips #lesson:not(.story-lesson){display:none}
+#notices #lesson.story-lesson.lesson-intro{
+  top:calc(50% - min(15vw,26.786vh));bottom:auto;
+  min-height:min(4.6875vw,8.27vh);line-height:1.25;
+  padding:.33em 1em;font-size:clamp(12px,min(2.3vw,4.02vh),38px);
+  border-block:1px solid #b5c4d5ab;
+  background:linear-gradient(#040715ce,#060613ee 32% 68%,#040715ce);
+}

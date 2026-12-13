@@ -5,10 +5,14 @@ import { boxesAt, hurtBoxes, union } from "../src/js/hitbox.js";
 const root = new URL("../", import.meta.url);
 const ids = readdirSync(new URL("data/web/", root))
   .filter(id => { try { readFileSync(new URL(`data/web/${id}/hitbox.json`, root)); return true; } catch (e) { return false; } });
+for (const pack of ["heroes", "foes"]) {
+  const manifest = JSON.parse(readFileSync(new URL(`data/web/${pack}/manifest.json`, root)));
+  ids.push(...manifest.characters.map(c => c.dir));
+}
 let n = 0, bad = 0, flipOk = true;
 for (const id of ids) {
   const hb = JSON.parse(readFileSync(new URL(`data/web/${id}/hitbox.json`, root)));
-  const anim = JSON.parse(readFileSync(new URL(`data/web/${id}/${id}.json`, root)));
+  const anim = JSON.parse(readFileSync(new URL(`data/web/${id}/${id.split("/").at(-1)}.json`, root)));
   for (const [action, act] of Object.entries(hb.actions)) {
     const segs = anim.anims[action] && anim.anims[action].segs;
     if (!segs || segs.length !== act.segs.length) {
@@ -18,8 +22,20 @@ for (const id of ids) {
     }
     for (const hs of act.segs) {
       const seg = segs[hs.i];
-      for (const b of boxesAt(hb, action, hs.i, seg, "hit", 0, 0, 1)
-        .concat(boxesAt(hb, action, hs.i, seg, "hurt", 0, 0, 1))) {
+      if (!seg || (seg.times && (hs.f !== seg.f ||
+          hurtBoxes(hb, action, hs.i, seg, 0, 0, 1).length !== hs.boxes.filter(b => b.role === "hurt").length))) {
+        console.log("FAIL merged segment", id, action, hs.i); bad++;
+        continue;
+      }
+      const boxes = (x, y, flip, size) => ["hit", "hurt"].flatMap(role =>
+        boxesAt(hb, action, hs.i, seg, role, x, y, flip, size));
+      const mirror = boxes(100, 250, -1, .5);
+      for (const [i, b] of boxes(0, 0, 1, 1).entries()) {
+        const m = mirror[i];
+        if (!m || ![m.x1 - 100 + b.x2/2, m.x2 - 100 + b.x1/2,
+                    m.y1 - 250 - b.y1/2, m.y2 - 250 - b.y2/2].every(v => Math.abs(v) < 1e-6)) {
+          console.log("FAIL scale/mirror", id, action, hs.i); flipOk = false; bad++;
+        }
         n++;
         if (!(b.x1 <= b.x2 && b.y1 <= b.y2) || ![b.x1, b.x2, b.y1, b.y2].every(Number.isFinite)) {
           console.log("FAIL box", id, action, hs.i, JSON.stringify(b)); bad++;

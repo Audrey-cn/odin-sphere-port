@@ -1,0 +1,1019 @@
+(node:56899) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading oswald new book
+card oswald 0 1 11 D0_2
+film D0_2_2 17 / 7380
+card oswald 0 2 02 D0_5
+tutorial 0 OSWALD {
+  steps: 7372,
+  battle: true,
+  lift: false,
+  hp: 64,
+  score: 162,
+  training: [
+    'IDLE',
+    'WALK',
+    'RUN_START',
+    'RUN',
+    'HURT',
+    'ATTACK',
+    'ATTACK2',
+    'TURN',
+    'BERSERK_CHARGE',
+    'BERSERK_START',
+    'KO'
+  ]
+}
+card oswald 0 3 44 D0_6
+film D0_6_1 32 / 4920
+film D0_6_2 1 / 5070
+card oswald 1 1 44 D1_1_H1
+departure oswald 1_Nebulapolis 1 Area44 PORTAL02 { steps: 360, battle: false, lift: false, hp: 125, score: 0 }
+atlas oswald 1 4
+card oswald 1 2 16 D1_2
+film D1_2_1 27 / 7620
+card oswald 1 3 03 D1_3
+key route oswald 118
+room oswald 1_Nebulapolis 2 Area53_17 PORTAL01 { steps: 227, battle: false, lift: false, hp: 125, score: 0 }
+room oswald 1_Nebulapolis 6 Area53_15 PORTAL00 {
+  steps: 72,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 125,
+  score: 0
+}
+room oswald 1_Nebulapolis 5 Area53_16 PORTAL00 {
+  steps: 178,
+  battle: false,
+  lift: false,
+  hp: 125,
+  score: 0,
+  climb: {
+    steps: 70,
+    jumps: 0,
+    drops: 1,
+    flights: 0,
+    startY: 1636,
+    endY: 1,
+    gap: 0.41697360188121024,
+    grounded: true
+  }
+}
+room oswald 1_Nebulapolis 7 Area53_a_05_R-M254 PORTAL01 {
+  steps: 1743,
+  battle: true,
+  lift: false,
+  unlocked: 155,
+  hp: 69,
+  score: 43,
+  flight: undefined
+}
+eat oswald 桑椹 30 2
+room oswald 1_Nebulapolis 22 Area53_18-M254 PORTAL00 {
+  steps: 121,
+  battle: false,
+  lift: false,
+  hp: 106,
+  score: 43,
+  climb: {
+    steps: 63,
+    jumps: 0,
+    drops: 0,
+    flights: 0,
+    startY: 2564,
+    falls: 1,
+    endY: 0,
+    gap: 0,
+    grounded: true
+  }
+}
+farm start oswald EnemyArrange/OSW/1_Nebulapolis_ARRANGE29.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/1_Nebulapolis_ARRANGE29.oeb { hero: 'oswald', seed: 1, harvested: 1, spent: 6, xp: 30, level: 3 }
+room oswald 1_Nebulapolis 9 Area53_a_05_R-M254 PORTAL00 {
+  steps: 2482,
+  battle: true,
+  lift: false,
+  hp: 113,
+  score: 95,
+  flight: undefined
+}
+eat oswald 桑椹 30 3
+room oswald 1_Nebulapolis 4 Area53_a_08 PORTAL02 { steps: 371, battle: false, lift: false, hp: 143, score: 95 }
+farm start oswald EnemyArrange/OSW/1_Nebulapolis_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/1_Nebulapolis_ARRANGE31.oeb { hero: 'oswald', seed: 1, harvested: 2, spent: 6, xp: 60, level: 4 }
+room oswald 1_Nebulapolis 10 Area53_a_04_R PORTAL00 {
+  steps: 2267,
+  battle: true,
+  lift: false,
+  hp: 103,
+  score: 146,
+  flight: undefined
+}
+room oswald 1_Nebulapolis 4 Area53_a_08 PORTAL00 { steps: 371, battle: false, lift: false, hp: 103, score: 146 }
+room oswald 1_Nebulapolis 9 Area53_a_05_R-M254 PORTAL01 {
+  steps: 499,
+  battle: false,
+  lift: false,
+  unlocked: 156,
+  hp: 103,
+  score: 146
+}
+room oswald 1_Nebulapolis 14 Area53_14 PORTAL00 {
+  steps: 189,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 103,
+  score: 146
+}
+room oswald 1_Nebulapolis 13 Area53_07 PORTAL00 {
+  steps: 174,
+  battle: false,
+  lift: false,
+  hp: 103,
+  score: 146,
+  climb: {
+    steps: 70,
+    jumps: 0,
+    drops: 1,
+    flights: 0,
+    startY: 1641,
+    endY: 0,
+    gap: -0.21048704236760793,
+    grounded: true
+  }
+}
+room oswald 1_Nebulapolis 15 Area03_03 PORTAL04 { steps: 360, battle: false, lift: false, hp: 103, score: 146 }
+farm start oswald EnemyArrange/OSW/1_Nebulapolis_ARRANGE46.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/1_Nebulapolis_ARRANGE46.oeb { hero: 'oswald', seed: 1, harvested: 2, spent: 6, xp: 60, level: 5 }
+room oswald 1_Nebulapolis 19 Area03_02_R-M253 PORTAL00 {
+  steps: 2968,
+  battle: true,
+  lift: false,
+  hp: 163,
+  score: 316,
+  flight: undefined
+}
+room oswald 1_Nebulapolis 15 Area03_03 PORTAL00 {
+  steps: 850,
+  battle: false,
+  lift: false,
+  unlocked: 159,
+  hp: 163,
+  score: 316
+}
+room oswald 1_Nebulapolis 23 Area53_09-M253 PORTAL00 {
+  steps: 477,
+  battle: false,
+  lift: false,
+  hp: 163,
+  score: 316,
+  key: {
+    id: 630,
+    key: 'flag268',
+    steps: 367,
+    count: 1,
+    opened: true,
+    already: false
+  }
+}
+room oswald 1_Nebulapolis 15 Area03_03 PORTAL04 { steps: 900, battle: false, lift: false, hp: 163, score: 316 }
+room oswald 1_Nebulapolis 19 Area03_02_R-M253 PORTAL02 {
+  steps: 542,
+  battle: false,
+  lift: false,
+  unlocked: 161,
+  hp: 163,
+  score: 316
+}
+room oswald 1_Nebulapolis 21 Area53_18 PORTAL00 {
+  steps: 271,
+  battle: false,
+  lift: false,
+  hp: 157,
+  score: 316,
+  climb: {
+    steps: 208,
+    jumps: 1,
+    drops: 1,
+    flights: 0,
+    startY: 2455,
+    falls: 1,
+    endY: 0,
+    gap: 0,
+    grounded: true
+  }
+}
+card oswald 1 4 12 D1_4
+film D1_4_1 116 / 5520
+card oswald 1 5 54 D1_4_B
+room oswald 1_Nebulapolis 0 Area12_01_R finish { steps: 1960, battle: true, lift: false, hp: 142, score: 368 }
+card oswald 1 6 12 D1_6
+film D1_6_1 20 / 6720
+card oswald 2 1 44 D2_1_H1
+departure oswald 2_Valentine 29 Area44 PORTAL02 { steps: 360, battle: false, lift: false, hp: 163, score: 368 }
+atlas oswald 2 1
+card oswald 2 2 44 D2_2
+film D2_2_1 76 / 4980
+film D2_2_2 1 / 5700
+card oswald 2 3 13_3 D2_3
+enhance oswald 1 2 20
+room oswald 2_Valentine 25 Area04_09 PORTAL01 { steps: 256, battle: false, lift: false, hp: 163, score: 368 }
+farm start oswald EnemyArrange/OSW/2_Valentine_ARRANGE13.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 2_Valentine 30 Area04_13_R PORTAL01 {
+  steps: 3585,
+  battle: true,
+  lift: false,
+  hp: 138,
+  score: 456,
+  flight: undefined
+}
+room oswald 2_Valentine 31 Area54_a_04 PORTAL01 { steps: 547, battle: false, lift: false, hp: 138, score: 456 }
+farm start oswald EnemyArrange/OSW/2_Valentine_ARRANGE20.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 2_Valentine 32 Area54_14_R PORTAL03 {
+  steps: 3101,
+  battle: true,
+  lift: false,
+  hp: 106,
+  score: 560,
+  flight: undefined
+}
+room oswald 2_Valentine 33 Area54_02 PORTAL01 { steps: 130, battle: false, lift: false, hp: 106, score: 560 }
+room oswald 2_Valentine 34 Area54_a_34 PORTAL02 {
+  steps: 1431,
+  battle: false,
+  lift: false,
+  hp: 13,
+  score: 606,
+  key: {
+    id: 623,
+    key: 'flag269',
+    steps: 398,
+    count: 1,
+    opened: true,
+    already: false
+  }
+}
+room oswald 2_Valentine 33 Area54_02 PORTAL00 { steps: 94, battle: false, lift: false, hp: 13, score: 606 }
+room oswald 2_Valentine 32 Area54_14_R PORTAL02 {
+  steps: 411,
+  battle: false,
+  lift: false,
+  unlocked: 169,
+  hp: 13,
+  score: 606
+}
+room oswald 2_Valentine 36 Area54_18-M254 PORTAL00 { steps: 301, battle: false, lift: false, hp: 13, score: 606 }
+room oswald 2_Valentine 27 Area54_a_00 PORTAL01 { steps: 539, battle: false, lift: false, hp: 13, score: 606 }
+farm start oswald EnemyArrange/OSW/2_Valentine_ARRANGE28.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 2_Valentine 37 Area04_14_R PORTAL01 {
+  steps: 3839,
+  battle: true,
+  lift: false,
+  hp: 125,
+  score: 665,
+  flight: undefined
+}
+room oswald 2_Valentine 50 Area54_a_36 PORTAL00 {
+  steps: 390,
+  battle: false,
+  lift: false,
+  unlocked: 172,
+  hp: 125,
+  score: 665,
+  climb: {
+    steps: 29,
+    jumps: 0,
+    drops: 0,
+    flights: 0,
+    startY: 345,
+    falls: 1,
+    endY: -79,
+    gap: -14.690935715669823,
+    grounded: true
+  },
+  wallJumps: 2
+}
+room oswald 2_Valentine 49 Area54_a_35 PORTAL02 {
+  steps: 1695,
+  battle: false,
+  lift: false,
+  hp: 125,
+  score: 665,
+  key: {
+    id: 624,
+    key: 'flag270',
+    steps: 1335,
+    count: 1,
+    opened: true,
+    already: false
+  }
+}
+room oswald 2_Valentine 50 Area54_a_36 PORTAL02 { steps: 156, battle: false, lift: false, hp: 125, score: 665 }
+room oswald 2_Valentine 37 Area04_14_R PORTAL00 { steps: 464, battle: false, lift: false, hp: 125, score: 665 }
+room oswald 2_Valentine 39 Area54_a_13 PORTAL01 {
+  steps: 276,
+  battle: false,
+  lift: false,
+  unlocked: 170,
+  hp: 125,
+  score: 665
+}
+farm start oswald EnemyArrange/OSW/2_Valentine_ARRANGE35.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/2_Valentine_ARRANGE35.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 7 }
+room oswald 2_Valentine 44 Area54_02_R PORTAL02 {
+  steps: 3101,
+  battle: true,
+  lift: false,
+  hp: 156,
+  score: 812,
+  flight: undefined
+}
+room oswald 2_Valentine 28 Area54_16 PORTAL01 { steps: 507, battle: false, lift: false, hp: 156, score: 812 }
+room oswald 2_Valentine 45 Area54_06 PORTAL00 { steps: 453, battle: false, lift: false, hp: 156, score: 812 }
+room oswald 2_Valentine 47 Area54_a_00 PORTAL01 { steps: 539, battle: false, lift: false, hp: 156, score: 812 }
+card oswald 2 4 04_3 D2_4
+film D2_4_1 1 / 4290
+card oswald 2 5 59 D2_4_B
+room oswald 2_Valentine 26 Area13_00_R finish { steps: 6143, battle: true, lift: false, hp: 119, score: 996 }
+card oswald 2 6 44 D2_6
+film D2_6_1 1 / 9420
+card oswald 3 1 44 D3_1_H1
+departure oswald 3_Elrit 77 Area44 PORTAL02 { steps: 360, battle: false, lift: false, hp: 202, score: 996 }
+atlas oswald 3 2
+card oswald 3 2 44 D3_2
+film D3_2_1 70 / 7740
+card oswald 3 3 06 D3_3
+room oswald 3_Elrit 56 Area06_a_12 PORTAL02 { steps: 246, battle: false, lift: false, hp: 202, score: 996 }
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE19.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE19.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 9 }
+room oswald 3_Elrit 57 Area06_a_03_R PORTAL08 {
+  steps: 3619,
+  battle: true,
+  lift: false,
+  hp: 184,
+  score: 1095,
+  flight: undefined
+}
+room oswald 3_Elrit 60 Area06_a_27 PORTAL02 { steps: 515, battle: false, lift: false, hp: 184, score: 1095 }
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE22.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE22.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 10 }
+room oswald 3_Elrit 58 Area06_a_03_R PORTAL08 {
+  steps: 5577,
+  battle: true,
+  lift: false,
+  hp: 225,
+  score: 1235,
+  flight: undefined
+}
+room oswald 3_Elrit 61 Area06_a_00 PORTAL00 { steps: 170, battle: false, lift: false, hp: 189, score: 1235 }
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE26.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE26.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 10 }
+room oswald 3_Elrit 62 Area06_a_08_R PORTAL08 {
+  steps: 2058,
+  battle: true,
+  lift: false,
+  hp: 229,
+  score: 1255,
+  flight: undefined
+}
+eat oswald 復活節麵包 200 10
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE29.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE29.oeb {
+  hero: 'oswald',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 11
+}
+room oswald 3_Elrit 65 Area56_12_R PORTAL02 {
+  steps: 7252,
+  battle: true,
+  lift: false,
+  hp: 251,
+  score: 1354,
+  flight: undefined
+}
+eat oswald 復活節麵包 200 12
+room oswald 3_Elrit 66 Area06_a_01 PORTAL06 { steps: 564, battle: false, lift: false, hp: 270, score: 1354 }
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE34.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE34.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 12 }
+room oswald 3_Elrit 69 Area06_a_03_R PORTAL08 {
+  steps: 5876,
+  battle: true,
+  lift: false,
+  hp: 227,
+  score: 1596,
+  flight: undefined
+}
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE35.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE35.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 12 }
+room oswald 3_Elrit 70 Area56_a_07_R PORTAL01 {
+  steps: 2950,
+  battle: true,
+  lift: false,
+  hp: 211,
+  score: 1755,
+  flight: undefined
+}
+room oswald 3_Elrit 72 Area06_a_00 PORTAL02 { steps: 439, battle: false, lift: false, hp: 211, score: 1755 }
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE41.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE41.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 13 }
+room oswald 3_Elrit 73 Area56_a_04_R PORTAL02 {
+  steps: 5359,
+  battle: true,
+  lift: false,
+  hp: 163,
+  score: 1949,
+  flight: undefined
+}
+enhance oswald 2 3 55
+eat oswald 復活節麵包 200 13
+room oswald 3_Elrit 74 Area56_a_02 PORTAL00 { steps: 720, battle: false, lift: false, hp: 245, score: 1949 }
+card oswald 3 4 06 D3_4
+film D3_4_1 130 / 4920
+card oswald 3 5 52 D3_4_B
+eat oswald 復活節麵包 200 13
+room oswald 3_Elrit 55 Area15_00_R finish { steps: 6323, battle: true, lift: false, hp: 161, score: 2077 }
+film G0_4_1 3 / 1271
+film D3_6_1 52 / 1620
+film D3_6_2 1 / 9390
+card oswald 4 1 01 D4_1_H1
+departure oswald 4_Endelphia 99 Area01_c_00 PORTAL01 { steps: 377, battle: false, lift: false, hp: 320, score: 2077 }
+atlas oswald 4 7
+card oswald 4 2 01_b D4_2
+film D4_2_1 73 / 9390
+card oswald 4 3 01 D4_3
+room oswald 4_Endelphia 78 Area01_c_03 PORTAL00 { steps: 189, battle: false, lift: false, hp: 320, score: 2077 }
+farm start oswald EnemyArrange/OSW/4_Endelphia_ARRANGE01.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/4_Endelphia_ARRANGE01.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 14 }
+room oswald 4_Endelphia 79 Area01_c_04_R PORTAL00 {
+  steps: 2377,
+  battle: true,
+  lift: false,
+  hp: 207,
+  score: 2173,
+  flight: undefined
+}
+room oswald 4_Endelphia 80 Area01_c_06 PORTAL01 { steps: 319, battle: false, lift: false, hp: 207, score: 2173 }
+room oswald 4_Endelphia 87 Area51_22 PORTAL01 { steps: 586, battle: false, lift: false, hp: 207, score: 2173 }
+farm start oswald EnemyArrange/OSW/4_Endelphia_ARRANGE11.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/4_Endelphia_ARRANGE11.oeb {
+  hero: 'oswald',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 15
+}
+room oswald 4_Endelphia 89 Area51_29_R PORTAL02 {
+  steps: 12721,
+  battle: true,
+  lift: false,
+  hp: 240,
+  score: 2441,
+  flight: undefined
+}
+room oswald 4_Endelphia 91 Area01_03 PORTAL01 { steps: 412, battle: false, lift: false, hp: 240, score: 2441 }
+farm start oswald EnemyArrange/OSW/4_Endelphia_ARRANGE14.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/4_Endelphia_ARRANGE14.oeb {
+  hero: 'oswald',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 16
+}
+room oswald 4_Endelphia 92 Area01_04_R PORTAL01 {
+  steps: 2847,
+  battle: true,
+  lift: false,
+  hp: 324,
+  score: 2587,
+  flight: undefined
+}
+room oswald 4_Endelphia 93 Area51_a_15 PORTAL02 { steps: 360, battle: false, lift: false, hp: 324, score: 2587 }
+room oswald 4_Endelphia 101 Area51_a_16 PORTAL00 {
+  steps: 1533,
+  battle: false,
+  lift: false,
+  hp: 324,
+  score: 2587,
+  key: {
+    id: 618,
+    key: 'flag180',
+    steps: 1173,
+    count: 1,
+    opened: true,
+    already: false
+  }
+}
+room oswald 4_Endelphia 93 Area51_a_15 PORTAL00 { steps: 360, battle: false, lift: false, hp: 324, score: 2587 }
+room oswald 4_Endelphia 92 Area01_04_R PORTAL00 { steps: 290, battle: false, lift: false, hp: 324, score: 2587 }
+room oswald 4_Endelphia 91 Area01_03 PORTAL02 { steps: 404, battle: false, lift: false, hp: 324, score: 2587 }
+farm start oswald EnemyArrange/OSW/4_Endelphia_ARRANGE08.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/4_Endelphia_ARRANGE08.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 16 }
+room oswald 4_Endelphia 86 Area51_25_R PORTAL00 {
+  steps: 10088,
+  battle: true,
+  lift: false,
+  unlocked: 182,
+  hp: 385,
+  score: 2703,
+  flight: undefined
+}
+room oswald 4_Endelphia 96 Area01_c_05 PORTAL01 { steps: 528, battle: false, lift: false, hp: 385, score: 2703 }
+room oswald 4_Endelphia 97 Area51_08 PORTAL01 { steps: 243, battle: false, lift: false, hp: 385, score: 2703 }
+card oswald 4 4 10 D4_4
+film D4_4_1 45 / 9180
+card oswald 4 5 50 D4_4_B
+room oswald 4_Endelphia 98 Area10_00_R finish { steps: 18256, battle: true, lift: false, hp: 215, score: 2941 }
+card oswald 4 6 10 D4_6
+film D4_6_1 56 / 4260
+card oswald 5 1 12 D5_1_H1
+departure oswald 5_Winterhorn 105 Area12_00 PORTAL04 { steps: 398, battle: false, lift: false, hp: 406, score: 2941 }
+atlas oswald 5 3
+card oswald 5 2 12 D5_2
+film D5_2_1 55 / 6480
+card oswald 5 3 02 D5_3
+room oswald 5_Winterhorn 102 Area02_a_09-M254 PORTAL04 { steps: 163, battle: false, lift: false, hp: 406, score: 2941 }
+room oswald 5_Winterhorn 107 Area52_b_09 PORTAL01 {
+  steps: 183,
+  battle: false,
+  lift: false,
+  hp: 406,
+  score: 2941,
+  climb: {
+    steps: 33,
+    jumps: 0,
+    drops: 1,
+    flights: 0,
+    startY: 341,
+    endY: 0,
+    gap: 0,
+    grounded: true
+  }
+}
+farm start oswald EnemyArrange/OSW/5_Winterhorn_ARRANGE25.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/5_Winterhorn_ARRANGE25.oeb {
+  hero: 'oswald',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 18
+}
+room oswald 5_Winterhorn 109 Area02_a_14_R PORTAL00 {
+  steps: 3534,
+  battle: true,
+  lift: false,
+  hp: 437,
+  score: 2953,
+  flight: undefined
+}
+room oswald 5_Winterhorn 103 Area52_b_08 PORTAL00 {
+  steps: 406,
+  battle: false,
+  lift: false,
+  hp: 437,
+  score: 2953,
+  climb: {
+    steps: 380,
+    jumps: 6,
+    drops: 0,
+    flights: 0,
+    startY: 148,
+    endY: 2236,
+    gap: -44.213389381442994,
+    grounded: true
+  }
+}
+farm start oswald EnemyArrange/OSW/5_Winterhorn_ARRANGE26.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 5_Winterhorn 110 Area02_a_06_R PORTAL00 {
+  steps: 19516,
+  battle: true,
+  lift: false,
+  hp: 80,
+  score: 3192,
+  flight: undefined
+}
+room oswald 5_Winterhorn 113 Area52_b_04-M244 PORTAL00 {
+  steps: 258,
+  battle: false,
+  lift: false,
+  hp: 80,
+  score: 3192,
+  climb: {
+    steps: 178,
+    jumps: 3,
+    drops: 0,
+    flights: 0,
+    startY: 13,
+    endY: 1206,
+    gap: 8.531956301369974,
+    grounded: true
+  }
+}
+farm start oswald EnemyArrange/OSW/5_Winterhorn_ARRANGE32.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 5_Winterhorn 116 Area52_a_06_R PORTAL00 {
+  steps: 9944,
+  battle: true,
+  lift: false,
+  hp: 278,
+  score: 3474,
+  flight: undefined
+}
+room oswald 5_Winterhorn 104 Area02_a_02 PORTAL04 { steps: 3781, battle: false, lift: false, hp: 278, score: 3474 }
+farm start oswald EnemyArrange/OSW/5_Winterhorn_ARRANGE39.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/5_Winterhorn_ARRANGE39.oeb {
+  hero: 'oswald',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 19
+}
+room oswald 5_Winterhorn 122 Area02_a_14_R PORTAL02 {
+  steps: 19094,
+  battle: true,
+  lift: false,
+  hp: 475,
+  score: 4026,
+  flight: undefined
+}
+farm start oswald EnemyArrange/OSW/5_Winterhorn_ARRANGE38.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/5_Winterhorn_ARRANGE38.oeb {
+  hero: 'oswald',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 21
+}
+room oswald 5_Winterhorn 121 Area02_a_06_R PORTAL00 {
+  steps: 23986,
+  battle: true,
+  lift: false,
+  hp: 537,
+  score: 4465,
+  flight: undefined
+}
+room oswald 5_Winterhorn 125 Area02_a_08 PORTAL00 { steps: 580, battle: false, lift: false, hp: 537, score: 4465 }
+card oswald 5 4 11 D5_4
+film D5_4_1 1 / 7050
+card oswald 5 5 51 D5_4_B
+room oswald 5_Winterhorn 106 Area11_a_00 finish { steps: 21427, battle: true, lift: false, hp: 72, score: 4808 }
+card oswald 5 6 11 D5_6
+film D5_6_1 28 / 6360
+film D5_6_2 1 / 1020
+card oswald 6 1 31 D6_1_H1
+departure oswald 6_Titania 158 Area31 PORTAL00 { steps: 31, battle: false, lift: false, hp: 563, score: 4808 }
+departure oswald 6_Titania 160 Area42_00 PORTAL00 { steps: 360, battle: false, lift: false, hp: 563, score: 4808 }
+atlas oswald 6 8
+card oswald 6 2 31 D6_2
+film D6_2_1 74 / 6390
+card oswald 6 3 05 D6_3
+room oswald 6_Titania 128 Area05_a_06 PORTAL03 { steps: 239, battle: false, lift: false, hp: 563, score: 4808 }
+farm start oswald EnemyArrange/OSW/6_Titania_ARRANGE27.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/6_Titania_ARRANGE27.oeb {
+  hero: 'oswald',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 22
+}
+room oswald 6_Titania 132 Area05_a_00_R PORTAL00 {
+  steps: 3500,
+  battle: true,
+  lift: false,
+  hp: 433,
+  score: 4970,
+  flight: undefined
+}
+room oswald 6_Titania 133 Area05_a_08 PORTAL01 { steps: 440, battle: false, lift: false, hp: 433, score: 4970 }
+farm start oswald EnemyArrange/OSW/6_Titania_ARRANGE30.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/6_Titania_ARRANGE30.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 22 }
+room oswald 6_Titania 135 Area05_a_03_R PORTAL00 {
+  steps: 6780,
+  battle: true,
+  lift: false,
+  hp: 165,
+  score: 5209,
+  flight: undefined
+}
+farm start oswald EnemyArrange/OSW/6_Titania_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/6_Titania_ARRANGE31.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 23 }
+room oswald 6_Titania 136 Area05_a_03_R PORTAL00 {
+  steps: 1865,
+  battle: true,
+  lift: false,
+  hp: 351,
+  score: 5257,
+  flight: undefined
+}
+room oswald 6_Titania 137 Area55_16 PORTAL01 {
+  steps: 494,
+  battle: false,
+  lift: false,
+  hp: 351,
+  score: 5257,
+  key: {
+    id: 621,
+    key: 'flag190',
+    steps: 396,
+    count: 1,
+    opened: true,
+    already: false
+  }
+}
+room oswald 6_Titania 136 Area05_a_03_R PORTAL02 { steps: 0, battle: false, lift: false, hp: 351, score: 5257 }
+room oswald 6_Titania 139 Area55_14-M254 PORTAL00 { steps: 720, battle: false, lift: false, hp: 351, score: 5257 }
+farm start oswald EnemyArrange/OSW/6_Titania_ARRANGE36.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/6_Titania_ARRANGE36.oeb {
+  hero: 'oswald',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 24
+}
+room oswald 6_Titania 141 Area55_04_R PORTAL02 {
+  steps: 10189,
+  battle: true,
+  lift: false,
+  hp: 660,
+  score: 5730,
+  flight: undefined
+}
+farm start oswald EnemyArrange/OSW/6_Titania_ARRANGE37.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 6_Titania 142 Area55_00_R PORTAL02 {
+  steps: 8666,
+  battle: true,
+  lift: false,
+  hp: 246,
+  score: 6008,
+  flight: undefined
+}
+room oswald 6_Titania 131 Area55_17 PORTAL02 {
+  steps: 398,
+  battle: false,
+  lift: false,
+  unlocked: 198,
+  hp: 246,
+  score: 6008
+}
+room oswald 6_Titania 143 Area14_05_R-M253 PORTAL01 {
+  steps: 13171,
+  battle: true,
+  lift: false,
+  hp: 457,
+  score: 6331,
+  flight: undefined
+}
+room oswald 6_Titania 145 Area55_10 PORTAL01 { steps: 360, battle: false, lift: false, hp: 457, score: 6331 }
+room oswald 6_Titania 146 Area55_05 PORTAL01 {
+  steps: 380,
+  battle: false,
+  lift: false,
+  unlocked: 201,
+  hp: 457,
+  score: 6331
+}
+room oswald 6_Titania 147 Area14_02-M249 PORTAL00 { steps: 573, battle: false, lift: false, hp: 457, score: 6331 }
+card oswald 6 4 14 D6_4
+film D6_4_1 321 / 10260
+card oswald 6 5 66 D6_4_B
+room oswald 6_Titania 130 Area14_00_R-M252 finish { steps: 68645, battle: true, lift: false, hp: 83, score: 8026 }
+card oswald 6 6 14 D6_6
+film D6_6_1 19 / 4800
+card oswald 7 1 05 D7_1_H1
+departure oswald 7_Volkenon 179 Area05_a_05 PORTAL02 { steps: 360, battle: false, lift: false, hp: 726, score: 8026 }
+atlas oswald 7 5
+card oswald 7 2 17 D7_2
+film D7_2_1 6 / 9240
+card oswald 7 3 08 D7_3
+room oswald 7_Volkenon 161 Area08_08 PORTAL00 { steps: 239, battle: false, lift: false, hp: 726, score: 8026 }
+room oswald 7_Volkenon 162 Area58_22_R PORTAL00 {
+  steps: 28776,
+  battle: true,
+  lift: false,
+  hp: 196,
+  score: 8450,
+  flight: undefined
+}
+room oswald 7_Volkenon 163 Area58_11 PORTAL01 {
+  steps: 72,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 196,
+  score: 8450
+}
+room oswald 7_Volkenon 164 Area58_28 PORTAL01 { steps: 284, battle: false, lift: false, hp: 3, score: 8450 }
+room oswald 7_Volkenon 166 Area58_a_15_R PORTAL00 {
+  steps: 14341,
+  battle: true,
+  lift: false,
+  hp: 203,
+  score: 9041,
+  flight: undefined
+}
+room oswald 7_Volkenon 164 Area58_28 PORTAL00 { steps: 312, battle: false, lift: false, hp: 203, score: 9041 }
+room oswald 7_Volkenon 167 Area58_a_19 PORTAL00 { steps: 360, battle: false, lift: false, hp: 203, score: 9041 }
+room oswald 7_Volkenon 168 Area08_16 PORTAL00 { steps: 1209, battle: false, lift: false, hp: 203, score: 9041 }
+room oswald 7_Volkenon 181 Area08_19 PORTAL01 { steps: 247, battle: false, lift: false, hp: 203, score: 9041 }
+room oswald 7_Volkenon 169 Area08_10 PORTAL00 {
+  steps: 617,
+  battle: false,
+  lift: false,
+  hp: 203,
+  score: 9041,
+  key: {
+    id: 631,
+    key: 'flag204',
+    steps: 484,
+    count: 3,
+    opened: true,
+    already: false
+  }
+}
+room oswald 7_Volkenon 181 Area08_19 PORTAL00 { steps: 247, battle: false, lift: false, hp: 203, score: 9041 }
+room oswald 7_Volkenon 168 Area08_16 PORTAL03 { steps: 331, battle: false, lift: false, hp: 203, score: 9041 }
+room oswald 7_Volkenon 171 Area58_a_15_R PORTAL00 {
+  steps: 40508,
+  battle: true,
+  lift: false,
+  hp: 433,
+  score: 9772,
+  flight: undefined
+}
+room oswald 7_Volkenon 168 Area08_16 PORTAL02 { steps: 1748, battle: false, lift: false, hp: 433, score: 9772 }
+room oswald 7_Volkenon 167 Area58_a_19 PORTAL02 {
+  steps: 443,
+  battle: false,
+  lift: false,
+  unlocked: 209,
+  hp: 433,
+  score: 9772
+}
+room oswald 7_Volkenon 172 Area58_29 PORTAL02 {
+  steps: 88,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 433,
+  score: 9772
+}
+room oswald 7_Volkenon 174 Area58_a_20 PORTAL01 { steps: 239, battle: false, lift: false, hp: 433, score: 9772 }
+room oswald 7_Volkenon 177 Area58_07 PORTAL01 { steps: 756, battle: false, lift: false, hp: 433, score: 9772 }
+card oswald 7 4 45 D7_4
+film D7_4_1 101 / 6750
+card oswald 7 5 63 D7_4_B
+room oswald 7_Volkenon 178 Area17_00_R finish { steps: 103829, battle: true, lift: false, hp: 833, score: 10864 }
+card oswald 7 6 45 D7_6
+film D7_6_1 25 / 8820
+film D7_6_2 25 / 3870
+PASS {"hero":"oswald","stop":"attic","node":178,"complete":true,"rooms":118,"battles":[7,9,10,19,0,30,32,37,44,26,57,58,62,65,69,70,73,55,79,89,92,86,98,109,110,116,122,121,106,132,135,136,141,142,143,130,162,166,171,178],"bosses":[0,26,55,98,106,130,178],"courses":[],"offRouteLessons":[],"films":["D0_2_2","D0_6_1","D0_6_2","D1_2_1","D1_4_1","D1_6_1","D2_2_1","D2_2_2","D2_4_1","D2_6_1","D3_2_1","D3_4_1","G0_4_1","D3_6_1","D3_6_2","D4_2_1","D4_4_1","D4_6_1","D5_2_1","D5_4_1","D5_6_1","D5_6_2","D6_2_1","D6_4_1","D6_6_1","D7_2_1","D7_4_1","D7_6_1","D7_6_2"],"level":29}

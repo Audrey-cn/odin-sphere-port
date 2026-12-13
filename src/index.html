@@ -1,48 +1,77 @@
 <!doctype html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Odin Sphere Port — Gwen 可玩切片</title>
-<style>
-  html,body{margin:0;height:100%;overflow:hidden;background:#120a20;
-    font:14px/1.5 system-ui,sans-serif;color:#e8d8ff;user-select:none}
-  canvas{display:block}
-  #hud{position:fixed;top:12px;left:12px;right:12px;display:flex;
-    justify-content:space-between;pointer-events:none;z-index:10}
-  .card{background:#0009;padding:8px 14px;border-radius:10px;border:1px solid #6a4a7a55}
-  #hint b{color:#9fe8ff}
-  #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:1}
-  #flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:2}
-  #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;
-    background:#120a20;color:#9fe8ff;font:600 16px/1.6 system-ui;letter-spacing:.2em;
-    z-index:30;transition:opacity .3s}
-  #loading.hide{opacity:0;pointer-events:none}
-  #story{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);
-    display:none;max-width:92vw;padding:10px 16px;border-radius:10px;
-    background:#000b;border:1px solid #6a4a7a55;pointer-events:none;z-index:12}
-  #touch{position:fixed;inset:auto 0 0 0;display:none;justify-content:space-between;
-    padding:12px calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left));
-    z-index:20;touch-action:none}
-  #touch .side{display:flex;gap:12px}
-  .tbtn{width:64px;height:64px;border-radius:50%;background:#000a;border:1px solid #9fe8ff66;
-    color:#e8d8ff;font:600 22px/64px system-ui;text-align:center;user-select:none;touch-action:none}
-  .tbtn:active{background:#9fe8ff33}
-  @media (pointer:coarse){ #touch{display:flex} #hint{display:none} }
-</style>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101521">
+<title>奥丁领域 · Leifthrasir</title>
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="hud.css">
+<link rel="stylesheet" href="menu.css">
+<link rel="stylesheet" href="skill-ring.css">
+<link rel="stylesheet" href="archive.css">
+<link rel="stylesheet" href="drama.css">
 </head>
 <body>
-<div id="loading">LOADING…</div>
-<canvas id="story" width="900" height="120"></canvas>
+<div id="rotation" role="status">
+  <svg viewBox="0 0 80 64" width="80" height="64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <rect x="10" y="22" width="60" height="34" rx="6"/><path d="M63 35v8M22 15Q40 -1 58 15m-1 -10 1 10 -10 1"/>
+  </svg>
+  <h2>请横屏游玩</h2>
+  <span>将手机横过来即可继续</span>
+</div>
+<div id="loading" role="status">正在展开书卷…</div>
 <div id="fade"></div><div id="flash"></div>
 <div id="hud">
-  <div class="card" id="hint"><b>← →</b> / A D 行走　<b>J / Z / X</b> 三段连击　<b>空格</b> 跳跃　<b>K / Shift</b> 格挡<br><b>?char=</b> gwen / cornelius / mercedes / oswald / velvet　<b>?route=gwen</b> 全关卡链</div>
-  <div class="card">状态 <b id="state">IDLE</b>　生命 <b id="hp">♥♥♥</b>　击破 <b id="score">0</b>　目标 <b id="objective">—</b></div>
+  <div id="vitals"><b id="hero"></b> <span id="hp">♥♥♥</span>　<span id="score">0</span> 分 <span id="state">IDLE</span></div>
+  <div id="objective">—</div>
+  <button id="pause" aria-label="暂停">Ⅱ</button>
 </div>
+<div id="hint">A D 移动 · 同向双击冲刺　<span data-binding="attack">J</span> 连击　<span data-binding="jump">空格</span> 跳跃　<span data-binding="guard">K</span> 格挡　S 拾取　W S 选择　F 互动　<span data-binding="map">M</span> 地图　Esc 暂停</div>
+<div id="notices">
+  <button id="lesson" hidden></button>
+  <div id="find" role="status" hidden></div>
+</div>
+<div id="markers"></div>
+<div id="actions"></div>
+<canvas id="story" role="button" aria-label="下一句" width="900" height="120"></canvas>
+<p id="saveWarning" role="alert" hidden>浏览器未允许保存，本次进度只在当前页面有效。</p>
+<button id="eatFast" hidden>長按快轉　F</button>
 <div id="touch">
-  <div class="side"><div class="tbtn" data-key="ArrowLeft">◀</div><div class="tbtn" data-key="ArrowRight">▶</div></div>
-  <div class="side"><div class="tbtn" data-key="KeyK">挡</div><div class="tbtn" data-key="Space">跳</div><div class="tbtn" data-key="KeyJ">砍</div></div>
+  <button id="rageKey" class="tbtn attack" data-key="KeyR" aria-label="狂暴化" hidden>狂</button>
+  <button id="listKey" class="tbtn" aria-label="魔晶技能列表" hidden>術</button>
+  <button id="absorbKey" class="tbtn" data-key="KeyV" aria-label="吸收魔素" hidden>吸</button>
+  <button id="emitKey" class="tbtn" data-key="KeyB" aria-label="釋放魔素" hidden>放</button>
+  <button id="skillKey" class="tbtn" data-key="KeyC" aria-label="魔晶技能" hidden>技</button>
+  <button id="ringKey" class="tbtn" aria-label="道具環" hidden>物</button>
+  <div class="side"><button class="tbtn" data-key="ArrowLeft" aria-label="向左">◀</button><button class="tbtn" data-key="ArrowRight" aria-label="向右">▶</button><button class="tbtn" data-key="ArrowUp" aria-label="向上">↑</button><button id="drop" class="tbtn" data-key="ArrowDown" aria-label="向下或拾取" hidden>降</button></div>
+  <div class="side"><button class="tbtn" data-key="KeyK">挡</button><button class="tbtn" data-key="KeyL">闪</button><button class="tbtn" data-key="Space">跳</button><button class="tbtn attack" data-key="KeyJ">攻</button></div>
 </div>
+<section id="library" hidden>
+  <div id="book">
+    <div class="overline">ODIN SPHERE　✧　LEIFTHRASIR</div>
+    <h1>奥丁领域</h1>
+    <div id="heroes" aria-label="选择角色"></div>
+    <div class="row">
+      <select id="chapter" aria-label="选择章节"></select>
+      <select id="mode" aria-label="战斗模式"><option value="battle">试验战斗</option><option value="explore">自由探索</option></select>
+    </div>
+    <div class="row"><button id="start" class="primary">开始章节</button><button id="continue" hidden>继续旅程</button></div>
+    <div class="row minor"><button data-drama>剧情剧场</button><button id="textLibrary">文本资料库</button><a id="practice" href="?practice=1">练习场</a><a href="?browse=1">场景浏览</a><button class="sound">声音开</button></div>
+    <p id="note"></p>
+  </div>
+</section>
+<section id="overlay" hidden>
+  <div class="paper">
+    <div class="overline" id="where"></div>
+    <h2 id="heading">暂停</h2>
+    <p id="progress"></p>
+    <div id="map"></div>
+    <div id="options"></div>
+    <p id="help">WASD 或方向键移动和选择，同向双击并按住冲刺。<span data-binding="attack">J</span> 连击，配合上、下方向可对空、滑踢或蓄力。<span data-binding="jump">空格</span> 跳跃，再按一次二段跳。<span data-binding="guard">K</span> 格挡，<span data-binding="dodge">L</span> 闪避。S 或 ↓ 下蹲拾取，按住下方向再按<span data-binding="jump">空格</span>下穿平台。<span data-binding="bag">I</span> 打开道具环，<span data-binding="pageLeft">Q</span> / <span data-binding="pageRight">E</span> 切换类别或翻页，<span data-binding="attack">J</span> 调合。战斗中 <span data-binding="list">Q</span> 打开技能列表，<span data-binding="skill">C</span> 发动快捷技能。按住 <span data-binding="absorb">V</span> 吸收、<span data-binding="emit">B</span> 放出魔素。F 互动或确认，<span data-binding="map">M</span> 地图，Esc 暂停。手柄 A 跳、X 攻、B 挡、Y 互动，Start 暂停，道具环 LT / RT 切换类别。</p>
+    <div class="row"><button id="unpause" class="primary">继续</button><button class="sound">声音开</button><a href="./">返回标题</a></div>
+  </div>
+</section>
 <script type="module" src="js/game.js"></script>
 </body>
 </html>

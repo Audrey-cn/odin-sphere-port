@@ -1,0 +1,125 @@
+diff --git a/AGENTS.md b/AGENTS.md
+index f6612e8..ca7333f 100644
+--- a/AGENTS.md
++++ b/AGENTS.md
+@@ -1,6 +1,7 @@
+ # AGENTS.md — odin-sphere-port 开发约定
+ 
+-> 给人类开发者与 AI agent 共用。**接手/接力时先读 `HANDOFF.md`，再读 README + docs/00-讨论日志.md，再动手。**
++> 给人类开发者与 AI agent 共用。**接手/接力时先读 `HANDOFF.md`，再读 `HISTORY.md`、README、`logs/README.md`、`docs/00-讨论日志.md`，再动手。**
++> 未来任何 PSV / PS 系列镜像的移植探索，也按本文件的记录协议归档。
+ 
+ ## 项目概述
+ 
+@@ -18,6 +19,77 @@
+ 3. **不公开发布任何资产或转换产物。** 只分享工具与解析代码。
+ 4. **文档跟着结论走。** 重要发现写进 `docs/`，结构变更更新 `INDEX.md`。
+ 5. **改动分级**：顺手小错直接改并汇报；仓库初始化之外的结构重排、批量删除、外发先问。
++6. **先对齐原数据，再写实现；禁止盲猜。** 发现问题的第一反应是回到原镜像/解包数据找参数，
++   而不是试出一组能跑的数字。见下节。
++
++## 对齐优先级（强制）
++
++从高到低：
++
++1. **原镜像 / 解包数据 / 反汇编**：eboot 参数表、OSB/OEB/ORB、MBS/FMBS、FTEX、levels、route_graph 等。
++   结论必须能指出文件、字段、偏移或帧号。
++2. **原机 trace / Vita3K / 同帧对照**：用于确认时序与行为，不替代数据本身。
++3. **已核验文档 / ADR**：`docs/` 中带实测输出的结论。
++4. **网页适配**：确实无法从原数据取得时，允许实现，但必须在代码注释与文档中标注
++   「网页适配」，写明理由、边界与待对齐项。
++5. **经验值**：不允许作为最终方案。任何 magic number 必须满足以下之一：
++   - 有数据/文档出处；
++   - 标 `TODO(对齐): <待查表和字段>` 并在 `logs/` 记录未对齐原因；
++   - 经用户明确拍板。
++
++### 上游方案优先（Upstream-first，强制）
++
++> 目的：不要从零硬啃已经被别人解决过的子系统；先找“同问题、同平台、已验证”的上游实现。
++
++- **触发**：解析器/格式、渲染/材质、动画/骨骼、音频、输入、性能优化，或任何“工作量明显超出预期”的方案。
++- **顺序**：本项目 `upstream/` 或同级参考仓库 → 同平台端口/工具（Vita3K、现有 PSV/PS4 解包器、three.js 示例）→ 上游 issue/PR/commit → 社区实现。
++- **记录**：在 `logs/active/<RUN_ID>.md` 或 `logs/agents/` 写：问题、上游仓库+`file:line`+commit/URL、做法、许可证、工作量/风险对比、结论（采用/缩放后采用/不采用）。
++- **裁决**：原镜像/解包数据 > 上游已验证实现 > 自研。上游做法只有在本作数据上复测通过，才可标 **A**；否则只能标 **B（适配策略）**，不得写成原版行为。
++- **只读/适配**：上游默认只读；不直接搬常量/表结构而不标注来源；上游与本作数据冲突时以本作数据为准。
++
++### 分类标签
++
++改动与结论一律标 A/B/C：
++
++- **A 原数据可证**：给出数据来源（文件+字段+数值）。
++- **B 网页导航/适配策略**：用于测试机器人或运行时衔接；不得当作游戏行为，文档中写明策略。
++- **C 无依据**：禁止合入；先补齐取证或询问用户。
++
++### 测试脚本的边界
++
++- 测试脚本里的回避周期、威胁半径、预算、出击距离等属于 **B**；可以调，但必须注明
++  「机器人导航策略」，不能写成「原版行为」。
++- 为了让测试通过而修改运行时的伤害/碰撞/道具语义属于禁止事项；运行时改动必须是 A。
++
++### 争议处理
++
++- 数据不足以裁决、或存在两种合理解释时：**停下询问用户**，给出证据、选项与建议，
++  不自作主张。被用户拍板的结论写入 `logs/decisions.md` 与对应 `docs/`。
++
++## 记录协议（写回立即可，不等会话结束）
++
++1. **开工建日志**：`logs/active/<RUN_ID>.md`（目标/输入/环境/计划/预期证据/`git status`）。
++2. **命令留原文**：所有构建/走查命令用 `tee` 进 `artifacts/logs/`，记 exit code 与时间。
++3. **失败先留证**：错误 JSON、`events.jsonl`、`latest.json`、截图先保存，再改；不覆盖旧日志，重跑换新 `RUN_ID`。
++4. **改动留补丁**：`scripts/04_patch_snapshot.sh <file...>`；untracked 文件同样生成补丁。
++5. **证据不留 /tmp**：`scripts/03_archive_run.sh <run_dir>` 归档到 `artifacts/evidence/`。
++6. **结论回写**：重要发现进 `docs/`；被推翻的假设进 `HISTORY.md`；决策进 `logs/decisions.md`；结构变化更新 `INDEX.md`。
++7. **完成定义**：代码/命令 + 日志 + 证据 + 文档，缺一不算完成。
++8. **证据等级**：每个改动/结论标 A（原数据）/B（网页适配）/C（无依据，禁止合入）。
++9. **边界**：不提交 `data/`、资产、截图与录像；发布方法论前先脱敏。
++
++## 考古层（本仓库新增）
++
++| 目录 | 作用 |
++|---|---|
++| `HISTORY.md` | 阶段时间线 + 被推翻/修正的假设 |
++| `logs/` | 决策、RUN 记录、Agent 记录、失败表 |
++| `artifacts/` | 原始输出、运行证据、补丁（截图不入库） |
++| `manifests/` | 环境版本、数据布局、工具清单、运行索引 |
++| `methodology/` | SOP / PIPELINE / GATES / CHECKLIST |
++| `scripts/` | 复现入口（自检、基线、连续走查、归档、补丁） |
++
++读取顺序：`HISTORY.md` → `logs/README.md` → `methodology/PIPELINE.md` → 当前 `logs/active/` 最新记录。
+ 
+ ## 目录约定
+ 
+@@ -27,8 +99,14 @@ odin-sphere-port/
+ ├── AGENTS.md              本文件
+ ├── INDEX.md               结构索引
+ ├── PROJECT_PANORAMA.md    路线图与进度
++├── HISTORY.md             考古时间线 + 被推翻假设
+ ├── docs/                  设计文档（NN-标题.md）
+ │   └── decisions/         ADR（一条决策一个文件）
++├── logs/                  决策 / RUN / Agent / 失败记录
++├── artifacts/             原始输出 / 证据 / 补丁（截图不入库）
++├── manifests/             环境 / 数据 / 工具 / 运行索引
++├── methodology/           SOP / PIPELINE / GATES / CHECKLIST
++├── scripts/               复现入口
+ ├── tools/                 解包 / 转换 / 分析脚本
+ ├── src/                   three.js 运行时
+ ├── data/                  【不入库】pkg / dump / 解包产物
+diff --git a/logs/agents/2026-12-13-upstream-first.md b/logs/agents/2026-12-13-upstream-first.md
+new file mode 100644
+index 0000000..844c325
+--- /dev/null
++++ b/logs/agents/2026-12-13-upstream-first.md
+@@ -0,0 +1,13 @@
++# 2026-12-13 · 上游方案优先规则同步
++
++- **task**：把 `月之民` 的 “Upstream-first / 证据优先” 行为守则增量同步到本仓库 `AGENTS.md`
++- **workdir**：`/Users/audrey/项目/odin-sphere-port`（只改文档）
++- **input**：`月之民/AGENTS.md` §1.6、`docs/12-android-memory-layout.md`、本仓库 `AGENTS.md` 对齐优先级
++- **change**：
++  - 在 `AGENTS.md` 的「对齐优先级（强制）」之后新增「上游方案优先（Upstream-first，强制）」
++  - 规则：先查本项目/同级 upstream、同平台端口、issue；记录 `file:line`+commit、许可证、工作量/风险对比；结论三选一（采用/缩放后采用/不采用）
++  - 裁决：原镜像/解包数据 > 上游已验证实现 > 自研；上游做法未在本作数据复测前只能标 B，不得写成原版行为
++- **verification**：`grep -n "上游方案优先" AGENTS.md`；未改代码、未碰 `data/`
++- **evidence**：`AGENTS.md` diff
++- **not verified**：本仓库尚无具体上游方案案例；规则本身未经过一次实战
++- **next**：遇到解析器/渲染/性能大改时按此规则先写 upstream survey

@@ -60,6 +60,7 @@ class Validator:
         self.root = root if os.path.isdir(root) else os.path.dirname(root)
         self.items = []
         self.files = 0
+        self.bundles = 0
         self.anims = 0
         self.segs = 0
         self.layers = 0
@@ -135,11 +136,42 @@ class Validator:
         if isinstance(schema, str) and any(schema.startswith(p) for p in (
                 "odin-sphere-port/web-manifest@",
                 "odin-sphere-port/props@",
+                "odin-sphere-port/bosses@",
+                "odin-sphere-port/npcs@",
+                "odin-sphere-port/heroes@",
+                "odin-sphere-port/foes@",
+                "odin-sphere-port/drama@", "odin-sphere-port/staff-roll@",
+                "odin-sphere-port/drama-subtitles@",
+                "odin-sphere-port/drama-scene@",
+                "odin-sphere-port/drama-stage@",
+                "odin-sphere-port/drama-rig@",
                 "odin-sphere-port/characters@",
-                "odin-sphere-port/scene@")):
+                "odin-sphere-port/scene@",
+                "odin-sphere-port/scene-library@",
+                "odin-sphere-port/stage-library@",
+                "odin-sphere-port/routes@",
+                "odin-sphere-port/route-graph@",
+                "odin-sphere-port/hitbox@",
+                "odin-sphere-port/attack-rates@", "odin-sphere-port/difficulty@", "odin-sphere-port/dialogue@", "odin-sphere-port/drama-ui@", "odin-sphere-port/drama-cards@",
+                "odin-sphere-port/text-table@",
+                "odin-sphere-port/text-index@",
+                "odin-sphere-port/story-events@",
+                "odin-sphere-port/stage-motion@", "odin-sphere-port/stage-tracks@", "odin-sphere-port/stage-affine@", "odin-sphere-port/camera@", "odin-sphere-port/portal-art@", "odin-sphere-port/checkpoints@", "odin-sphere-port/map-icons@", "odin-sphere-port/arrivals@", "odin-sphere-port/battle-locks@",
+                "odin-sphere-port/extra-motion@", "odin-sphere-port/flight-stages@",
+                "odin-sphere-port/font-glyph-map@",
+                "odin-sphere-port/village@", "odin-sphere-port/village-art@", "odin-sphere-port/village-dishes@", "odin-sphere-port/battle-pay@", "odin-sphere-port/ranks@", "odin-sphere-port/locks@",
+                "odin-sphere-port/shops@", "odin-sphere-port/shop-ui@", "odin-sphere-port/shop-actions@", "odin-sphere-port/prices@",
+                "odin-sphere-port/loot@", "odin-sphere-port/loot-catalog@", "odin-sphere-port/growth@", "odin-sphere-port/levels@", "odin-sphere-port/ring@",
+                "odin-sphere-port/attic-audio@", "odin-sphere-port/action-audio@", "odin-sphere-port/surfaces@", "odin-sphere-port/transmute@",
+                "odin-sphere-port/garden@", "odin-sphere-port/garden-actions@", "odin-sphere-port/item-actions@", "odin-sphere-port/seed-pallet@",
+                "odin-sphere-port/skill-ring@", "odin-sphere-port/phozons@", "odin-sphere-port/phozon-actions@", "odin-sphere-port/mix@", "odin-sphere-port/cooking@",
+                "odin-sphere-port/movement@", "odin-sphere-port/finale@", "odin-sphere-port/archive@", "odin-sphere-port/archive-art@", "odin-sphere-port/boot@", "odin-sphere-port/story-flow@",
+                "odin-sphere-port/powers@", "odin-sphere-port/techniques@", "odin-sphere-port/hud@", "odin-sphere-port/menu@", "odin-sphere-port/footwork@",
+                "os-bgm@", "os-audio-manifest@", "os-audio-runtime@")):
             self.note(rel, "skipped foreign schema (not a character bundle)")
             return
 
+        self.bundles += 1
         base = os.path.dirname(path)
         fps = data.get("fps")
         if not self._num(fps) or fps <= 0:
@@ -396,6 +428,10 @@ def main():
           % (len(per_dir), dir_pass, dir_fail, v.files, v.anims, v.segs,
              v.layers, v.textures, v.textures_with_file,
              counts["error"], counts["warning"], counts["note"]))
+    print("Animation bundles: %d (other schemas: %d)" % (v.bundles, v.files - v.bundles))
+    if not v.bundles:
+        print("RESULT: FAIL (no animation bundles)")
+        return 1
     print("RESULT: %s" % ("PASS" if dir_fail == 0 else "FAIL"))
     return 0 if dir_fail == 0 else 1
 

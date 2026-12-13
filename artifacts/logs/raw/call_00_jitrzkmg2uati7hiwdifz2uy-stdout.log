@@ -1,0 +1,137 @@
+SMOKE=/tmp/odin-smoke-XNkHTM
+(node:93164) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading gwen new book
+card gwen 0 1 04_3 A0_2
+film A0_2_3 1 / 2160
+film A0_2_2 18 / 5640
+film A0_2_4 1 / 4740
+card gwen 0 2 04_3 A0_5
+tutorial 0 FIRST_STAGE { steps: 256, battle: false, lift: false, hp: 115, score: 0 }
+tutorial 1 FIRST_STAGE_02 {
+  steps: 331,
+  battle: false,
+  lift: false,
+  hp: 115,
+  score: 0,
+  climb: {
+    steps: 152,
+    jumps: 2,
+    drops: 0,
+    flights: 0,
+    startY: -446,
+    endY: -11,
+    gap: -3.982805773621495,
+    grounded: true
+  }
+}
+tutorial 2 FIRST_STAGE_03 {
+  steps: 123,
+  battle: false,
+  lift: false,
+  hp: 115,
+  score: 0,
+  climb: {
+    steps: 31,
+    jumps: 0,
+    drops: 1,
+    flights: 0,
+    startY: -390,
+    endY: -694,
+    gap: -28.268939789155183,
+    grounded: true
+  }
+}
+tutorial 3 FIRST_STAGE_04 {
+  steps: 7700,
+  battle: true,
+  lift: false,
+  hp: 95,
+  score: 82,
+  training: [
+    'IDLE',            'ATTACK',
+    'ATTACK2',         'ATTACK3',
+    'ATTACK4',         'WALK',
+    'RUN_START',       'HURT',
+    'CHARGE_START',    'SLIDE',
+    'TURN',            'RUN',
+    'GUARD_START',     'GUARD',
+    'GUARD_END',       'DODGE',
+    'CHARGE2',         'DASH_ATTACK',
+    'DASH_ATTACK_END', 'UP_ATTACK',
+    'JUMP',            'RISE',
+    'DOWN_ATTACK',     'DOWN_ATTACK_END',
+    'GLIDE_START',     'GLIDE_ATTACK_START',
+    'GLIDE_ATTACK',    'GLIDE_ATTACK_RECOVER',
+    'FALL',            'LAND'
+  ],
+  harvest: [
+    'delay-197',    'message-197',
+    'message-337',  'message-199',
+    'message-338',  'seed:plant',
+    'message-206',  'seed:grow',
+    'message-208',  'fruit:harvest',
+    'fruit:pickup', 'fruit:eat',
+    'message-340',  'delay-211',
+    'message-211'
+  ]
+}
+card gwen 0 3 41 A0_6
+film A0_6_1 19 / 5820
+card gwen 1 1 12 A1_1_H1
+departure gwen 1_Valentine 6 Area12_00 PORTAL04 { steps: 571, battle: false, lift: false, hp: 122, score: 0 }
+atlas gwen 1 1
+card gwen 1 2 12 A1_2
+film A1_2_1 17 / 4560
+card gwen 1 3 13_3 A1_3
+key route gwen 10
+room gwen 1_Valentine 9 Area04_09 PORTAL01 { steps: 256, battle: false, lift: false, hp: 122, score: 0 }
+room gwen 1_Valentine 2 Area04_11_R PORTAL01 {
+  steps: 2319,
+  battle: true,
+  lift: false,
+  hp: 45,
+  score: 40,
+  flight: undefined
+}
+eat gwen 桑椹 30 2
+room gwen 1_Valentine 1 Area54_a_00 PORTAL01 { steps: 2409, battle: false, lift: false, hp: 77, score: 40 }
+reading stopped Error: no XP after eating 8
+    at farm (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_farm.mjs:147:50)
+    at async afterBattle (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:432:23)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:438:5)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:430:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:490:5 {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=gwen&cinema=1&reading=1&node=4&resume=1',
+  route: {
+    name: 'gwen',
+    step: 4,
+    next: 'Area54_a_18',
+    scene: 'Area04_05_R',
+    chapter: '1_Valentine',
+    stage: 'MAPSTAGE03',
+    arrival: 'PORTAL01',
+    residents: [],
+    mode: 'campaign',
+    complete: false,
+    paused: false,
+    transit: false,
+    switching: false,
+    advice: { target: 0, remaining: 6 },
+    actions: [ [Object], [Object], [Object] ],
+    total: 168
+  },
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: no XP after eating 8
+    at farm (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_farm.mjs:147:50)
+    at async afterBattle (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:432:23)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:438:5)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:430:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:490:5
+
+Node.js v26.12.1

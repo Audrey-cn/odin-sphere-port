@@ -1,0 +1,55 @@
+RESUME=/tmp/odin-resume-qnpD1F
+Test directory /tmp/odin-resume-qnpD1F/odin-reading-HL93bJ restored from /tmp/odin-reading-XJWKFp/odin-reading-ImzWAF/latest.json
+(node:8973) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading gwen restored
+reading stopped Error: Timeout document.querySelector("#itemRing[data-ring=ready]") http://127.0.0.1:8765/src/index.html?campaign=gwen&resume=1&cinema=1&reading=1&node=35 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async use (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_farm.mjs:32:5)
+    at async farm (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_farm.mjs:154:33)
+    at async afterBattle (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:432:23)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:438:5)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:430:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:490:5 {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=gwen&resume=1&cinema=1&reading=1&node=35',
+  ready: true,
+  frozen: true,
+  steps: 4243,
+  loadingClass: 'hide',
+  state: 'EAT_1',
+  switching: false,
+  inventory: true,
+  route: {
+    name: 'gwen',
+    step: 35,
+    next: 'Area06_a_13',
+    scene: 'Area06_a_10_R',
+    chapter: '2_Elrit',
+    stage: 'MAPSTAGE04',
+    arrival: 'PORTAL02',
+    residents: [],
+    mode: 'campaign',
+    complete: false,
+    paused: false,
+    transit: false,
+    switching: false,
+    advice: { target: 34, remaining: 2 },
+    actions: [ [Object], [Object], [Object] ],
+    total: 168
+  },
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout document.querySelector("#itemRing[data-ring=ready]") http://127.0.0.1:8765/src/index.html?campaign=gwen&resume=1&cinema=1&reading=1&node=35 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async use (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_farm.mjs:32:5)
+    at async farm (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_farm.mjs:154:33)
+    at async afterBattle (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:432:23)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:438:5)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:430:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:490:5
+
+Node.js v26.12.1

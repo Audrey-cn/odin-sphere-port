@@ -1,21 +1,69 @@
 // 场景加载器：读 data/web/scenes/<id>/scene.json（契约见 docs/07）
-// 图层按 parallax 平移：group.x = cameraX * parallax（1=跟随镜头/固定，0=世界锁定）
+// OSB kind6 视差按绝对舞台坐标计算。旧场景保留 parallax 估值。
 // 每个 quad 用 8×8 细分网格双线性映射（背景层多为梯形拼接）
 
 import * as THREE from "../vendor/three.module.js";
 
-const GRID = 8;
+// Parallelograms with affine UVs and constant colour have an exact
+// two-triangle representation. Keep the fine grid on all warped surfaces.
+const affine = points => [0,1].every(i=>Math.abs(points[0][i]+points[2][i]-points[1][i]-points[3][i])<0.001);
+const flat = q => affine(q.dst) && affine(q.uv) &&
+  (!Array.isArray(q.color) || q.color.every(c=>c===q.color[0]));
 const matCache = new WeakMap();   // texture → blend → material（避免每个 quad 编译一个材质）
+// SD_Area58_a slot 1 contains only opaque black-backed flames. Other
+// blend-6 art (including the café background) needs ordinary alpha. See docs/100.
+const flameSheet = "1626733398374eb957079623934ee9ddecb526d7a5059a6eaac2cf49deea2c19";
 
-function materialFor(tex, blend) {
+function materialFor(tex, blend, solid) {
   let m = matCache.get(tex);
   if (!m) matCache.set(tex, m = []);
-  return m[blend] || (m[blend] = new THREE.MeshBasicMaterial({
-    map: tex, transparent: true, depthTest: false, depthWrite: false,
-    side: THREE.DoubleSide, vertexColors: true,
-    blending: blend === 0 ? THREE.NormalBlending : THREE.AdditiveBlending,
-    opacity: blend === 1 ? 0.25 : 1,
+  const id=solid?blend+8:blend;
+  return m[id] || (m[id] = new THREE.MeshBasicMaterial({
+    map:solid?null:tex, transparent: true, depthTest: false, depthWrite: false,
+    side: THREE.DoubleSide, vertexColors: true, forceSinglePass: true,
+    blending: blend === 0 || (blend === 6 && (solid || !tex.userData.flameSheet))
+      ? THREE.NormalBlending : THREE.AdditiveBlending,
+    // Additive sky and cloud layers carry their own alpha (Area04_09).
+    opacity: 1,
+    // The OSB fog colour is local to an instance, not the entire scene.
+    onBeforeCompile(shader) {
+      shader.vertexShader="attribute vec4 stageFog; varying vec4 vStageFog;\n"+shader.vertexShader
+        .replace("#include <color_vertex>", "#include <color_vertex>\n vStageFog = stageFog;");
+      shader.fragmentShader="varying vec4 vStageFog;\n"+shader.fragmentShader
+        .replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n gl_FragColor.rgb=mix(gl_FragColor.rgb,vStageFog.rgb,vStageFog.a);");
+    },
   }));
+}
+
+// Only the foreground stonework that can fully hide an actor. Preserve the
+// OSB layer order, reflection and colour. This is a Web visibility aid, not
+// a native CameraEvent. See docs/51 for the source records and measurements.
+const stonework = new Set([
+  "RE_Area54_a_03_FG_gareki",
+  "RE_Area54_a_03_MID_kyarareen3_7",
+  "RE_Area54_a_03_MID_kyarareen1_12",
+  "RE_Area54_a_03_MID_kyarareen1_13",
+  "RE_Area54_a_04_MID_kabe1_2",
+  "RE_Area54_a_04_MID_kabe1_3",
+  "RE_area03_a05_MID_OR_04",
+]);
+const originalOcclusion = new URLSearchParams(globalThis.location?.search).get("occlusion")==="original";
+
+function stoneMaterial(source, focus) {
+  // The same sheet is also drawn behind the actor and in prefetched rooms.
+  // Keep both the shader variant and its player uniform private to this room.
+  const m=source.clone();
+  m.onBeforeCompile=(shader,renderer)=>{
+    source.onBeforeCompile(shader,renderer);
+    shader.uniforms.stageFocus={value:focus};
+    shader.vertexShader="uniform vec2 stageFocus; varying vec2 vStageDistance;\n"+shader.vertexShader
+      .replace("#include <project_vertex>", `#include <project_vertex>
+        vStageDistance=((modelMatrix*vec4(transformed,1.)).xy-stageFocus)/vec2(110.,160.);`);
+    shader.fragmentShader="varying vec2 vStageDistance;\n"+shader.fragmentShader
+      .replace("#include <opaque_fragment>", `#include <opaque_fragment>
+        gl_FragColor.a *= mix(.12,1.,smoothstep(.45,1.,length(vStageDistance)));`);
+  };
+  return m;
 }
 
 function rgbaOf(s) {
@@ -25,6 +73,13 @@ function rgbaOf(s) {
     .concat(h.length >= 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1);
 }
 
+// OSB kind9 stores these two packed DWORDs as B,G,R,A. FMBS vertex
+// colours have a different layout. Leave the baked raw bytes intact.
+function stageColor(hex) {
+  const [b,g,r,a]=rgbaOf("#"+hex);
+  return [r,g,b,a];
+}
+
 function bilinear(c0, c1, c2, c3, p, q) {
   return [
     (1 - p) * (1 - q) * c0[0] + p * (1 - q) * c1[0] + p * q * c2[0] + (1 - p) * q * c3[0],
@@ -32,8 +87,9 @@ function bilinear(c0, c1, c2, c3, p, q) {
   ];
 }
 
-async function loadTex(base, file, V) {
+async function loadTex(base, file, V, digest) {
   const tex = await new THREE.TextureLoader().loadAsync(base + file + V);
+  tex.userData.flameSheet = digest === flameSheet;
   tex.flipY = false;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.magFilter = THREE.LinearFilter;
@@ -42,15 +98,31 @@ async function loadTex(base, file, V) {
   return tex;
 }
 
-function makeQuads(quads, tex, order) {
+const linear = v => v<=.04045 ? v/12.92 : ((v+.055)/1.055)**2.4;
+function makeQuads(quads, tex, order, tint) {
+  const GRID = quads.every(flat) ? 1 : 8;
   const n = GRID + 1, vc = n * n, ic = GRID * GRID * 6;
   const pos = new Float32Array(quads.length * vc * 3);
   const uv = new Float32Array(quads.length * vc * 2);
   const col = new Float32Array(quads.length * vc * 4);
   const idx = new Uint32Array(quads.length * ic);
+  const fog = new Float32Array(col.length);
+  const mul = tint ? stageColor(tint[0]) : [1,1,1,1];
+  const wash = tint ? stageColor(tint[1]) : null;
   const tw = tex.image.width, th = tex.image.height;
   quads.forEach((quad, qi) => {
-    const d = quad.dst, u = quad.uv, vo = qi * vc, io = qi * ic;
+    const d = quad.dst, vo = qi * vc, io = qi * ic;
+    let u = quad.uv;
+    // Tiny atlas fills carry a transparent one-texel frame. Magnification
+    // blows it up into visible black bands between adjoining gradients.
+    if (quad.blend===6) {
+      const xs = u.map(v=>v[0]), ys = u.map(v=>v[1]);
+      const x = Math.min(...xs), y = Math.min(...ys);
+      if (Math.max(...xs)-x===18 && Math.max(...ys)-y===18 &&
+          d.some(([a,b])=>Math.hypot(a-d[0][0],b-d[0][1])>180)) {
+        u=u.map(([a,b])=>[x+1.5+(a-x)*15/18,y+1.5+(b-y)*15/18]);
+      }
+    }
     const corners = Array.isArray(quad.color) ? quad.color.map(rgbaOf) : null;
     const flat = corners ? null : rgbaOf(quad.color);
     for (let j = 0; j < n; j++) {
@@ -70,6 +142,11 @@ function makeQuads(quads, tex, order) {
         } else {
           col[o4] = flat[0]; col[o4 + 1] = flat[1]; col[o4 + 2] = flat[2]; col[o4 + 3] = flat[3];
         }
+        // Authoring colours are bytes in display space. MeshBasicMaterial
+        // multiplies in linear space, then encodes the final fragment to sRGB.
+        for (let ch=0;ch<3;ch++) col[o4+ch]=linear(col[o4+ch]*mul[ch]);
+        col[o4+3]*=mul[3];
+        if (wash) fog.set(wash,o4);
       }
     }
     let o = io;
@@ -84,50 +161,103 @@ function makeQuads(quads, tex, order) {
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
   geo.setAttribute("color", new THREE.BufferAttribute(col, 4));
+  geo.setAttribute("stageFog", new THREE.BufferAttribute(fog,4));
   geo.setIndex(new THREE.BufferAttribute(idx, 1));
   geo.computeBoundingSphere();
-  const mesh = new THREE.Mesh(geo, materialFor(tex, quads[0].blend));
+  const mesh = new THREE.Mesh(geo, materialFor(tex, quads[0].blend, quads[0].flags&4));
   mesh.renderOrder = order;
   return mesh;
 }
 
+// OSB Mone uses R·D·K after the FMBS pose. Both the baked positions and
+// anim.place already include signed scale D, so apply R·D·K·D⁻¹ at the
+// instance pivot. K(x,y)=(x-kx*y,y+ky*x) in source coordinates (Y down).
+function placeAffine(layer, [x,y,kx,ky,degrees,sx,sy], reflection) {
+  if (reflection?.[0]) sx = -sx;
+  if (reflection?.[1]) sy = -sy;
+  const t = degrees*Math.PI/180, co = Math.cos(t), si = Math.sin(t);
+  const u = kx*sx/sy, v = ky*sy/sx;
+  const a = co-si*v, b = -co*u-si, c = si+co*v, d = co-si*u;
+  // Static meshes and wrapping bounds, including the first animated pose.
+  for (const q of layer.quads) for (const p of q.dst) {
+    const dx = p[0]-x, dy = p[1]-y;
+    p[0] = x+a*dx+b*dy;
+    p[1] = y+c*dx+d*dy;
+  }
+  // Animated vertices are already Y-up in makeQuads.
+  if (layer.anim) layer.anim.affine = new THREE.Matrix4().set(
+    a, -b, 0, x-a*x-b*y,
+    -c, d, 0, -y+c*x+d*y,
+    0, 0, 1, 0,
+    0, 0, 0, 1);
+}
+
 // 动画层：keys 为原始局部 quad（未过 trans），times 按帧推进，逐帧套用 2D 仿射
+function applyColor(group, hex) {
+  if (group.currentColor===hex) return;
+  const mul=rgbaOf(hex).map((v,i)=>i<3?linear(v):v);
+  for (const m of group.children) {
+    const attr=m.geometry.attributes.color;
+    const initial=m.authoredColors ??= attr.array.slice();
+    for (let i=0;i<initial.length;i++) attr.array[i]=initial[i]*mul[i%4];
+    attr.needsUpdate=true;
+  }
+  group.currentColor=hex;
+}
 function applyAnimFrame(anim) {
   const t = anim.times[anim.idx];
   for (let i = 0; i < anim.keys.length; i++) anim.keys[i].visible = i === t[0];
-  const [mx, my, rz, sxq, syq] = anim.trans[t[1]];
+  let fog=anim.fog?.[t[1]];
+  let transform=anim.trans[t[1]];
+  const interp=anim.interp?.[anim.idx]?.[0];
+  if (interp && (anim.idx>0 || anim.loop===0)) {
+    const previous=anim.times.at(anim.idx-1)[1];
+    const from=anim.trans[previous];
+    const k=anim.acc/t[2], f=interp===2?k*k*(3-2*k):k;
+    transform=Array.from({length:7},(_,i)=>(1-f)*(from[i]??0)+f*(transform[i]??0));
+    if (anim.fog && fog!==anim.fog[previous]) {
+      const a=rgbaOf(anim.fog[previous]), b=rgbaOf(fog);
+      fog="#"+a.map((v,i)=>Math.round(255*(v*(1-f)+b[i]*f)).toString(16).padStart(2,"0")).join("");
+    }
+  }
+  if (anim.fog) applyColor(anim.keys[t[0]],fog);
+  const [mx, my, rz, sxq, syq, rx=0, ry=0]=transform;
   const { sx, sy, x: X, y: Y } = anim.place;
   const cz = Math.cos(rz), sz = Math.sin(rz);
   // 数据 y 向下；makeQuads 已取反，故矩阵按 diag(1,-1) 共轭后再写入
+  const cx = Math.cos(rx), cy = Math.cos(ry), tilt = Math.sin(rx)*Math.sin(ry);
   anim.root.matrix.set(
-    sx * sxq * cz, sx * syq * sz, 0, sx * mx + X,
-    -sy * sxq * sz, sy * syq * cz, 0, -(sy * my + Y),
+    sx * sxq * cz * cy, sx * syq * sz * cy, 0, sx * mx + X,
+    -sy * sxq * (sz*cx + cz*tilt), sy * syq * (cz*cx - sz*tilt), 0, -(sy * my + Y),
     0, 0, 1, 0,
     0, 0, 0, 1);
+  if (anim.affine) anim.root.matrix.premultiply(anim.affine);
   anim.root.matrixWorldNeedsUpdate = true;
 }
 
-function makeAnimLayer(layer, texs, order) {
+function makeAnimLayer(layer, texs, order, tint) {
   const root = new THREE.Group();
   root.matrixAutoUpdate = false;
-  const keys = (layer.anim.keys || []).map(rows => {
+  const keys = (layer.anim.keys || []).map((rows,ki) => {
     const kg = new THREE.Group();
     let run = [], runKey = "";
-    const flush = () => { if (run.length) { kg.add(makeQuads(run, texs[run[0].tex], order++)); run = []; } };
-    for (const r of rows) {
-      const [dst, uv, tex, blend, color] = r;
-      if (!texs[tex]) continue;
-      const key = tex + "|" + blend;
+    const flush = () => { if (run.length) { kg.add(makeQuads(run, texs[run[0].tex], order++, tint)); run = []; } };
+    for (const [i,r] of rows.entries()) {
+      const [dst,uv,tex,blend,color,flags=layer.anim.flags?.[ki]?.[i]??0]=r;
+      if (!texs[tex] || (flags&2)) continue;
+      const key = tex + "|" + blend + "|" + (flags&4);
       if (key !== runKey) { flush(); runKey = key; }
-      run.push({ dst, uv, tex, blend, color });
+      run.push({dst,uv,tex,blend,color,flags});
     }
     flush();
     return kg;
   });
   for (const kg of keys) { root.add(kg); kg.visible = false; }
   const anim = { root, keys, times: layer.anim.times, trans: layer.anim.trans,
-                 place: layer.anim.place, idx: 0, acc: 0 };
+                 place:layer.anim.place, affine:layer.anim.affine, loop:layer.anim.loop??0,
+                 interp:layer.anim.interp, fog:layer.anim.fog, hideEnd:layer.anim.hideEnd, idx:0, acc:0 };
   applyAnimFrame(anim);
+  anim.nextOrder = order;
   return anim;
 }
 
@@ -135,7 +265,9 @@ function makeAnimLayer(layer, texs, order) {
 // 本地服务/浏览器偶发连接重置：取数重试（最终仍失败才抛出，由调用方决定兜底）
 async function fetchJSON(url, tries = 3) {
   for (let i = 0; ; i++) {
-    try { return await (await fetch(url, { cache: "no-store" })).json(); }
+    try { const response = await fetch(url);
+      if (!response.ok) throw Error(url + " HTTP " + response.status);
+      return await response.json(); }
     catch (e) {
       if (i >= tries - 1) throw e;
       await new Promise(r => setTimeout(r, 120 * (i + 1)));
@@ -143,82 +275,305 @@ async function fetchJSON(url, tries = 3) {
   }
 }
 
-export async function loadScene(sceneId, V) {
-  const dir = sceneId.toLowerCase();
+let motionPromise, extraPromise, trackIndex, affinePromise, cameraPromise;
+function getCameras(V) {
+  return cameraPromise ||= fetchJSON("../../data/web/scenes/camera.json"+V,1).then(data=>{
+    if (data.schema!=="odin-sphere-port/camera@1") throw Error("camera schema");
+    return data.scenes;
+  }).catch(e=>{cameraPromise=null;console.warn("OSB camera unavailable",e);return {};});
+}
+function getAffines(V) {
+  return affinePromise ||= fetchJSON("../../data/web/scenes/stage_affine.json"+V,1)
+    .then(d=>d.scenes).catch(()=>{affinePromise=null; console.warn("stage affine transforms unavailable"); return {};});
+}
+async function extraTracks(id,V) {
+  const base="../../data/web/scenes/";
+  const index=await (trackIndex ||= fetchJSON(base+"stage_tracks.json"+V,1)
+    .then(d=>d.scenes).catch(e=>{trackIndex=null;console.warn("stage tracks unavailable",e);return {};}));
+  if (!index[id]) return {};
+  return fetchJSON(base+index[id]+V);
+}
+function getMotion(V) {
+  return motionPromise ||= fetchJSON("../../data/web/scenes/stage_motion.json"+V, 1)
+    .then(d => d.scenes).catch(() => { motionPromise=null; return {}; });
+}
+
+// Share identical textures across the active room and one anticipated room.
+// A ready promise owns one reference per slot, even while decoding.
+const pool = new Map();
+let anticipated;
+const stats = {loads:0, reused:0, hot:0};
+export function sceneStats() {
+  return {...stats, retained:pool.size, pending:!!anticipated};
+}
+
+function release(slots) {
+  for (const entry of slots) if (entry && --entry.refs===0) {
+    pool.delete(entry.key);
+    entry.promise.then(tex=>{
+      for (const material of matCache.get(tex) || []) material?.dispose();
+      matCache.delete(tex);
+      tex.dispose();
+    },()=>{});
+  }
+}
+
+async function readRoom(dir,V) {
   const base = "../../data/web/scenes/" + dir + "/";
-  const data = await fetchJSON(base + "scene.json" + V);
-  const textures = await Promise.all((data.textures || [])
-    .map(t => t ? loadTex(base, t.file, V) : null));
+  const [data, motions, extra, tracks, affines, cameras] = await Promise.all([
+    fetchJSON(base + "scene.json" + V), getMotion(V),
+    extraPromise ||= fetchJSON("../../data/web/scenes/extra_motion.json"+V,1).then(d=>d.scenes).catch(()=>({})),
+    dir.startsWith("k9_") ? extraTracks(dir.slice(3),V) : {},
+    dir.startsWith("k9_") ? getAffines(V) : {},
+    dir.startsWith("k9_") ? getCameras(V) : {}]);
+  const motion = data.stage && motions[data.id.toLowerCase()];
+  const affine = motion && affines[data.id.toLowerCase()];
+  const slots = (data.textures || []).map((t,i)=>{
+    if (!t) return null;
+    const digest = motion?.textureKeys?.[i];
+    const key = (digest || base+t.file)+V;
+    let entry = pool.get(key);
+    if (!entry) {
+      stats.loads++;
+      entry = {key,refs:0,promise:loadTex(base,t.file,V,digest)};
+      pool.set(key,entry);
+    } else stats.reused++;
+    entry.refs++;
+    return entry;
+  });
+  try {
+    const textures = await Promise.all(slots.map(t=>t?.promise));
+    return {data,motion,extra,tracks,affine,slots,textures,framing:cameras[data.id?.toLowerCase()]};
+  } catch (e) { release(slots); throw e; }
+}
+
+function forget() {
+  if (!anticipated) return;
+  anticipated.promise.then(room=>release(room.slots),()=>{});
+  anticipated=null;
+}
+export function prepareScene(sceneId,V) {
+  const dir = sceneId.toLowerCase();
+  if (anticipated?.dir===dir) return;
+  forget();
+  const promise = readRoom(dir,V);
+  anticipated={dir,promise};
+  promise.catch(()=>{ if (anticipated?.promise===promise) anticipated=null; });
+}
+export async function loadScene(sceneId,V) {
+  const dir = sceneId.toLowerCase();
+  let pending;
+  if (anticipated?.dir===dir) {
+    stats.hot++;
+    pending=anticipated.promise;
+    anticipated=null;
+  } else forget();
+  const room=await (pending || readRoom(dir,V));
+  try { return assemble(sceneId,room); }
+  catch (e) { release(room.slots); throw e; }
+}
+function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framing}) {
+  const x0 = motion ? data.stage.rect[0] : 0;
   const root = new THREE.Group();
   root.name = "scene";
   const layers = [];
   const animLayers = [];
-  let order = -800;   // 场景层全部落在世界层（地面 -90 之下）
-  for (const layer of (data.layers || [])) {
+  const adaptStone=!originalOcclusion && /^area(?:03_|54_a_)/i.test(data.id);
+  let focus,stoneMaterials;
+  let band = 0;
+  function register(layer, group, anim) {
+    const index = Number(layer.name?.split("_").pop());
+    if (adaptStone && index>=motion?.actorAt && stonework.has(layer.name.replace(/(?:_track\d+)?_\d+$/,""))) {
+      focus??=new THREE.Vector2(-100000,-100000);
+      stoneMaterials??=new Map();
+      group.traverse(mesh=>{
+        if (!mesh.isMesh || mesh.material.blending!==THREE.NormalBlending) return;
+        const source=mesh.material;
+        if (!stoneMaterials.has(source)) stoneMaterials.set(source,stoneMaterial(source,focus));
+        mesh.material=stoneMaterials.get(source);
+      });
+    }
+    const row = {group, anim, index, k:1-(layer.parallax ?? 0.5), ky:0, period:0};
+    if (motion && motion.groups.length && Number.isFinite(index)) {
+      while (motion.groups[band+1]?.[0] <= index) ++band;
+      const [,px,py,period] = motion.groups[band];
+      row.k = 1-px;
+      row.ky = 1-py;
+      // All tracks of one sky must use the same transform. A sky can
+      // include small details far outside the visible region.
+      if (px===0 && band===0 && !motion.wrap[band] && sky) row.sky=sky;
+
+      if (motion.wrap[band] && period > 0) {
+        row.period = period;
+        let lo = Infinity, hi = -Infinity;
+        for (const q of layer.quads) for (const [x] of q.dst) {
+          lo = Math.min(lo,x); hi = Math.max(hi,x);
+        }
+        row.center = (lo + hi)/2;
+        row.radius = (hi-lo)/2;
+        row.copies = [];
+      }
+    }
+    layers.push(row);
+  }
+  let order=-1000000, sky;
+  const allLayers=[];
+  for (const original of data.layers || []) {
+    const supplemental=tracks.layers?.[original.name] || [];
+    const source=original.anim ?? extra[data.id?.toLowerCase()]?.[original.name];
+    const patch=tracks.primaryTime?.[original.name];
+    if (source) original.anim={...source,...patch};
+    else if (patch) {
+      original.fog=patch.fog?.[0];
+      if (patch.flags?.[0]) original.quads.forEach((q,i)=>q.flags=patch.flags[0][i]);
+    }
+    allLayers.push(original,...supplemental);
+  }
+  if (motion && allLayers.length && motion.groups[0]?.[1]===0) {
+    const corners=allLayers[0].quads.flatMap(q=>q.dst);
+    if (corners.length) {
+      const min=Math.min(...corners.map(v=>v[0])), max=Math.max(...corners.map(v=>v[0]));
+      if (max-min>700) sky={center:(min+max)/2,width:max-min};
+    }
+  }
+  for (const layer of allLayers) {
+    const index=Number(layer.name.split("_").pop());
+    const tint=motion?.tints?.[index];
+    const reflection=motion?.mirrors?.[index];
+    if (reflection) {
+      const [fx,fy,x,y]=reflection;
+      if (layer.anim) {
+        const p=layer.anim.place;
+        layer.anim.place={...p,sx:fx?-p.sx:p.sx,sy:fy?-p.sy:p.sy};
+      }
+      // Also mirror bounds used for wrapping the animated layer.
+      for (const q of layer.quads) for (const v of q.dst) {
+        if (fx) v[0]=2*x-v[0];
+        if (fy) v[1]=2*y-v[1];
+      }
+    }
+    if (affine?.[index]) placeAffine(layer,affine[index],reflection);
+    if (order<0 && index>=motion?.actorAt) order=100000;
+
     const g = new THREE.Group();
     g.name = "scene:" + (layer.name || "layer");
     if (layer.anim) {
-      const anim = makeAnimLayer(layer, textures, order++);
+      const anim = makeAnimLayer(layer, textures, order, tint);
+      order = anim.nextOrder;
       g.add(anim.root);
       root.add(g);
-      layers.push({ group: g, k: 1 - (layer.parallax ?? 0.5), anim });
+      register(layer,g,anim);
       animLayers.push({ name: layer.name, anim });
       continue;
     }
     // 相邻且同纹理/同混合的 quad 合成一次 draw call（图层内绘制顺序不变）
     let run = [], runKey = "";
     const flush = () => {
-      if (run.length) { g.add(makeQuads(run, textures[run[0].tex], order++)); run = []; }
+      if (run.length) { g.add(makeQuads(run, textures[run[0].tex], order++, tint)); run = []; }
     };
     for (const q of (layer.quads || [])) {
-      if (!textures[q.tex]) continue;
-      const key = q.tex + "|" + q.blend;
+      if (!textures[q.tex] || (q.flags&2)) continue;
+      const key = q.tex + "|" + q.blend + "|" + (q.flags&4);
       if (key !== runKey) { flush(); runKey = key; }
       run.push(q);
     }
     flush();
+    if (layer.fog) applyColor(g,layer.fog);
     root.add(g);
     // scene.json 的 parallax 是"远近度"（0=远、1=近，数据侧估计值）
     // 渲染跟随系数 k = 1 - depth：越大越贴近屏幕（视差越慢）
-    layers.push({ group: g, k: 1 - (layer.parallax ?? 0.5) });
+    register(layer,g);
   }
 
   return {
     id: data.id || sceneId,
     root,
     layers,
-    animLayers,
+    animLayers, motion, framing, extraTracks:allLayers.length-data.layers.length,
     bounds: data.bounds || { x1: -1200, x2: 1200 },
     groundY: data.ground_y ?? 0,
     platforms: data.platforms || [],
     data,
     // 释放本场景的几何/纹理（整页重载以外的切场路径用）
     dispose() {
+      if (this.disposed) return;
+      this.disposed=true;
+      const resources = new Set();
       root.traverse(o => {
-        if (o.geometry) o.geometry.dispose();
-        if (o.material) o.material.dispose();
+        if (o.geometry) resources.add(o.geometry);
       });
-      for (const t of textures) t?.dispose();
+      for (const r of resources) r.dispose();
+      if (stoneMaterials) for (const m of stoneMaterials.values()) m.dispose();
+      release(slots);
     },
     // 清空动画时序（测试/重开时保证确定性）
     animReset() {
       for (const l of layers) if (l.anim) {
-        l.anim.idx = 0; l.anim.acc = 0;
+        l.anim.idx = 0; l.anim.acc = 0; l.anim.root.visible=true;
         applyAnimFrame(l.anim);
       }
     },
     // cameraX：视差平移；dt：动画层按 60fps 帧时序推进（0 = 暂停）
-    update(cameraX, dt = 0) {
+    update(cameraX, dt = 0, cameraY = 0, viewWidth = 800, player) {
+      // Body centre is 120 above the collision plane (player.y - 30).
+      if (focus) {
+        if (Number.isFinite(player?.x) && Number.isFinite(player?.y)) focus.set(player.x,player.y+90);
+        else focus.set(cameraX+viewWidth+512,cameraY);
+      }
       for (const l of layers) {
-        l.group.position.x = cameraX * l.k;
+        if (l.hideForFlight) {
+          l.group.visible=false;
+          for (const copy of l.copies??[]) if (copy) copy.visible=false;
+          continue;
+        }
+        let x = (cameraX + x0)*l.k;
+        // x0 and floor_y were subtracted by the baker. Parallax is
+        // measured from stage zero in *both* axes. Y points down in OSB.
+        const y = (cameraY - (data.stage?.floor_y ?? 0))*l.ky;
+        if (l.sky) {
+          const {center,width} = l.sky;
+          const sx = Math.max(1,viewWidth*1.025/width);
+          x=cameraX-center*sx;
+          l.group.scale.x=sx;
+        }
+        if (l.period) x += Math.round((cameraX - x - l.center)/l.period)*l.period;
+        l.group.position.set(x,y,0);
         if (l.anim) {
           const a = l.anim;
           a.acc += dt * 60;
           let guard = 0;
           while (a.acc >= a.times[a.idx][2] && guard++ < 500) {
             a.acc -= a.times[a.idx][2];
-            a.idx = (a.idx + 1) % a.times.length;
+            if (a.idx+1<a.times.length) ++a.idx;
+            else if (a.loop>=0 && a.loop<a.times.length) a.idx=a.loop;
+            else { a.root.visible=!a.hideEnd; a.acc=0; break; }
             applyAnimFrame(a);
+          }
+        }
+        if (l.anim?.interp?.[l.anim.idx]?.[0]) applyAnimFrame(l.anim);
+        // A tile crossing a seam may be visible on both sides. Clones share all
+        // geometry/materials. Only the per-key transform and visibility change.
+        if (l.period) {
+          const pairs = Math.ceil((viewWidth/2 + l.radius) / l.period + 0.5);
+          for (let j=0; j<Math.max(l.copies.length,2*pairs); j++) {
+            const xx = x + (j%2 ? 1 : -1) * l.period * (1 + Math.floor(j/2));
+            const show = Math.abs(xx+l.center-cameraX) <= viewWidth/2+l.radius+8;
+            if (show && !l.copies[j]) {
+              l.copies[j] = l.group.clone();
+              root.add(l.copies[j]);
+            }
+            const g = l.copies[j];
+            if (!g) continue;
+            g.visible = show;
+            if (!show) continue;
+            g.position.set(xx,y,0);
+            if (l.anim) {
+              const a = g.children[0];
+              a.visible=l.anim.root.visible;
+              a.matrix.copy(l.anim.root.matrix);
+              a.matrixWorldNeedsUpdate = true;
+              a.children.forEach((k,i) => k.visible = l.anim.keys[i].visible);
+            }
           }
         }
       }

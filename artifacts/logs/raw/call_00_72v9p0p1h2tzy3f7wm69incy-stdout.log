@@ -1,0 +1,95 @@
+RESUME=/tmp/odin-resume-ensTJG
+Test directory /tmp/odin-resume-ensTJG/odin-reading-ofXdud restored from /tmp/odin-resume-optojq/odin-reading-v86ogb/latest.json
+(node:64095) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+film F4_1_2 1 / 4200
+film F4_2_2 22 / 4702
+Ragnarok 3 4 cornelius boss_cauldron { steps: 39778, battle: true, lift: false, hp: 448, score: 251 } null
+film F5_1_2 1 / 4070
+film F5_2_2 1 / 3573
+Ragnarok 3 5 oswald boss_leavanthan { steps: 24495, battle: true, lift: false, hp: 630, score: 1059 } null
+film F6_1_1 1 / 3120
+PASS Ragnarok 3 missing flags [ '714', '718', '722', '727', '731' ]
+film F0_1_1 22 / 12107
+film F0_1_2 1 / 7470
+film F0_1_3 2 / 4368
+film F0_1_4 1 / 7110
+film F0_1_5 1 / 6720
+film F1_1_5 1 / 5670
+film F1_2_5 1 / 5880
+Ragnarok 4 1 velvet boss_darkover { steps: 14050, battle: true, lift: false, hp: 484, score: 777 } null
+film F2_1_1 1 / 6450
+film F2_2_1 8 / 4590
+Ragnarok 4 2 gwen boss_galon { steps: 12485, battle: true, lift: false, hp: 243, score: 273 } null
+film F3_1_2 1 / 4679
+film F3_2_2 1 / 4732
+Ragnarok 4 3 cornelius boss_onyx { steps: 68087, battle: true, lift: false, hp: 425, score: 623 } null
+film F4_1_4 1 / 4200
+film F4_2_4 1 / 4702
+Ragnarok 4 4 oswald boss_cauldron { steps: 10406, battle: true, lift: false, hp: 825, score: 530 } null
+film F5_1_2 1 / 4070
+film F5_2_2 1 / 3573
+Ragnarok 4 5 mercedes boss_leavanthan { steps: 58156, battle: true, lift: false, hp: 67, score: 1185 } null
+film F6_1_1 1 / 3120
+PASS Ragnarok 4 missing flags [ '722', '727', '731' ]
+film F0_1_1 1 / 12107
+film F0_1_2 1 / 7470
+film F0_1_3 2 / 4368
+film F0_1_4 24 / 7110
+film F0_1_5 12 / 6720
+film F1_1_1 1 / 5880
+film F1_2_1 1 / 4110
+Ragnarok 5 1 gwen boss_darkover { steps: 15855, battle: true, lift: false, hp: 745, score: 639 } null
+film F2_1_2 1 / 4440
+film F2_2_2 23 / 5970
+Ragnarok 5 2 cornelius boss_galon { steps: 11900, battle: true, lift: false, hp: 58, score: 219 } null
+film F3_1_4 1 / 5968
+film F3_2_4 14 / 6340
+Ragnarok 5 3 oswald boss_onyx { steps: 103700, battle: true, lift: false, hp: 794, score: 1141 } null
+film F4_1_3 1 / 4200
+reading stopped Error: Error: low shots failed {"state":{"state":"IDLE","x":990.6000000000014,"facing":1,"score":51,"progress":0.023234200743494422,"hp":796,"y":4.416744186046615,"vy":0,"grounded":true,"camX":1152.7333333333336,"camY":156.41674418604674,"objectiveDone":false,"clearDone":false,"enemy":{"x":1354.6,"y":20,"state":"WALK","hp":8043,"kind":"boss_cauldron"},"enemies":[{"kind":"boss_cauldron","x":1354.6,"y":20,"state":"WALK","hp":8043,"maxHp":9919,"level":50,"contact":0}],"projectiles":0},"shots":145,"steps":12046}
+    at <anonymous>:19:41
+    at <anonymous>:21:5
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async challenge (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_ending.mjs:74:61)
+    at async finishBooks (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_ending.mjs:107:65)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:501:5 {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=mercedes&ragnarok=1&cinema=1',
+  ready: true,
+  frozen: true,
+  steps: 12048,
+  loadingClass: 'hide',
+  state: 'IDLE',
+  switching: false,
+  inventory: true,
+  route: {
+    name: 'mercedes',
+    step: 0,
+    next: null,
+    scene: 'Area13_02_R',
+    chapter: 'Ragnarok',
+    stage: 'MAPSTAGE03',
+    residents: [],
+    mode: 'campaign',
+    complete: false,
+    paused: false,
+    transit: false,
+    switching: false,
+    actions: [ [Object] ],
+    total: 1
+  },
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Error: low shots failed {"state":{"state":"IDLE","x":990.6000000000014,"facing":1,"score":51,"progress":0.023234200743494422,"hp":796,"y":4.416744186046615,"vy":0,"grounded":true,"camX":1152.7333333333336,"camY":156.41674418604674,"objectiveDone":false,"clearDone":false,"enemy":{"x":1354.6,"y":20,"state":"WALK","hp":8043,"kind":"boss_cauldron"},"enemies":[{"kind":"boss_cauldron","x":1354.6,"y":20,"state":"WALK","hp":8043,"maxHp":9919,"level":50,"contact":0}],"projectiles":0},"shots":145,"steps":12046}
+    at <anonymous>:19:41
+    at <anonymous>:21:5
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async challenge (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_ending.mjs:74:61)
+    at async finishBooks (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_ending.mjs:107:65)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:501:5
+
+Node.js v26.12.1

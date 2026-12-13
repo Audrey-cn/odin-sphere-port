@@ -1,0 +1,10 @@
+date	run_id	command	result	evidence
+2026-12-13	20261213-baseline	node tools/accept_playable.mjs	58/58	artifacts/logs/20261213-baseline-accept-58of58.log
+2026-12-13	20261213-fresh-01	walk_reading --all-books (fresh)	fail @ gwen 2-35 -> 11 fixes	artifacts/logs/20261213-fresh-cornelius-139.log
+2026-12-13	20261213-resume-chain	walk_reading --all-books --resume-from	PASS story 204 / 30 flags	artifacts/logs/20261213-resume-final-pass.log
+2026-12-13	20261213-finale-cauldron	activateDoor @ finale 3-4	39395 steps win	artifacts/logs/20261213-diag-cauldron.log
+2026-12-13	20261213-fresh-final	walk_reading --all-books (fresh) + audit	pending	artifacts/evidence/
+2026-12-13	20261213-final3	node walk_reading --all-books + audit_reading	PASS 536 rooms / lifts []	artifacts/logs/20261213-final3-walk-reading.log
+2026-12-13	20261213-parallel-1140	node walk_books_parallel --jobs=5 --seed	PASS 5/5 books	artifacts/logs/parallel-20261213114048-*.log
+2026-12-13	20261213-memory-30	node check_scene_memory --steps=30	PASS textures 24 / geometries 216 / heap 154→160	docs/134
+2026-12-13	20261213-field-battle	node accept_field_battle (Area01_01/Area06_a_05)	4+4 kills, +400/+4 XP	docs/131

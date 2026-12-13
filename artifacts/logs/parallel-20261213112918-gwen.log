@@ -1,0 +1,240 @@
+(node:47265) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading gwen new book
+card gwen 0 1 04_3 A0_2
+film A0_2_3 1 / 2160
+film A0_2_2 23 / 5640
+film A0_2_4 18 / 4740
+card gwen 0 2 04_3 A0_5
+tutorial 0 FIRST_STAGE { steps: 256, battle: false, lift: false, hp: 115, score: 0 }
+tutorial 1 FIRST_STAGE_02 {
+  steps: 331,
+  battle: false,
+  lift: false,
+  hp: 115,
+  score: 0,
+  climb: {
+    steps: 152,
+    jumps: 2,
+    drops: 0,
+    flights: 0,
+    startY: -446,
+    endY: -11,
+    gap: -3.982805773621495,
+    grounded: true
+  }
+}
+tutorial 2 FIRST_STAGE_03 {
+  steps: 123,
+  battle: false,
+  lift: false,
+  hp: 115,
+  score: 0,
+  climb: {
+    steps: 31,
+    jumps: 0,
+    drops: 1,
+    flights: 0,
+    startY: -390,
+    endY: -694,
+    gap: -28.268939789155183,
+    grounded: true
+  }
+}
+tutorial 3 FIRST_STAGE_04 {
+  steps: 6851,
+  battle: true,
+  lift: false,
+  hp: 112,
+  score: 83,
+  training: [
+    'IDLE',                 'ATTACK',
+    'ATTACK2',              'ATTACK3',
+    'ATTACK4',              'WALK',
+    'RUN_START',            'HURT',
+    'CHARGE_START',         'SLIDE',
+    'TURN',                 'GUARD_START',
+    'GUARD',                'GUARD_END',
+    'DODGE',                'CHARGE2',
+    'DASH_ATTACK',          'DASH_ATTACK_END',
+    'UP_ATTACK',            'JUMP',
+    'RISE',                 'DOWN_ATTACK',
+    'DOWN_ATTACK_END',      'GLIDE_START',
+    'GLIDE_ATTACK_START',   'GLIDE_ATTACK',
+    'GLIDE_ATTACK_RECOVER', 'FALL',
+    'LAND'
+  ],
+  harvest: [
+    'seed:wait',     'delay-197',
+    'message-197',   'message-337',
+    'message-199',   'message-338',
+    'seed:plant',    'message-206',
+    'seed:grow',     'message-208',
+    'fruit:harvest', 'fruit:pickup',
+    'fruit:eat',     'message-340',
+    'delay-211',     'message-211'
+  ]
+}
+card gwen 0 3 41 A0_6
+film A0_6_1 1 / 5820
+card gwen 1 1 12 A1_1_H1
+departure gwen 1_Valentine 6 Area12_00 PORTAL04 { steps: 571, battle: false, lift: false, hp: 122, score: 0 }
+atlas gwen 1 1
+card gwen 1 2 12 A1_2
+film A1_2_1 1 / 4560
+card gwen 1 3 13_3 A1_3
+key route gwen 97
+room gwen 1_Valentine 9 Area04_09 PORTAL01 { steps: 256, battle: false, lift: false, hp: 122, score: 0 }
+room gwen 1_Valentine 2 Area04_11_R PORTAL01 {
+  steps: 2339,
+  battle: true,
+  lift: false,
+  hp: 46,
+  score: 40,
+  flight: undefined
+}
+eat gwen 桑椹 30 2
+room gwen 1_Valentine 1 Area54_a_00 PORTAL01 { steps: 713, battle: false, lift: false, hp: 78, score: 40 }
+farm start gwen EnemyArrange/GWE/1_Valentine_ARRANGE03.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/1_Valentine_ARRANGE03.oeb { hero: 'gwen', seed: 1, harvested: 2, spent: 6, xp: 60, level: 3 }
+room gwen 1_Valentine 4 Area04_05_R PORTAL02 {
+  steps: 2943,
+  battle: true,
+  lift: false,
+  hp: 134,
+  score: 108,
+  flight: undefined
+}
+room gwen 1_Valentine 0 Area54_a_18 PORTAL02 { steps: 720, battle: false, lift: false, hp: 134, score: 108 }
+course 7 PSYPHER
+farm start gwen EnemyArrange/GWE/1_Valentine_ARRANGE15.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: 'end'
+}
+farm EnemyArrange/GWE/1_Valentine_ARRANGE15.oeb { hero: 'gwen', seed: 1, harvested: 2, spent: 6, xp: 60, level: 4 }
+room gwen 1_Valentine 7 Area04_13_R PORTAL02 {
+  steps: 2518,
+  battle: true,
+  lift: false,
+  hp: 88,
+  score: 146,
+  flight: undefined
+}
+room gwen 1_Valentine 8 Area54_a_19 PORTAL02 { steps: 1058, battle: false, lift: false, hp: 88, score: 146 }
+farm start gwen EnemyArrange/GWE/1_Valentine_ARRANGE14.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: 'end'
+}
+farm EnemyArrange/GWE/1_Valentine_ARRANGE14.oeb { hero: 'gwen', seed: 1, harvested: 2, spent: 6, xp: 60, level: 5 }
+room gwen 1_Valentine 11 Area04_14_R PORTAL01 {
+  steps: 2653,
+  battle: true,
+  lift: false,
+  hp: 99,
+  score: 210,
+  flight: undefined
+}
+room gwen 1_Valentine 5 Area54_a_19 PORTAL02 { steps: 720, battle: false, lift: false, hp: 99, score: 210 }
+card gwen 1 4 13_2 A1_4
+film A1_4_1 1 / 6300
+card gwen 1 5 52 A1_4_B
+room gwen 1_Valentine 3 Area13_00_R finish { steps: 1432, battle: true, lift: false, hp: 64, score: 255 }
+card gwen 1 6 13_4 A1_6
+film A1_6_1 2 / 5760
+film A1_6_2 1 / 2340
+card gwen 2 1 12 A2_1_H1
+departure gwen 2_Elrit 16 Area12_00 PORTAL04 { steps: 571, battle: false, lift: false, hp: 160, score: 255 }
+atlas gwen 2 2
+card gwen 2 2 12 A2_2
+film A2_2_1 1 / 5520
+card gwen 2 3 06 A2_3
+room gwen 2_Elrit 17 Area06_a_12 PORTAL02 { steps: 246, battle: false, lift: false, hp: 160, score: 255 }
+course 18 MAGIC_MIX_01
+mix MAGIC_MIX_01 382@0+30 total 1
+farm start gwen EnemyArrange/GWE/2_Elrit_ARRANGE99.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: 'mixed'
+}
+room gwen 2_Elrit 18 Area06_a_22_R PORTAL00 {
+  steps: 1306,
+  battle: true,
+  lift: false,
+  hp: 96,
+  score: 281,
+  flight: undefined
+}
+room gwen 2_Elrit 19 Area06_a_14 PORTAL01 { steps: 527, battle: false, lift: false, hp: 96, score: 281 }
+course 20 MAGIC_MIX_02
+mix MAGIC_MIX_02 382@0+30 total 2
+farm start gwen EnemyArrange/GWE/2_Elrit_ARRANGE10.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: 'mixed'
+}
+room gwen 2_Elrit 20 Area06_a_08_R PORTAL06 {
+  steps: 1755,
+  battle: true,
+  lift: false,
+  hp: 19,
+  score: 323,
+  flight: undefined
+}
+room gwen 2_Elrit 33 Area06_a_23 PORTAL01 { steps: 540, battle: false, lift: false, hp: 19, score: 323 }
+course 25 MAGIC_MIX_03
+mix MAGIC_MIX_03 382@1+2 total 1
+farm start gwen EnemyArrange/GWE/2_Elrit_ARRANGE25.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: 'mixed'
+}
+farm EnemyArrange/GWE/2_Elrit_ARRANGE25.oeb { hero: 'gwen', seed: 1, harvested: 2, spent: 6, xp: 60, level: 6 }
+room gwen 2_Elrit 25 Area06_a_31_R PORTAL00 {
+  steps: 3063,
+  battle: true,
+  lift: false,
+  hp: 139,
+  score: 381,
+  flight: undefined
+}
+room gwen 2_Elrit 29 Area06_a_16 PORTAL00 { steps: 506, battle: false, lift: false, hp: 139, score: 381 }
+farm start gwen EnemyArrange/GWE/2_Elrit_ARRANGE04.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: 'mixed'
+}
+farm EnemyArrange/GWE/2_Elrit_ARRANGE04.oeb { hero: 'gwen', seed: 2, harvested: 1, spent: 9, xp: 140, level: 7 }
+room gwen 2_Elrit 35 Area06_a_10_R PORTAL01 {
+  steps: 3797,
+  battle: true,
+  lift: false,
+  hp: 147,
+  score: 479,
+  flight: undefined
+}
+room gwen 2_Elrit 34 Area06_a_13 PORTAL02 { steps: 360, battle: false, lift: false, hp: 147, score: 479 }
+card gwen 2 4 15 A2_4
+film A2_4_1 1 / 7710
+card gwen 2 5 53 A2_4_B
+room gwen 2_Elrit 32 Area15_00_R finish { steps: 4768, battle: true, lift: false, hp: 46, score: 560 }
+card gwen 2 6 06 A2_6
+film A2_6_1 21 / 9900
+film A2_6_2 26 / 6450
+card gwen 3 1 12 A3_1_H1
+departure gwen 3_Winterhorn 39 Area12_00 PORTAL04 { steps: 571, battle: false, lift: false, hp: 185, score: 560 }
+atlas gwen 3 3
+card gwen 3 2 41 A3_2
+film A3_2_1 27 / 6360

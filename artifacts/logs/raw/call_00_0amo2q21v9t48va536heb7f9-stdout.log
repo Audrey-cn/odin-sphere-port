@@ -1,0 +1,88 @@
+RESUME=/tmp/odin-resume-oawUq9
+Test directory /tmp/odin-resume-oawUq9/odin-reading-ktyC9B restored from /tmp/odin-resume-Ne9kE5/odin-reading-SBl87D/latest.json
+(node:43151) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading oswald restored
+room oswald 7_Volkenon 181 Area08_19 PORTAL01 { steps: 247, battle: false, lift: false, hp: 145, score: 9034 }
+room oswald 7_Volkenon 169 Area08_10 PORTAL00 {
+  steps: 617,
+  battle: false,
+  lift: false,
+  hp: 145,
+  score: 9034,
+  key: {
+    id: 631,
+    key: 'flag204',
+    steps: 484,
+    count: 3,
+    opened: true,
+    already: false
+  }
+}
+room oswald 7_Volkenon 181 Area08_19 PORTAL00 { steps: 247, battle: false, lift: false, hp: 145, score: 9034 }
+room oswald 7_Volkenon 168 Area08_16 PORTAL03 { steps: 783, battle: false, lift: false, hp: 445, score: 9034 }
+room oswald 7_Volkenon 171 Area58_a_15_R PORTAL00 {
+  steps: 64953,
+  battle: true,
+  lift: false,
+  hp: 9,
+  score: 9765,
+  flight: undefined
+}
+room oswald 7_Volkenon 168 Area08_16 PORTAL02 { steps: 1954, battle: false, lift: false, hp: 447, score: 9767 }
+room oswald 7_Volkenon 167 Area58_a_19 PORTAL02 {
+  steps: 443,
+  battle: false,
+  lift: false,
+  unlocked: 209,
+  hp: 447,
+  score: 9767
+}
+reading stopped Error: Error: no progress {"steps":4813,"budget":19365,"lastProgress":9,"r":{"state":"JUMP","x":1090.119700964489,"facing":-1,"score":9767,"progress":0.25,"hp":447,"y":1581.7,"vy":390,"grounded":false,"camX":703.6666666666666,"camY":1609.814761471545,"objectiveDone":false,"clearDone":false,"enemy":null,"enemies":[],"projectiles":0},"wave":null,"route":{"name":"oswald","step":172,"next":"Area58_a_20","scene":"Area58_29","chapter":"7_Volkenon","stage":"MAPSTAGE11","arrival":"PORTAL01","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":174,"remaining":3},"actions":[{"id":"PORTAL00","x":292.222,"height":580.794,"target":173,"preferred":false,"lock":false},{"id":"PORTAL01","x":1147.176,"height":1376,"target":167,"preferred":false,"lock":false},{"id":"PORTAL02","x":642,"height":null,"target":174,"preferred":true,"lock":false,"fall":{"type":3,"x":642,"y":-67,"dx":0,"face":1,"param":688,"floor":0}},{"id":"PORTAL03","x":1365.99,"height":1792,"target":180,"preferred":false,"lock":false}],"total":182},"motion":{"name":"RISE","invulnerable":false,"object":"JUMP_2","frame":9,"frames":36,"material":0,"segment":0,"layers":31,"counts":[0,31],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","B_CROUCH","C_IDLE","B_C_IDLE","C_TURN","B_C_TURN","CROUCH_END","B_CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_67","POWER_69","POWER_69_AIR","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","DOUBLE_JUMP_3","UP_ATTACK","AIR_UP_ATTACK","DOWN_ATTACK","DOWN_ATTACK_END","DASH_ATTACK","DASH_ATTACK_END","CHARGE","CHARGE2","GRAB_START","GRAB_HOLD","GRAB_DRAIN","GRAB_END","WARP_START","WARP","WARP_END","B_WARP_START","B_WARP","B_WARP_END","BERSERK_CHARGE","BERSERK_START","BERSERK_END","B_CHARGE2","B_CHARGE2_END_A","B_CHARGE2_END_B","GRAB_RECOVER_C","GRAB_RECOVER","GRAB_MISS","GRAB_MISS_END_C","GRAB_MISS_END","B_IDLE","B_RUN","B_RUN_START","B_RUN_END","B_JUMP","B_RISE","B_FALL","B_LAND","B_GUARD","B_HURT","B_KO","B_ATTACK","B_ATTACK2","B_ATTACK3","B_AIR_ATTACK","B_AIR_ATTACK2","B_AIR_ATTACK3","B_TURN","B_RUN_BRAKE","B_DOUBLE_JUMP","B_DODGE","B_AIR_DODGE","B_SLIDE","B_CHARGE_START","B_ATTACK4","B_AIR_ATTACK4","B_DOUBLE_JUMP_2","B_DOUBLE_JUMP_3","B_UP_ATTACK","B_AIR_UP_ATTACK","B_DOWN_ATTACK","B_DOWN_ATTACK_END","B_DASH_ATTACK","B_DASH_ATTACK_END","B_CHARGE","B_VACUUM","B_V_IDLE","B_VACUUM_END","B_RELEASE","B_R_IDLE","B_RELEASE_END","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","B_GUARD_START","B_AIR_GUARD_START","B_AIR_GUARD","B_GUARD_HIT","B_AIR_GUARD_HIT","B_GUARD_END","B_AIR_GUARD_END","B_GUARD_TURN","B_GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":1055.119700964489,"x2":1105.119700964489,"y1":1578.7,"y2":1768.7,"b02":0},"enemy":null},"trace":[]}
+    at stuck (<anonymous>:308:27)
+    at <anonymous>:455:17
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5 {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=oswald&resume=1&cinema=1&reading=1&node=172',
+  ready: true,
+  frozen: true,
+  steps: 73929,
+  loadingClass: 'hide',
+  state: 'JUMP',
+  switching: false,
+  inventory: true,
+  route: {
+    name: 'oswald',
+    step: 172,
+    next: 'Area58_a_20',
+    scene: 'Area58_29',
+    chapter: '7_Volkenon',
+    stage: 'MAPSTAGE11',
+    arrival: 'PORTAL01',
+    residents: [],
+    mode: 'campaign',
+    complete: false,
+    paused: false,
+    transit: false,
+    switching: false,
+    advice: { target: 174, remaining: 3 },
+    actions: [ [Object], [Object], [Object], [Object] ],
+    total: 182
+  },
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Error: no progress {"steps":4813,"budget":19365,"lastProgress":9,"r":{"state":"JUMP","x":1090.119700964489,"facing":-1,"score":9767,"progress":0.25,"hp":447,"y":1581.7,"vy":390,"grounded":false,"camX":703.6666666666666,"camY":1609.814761471545,"objectiveDone":false,"clearDone":false,"enemy":null,"enemies":[],"projectiles":0},"wave":null,"route":{"name":"oswald","step":172,"next":"Area58_a_20","scene":"Area58_29","chapter":"7_Volkenon","stage":"MAPSTAGE11","arrival":"PORTAL01","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":174,"remaining":3},"actions":[{"id":"PORTAL00","x":292.222,"height":580.794,"target":173,"preferred":false,"lock":false},{"id":"PORTAL01","x":1147.176,"height":1376,"target":167,"preferred":false,"lock":false},{"id":"PORTAL02","x":642,"height":null,"target":174,"preferred":true,"lock":false,"fall":{"type":3,"x":642,"y":-67,"dx":0,"face":1,"param":688,"floor":0}},{"id":"PORTAL03","x":1365.99,"height":1792,"target":180,"preferred":false,"lock":false}],"total":182},"motion":{"name":"RISE","invulnerable":false,"object":"JUMP_2","frame":9,"frames":36,"material":0,"segment":0,"layers":31,"counts":[0,31],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","B_CROUCH","C_IDLE","B_C_IDLE","C_TURN","B_C_TURN","CROUCH_END","B_CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_67","POWER_69","POWER_69_AIR","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","DOUBLE_JUMP_3","UP_ATTACK","AIR_UP_ATTACK","DOWN_ATTACK","DOWN_ATTACK_END","DASH_ATTACK","DASH_ATTACK_END","CHARGE","CHARGE2","GRAB_START","GRAB_HOLD","GRAB_DRAIN","GRAB_END","WARP_START","WARP","WARP_END","B_WARP_START","B_WARP","B_WARP_END","BERSERK_CHARGE","BERSERK_START","BERSERK_END","B_CHARGE2","B_CHARGE2_END_A","B_CHARGE2_END_B","GRAB_RECOVER_C","GRAB_RECOVER","GRAB_MISS","GRAB_MISS_END_C","GRAB_MISS_END","B_IDLE","B_RUN","B_RUN_START","B_RUN_END","B_JUMP","B_RISE","B_FALL","B_LAND","B_GUARD","B_HURT","B_KO","B_ATTACK","B_ATTACK2","B_ATTACK3","B_AIR_ATTACK","B_AIR_ATTACK2","B_AIR_ATTACK3","B_TURN","B_RUN_BRAKE","B_DOUBLE_JUMP","B_DODGE","B_AIR_DODGE","B_SLIDE","B_CHARGE_START","B_ATTACK4","B_AIR_ATTACK4","B_DOUBLE_JUMP_2","B_DOUBLE_JUMP_3","B_UP_ATTACK","B_AIR_UP_ATTACK","B_DOWN_ATTACK","B_DOWN_ATTACK_END","B_DASH_ATTACK","B_DASH_ATTACK_END","B_CHARGE","B_VACUUM","B_V_IDLE","B_VACUUM_END","B_RELEASE","B_R_IDLE","B_RELEASE_END","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","B_GUARD_START","B_AIR_GUARD_START","B_AIR_GUARD","B_GUARD_HIT","B_AIR_GUARD_HIT","B_GUARD_END","B_AIR_GUARD_END","B_GUARD_TURN","B_GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":1055.119700964489,"x2":1105.119700964489,"y1":1578.7,"y2":1768.7,"b02":0},"enemy":null},"trace":[]}
+    at stuck (<anonymous>:308:27)
+    at <anonymous>:455:17
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5
+
+Node.js v26.12.1

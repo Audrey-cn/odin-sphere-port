@@ -1,0 +1,20 @@
+RESUME=/tmp/odin-resume-VbyU4I
+Test directory /tmp/odin-resume-VbyU4I/odin-reading-A69tWr restored from /tmp/odin-resume-ensTJG/odin-reading-ofXdud/latest.json
+(node:64944) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+film F4_1_3 22 / 4200
+film F4_2_3 24 / 4702
+Ragnarok 5 4 mercedes boss_cauldron { steps: 457, battle: true, lift: false, hp: 796, score: 271 } { shots: 816, steps: 67068 }
+film F5_1_2 16 / 4070
+film F5_2_2 2 / 3573
+Ragnarok 5 5 velvet boss_leavanthan { steps: 23553, battle: true, lift: false, hp: 67, score: 811 } null
+film F6_1_1 17 / 3120
+PASS Ragnarok 5 missing flags []
+film F6_2_1 1 / 14490
+film F6_2_2_B 1 / 5610
+film F6_2_3 18 / 16680
+film StaffRollComplete 14 / 21333
+film F6_2_4 1 / 10830
+PASS StaffRollComplete curtain [ 'F6_2_4' ] missing flags []
+PASS story 204 unique scene records, all 30 ending flags
+PASS five books and ending restored /tmp/odin-resume-VbyU4I/odin-reading-A69tWr

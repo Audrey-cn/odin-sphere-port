@@ -1,0 +1,447 @@
+RESUME=/tmp/odin-resume-bchpVk
+Test directory /tmp/odin-resume-bchpVk/odin-reading-T8ctn6 restored from /tmp/odin-resume-XFimjv/odin-reading-YCV61j/latest.json
+(node:14107) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading gwen restored
+farm start gwen EnemyArrange/GWE/3_Winterhorn_ARRANGE30.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/3_Winterhorn_ARRANGE30.oeb { hero: 'gwen', seed: 3, harvested: 1, spent: 14, xp: 500, level: 11 }
+room gwen 3_Winterhorn 53 Area02_a_14_R PORTAL02 {
+  steps: 29663,
+  battle: true,
+  lift: false,
+  hp: 235,
+  score: 1099,
+  flight: undefined
+}
+room gwen 3_Winterhorn 56 Area02_a_01 PORTAL00 { steps: 902, battle: false, lift: false, hp: 235, score: 1099 }
+card gwen 3 4 11 A3_4
+film A3_4_1 1 / 7620
+card gwen 3 5 54 A3_4_B
+room gwen 3_Winterhorn 40 Area11_a_00 finish { steps: 8375, battle: true, lift: false, hp: 145, score: 1224 }
+card gwen 3 6 41 A3_6
+film A3_6_1 41 / 5820
+film A3_6_2 1 / 2310
+card gwen 4 1 31 A4_1_H1
+departure gwen 4_Nebulapolis 62 Area31 PORTAL00 { steps: 31, battle: false, lift: false, hp: 250, score: 1224 }
+departure gwen 4_Nebulapolis 84 Area42_00 PORTAL00 { steps: 401, battle: false, lift: false, hp: 250, score: 1224 }
+atlas gwen 4 4
+card gwen 4 2 31 A4_2
+film A4_2_1 20 / 9060
+film A4_2_2 1 / 3240
+film A4_3_1 19 / 1560
+card gwen 4 3 03 A4_3
+farm start gwen EnemyArrange/GWE/4_Nebulapolis_ARRANGE16.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/4_Nebulapolis_ARRANGE16.oeb { hero: 'gwen', seed: 3, harvested: 1, spent: 14, xp: 500, level: 13 }
+room gwen 4_Nebulapolis 65 Area03_08_R-M254 PORTAL02 {
+  steps: 5903,
+  battle: true,
+  lift: false,
+  unlocked: 73,
+  hp: 272,
+  score: 1465,
+  flight: undefined
+}
+farm start gwen EnemyArrange/GWE/4_Nebulapolis_ARRANGE21.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/4_Nebulapolis_ARRANGE21.oeb { hero: 'gwen', seed: 2, harvested: 1, spent: 9, xp: 140, level: 14 }
+room gwen 4_Nebulapolis 68 Area03_08_R-M253 PORTAL01 {
+  steps: 7472,
+  battle: true,
+  lift: false,
+  hp: 294,
+  score: 1562,
+  flight: undefined
+}
+room gwen 4_Nebulapolis 63 Area03_00 PORTAL01 { steps: 547, battle: false, lift: false, hp: 294, score: 1562 }
+farm start gwen EnemyArrange/GWE/4_Nebulapolis_ARRANGE23.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/4_Nebulapolis_ARRANGE23.oeb { hero: 'gwen', seed: 3, harvested: 1, spent: 2, xp: 500, level: 14 }
+room gwen 4_Nebulapolis 70 Area03_00_R-M253 PORTAL00 {
+  steps: 14476,
+  battle: true,
+  lift: false,
+  hp: 302,
+  score: 1741,
+  flight: undefined
+}
+room gwen 4_Nebulapolis 69 Area03_00 PORTAL01 { steps: 547, battle: false, lift: false, hp: 302, score: 1741 }
+farm start gwen EnemyArrange/GWE/4_Nebulapolis_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/4_Nebulapolis_ARRANGE31.oeb { hero: 'gwen', seed: 3, harvested: 1, spent: 14, xp: 500, level: 15 }
+room gwen 4_Nebulapolis 73 Area03_06_R PORTAL02 {
+  steps: 10318,
+  battle: true,
+  lift: false,
+  hp: 327,
+  score: 2083,
+  flight: undefined
+}
+room gwen 4_Nebulapolis 75 Area03_00 PORTAL01 { steps: 821, battle: false, lift: false, hp: 327, score: 2083 }
+farm start gwen EnemyArrange/GWE/4_Nebulapolis_ARRANGE34.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/4_Nebulapolis_ARRANGE34.oeb { hero: 'gwen', seed: 2, harvested: 1, spent: 9, xp: 140, level: 15 }
+room gwen 4_Nebulapolis 76 Area03_09_R PORTAL01 {
+  steps: 3130,
+  battle: true,
+  lift: false,
+  hp: 331,
+  score: 2144,
+  flight: undefined
+}
+room gwen 4_Nebulapolis 75 Area03_00 PORTAL00 { steps: 480, battle: false, lift: false, hp: 331, score: 2144 }
+room gwen 4_Nebulapolis 73 Area03_06_R PORTAL01 { steps: 424, battle: false, lift: false, hp: 331, score: 2144 }
+room gwen 4_Nebulapolis 74 Area53_a_00 PORTAL01 { steps: 545, battle: false, lift: false, hp: 160, score: 2144 }
+farm start gwen EnemyArrange/GWE/4_Nebulapolis_ARRANGE35.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/4_Nebulapolis_ARRANGE35.oeb { hero: 'gwen', seed: 2, harvested: 1, spent: 9, xp: 140, level: 15 }
+room gwen 4_Nebulapolis 77 Area53_a_05_R-M253 PORTAL03 {
+  steps: 6374,
+  battle: true,
+  lift: false,
+  hp: 335,
+  score: 2375,
+  flight: undefined
+}
+farm start gwen EnemyArrange/GWE/4_Nebulapolis_ARRANGE36.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/4_Nebulapolis_ARRANGE36.oeb { hero: 'gwen', seed: 3, harvested: 1, spent: 14, xp: 500, level: 16 }
+room gwen 4_Nebulapolis 78 Area53_05_R PORTAL01 {
+  steps: 8987,
+  battle: true,
+  lift: false,
+  hp: 364,
+  score: 2693,
+  flight: undefined
+}
+eat gwen 雞肉 170 16
+room gwen 4_Nebulapolis 80 Area53_10-M254 PORTAL01 {
+  steps: 412,
+  battle: false,
+  lift: false,
+  hp: 366,
+  score: 2693,
+  climb: {
+    steps: 354,
+    jumps: 5,
+    drops: 0,
+    flights: 0,
+    startY: 0,
+    endY: 1504,
+    gap: 0,
+    grounded: true
+  }
+}
+eat gwen 雞肉 170 16
+farm start gwen EnemyArrange/GWE/4_Nebulapolis_ARRANGE40.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/4_Nebulapolis_ARRANGE40.oeb { hero: 'gwen', seed: 3, harvested: 1, spent: 14, xp: 500, level: 17 }
+room gwen 4_Nebulapolis 81 Area53_a_03_R-M253 PORTAL01 {
+  steps: 13628,
+  battle: true,
+  lift: false,
+  unlocked: 77,
+  hp: 385,
+  score: 3175,
+  flight: undefined
+}
+room gwen 4_Nebulapolis 82 Area53_a_09 PORTAL02 { steps: 423, battle: false, lift: false, hp: 385, score: 3175 }
+card gwen 4 4 12 A4_4
+film A4_4_1 18 / 3600
+card gwen 4 5 50 A4_4_B
+room gwen 4_Nebulapolis 61 Area12_02_R finish { steps: 12964, battle: true, lift: false, hp: 233, score: 3350 }
+card gwen 4 6 12 A4_6
+film A4_6_1 20 / 5940
+card gwen 5 1 31 A5_1_H1
+departure gwen 5_Volkenon 85 Area31 PORTAL00 { steps: 31, battle: false, lift: false, hp: 416, score: 3350 }
+departure gwen 5_Volkenon 111 Area42_00 PORTAL00 { steps: 401, battle: false, lift: false, hp: 416, score: 3350 }
+atlas gwen 5 5
+card gwen 5 2 31 A5_2
+film A5_2_1 1 / 2400
+film A5_2_2 24 / 10620
+card gwen 5 3 08 A5_3
+room gwen 5_Volkenon 86 Area08_08 PORTAL00 { steps: 239, battle: false, lift: false, hp: 416, score: 3350 }
+farm start gwen EnemyArrange/GWE/5_Volkenon_ARRANGE33.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/GWE/5_Volkenon_ARRANGE33.oeb { hero: 'gwen', seed: 4, harvested: 2, spent: 30, xp: 3000, level: 19 }
+room gwen 5_Volkenon 87 Area08_15_R PORTAL02 {
+  steps: 20876,
+  battle: true,
+  lift: false,
+  hp: 452,
+  score: 3560,
+  flight: undefined
+}
+room gwen 5_Volkenon 88 Area08_06 PORTAL02 { steps: 456, battle: false, lift: false, hp: 452, score: 3560 }
+room gwen 5_Volkenon 89 Area08_03_R PORTAL00 {
+  steps: 24467,
+  battle: true,
+  lift: false,
+  hp: 24,
+  score: 3810,
+  flight: undefined
+}
+room gwen 5_Volkenon 91 Area08_09 PORTAL01 { steps: 360, battle: false, lift: false, hp: 24, score: 3810 }
+room gwen 5_Volkenon 107 Area08_12_R PORTAL00 {
+  steps: 6294,
+  battle: true,
+  lift: false,
+  hp: 258,
+  score: 3968,
+  flight: undefined
+}
+enhance gwen 2 3 55
+room gwen 5_Volkenon 92 Area58_a_14_R PORTAL00 {
+  steps: 7028,
+  battle: true,
+  lift: false,
+  hp: 325,
+  score: 4105,
+  flight: undefined
+}
+room gwen 5_Volkenon 98 Area58_a_02_R PORTAL00 {
+  steps: 25899,
+  battle: true,
+  lift: false,
+  hp: 379,
+  score: 4555,
+  flight: undefined
+}
+room gwen 5_Volkenon 99 Area58_27 PORTAL00 {
+  steps: 574,
+  battle: false,
+  lift: false,
+  hp: 379,
+  score: 4555,
+  climb: {
+    steps: 367,
+    jumps: 5,
+    drops: 0,
+    flights: 0,
+    startY: 94,
+    endY: 1254,
+    gap: -5.58840469043912,
+    grounded: true
+  }
+}
+room gwen 5_Volkenon 110 Area58_a_11_R PORTAL00 {
+  steps: 16241,
+  battle: true,
+  lift: false,
+  hp: 342,
+  score: 4786,
+  flight: undefined
+}
+room gwen 5_Volkenon 99 Area58_27 PORTAL01 {
+  steps: 460,
+  battle: false,
+  lift: false,
+  hp: 342,
+  score: 4786,
+  climb: {
+    steps: 239,
+    jumps: 2,
+    drops: 1,
+    flights: 0,
+    startY: 1256,
+    endY: 9,
+    gap: -8.98819260997866,
+    grounded: true
+  }
+}
+room gwen 5_Volkenon 98 Area58_a_02_R PORTAL02 { steps: 503, battle: false, lift: false, hp: 342, score: 4786 }
+room gwen 5_Volkenon 92 Area58_a_14_R PORTAL01 { steps: 447, battle: false, lift: false, hp: 342, score: 4786 }
+room gwen 5_Volkenon 103 Area58_07 PORTAL01 { steps: 394, battle: false, lift: false, hp: 342, score: 4786 }
+room gwen 5_Volkenon 104 Area58_a_09 PORTAL02 {
+  steps: 396,
+  battle: false,
+  lift: false,
+  unlocked: 86,
+  hp: 342,
+  score: 4786
+}
+card gwen 5 4 17 A5_4
+film A5_4_1 2 / 2490
+card gwen 5 5 65 A5_4_B
+room gwen 5_Volkenon 106 Area17_00_R finish { steps: 17346, battle: true, lift: false, hp: 205, score: 5053 }
+card gwen 5 6 17 A5_6
+film A5_6_1 1 / 5940
+card gwen 6 1 31 A6_1_H1
+departure gwen 6_Ringford 116 Area31 PORTAL00 { steps: 31, battle: false, lift: false, hp: 522, score: 5053 }
+departure gwen 6_Ringford 140 Area42_00 PORTAL00 { steps: 401, battle: false, lift: false, hp: 522, score: 5053 }
+atlas gwen 6 6
+card gwen 6 2 31 A6_2
+film A6_2_1 1 / 12060
+film A6_2_2 1 / 2460
+card gwen 6 3 07 A6_3
+room gwen 6_Ringford 112 Area07_03 PORTAL00 { steps: 245, battle: false, lift: false, hp: 522, score: 5053 }
+room gwen 6_Ringford 139 Area07_04_R-M253 PORTAL00 {
+  steps: 16281,
+  battle: true,
+  lift: false,
+  hp: 252,
+  score: 5227,
+  flight: undefined
+}
+room gwen 6_Ringford 117 Area57_01 PORTAL01 { steps: 628, battle: false, lift: false, hp: 252, score: 5227 }
+room gwen 6_Ringford 118 Area57_03_R PORTAL01 {
+  steps: 11152,
+  battle: true,
+  lift: false,
+  hp: 102,
+  score: 5591,
+  flight: undefined
+}
+room gwen 6_Ringford 121 Area07_05 PORTAL01 { steps: 689, battle: false, lift: false, hp: 102, score: 5591 }
+room gwen 6_Ringford 122 Area57_04_R PORTAL01 {
+  steps: 52319,
+  battle: true,
+  lift: false,
+  hp: 196,
+  score: 6006,
+  flight: undefined
+}
+room gwen 6_Ringford 129 Area57_a_06-M253 PORTAL01 { steps: 87, battle: false, lift: false, hp: 196, score: 6006 }
+room gwen 6_Ringford 128 Area57_a_05 PORTAL00 { steps: 65, battle: false, lift: false, hp: 196, score: 6006 }
+room gwen 6_Ringford 130 Area57_06_R PORTAL01 {
+  steps: 8983,
+  battle: true,
+  lift: false,
+  hp: 220,
+  score: 6602,
+  flight: undefined
+}
+enhance gwen 3 4 100
+room gwen 6_Ringford 136 Area57_02 PORTAL01 {
+  steps: 3601,
+  battle: false,
+  lift: false,
+  hp: 13,
+  score: 6604,
+  wallJumps: 2
+}
+room gwen 6_Ringford 135 Area07_01_R-M253 PORTAL00 {
+  steps: 69050,
+  battle: true,
+  lift: false,
+  hp: 155,
+  score: 8101,
+  flight: undefined
+}
+room gwen 6_Ringford 137 Area07_05 PORTAL01 { steps: 689, battle: false, lift: false, hp: 155, score: 8101 }
+card gwen 6 4 44 A6_4
+film A6_4_1 3 / 4260
+card gwen 6 5 55 A6_4_B
+room gwen 6_Ringford 113 Area16_01_R finish { steps: 11391, battle: true, lift: false, hp: 277, score: 8541 }
+card gwen 6 6 42 A6_6
+film A6_6_1 1 / 5070
+film A6_6_3 2 / 2160
+card gwen 7 1 31 A7_1_H1
+departure gwen 7_Endelphia 141 Area31 PORTAL00 { steps: 31, battle: false, lift: false, hp: 616, score: 8541 }
+departure gwen 7_Endelphia 167 Area42_00 PORTAL00 { steps: 401, battle: false, lift: false, hp: 616, score: 8541 }
+atlas gwen 7 7
+card gwen 7 2 31 A7_2
+film A7_2_1 2 / 1980
+film A7_2_2 34 / 6450
+card gwen 7 3 01 A7_3
+room gwen 7_Endelphia 142 Area01_07 PORTAL01 { steps: 242, battle: false, lift: false, hp: 616, score: 8541 }
+room gwen 7_Endelphia 143 Area01_02_R PORTAL00 {
+  steps: 4579,
+  battle: true,
+  lift: false,
+  hp: 187,
+  score: 8677,
+  flight: undefined
+}
+reading stopped Error: Error: no progress {"steps":8001,"budget":27600,"lastProgress":3187,"r":{"state":"WALK","x":1608.0819999999999,"facing":1,"score":8677,"progress":0.7956371986222747,"hp":616,"y":36.73472727272726,"vy":0,"grounded":true,"camX":1600.4163446789928,"camY":186.73472727272727,"objectiveDone":false,"clearDone":false,"enemy":{"x":3493.2890366666697,"y":0,"state":"WALK","hp":862,"kind":"extra_haunt"},"enemies":[{"kind":"extra_haunt","x":3493.2890366666697,"y":0,"state":"WALK","hp":862,"maxHp":862,"level":39,"contact":53.62424649539001},{"kind":"extra_haunt","x":4254.244375642849,"y":1.7662189345160215,"state":"WALK","hp":862,"maxHp":862,"level":39,"contact":54.79236648111168},{"kind":"extra_haunt","x":4765.642138411648,"y":2.558930700865088,"state":"WALK","hp":862,"maxHp":862,"level":39,"contact":55.29027879002505},{"kind":"extra_haunt","x":5652.3012266665555,"y":24.302543077951206,"state":"WALK","hp":862,"maxHp":862,"level":39,"contact":63.800006239397504}],"projectiles":0},"wave":{"index":0,"alive":4,"pending":0,"done":false,"failed":false,"field":true,"locked":false},"route":{"name":"gwen","step":144,"next":"Area51_11_R","scene":"Area01_01","chapter":"7_Endelphia","stage":"MAPSTAGE16","arrival":"PORTAL01","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":145,"remaining":15},"actions":[{"id":"PORTAL00","x":8422.336,"height":3,"target":145,"preferred":true,"lock":false},{"id":"PORTAL01","x":582.332,"height":44.532,"target":143,"preferred":false,"lock":false}],"total":168},"motion":{"name":"WALK","invulnerable":false,"object":"WALK","frame":53.307692307692406,"frames":67,"material":0,"segment":11,"layers":24,"counts":[0,24],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","C_IDLE","C_TURN","CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_1","POWER_2","POWER_2_AIR","POWER_3","POWER_3_AIR","POWER_6","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","UP_ATTACK","AIR_UP_ATTACK","DOWN_ATTACK","DOWN_ATTACK_END","DASH_ATTACK","DASH_ATTACK_END","GLIDE_START","GLIDE","GLIDE_END","GLIDE_ATTACK_START","GLIDE_ATTACK","GLIDE_ATTACK_RECOVER","GLIDE_ATTACK_END","AIR_DASH_ATTACK","AIR_DASH_ATTACK_END","CHARGE","CHARGE2","CHARGE3","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":1588.0819999999999,"x2":1628.0819999999999,"y1":33.73472727272726,"y2":213.73472727272727,"b02":0},"enemy":{"data":true,"hurt":{"x1":3451.2890366666697,"x2":3545.2890366666697,"y1":3,"y2":167,"b02":0},"attack":null}},"trace":[{"steps":7521,"x":5300,"y":32,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":false},{"steps":7524,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7527,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7530,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7533,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7536,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7539,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7542,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7545,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7548,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7551,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7554,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7557,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7560,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7563,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7566,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7569,"x":582,"y":45,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7587,"x":582,"y":45,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7605,"x":582,"y":45,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7623,"x":582,"y":45,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7641,"x":618,"y":42,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7659,"x":668,"y":38,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7677,"x":717,"y":34,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7695,"x":767,"y":22,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7713,"x":816,"y":21,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7731,"x":866,"y":25,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7749,"x":915,"y":28,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7767,"x":965,"y":33,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7785,"x":1014,"y":37,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7803,"x":1064,"y":42,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7821,"x":1113,"y":42,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7839,"x":1163,"y":41,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7857,"x":1212,"y":40,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7875,"x":1262,"y":39,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7893,"x":1311,"y":38,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7911,"x":1361,"y":30,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7929,"x":1410,"y":22,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7947,"x":1460,"y":22,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7965,"x":1509,"y":28,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7983,"x":1559,"y":32,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true}]}
+    at stuck (<anonymous>:304:27)
+    at <anonymous>:434:17
+    at <anonymous>:715:7
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5 {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=gwen&resume=1&cinema=1&reading=1&node=144',
+  page: {},
+  ready: true,
+  frozen: true,
+  steps: 451948,
+  loadingClass: 'hide',
+  state: 'WALK',
+  switching: false,
+  inventory: true,
+  route: {
+    name: 'gwen',
+    step: 144,
+    next: 'Area51_11_R',
+    scene: 'Area01_01',
+    chapter: '7_Endelphia',
+    stage: 'MAPSTAGE16',
+    arrival: 'PORTAL01',
+    residents: [],
+    mode: 'campaign',
+    complete: false,
+    paused: false,
+    transit: false,
+    switching: false,
+    advice: { target: 145, remaining: 15 },
+    actions: [ [Object], [Object] ],
+    total: 168
+  },
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Error: no progress {"steps":8001,"budget":27600,"lastProgress":3187,"r":{"state":"WALK","x":1608.0819999999999,"facing":1,"score":8677,"progress":0.7956371986222747,"hp":616,"y":36.73472727272726,"vy":0,"grounded":true,"camX":1600.4163446789928,"camY":186.73472727272727,"objectiveDone":false,"clearDone":false,"enemy":{"x":3493.2890366666697,"y":0,"state":"WALK","hp":862,"kind":"extra_haunt"},"enemies":[{"kind":"extra_haunt","x":3493.2890366666697,"y":0,"state":"WALK","hp":862,"maxHp":862,"level":39,"contact":53.62424649539001},{"kind":"extra_haunt","x":4254.244375642849,"y":1.7662189345160215,"state":"WALK","hp":862,"maxHp":862,"level":39,"contact":54.79236648111168},{"kind":"extra_haunt","x":4765.642138411648,"y":2.558930700865088,"state":"WALK","hp":862,"maxHp":862,"level":39,"contact":55.29027879002505},{"kind":"extra_haunt","x":5652.3012266665555,"y":24.302543077951206,"state":"WALK","hp":862,"maxHp":862,"level":39,"contact":63.800006239397504}],"projectiles":0},"wave":{"index":0,"alive":4,"pending":0,"done":false,"failed":false,"field":true,"locked":false},"route":{"name":"gwen","step":144,"next":"Area51_11_R","scene":"Area01_01","chapter":"7_Endelphia","stage":"MAPSTAGE16","arrival":"PORTAL01","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":145,"remaining":15},"actions":[{"id":"PORTAL00","x":8422.336,"height":3,"target":145,"preferred":true,"lock":false},{"id":"PORTAL01","x":582.332,"height":44.532,"target":143,"preferred":false,"lock":false}],"total":168},"motion":{"name":"WALK","invulnerable":false,"object":"WALK","frame":53.307692307692406,"frames":67,"material":0,"segment":11,"layers":24,"counts":[0,24],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","C_IDLE","C_TURN","CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_1","POWER_2","POWER_2_AIR","POWER_3","POWER_3_AIR","POWER_6","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","UP_ATTACK","AIR_UP_ATTACK","DOWN_ATTACK","DOWN_ATTACK_END","DASH_ATTACK","DASH_ATTACK_END","GLIDE_START","GLIDE","GLIDE_END","GLIDE_ATTACK_START","GLIDE_ATTACK","GLIDE_ATTACK_RECOVER","GLIDE_ATTACK_END","AIR_DASH_ATTACK","AIR_DASH_ATTACK_END","CHARGE","CHARGE2","CHARGE3","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":1588.0819999999999,"x2":1628.0819999999999,"y1":33.73472727272726,"y2":213.73472727272727,"b02":0},"enemy":{"data":true,"hurt":{"x1":3451.2890366666697,"x2":3545.2890366666697,"y1":3,"y2":167,"b02":0},"attack":null}},"trace":[{"steps":7521,"x":5300,"y":32,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":false},{"steps":7524,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7527,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7530,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7533,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7536,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7539,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7542,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7545,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7548,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7551,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7554,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7557,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7560,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7563,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7566,"x":5300,"y":6,"state":"KO","attack":false,"defend":true,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7569,"x":582,"y":45,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7587,"x":582,"y":45,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7605,"x":582,"y":45,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7623,"x":582,"y":45,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7641,"x":618,"y":42,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7659,"x":668,"y":38,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7677,"x":717,"y":34,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7695,"x":767,"y":22,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7713,"x":816,"y":21,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7731,"x":866,"y":25,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7749,"x":915,"y":28,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7767,"x":965,"y":33,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7785,"x":1014,"y":37,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7803,"x":1064,"y":42,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7821,"x":1113,"y":42,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7839,"x":1163,"y":41,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7857,"x":1212,"y":40,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7875,"x":1262,"y":39,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7893,"x":1311,"y":38,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7911,"x":1361,"y":30,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7929,"x":1410,"y":22,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7947,"x":1460,"y":22,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7965,"x":1509,"y":28,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true},{"steps":7983,"x":1559,"y":32,"state":"WALK","attack":false,"defend":false,"dir":1,"missed":270,"nearest":59,"lastProgress":3187,"wallJumps":0,"prevDir":1,"grounded":true}]}
+    at stuck (<anonymous>:304:27)
+    at <anonymous>:434:17
+    at <anonymous>:715:7
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5
+
+Node.js v26.12.1

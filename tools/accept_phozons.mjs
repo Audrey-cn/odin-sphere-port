@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+import assert from "node:assert/strict";
+import {readFileSync} from "node:fs";
+import {openGame} from "./playtest_browser.mjs";
+import {Powers} from "../src/js/powers.js";
+import {dropCount} from "../src/js/phozons.js";
+const read=rel=>JSON.parse(readFileSync(new URL("../data/web/"+rel+".json",import.meta.url)));
+const cfg=read("phozons/manifest"),chart=read("growth/manifest");
+const p=new Powers(chart,"gwen",read("powers/gwen").powers,{bonus:()=>0,prisms:{}},{value:()=>0});
+assert.equal(dropCount(cfg,{classKey:"88:0",level:1}),1);
+p.pow=0;
+assert.equal(p.absorb(115,"SWEET",31,cfg.capacity),3);
+assert.equal(p.absorb(115,"NORMAL",31,cfg.capacity),1);
+assert.equal(p.absorb(115,"EXPERT",31,cfg.capacity),0);
+p.recover(1,"NORMAL");
+assert(p.pow>24 && p.pow<25);
+assert.equal(p.pp,3);
+assert(!p.upgrade(0));
+assert.equal(p.phozons,3);
+const b=await openGame({freezeAtStart:true});
+const {ev,go,wait,send,shot,resize}=b;
+const tick=n=>ev("__test.advance("+n+")");
+const tap=async code=>{for (const type of ["keyDown","keyUp"]) await send("Input.dispatchKeyEvent",{type,code,key:code})};
+const hold=(code,v=true)=>ev('__test.setKey("'+code+'",'+v+')');
+const bag=()=>ev("__test.inventory()");
+const current=()=>ev("document.querySelector('.skill-slot[aria-current=true]').dataset.id");
+try {
+  await resize(960,540);
+  await go("?campaign=gwen&node=2");
+  for (let n=0;n<30 && !(await tick(5)).enemy;n++) await new Promise(r=>setTimeout(r,40));
+  // Isolate one native enemy drop and measure the actual browser flight.
+  assert.equal(await ev("__test.killEnemy()"),"kill");
+  const n=(await bag()).floating;
+  assert(n>0);
+  await tick(20);
+  assert.equal((await bag()).powers.phozons,0);
+  await hold("KeyV");await tick(20);
+  assert.equal(await ev("__test.motion().name"),"V_IDLE");
+  await shot("phozons");
+  await tick(280);await hold("KeyV",false);await tick(16);
+  const got=await bag();
+  assert.equal(got.powers.pp,n);assert.equal(got.powers.phozons,n);
+  console.log("PASS enemy drop and absorption",n);
+  for (const hero of Object.keys(chart.heroes)) {
+    await go("?campaign="+hero+"&mode=explore");
+    // Disjoint test records for the controls and each actor's phase sequence.
+    await ev(`{
+      const key="odin.room.1.${hero}",save=JSON.parse(localStorage.getItem(key));
+      save.inventory.powers={phozons:25,pp:3,pow:8000,...(${hero==="gwen"}?{current:6,ranks:{1:1,2:1,6:1}}:{})};
+      localStorage.setItem(key,JSON.stringify(save));
+    }`);
+    const resume="?campaign="+hero+"&resume=1";
+    await go(resume);
+    await hold("KeyB");await tick(27);
+    assert.equal(await ev("__test.motion().name"),"R_IDLE");
+    assert.equal((await bag()).floating,3);
+    if (hero==="gwen") await shot("phozons-release");
+    await hold("KeyB",false);await tick(32);
+    await hold("KeyV");await tick(20);
+    assert.equal(await ev("__test.motion().name"),"V_IDLE");
+    await tick(110);await hold("KeyV",false);await tick(25);
+    const after=await bag();
+    assert.equal(after.powers.pp,3);
+    assert.equal(after.powers.phozons,25);
+    assert(after.accelerated>0);
+    console.log("PASS",hero,"release, reabsorb and no PP duplication");
+    if (hero!=="gwen") continue;
+    await tap("KeyQ");await wait("document.querySelector('#skillRing[data-ring=ready]')");
+    assert.equal(await current(),"6");
+    await tap("Enter");assert.equal(await current(),"6");
+    await tap("ArrowDown");assert.equal(await current(),"1");
+    await tap("KeyJ");await tap("KeyI");await tap("ArrowDown");await tap("KeyI");
+    await tap("ArrowUp");assert.equal(await current(),"2");
+    await shot("skills-menu");
+    const before=(await bag()).powers;
+    await tap("KeyF");await tick(24);
+    assert.equal(await ev("__test.motion().name"),"POWER_2");
+    assert.equal((await bag()).powers.current,1);
+    assert.equal((await bag()).powers.pow,before.pow-3000);
+    await shot("skill-cast");await tick(180);
+    await tap("Escape");await wait("document.querySelector('.pause-stage.drawn')");
+    await tap("Enter");
+    await wait("document.querySelector('#skills .enhance:not(:disabled)')");
+    await tap("KeyJ");await tap("KeyJ");
+    assert.equal((await bag()).powers.ranks[0],2);
+    assert.equal((await bag()).powers.phozons,5);
+    await go(resume);
+    const saved=(await bag()).powers;
+    assert.equal(saved.phozons,5);assert.equal(saved.ranks[0],2);
+    assert.equal(saved.current,1);assert.deepEqual(saved.order,[2,1,6]);
+    console.log("PASS shortcut, order, cast, upgrade and reload");
+  }
+  assert.deepEqual(b.errors,[]);
+} finally {await b.close();}

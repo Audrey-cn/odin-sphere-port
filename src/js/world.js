@@ -151,10 +151,27 @@ export class World {
       }));
     this.shadow.renderOrder = -5;
     this.group.add(this.shadow);
+    this.shadows = [];
+  }
+
+  actorShadow(index) {
+    if (!this.shadows[index]) {
+      const mesh = this.shadow.clone();
+      mesh.material = this.shadow.material.clone();
+      this.group.add(mesh);
+      this.shadows.push(mesh);
+    }
+    this.shadows[index].visible = true;
+    return this.shadows[index];
+  }
+
+  hideShadowsFrom(first) {
+    for (let i=first;i<this.shadows.length;i++) this.shadows[i].visible = false;
   }
 
   // cameraX：相机中心（世界像素）
-  update(cameraX, playerX) {
+  update(cameraX, playerX, cameraY=90) {
+    this.sky.position.y = cameraY+10;
     this.sky.position.x = cameraX;   // 固定背板（月亮不受视差漂移）
     this.shadow.position.set(playerX, GROUND_Y + 6, -10);
   }

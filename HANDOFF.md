@@ -1,297 +1,399 @@
-# HANDOFF — 接力交接文稿（Odin Sphere Leifthrasir PSV → Web）
+# 《奥丁领域 Leifthrasir》Web 移植交接
 
-> 更新于 2026-12-12（原地切关 + 纹理去重之后）。给下一个接手的 Agent / 协作者。
-> **先读本文件，再读 `AGENTS.md`、`README.md`、`docs/00-讨论日志.md`。**
-> 目标：把已经跑通五条路线的可玩移植，继续推向"完整关卡 + 剧情 + 音频"。
+更新于 2026-12-13，适用于这台 Mac 的本地工作区。接手先读本页，再读 [开发约定](AGENTS.md)、[README](README.md) 和 [讨论日志](docs/00-讨论日志.md)。
 
----
+**当前可从标题、阁楼进入章节，已有五卷与终焉流程。最新一轮电脑端基础验收 58/58。** 更新攻防、碰撞、道具和输入后，尚未用连续新档重跑五卷至片尾。Vita3K 上的原版流程对照目前只覆盖首段。
 
-## 0. 一句话现状
+[启动和操作](#从本机启动) · [最近修复](#最近修复与验收) · [下一轮建议](#下一轮建议) · [历史记录](#既有流程和历史验收) · [数据维护](#数据维护) · [只读检查](#只读检查) · [浏览器验收](#浏览器验收)
 
-**五名主角、五条路线、773 步关卡链已在浏览器里连续可玩**：真实 kind9 整关场景
-（467 场景 / 469 目录）、平台/出生点/门线、场景层动画、敌人波次、连击/跳跃/格挡、
-K.O. 演出、章首剧情字幕全部接入。验收 `accept_playable.mjs` **57/57 PASS**；
-五路线端到端走查 **773/773 步**；最近一次完整 Gwen 路线在**原地切关**代码下
-**139/139（131 唯一场景，698s）**。
+## 先确认工作区
 
-当前 main 顶点：
+- 当前分支 `main`，最新提交 `013f272` 是 **12 月 12 日的交接**。12 月 13 日交接时有 39 个已跟踪文件修改、356 个未跟踪文件，暂存区为空。本文本身也在工作区。单独检出这个提交会丢失后续进度，单看 `git diff` 也会漏掉新增模块、测试和文档。保留现场，不要执行 `git clean` 或硬重置。
+- 本机来源为用户提供的 PSV 日版 `PCSG00524` Refined 版 VPK 和补丁。`data/dump/vpk/eboot.bin`、六个 CPK 的解包结果 `data/dump/cpk/` 及 Web 数据 `data/web/` 已在本机。没有单独的 PKG 供哈希比对。版本依据与原版实测见 [109](docs/109-原版首流程对照.md)。
+- `data/`、游戏文件、转换产物、画面、音频和第三方工具均不入库、不外发。仓库重排、批量删除和外发先问。保持原版界面、菜单层级与交互意图，单独说明网页键位和辅助操作。
+- **电脑优先，手机只支持横屏。** 竖屏显示旋转提示并阻断玩法与声音。手机与手柄目前只有浏览器模拟记录，未做真机验收。本次不连接手机。
 
-- `c16f58b` feat: 路线原地切关（过关不再整页重载）
-- `9911c3f` chore: 跨场景纹理硬链接去重（-1.97 GiB）
-
-工作区 clean；`data/` 全部未跟踪（符合纪律）。**没有任何远端 remote**，提交只在本机。
-
-**正在进行 / 未归档**：Cornelius / Mercedes / Oswald / Velvet 四条路线正在
-用原地切关代码后台复跑（日志 `/tmp/routes_rest_inplace.log`，任务 id
-`bnbqjwqbi`）。若四条约 773 步都通过，把数字补进 `docs/32 §4` 和
-`.log/changes.log`；若某条中途 STOP，先看该步日志（场景 id + URL），
-按 §7.6 的切关重试链路排查。
-
-引擎仍缺：剧情事件触发（只有章首字幕）、每关 objective 文案（路线模式是
-「关卡 n/N：向右走到出口」兜底）、AT9 音频解码（目前 WebAudio 合成占位）。
-Vita3K 逐帧基线素材仍是外部依赖。
-
----
-
-## 1. 五分钟上手
-
-```bash
-cd /Users/audrey/项目/odin-sphere-port
-
-# 前置：data/ 已在本机重建好（不入库，新机器要按 §3 重建）
-python3 -m http.server 8765      # 必须从仓库根起服务（/src 与 /data 都要可达）
-
-# 验收：需 8765 + 9222 可调试浏览器（启动命令见 §6）
-node tools/accept_playable.mjs          # 期望 ACC: 57/57 checks passed
-
-# 路线走查（例：Gwen 前 20 步；300 会一直走到终点）
-node tools/route_walk.mjs 20 gwen
-node tools/route_walk.mjs 300 velvet
+```sh
+git status --short --branch --untracked-files=all
+git log -1 --oneline
+git diff --stat
+git ls-files data
 ```
 
-浏览器入口：`http://127.0.0.1:8765/src/index.html`
-- `?route=gwen&step=0`（或 cornelius / mercedes / oswald / velvet）
-- `?scene=Area01_01`、`?scene=none`、`?browse=1`（469 场景浏览，Q/E 切换）
-- `?foes=full|all`、`?story=msgsheet/DramaMsg_GWE4`、`?char=oswald`
-- 操作：`←→/AD` 走　`J/Z/X` 三段连击　`空格` 跳　`K/Shift` 格挡　`T` 翻字幕页
+最后一条应无输出。若缺少 `src/js/item-motion.js`、`src/js/bodies.js`、`tools/accept_menu_keys.mjs` 或 [130](docs/130-菜单与键位.md)，先确认工作区是否完整。
 
----
+## 从本机启动
 
-## 2. 环境事实（别重新摸索）
+在仓库根运行下列命令，或双击 `启动游戏.command`。使用支持 WebGL 的浏览器。本机数据齐全时无需重建。
 
-| 项 | 事实 |
-|---|---|
-| 机型 | macOS Apple Silicon；Python 3.9（系统），所有脚本纯标准库（无 Pillow/ffmpeg） |
-| 浏览器 | ZCode IAB 内嵌浏览器无 WebGL；用系统 Edge/Safari，或 headless Edge + SwiftShader |
-| 无头验证 | Edge + SwiftShader，软件光栅是唯一瓶颈；逻辑 3.3 ms/帧，rAF ~11–15 fps 正常 |
-| 时钟 | 沙箱 `performance.now()/Date.now()` 被虚拟化扭曲 → 一切玩法验证走确定性 `__test.advance(n)` |
-| 端口 | 8765 静态服务；9222 Edge CDP（多工具共用，**脚本一律 PUT /json/new 自建 tab**） |
-| 数据版本 | `game.js` 固定 `?v=20261212`；重烘焙/重建 data 后**必须改这个版本号**，否则浏览器吃旧缓存 |
-
----
-
-## 3. 数据管线与产物（当前形态）
-
-```
-data/dump/cpk/<包>/…（9748 文件 / 3.3 GB，已解包）
-   └─ tools/osb_stage_scene.py --all --workers 6
-        → data/work/stage_scenes/<id>/scene.json + tex*.png   （467 场景，JSON 合计 ~454 MB）
-   └─ tools/stage_library.py
-        → data/web/scenes/k9_<id>/（硬链接）+ stage_manifest.json（469 场景）
-   └─ tools/build_routes.py
-        → data/web/scenes/routes.json（5 主角 773 步，含 chapter 字段）
-   └─ tools/dedupe_textures.py
-        → 同内容 PNG 跨场景硬链接（14,816 文件 → 799 种内容，纹理物理 0.12 GiB）
+```sh
+python3 -I tools/play.py --open
 ```
 
-关键数字（2026-12-12 实测）：
+1. 保留服务终端，打开[本机入口](http://127.0.0.1:8765/src/)。启动器只监听回环地址，可复用同版本服务，结束时用 Ctrl+C。不要假定旧的 8765 或调试浏览器仍在运行。
+2. 看启动动画，按 Enter 进入标题，选 NEW GAME。阁楼按 ↓ 拿书或抱猫，左右走动，按 ↑ 回椅子坐下确认。书开启对应故事，猫打开已见剧情回顾。取消回顾后仍坐着抱猫，按 ↓ 放猫，再按 ↓ 起身。
+3. 首次读书先播开篇，进入教学、战斗、采果和难度选择。首间 SKILL 按原版锁定。首次从门进入章末房间播放战前演出。读书过章先播尾声，再到据点，选定世界图主目的地后播下一章开篇。剧情中 Enter 打开跳过选项，Esc 跳过当前连播组。
+4. LOAD 按角色选进度，回阁楼拿书继续。全角色选章、自由探索、练习和场景浏览在[调试书架](http://127.0.0.1:8765/src/?menu=1)。调试时用隔离浏览器，直接选章可能改变该角色进度。主机名、端口、浏览器配置不同会使用不同的存档空间。
 
-- 场景：`--all` **467/467 成功**；89,776 层 / 655,132 quad / 5,003 纹理 /
-  2,855 平台 / 1,024 出生点。
-- 库：466 kind9 + 3 旧场景 = **469 目录**；`stage_library --verify` 全过。
-- 路线：GWE 139 / COR 170 / MER 149 / OSW 151 / VEL 164 = **773 步**，
-  `build_routes --verify` 全命中。
-- 动画：465/466 场景含 `layers[].anim`（50,880 / 89,773 层），契约见 `docs/33`。
-- 纹理去重后 `data/web/scenes` 总体约 749 MB（大头是 scene.json，不是纹理）。
+### 当前默认键位
 
-重建命令（改生成器后按顺序跑，最后升 `?v=`）：
+| 场景 | 键盘操作 |
+| --- | --- |
+| 移动与冲刺 | 方向键或 WASD。同向 250 毫秒内按两次，第二次按住才冲刺 |
+| 战斗 | J 攻击，空格跳跃，K 或 Shift 格挡，L 回避。Q 看技能列表，C 施放已设置的技能 |
+| 拾取与平台 | S 或 ↓ 下蹲拾取，金币自动收取。按住下方向再加空格下穿单向平台 |
+| 道具环 | I 开环，Q/E 切换非空类别，F 使用或确认，K 取消。支持批量操作时 J 追加 |
+| 互动和暂停 | W/S 或 ↑/↓ 切换目标，F 互动或过门。Esc 暂停，↑ 两次到 OPTION |
+| 正式菜单 | 方向键和 WASD 均可导航，单列用上下。支持翻页的菜单默认 Q/E，可在 OPTION 改键 |
 
-```bash
+本机说明书第 10、30 页使用 L/R 翻页。Q/C 来自旧网页映射，现已拆开战斗与菜单绑定。旧存档若把 E 设为攻击，优先保留攻击，翻页键看实际提示。`odin.settings.1` 下的 `keys` 和 `pages` 分开保存，房间和教学分别用 `odin.room.1.<hero>`、`odin.tutorial.1.<hero>`。调试浏览器 `?browse=1` 仍用原快捷键。完整键表与参数见 [运行时说明](src/README.md) 和 [130](docs/130-菜单与键位.md)。
+
+## 最近修复与验收
+
+下表为 12 月 13 日开发记录。专项会使用隔离档、指定房间或调整初始背包，覆盖边界见各条链接。运行时代码均在 `src/js/` 下。
+
+| 玩家反馈 | 当前行为与复测证据 | 实现与依据 |
+| --- | --- | --- |
+| 教学房两端被顶起，SKILL 不响应或越界，暂停左边漏底 | 修正侧墙与地面判定、技能树导航及说明框、暂停背景与点击区。四间教学房走过 4,204 个移动步，另测小尺寸横屏和热缩放 | `game.js`、[124](docs/124-教学房碰撞与技能菜单.md)、[125](docs/125-转场与战斗操作.md) |
+| 进出房间与章节衔接 | 进出分别取转场轨道，四组共 12 轨。复测慢载、失败恢复、五人序章和关德琳第四章 76 至 83 的十房钥匙支路 | `portal-wipe.js`、[125](docs/125-转场与战斗操作.md) |
+| 连击、格挡和组合输入 | 核过五人 47 条攻击记录，补 54 个防御片段。区分点按、长按和方向组合。再次按下可触发命中提前接招，长按自动续段和 F 过门是网页保留操作 | `commands.js`、`combo.js`、`guard.js`、[126](docs/126-防御动作.md)、[127](docs/127-连击与命中判定.md) |
+| 缺少拾取、食用与喝药的动作和声音 | 下蹲、转身、起身、道具环、进食、饮用、举瓶和手持物已接入。五人专项检查扣物、血量、保存、声音和施效前重载 | `item-motion.js`、`loot.js`、`action-audio.js`、[128](docs/128-道具动作数据.md) |
+| 地面敌人重叠、贴身挥空 | 读出 183 条体宽记录，按体宽处理地面间距。薇尔贝特与骑士同坐标或差 5 可命中，远距仍会落空。挤压与攻击框分别计算 | `bodies.js`、`enemy.js`、`techniques.js`、[129](docs/129-近身碰撞与命中.md) |
+| 菜单 WASD 失效、翻页与技能冲突 | 复测键位冲突、改键后重载、装备、音量、道具环、商店和书柜。奥斯瓦德与薇尔贝特实测单按 S 留在原层，加跳跃可下穿 | `settings.js`、`options.js`、[130](docs/130-菜单与键位.md) |
+| 连续新档走查中断：进食/盾/野外波/落穴/突刺/预算 | 五卷 97/132/99/118/90 房 `PASS`；终焉 5 轮 25 战与两份片尾；`PASS story 204 / 30 flags`。resume 链已验，正式 fresh + 审计复跑中 | `tools/walk_reading.mjs`、`playtest_farm.mjs`、`playtest_door.mjs`、`walk_ending.mjs`、[131](docs/131-连续走查与回归修复.md) |
+| Volkenon Area08 分段接缝被当实体墙，Oswald 第七章唯一向前的门不可达 | 只排除「同 x、正反重复、零厚、全高」成对 type-2 面；181→169 通过，`area08_14/18` 同类结构一并处理 | `src/js/campaign.js`、[131](docs/131-连续走查与回归修复.md) |
+| 敌方 AI 仍用网页近似 105/720/1.5s | PATCH1 `DbReg` 导出 86 条；`attackRange=RANGE_S`、`chaseRange=RANGE_L`、`chaseSpeed=MOVE_SPEED×60`（MOVE_SCALE=1.0）；冷却保留 web-TODO。五卷并发 5/5 PASS | `tools/probe_enemy_ai.py`、`src/js/enemy.js`、[132](docs/132-敌方AI数据与取证明细.md) |
+| 连续切房 RSS 涨到 3.85 GB | 30 场景检查：textures 24、geometries 216、GC 后 heap 154→160 MB；`sfx.js` 解码缓存加 64 条上限 | `src/js/sfx.js`、`tools/check_scene_memory.mjs`、[134](docs/134-切房内存与显存.md) |
+| 野外波只穿越，战斗/经验无覆盖 | 新增 `accept_field_battle.mjs`：Area01_01 4 杀 +400 XP、Area06_a_05 4 杀 +4 XP；fieldChest 随机未生成 | [131](docs/131-连续走查与回归修复.md) |
+| THROW/DUMP 道具无法使用 | item id 分派、subtype 参数、持续时间/数量/威力字段已取证；投掷物生成与 `+0xd44` 伤害公式仍缺，保持提示且不扣物 | [133](docs/133-投掷与特殊道具效果.md)、`logs/decisions.md` D32 |
+
+**沿途战斗看 [129](docs/129-近身碰撞与命中.md) 的后续结果。** [124](docs/124-教学房碰撞与技能菜单.md) 中旧自动打法失败，更新测试输入后，关德琳 31 → 30 清掉 5 只，柯涅利乌斯 129 → 130 清掉 10 只，均验过重载及实际出口。梅赛德丝 131 仅验破蛋、增援、掉落、读档和出口，未测全灭。一级直接进后期地图的耗时不能代表沿卷成长。
+
+### 本轮证据怎么读
+
+- `node tools/accept_playable.mjs` 本轮多次复跑均为 **58/58**（最近一次在 AI/内存改动后）。`python3 -IB tools/verify_alignment.py --native --check bake` 为 **1/1**，仅覆盖烘焙项。下方完整命令清单用于按需复测，不能据此认定 `--all` 已在最新版本通过。
+- **连续新档已两次锁绿**：`20261213-final3` 与 `20261213-final4`（进行中/见日志）均为 536 房、226 战、27 锁、6 箱、48 据点、35 世界图、`lifts: []`、终焉 25、`PASS story 204 / 30 flags`。原始日志在 `artifacts/logs/`，事件在 `artifacts/evidence/`。
+- 本次交接重新跑过启动器自检、菜单键位单测、离线碰撞、体宽与连击探针、道具和动作音频核验。五位角色共 110 个道具动作、9,181 帧，22 种瓶身共 174 份变体包。严格检查覆盖 174 份瓶身动画包，五个角色 JSON 另由 `bake_item_actions.py --verify` 比对。物品表的 98 条分派记录包含占位项，不能当作可用道具数。
+- 喝药先过开瓶第 27 帧，再等 45 帧，牛奶等 90 帧。专项在开瓶第 26 帧重载，核对库存和血量未变。开瓶声验 Web Audio 实际启动，拾取与角色音符验事件计数，未做扬声器听感对比。本机可打开 `data/work/review-20261213/items/index.html` 看十张对照图。
+- 逻辑帧为 60 Hz。`window.__test` 下可查 `itemMotion()`、`inventory()`、`sfx()`、`audio()` 和 `advance(1,false).enemies` 中的 `contact`。`advance` 会推进游戏，取证时用隔离档。旧数据若喝药瞬间结算，先看[数据维护](#数据维护)。
+
+## 下一轮建议
+
+1. **连续新档（已完成，等待 final4 复核）。** `node tools/walk_reading.mjs --all-books` + `node tools/audit_reading.mjs "<目录>"` 已两次通过，要求 `PASS five books and ending continuous` 且 `lifts: []`。`--resume-from` 只用于续跑定位，恢复档单独记录。
+2. **补尚未接入的道具效果（证据已到一半，运行时阻塞）。** item id 分派、subtype 参数、持续帧/数量/威力字段已取证（[133](docs/133-投掷与特殊道具效果.md)）；投掷物生成/落地与 `+0xd44` 的最终伤害公式仍缺。当前 THROW/DUMP 保持提示且不扣物（D32）。下一步追投掷物构造点，或先做可复用的 Vita3K 战场存档再动态断点。
+3. **做同帧、同输入、同场景的原版对照。** 优先测转场选择、受击和破防、近身与空中回避、群体挤压、首领叠层、人物与场景融合、脚步和 BGM。当前仍有矩形命中近似及网页衔接选择。脚步音量并发测试曾漏测首步，单跑两次通过，原因未定。再看落穴、飞行追击、早期伤害、剧情与对白、存档槽和二周目交易。
+4. 可将场景、文本、音频和角色数据分开核验。运行时同一文件由一人整合，回收各专项的命令、观察结果和剩余差异。更新对应 `docs/`，有结构变化再更新 `INDEX.md`。
+
+## 既有流程和历史验收
+
+以下数字对应不同阶段，不可累加。**773 步是资源顺序，909 个舞台是房间图，469 幅是场景清单，536 次进房含折返。** 先按需要选择相应记录。
+
+- 新档教学已接入练习、战斗、采果和难度选择。具体顺序与存档见 [114](docs/114-序章教学.md)，对话和动画分别见 [112](docs/112-剧情暂停与过渡.md) 与 [113](docs/113-对话框.md)。
+- 弩箭、狂暴和新攻防结算见 [118](docs/118-狂暴化.md) 至 [123](docs/123-梅赛德丝射击声音.md)。整卷通过记录早于这次数值改动。直接指定后期关卡会以低等级进场，飞行专项在隔离档用关卡等级，和自然成长的全书走查分开记录。
+- [旧版整卷走查](docs/76-整卷走查.md) 与 [后续启动至终焉验收](docs/59-启动至终焉验收.md) 分属不同阶段。后一次的连续新档通过 536 次进房、226 场封门战斗、27 处锁、6 处钥匙箱和两版片尾。终焉另计 25 场，剧情验证起播并拖至末段。五卷 46 扇锁用隔离分章另测。旧五卷房间存档按血量比例升级。
+- [战斗封门](docs/107-战斗封门.md) 和 [沿途敌人](docs/108-沿途敌人掉落.md) 区分沿途遭遇、触发战与入场即封门。旧版 306 场的计数含 80 次额外封门。19 处落穴均允许直接下落，其中 7 处有敌人。首关和另外 8 个教学房使用 Tutorial.orb 另取的 17 条入口。
+- 新镜头与菜单见 [110](docs/110-玩家镜头.md)、[111](docs/111-暂停和选项.md)。旧进度独立于 `odin.settings.1`，浏览器级音量、键位和显示的验收用 `accept_settings.mjs`。
+- 战场按 M、P、方向、F 选点传送，K 取消。站在亮起的绿门边可按 ↑。原包 192 个检查点和 2,379 条门记录的复核见 [104](docs/104-检查点.md)、[105](docs/105-战场地图.md)、[106](docs/106-入口高度.md)。19 个落穴自动过门。用 `?guide=1` 可常显导航文字。
+- [据点出发与钥匙门](docs/98-据点出发与钥匙门验收.md)。正式读书模式使用原章首入口、据点、世界图和门锁。按住 ↑ 再按 F 开钥匙环，确认后再按 F 过门。旧档保留已访问的房间。
+- [普卡村与战斗结算](docs/96-普卡村与战斗结算验收.md)。清场确认评级，再攻击宝箱。世界图通过入口或两次 M 进入，J 选择已开放的普卡村。进店坐下，F 确认，K 选择离开。
+- [场景静态变换](docs/90-场景静态变换.md)。从 466 个 kind9 场景的 OSB 补回 381 个场景、15,300 个实例的旋转或斜切。两处雪山黑楔用 Web 版同机位开关变换复查，仍缺原机同帧基准。
+- [商人交易与道具箱](docs/89-商人交易与道具箱.md)。按 F 与商人交谈，翻完对白进入商店。普通商品交到地面后按 ↓ 拾取。道具箱可单独打开，五卷读完可跨卷存取。
+- [种植](docs/77-种植.md)、[生长和动物](docs/78-种植规则.md)、[道具环与播种](docs/79-批量播种.md) 已接入房间存档。用 I 开环，Q/E 切类别，F 单播，J 追加，K 撤回，F 确认。落地后用 B 释放魔素。若已有本机采集结果，直接打开 `data/work/review-20261212/attic/index.html` 查看三段视频与 44 张图。该目录不随仓库分发。
+- [菜单](docs/49-标题阁楼与暂停菜单.md) 与 [分层验收](docs/51-场景分层与画面验收.md)。先读 [配乐](docs/46-BGM.md)、[步态](docs/47-步态与脚步.md)、[战斗界面](docs/48-战斗界面.md)、[场景多轨](docs/50-场景多轨.md) 再动相关模块。重建场景后要刷新舞台分层、轨道分片和雷达。旧图层数仅含主轨。
+- [此前验收与差异](docs/45-动作与演出验收.md)。五位主角、13 套普通敌人、17 套章末角色改用多轨，109 条动作和交互音效。旧剧场 187 个条目，现增至 209 个，另有标题待机演出与两套片尾。本机可选简中字幕未入库，缺失时用日文。
+- 之前交接的 773 步按资源列表排列。章内 738 个相邻跳转里 443 个没有直达门。`?route=` 和 `route_walk.mjs` 仅用于回放与资源切换回归。
+- `?campaign=` 读取 35 章的 ORB 房间图，909 个舞台、902 对门相互连接。845 个舞台可从对应入口沿门抵达，另有 35 个 HOME 通过暂停页往返。另 29 个为 13 个据点的直接邻居，均有具名回程门。按房间取 OEB，不再混入同图其他章节的敌人。
+- 据点出发及门锁接入前的桌面五卷走查为 399 个主线路线房间、244 场战斗（含 35 场章末与 2 场滚屏飞行战），推荐路线未触发辅助过门。空中操作、过门变更和读档证据见 [docs/85](docs/85-空中动作与飞行关验收.md)。另有 9 个教学房、5 次插入教学与 5 轮终焉。剧情先检查实际起播，再拖至末尾。下列旧数据仍留作历史对照。
+- 早期桌面自动走查五条推荐路线，从各自首章到第七章完成页，399 次进房、131 场战斗含 35 场章末战。26 次高差过大时经辅助升降。使用游戏固定步长、键位与门按钮，无直接定位、击杀。扩展走查覆盖 845 个章内节点、35 个据点、29 个据点邻居，合计 909 个舞台，262 场试验战斗、75 次辅助升降。两轮数值不能相加。分项证据与限制见 [docs/34](docs/34-章节模式与平台验收.md)。
+- 249 处 NPC 事件引用、777 句对白、245 处有语音，200 处已有对应角色。章末由 OEB RoundClearBoss 位指定。敌人数量、等级、HP 和击杀经验已读表，部分位置、AI、伤害和章节衔接仍有适配。原机逐帧基线仍缺。
+- 早期还做过常速键鼠、存档故障、输入和旋转测试。macOS WKWebView 五人首章进入及移动通过，软件光栅结果不能作为真机帧率。
+
+## 数据维护
+
+### 旧库更新与缓存
+
+如果只缺本轮道具动作，先确认五人角色、拾取、种植和原声音索引已经生成，再依次执行以下两步。缺包时旧目录会走即时结算，容易被误判为动作代码失效。若还缺防御动作和转场，先按下方清单刷新 `bake_drama_ui.py` 和 `bake_techniques.py`，最后再做动作音频。
+
+```sh
+python3 -IB tools/bake_item_actions.py
+python3 -IB tools/bake_action_audio.py
+```
+
+接着用下方只读检查核对。`src/js/game.js` 当前默认数据版本 `20261213-item3`。重新生成数据后同步更新 `V`，再强制刷新页面。临时绕缓存可用 `?v=…`，已有参数时追加 `&v=…`。
+
+### 按依赖刷新已有库
+
+先确认 `data/dump/cpk/`、`data/dump/vpk/eboot.bin` 与 `data/web/` 的基础角色、场景、物件和字体。基础构建见 docs/06、26、27、28、29、32。下列为已有本机库上的分层刷新，不能从空目录直接运行。先做只读核验，按改动范围重建。
+
+```sh
+# 仅修改 kind9 场景生成器时重建基础库，耗时较长
 python3 -I tools/osb_stage_scene.py --all --workers 6
-python3 -I tools/stage_library.py && python3 -I tools/stage_library.py --verify
-python3 -I tools/build_routes.py && python3 -I tools/build_routes.py --verify
-python3 -I tools/dedupe_textures.py        # 自带残留自检，退出码必须 0
+python3 -I tools/stage_library.py
+python3 -I tools/dedupe_textures.py
+python3 -I tools/build_routes.py
+
+# 在已有场景和文本基础上补充章节数据
+python3 -I tools/stage_library.py --refresh-portals
+python3 -I tools/stage_motion.py
+python3 -IB tools/stage_affine.py
+python3 -IB tools/bake_surfaces.py
+python3 -I tools/stage_tracks.py
+python3 -I tools/build_routes.py --graph
+python3 -I tools/story_events.py
+python3 tools/bake_bosses.py --workers 4
+python3 tools/bake_npcs.py
+python3 -I tools/bake_heroes.py
+python3 -I tools/bake_heroes.py --foes
+python3 -I tools/bake_footwork.py
+python3 -I tools/bake_hud.py
+python3 -I tools/bake_menu.py
+python3 -IB tools/bake_drama_ui.py
+python3 -IB tools/bake_dialogue.py
+python3 -IB tools/bake_difficulty.py
+python3 -I tools/bake_boot.py
+python3 -I tools/bake_archive.py
+python3 -I tools/probe_movement.py
+python3 -I tools/bake_finale.py
+python3 tools/bake_foes_extra.py --jobs 4
+python3 tools/bake_growth.py
+python3 -IB tools/probe_attack_rates.py
+python3 -IB tools/bake_flight_stages.py
+python3 -IB tools/bake_shooters.py
+python3 -I tools/bake_techniques.py
+python3 -IB tools/bake_powers.py
+python3 -IB tools/bake_phozons.py
+python3 -IB tools/bake_skill_ring.py
+python3 -IB tools/bake_shops.py
+python3 -I tools/bake_loot.py
+python3 -IB tools/bake_prices.py
+python3 -I tools/bake_ring.py
+python3 -IB tools/bake_mix.py
+python3 -IB tools/bake_transmute.py
+# 以下需要先完成 docs/36 的音频导出
+python3 -I tools/audio_export.py --reindex
+python3 -IB tools/bake_shop_ui.py
+python3 -IB tools/bake_cooking.py
+python3 -IB tools/bake_garden.py
+python3 -IB tools/bake_item_actions.py
+python3 -IB tools/bake_seed_pallet.py
+python3 -IB tools/bake_attic_audio.py
+python3 -IB tools/bake_action_audio.py
+python3 -I tools/bgm_map.py
+python3 -I tools/drama_export.py --workers 4
+python3 -I tools/bake_story_flow.py
+python3 -IB tools/bake_village.py
+python3 -IB tools/bake_cafe.py
+python3 -IB tools/bake_village_art.py
+python3 -IB tools/bake_battle_pay.py
+python3 -IB tools/bake_ranks.py
+python3 -IB tools/bake_reward_chest.py
+python3 -IB tools/bake_locks.py
+python3 -IB tools/bake_camera.py
+python3 -IB tools/bake_portal_art.py
+python3 -IB tools/bake_checkpoints.py
+python3 -IB tools/bake_map_icons.py
+python3 -IB tools/bake_arrivals.py
+python3 -IB tools/bake_battle_locks.py
+python3 -I tools/bake_levels.py
 ```
 
-角色/敌人/物件烘焙（`web_bake.py`、`build_manifest.py`、`verify_bake.py`）见
-旧版流程与 `docs/28`；`verify_bake --strict` 期望 PASS（14 目录）。
+- 本机首批曾烘 467 幅，清单实际启用 466 幅 kind9，加保留的 Area30、area04_a04、area10_05 共 469 幅。保留原库，补充视差、地面、纹理哈希和 63 条旋转轨道。整库重烘后补充轨道可能内联，旧混合出生记录也会变化。
+- 章末与 NPC 烘焙器读取本机注册表，需 Capstone。音频另按 [docs/36](docs/36-音频接入.md) 运行，依赖 vgmstream-cli 和 FFmpeg，运行时只需浏览器。现有文件普通核验可用 Python 标准库。
+- `tools/play.py` 只开放 `src/` 和 `data/web/`，支持 gzip、条件请求与音频 Range。无需把 dump、工具和整个仓库暴露为静态站。`scene-loader.js` 对当前场景与一个预读目标按纹理哈希复用引用，退出释放。单一场景的 JSON 仍须完整解析。
+- `enemy_arrange.py` 的接口是两个位置参数，不能传 `--selftest`。旧脚本曾将误参数当成空目录，覆盖两个中间索引。已恢复并复核。当前版本拒绝未知参数和空来源，复测返回 2 且两个文件的 SHA-256 不变。
 
----
+## 只读检查
 
-## 4. 文档索引（先读最新的）
+本次交接复核了下面这组命令。`probe_bodies.py` 需要当前 Python 环境能导入 Capstone。其余命令可按排查对象分开跑。
 
-| 文档 | 内容 |
-|---|---|
-| `docs/06-可玩切片与运行时.md` | 运行时架构、操作、验收 57 项、限制 |
-| `docs/07-场景包契约.md` | scene.json 契约与视差语义 |
-| `docs/32-kind9整关场景管线.md` | **整关管线**：kind9 组装公式、平台/出生/门线、路线、原地切关、验收 |
-| `docs/33-场景层动画.md` | MBS 时间线 → `layers[].anim` 契约与运行时矩阵 |
-| `docs/26-全场景接线.md` | 469 场景接入、清单/哈希/HTTP 校验 |
-| `docs/27-hitbox导出.md`、`docs/28-角色与敌人烘焙.md` | 命中盒与 5 主角 / 12 敌人 |
-| `docs/29-字体与文本导出.md` | SD_Font 图集、msgsheet 路径、剧情表 |
-| `docs/30-音频导出.md` | VAG 已导出 WAV；AT9 受解码器阻塞 |
-| `docs/31-placement反编译.md`、`docs/23/24/25` | placement 取证链（kind9 已绕开该阻塞） |
-| `docs/14-oeb与orb解析.md` | OEB/ORB、出生波次、路线顺序来源 |
-| `docs/00-讨论日志.md` | 决策链与踩坑记录 |
-
----
-
-## 5. 运行时架构（`src/js/`）
-
-| 文件 | 职责 |
-|---|---|
-| `game.js` | 固定 60fps 累加器、玩家状态机、路线模式、原地切关、字幕、HUD、`window.__test` |
-| `scene-loader.js` | 读 scene.json；静态层合批；`layers[].anim` 每 key 合批 + 确定性换帧；`dispose()` |
-| `anim-player.js` | 角色动画：96 槽位、双线性 quad、inKey 插值、交叉淡入/形变匹配 |
-| `enemy.js` | 敌人 AI：巡逻/追击/挥击/射击/受击后退/击破重生/重力 |
-| `projectile.js` / `props.js` / `targets.js` | 投射物、可互动物件、水晶计分 |
-| `sfx.js` | WebAudio 合成音效占位（AT9 未解） |
-| `font.js` | SD_Font 图集字幕（剧情表、章首字幕） |
-| `world.js` | 无场景包时的程序化夜空回退 |
-
-**路线模式的核心（本段是最新代码，别按旧文档理解）**
-
-- `?route=<char>&step=N` 经 `routes.json` 定位场景；无 objective 时 HUD 兜底
-  文案「关卡 n/N：向右走到出口」；走到右边界（或 kind11 门线）即过关。
-- 过关 1.2s 后 `switchRouteScene(nextScene)`：**不重载整页** → 黑屏 →
-  `loadScene`（3 次重试）→ `scene.remove` + `dispose()` 旧场景（几何/材质/纹理）
-  → 清敌人/投射物/物件/待出生 → `applySceneData()` 重排 bounds/平台/出生/出口/HUD
-  → `routeStep++` → 跨章时加载章首字幕 → `history.replaceState` 更新 URL →
-  预热下一关纹理。失败保留当前场景，1.2s 后自动重试。
-- 非路线模式仍走整页跳转（`?scene=` / `next_scene`），这条路径没改。
-- URL 里的 `route/step/scene` 由 `replaceState` 维护；`?v=` 等其余参数原样保留。
-
-**坐标约定（最容易错）**
-
-- MBS dst：像素、脚底锚点、**y 向下为正** → three 里位置 y 取反；
-- UV：纹素坐标、左上原点 → 纹理 `flipY = false`；
-- scene 数据 y 向下为正；运行时离地高度 = `-y`；平台 `top` 取反成高度；
-- `parallax` 是"远近度"（大=近），运行时 `k = 1 - parallax`。
-
-**测试钩子**（自动化唯一可靠入口）
-
-```js
-window.__test = {
-  freeze(bool), advance(n), place(x,y), reset(), setKey(code,bool),
-  bounds(), objective(), wave(), route(), sceneAnim(), story(),
-  spawnEnemy(kind,x,height), clearEnemies(), clearProps(), clearProjectiles(),
-  setSpawns(list), animFade(), fx(), sfx(), hitbox(), renderInfo(),
-  killEnemy(i), projectileBlock(x,y), maxAttackers(n), maxProjectiles(n)
-};
-window.__ready, window.__sceneLoaded, window.__stageClear, window.__game_x
+```sh
+python3 -IB tools/play.py --selftest
+node tools/accept_menu_keys.mjs --unit
+node tools/accept_bodies.mjs --offline
+python3 -B tools/probe_bodies.py --verify
+python3 -IB tools/probe_combo.py --verify
+python3 -IB tools/verify_bake.py data/web/item-actions --strict
+python3 -IB tools/bake_item_actions.py --verify
+python3 -IB tools/bake_action_audio.py --verify
 ```
 
-`advance(n)` 返回 state/x/y/hp/camX/camY/enemy/enemies/projectiles 等；
-场景动画验证：`freeze(true); reset(); sceneAnim()` → `advance(60)` → `moved` 增加。
+全库与其他专项按需选跑。只核对烘焙时将 `--all` 换成 `--check bake`。
 
----
-
-## 6. 验收与回归（可复现命令）
-
-```bash
-# 起可调试浏览器（SwiftShader；这些 flag 缺一个 rAF/计时就会被节流）
-"/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --headless=new \
-  --disable-gpu --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader \
-  --disable-background-timer-throttling --disable-renderer-backgrounding \
-  --disable-backgrounding-occluded-windows --disable-features=CalculateNativeWinOcclusion \
-  '--remote-allow-origins=*' --remote-debugging-port=9222 --window-size=1280,720 about:blank &
-
-node tools/accept_playable.mjs               # 57 项，期望 57/57；退出码 0
-node tools/route_walk.mjs 12 gwen            # 12 步快速抽查（原地切关）
-node tools/route_walk.mjs 300 gwen           # 整条路线到终点（约 11–12 分钟）
+```sh
+python3 -I tools/verify_alignment.py --native --all
 python3 -I tools/verify_bake.py data/web --strict
-node tools/bench_runtime.mjs                 # 逻辑 ms/帧；SwiftShader 下 ~11–15fps 属正常
+python3 -I tools/stage_library.py --verify
+python3 -I tools/stage_motion.py --verify
+python3 -IB tools/stage_affine.py --verify
+python3 -I tools/stage_tracks.py --verify
+python3 -I tools/bake_footwork.py --verify
+python3 -I tools/bake_hud.py --verify
+python3 -I tools/bake_menu.py --verify
+python3 -I tools/bgm_map.py --verify
+node tools/check_footwork.mjs
+python3 -I tools/build_routes.py --verify
+python3 -I tools/build_routes.py --graph --verify
+python3 -I tools/audit_routes.py
+python3 -I tools/story_events.py --verify
+python3 -I tools/bake_bosses.py --verify
+python3 -I tools/bake_npcs.py --verify
+python3 -I tools/bake_heroes.py --verify
+python3 -I tools/bake_heroes.py --verify --foes
+python3 -I tools/drama_export.py --verify --workers 4
+python3 -I tools/audio_export.py --verify
+node tools/check_campaign.mjs
+node tools/check_village.mjs
+node tools/check_battle_pay.mjs
+node tools/check_reward_chest.mjs
+node tools/check_keys.mjs
+node tools/check_map_icons.mjs
+node tools/accept_arrivals.mjs --offline
+python3 -IB tools/check_title_timing.py
+node tools/check_shops.mjs
+node tools/check_map.mjs
+node tools/check_rooms.mjs
+node tools/audit_terrain.mjs
+node tools/hitbox_check.mjs
 ```
 
-`accept_playable.mjs` 自建专用 tab（PUT `/json/new`）并关闭它；**不要改成"选第一个 tab"**。
-场景加载偶发失败：`waitScene` 每场景 3 次重试（2026-12-12 加），失败会打印
-`scene retry diag`（ready/sceneLoaded/readyState/url）。若首轮偶发 FAIL，
-先单独 `node /tmp/probe_scene.mjs area03_03` 之类探针确认不是真回归。
+`--native` 在临时目录用 cc 构建仓库中的 CRILAYLA 复核器。省略该选项走较慢的 Python 校验。`--verify --registry` 可在有 Capstone 时重读角色绑定。核验音频实际时长另加 `--check-lengths` 并配置 FFmpeg。
 
----
+## 浏览器验收
 
-## 7. 踩坑清单（现象 → 修法）
+终端一保持 `tools/play.py` 运行。终端二用专用临时配置目录启动浏览器。以下为 macOS Edge 示例，先确认 19327 空闲，换端口时同步改 `ODIN_CDP`。测试后在此终端用 Ctrl+C 结束该进程。
 
-1. **`time_sum` 少算尾段** → 烘焙一律 `frames = Σseg.f`。
-2. **退化槽**（隐藏姿态四角全 0）→ 烘焙丢弃面积 ≤0.5 的层。
-3. **浏览器模块缓存**：测试一律 `Network.setCacheDisabled(true)`；数据固定 `?v=20261212`，
-   JSON 另带 `{cache:"no-store"}`；重烘焙后升版本号。
-4. **透明层压在不透明地面**：地面/亮线设 `transparent:true`，renderOrder `-60/-55`。
-5. **CDP 多 page target**：脚本自建 tab；`Page.reload` 轮询会和旧 `__ready` 竞态，
-   导航后按 URL/新上下文重新等。
-6. **路线切关偶发取数失败**：`fetchJSON` 与 `loadScene` 各有 3 次重试；切关 catch
-   会恢复“过关态”并 1.2s 后重试。若固定卡在某个场景，先看服务端是否 404、
-   再确认 `stage_manifest.json` 有该 id、`k9_` 目录纹理齐全（`stage_library --verify`）。
-7. **`reset()` 会把玩家 x 钳到 `BOUNDS_MARGIN=40`**，而 camera 要到下一帧才更新；
-   截帧对比前先 `advance(1)`，否则会误判动画把场景挪了。
-8. **场景层动画只在 `layers[].anim` 上**：帧 0 应与静态 quad 逐角一致；比较用
-   `frame_compare.py`。`rotX/rotY ≠ 0` 的轨道未导出（只支持 2D）。
-9. **scene.json 很大（454 MB / 89k 层）**：浏览器加载与 JSON parse 是主要耗时；
-   已做固定版本缓存 + 下一关纹理预热（`prefetchScene`），改数据版本会清掉预热收益。
-10. **IAB 无 WebGL**；浏览器扩展头像会出现在 CDP 截图右下（不是我们的绘制）。
-11. **CPK 提取丢前 16 字节**：已修（`cpk_extract.py` 非 CRILAYLA 分支补 `seek(foff)`）；
-    从 CPK 重导直接用修复后的工具。
+```sh
+"/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge" --headless=new \
+  --user-data-dir="$(mktemp -d)" --no-first-run --remote-debugging-port=19327 \
+  --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader \
+  --disable-background-timer-throttling --disable-renderer-backgrounding \
+  --disable-backgrounding-occluded-windows about:blank
+```
 
----
+终端三在仓库根运行。CDP 脚本需要 Node 22 以上，自建一次性浏览器上下文，保留用户标签和存档。失败截图只存临时目录。不要复用日常浏览器的调试端口。
 
-## 8. 已知限制 / 剩余缺口（按影响排序）
+```sh
+export ODIN_CDP=http://127.0.0.1:19327 ODIN_ORIGIN=http://127.0.0.1:8765
+export ODIN_OUTPUT="$(mktemp -d)"
+node tools/check_browser_isolation.mjs
+node tools/accept_playable.mjs
+node tools/accept_item_motion.mjs
+node tools/accept_ring.mjs
+node tools/accept_menu_keys.mjs
+node tools/accept_levels.mjs
+node tools/accept_bodies.mjs
+node tools/accept_field.mjs
+```
 
-1. **剧情事件未触发**：只有每章第一步自动显示 `msgsheet/DramaMsg_<CODE><N>`
-   （GWE/COR/MER/OSW/VEL × 1..7；REST 表已导出但未接线）。场景内事件/对话触发
-   还缺 OSD 脚本/事件表的解析结论。
-2. **objective 文案**：仅 Area30 手工目标 + 路线模式兜底文案；文本库里没有
-   区域/关卡名表，不要凭空编。
-3. **音频**：VAG 1,179 条已导出 WAV；AT9 1,525 条无本机解码器（无 ffmpeg/PyAV），
-   运行时用 WebAudio 合成占位。接真音频是外部解码依赖问题（docs/30）。
-4. **Vita3K 逐帧基线**仍缺（`frame_compare.py` 就绪，缺截图素材）。
-5. **场景层动画只覆盖 2D 轨道**；`rotX/rotY ≠ 0` 的轨道被跳过（465/466 场景、
-   56.7% 层有动画）。层 `flags/colorize`、`sa` 跳转未做。
-6. **placement**：kind9 管线已经用 `obj_rect*scale + instance_pos - stage.x1` 解决
-   整关摆放；docs/23–25/31 的 stage↔rig placement 反编译负结论仍成立，别再重复推。
-7. **投射物**不与台基/其他敌人碰撞；敌人不互伤；包夹上限 ATTACK ≤2 是设计近似。
-8. **K.O.** 为原地重置（非关卡重载），震屏未做方向/衰减调校。
-9. **真实 GPU 60fps 未验证**（本环境只有软件光栅）。
-10. **纹理去重**：已验证硬链接去重可行且已执行；重建场景后记得再跑一次
-    `dedupe_textures.py`，否则物理占用会回升。
+### 整卷连续走查
 
----
+沿用终端三的浏览器和服务地址。以下命令为本次走查新建临时目录，成功后只审计本轮产生的子目录。保留首行 `Test directory` 的路径，便于单独复查。
 
-## 9. 下一步优先级（建议）
+```sh
+(
+  reading_root="$(mktemp -d)" || exit 1
+  ODIN_OUTPUT="$reading_root" node tools/walk_reading.mjs --all-books &&
+    node tools/audit_reading.mjs "$reading_root"/odin-reading-*
+)
+```
 
-**P0（把路线变成"有目标/有事件的关卡"）**
-1. 剧情事件触发：找 OSD/事件表里 per-scene 的 DramaMsg/演出调度；没有结论前
-   不要把 REST 表硬塞进路线（时序会错）。
-2. objective 文案：优先从可证实的数据（场景 exits/spawns/ORB 章名）生成，
-   不要编地名。
-3. 音频：先确认外部解码器方案（AT9 → opus/wav），再谈接入；VAG 已可用。
+若中断，保留 `events.jsonl`、已生成的 `latest.json`、错误输出和现场截图，记录首个卡点与按键。若走查完成而审计失败，先检查 [审计脚本](tools/audit_reading.mjs) 的固定断言。走钥匙支路时脚本要求 536 次进房、27 次开锁和 6 个钥匙箱。先对照实际路线与事件，确认差异来自游戏逻辑、操作脚本还是统计口径，再决定是否更新预期。
 
-**P1（内容与手感）**
-4. 场景层动画补 `rotX/rotY` 轨道（先扩 `scene_extract.animation_of`，
-   再改运行时矩阵；`docs/33` 有契约与验证法）。
-5. 逐场景 objective/事件回归脚本：把 `route_walk` 扩成"每步截帧 + 断言
-   scene id / objective / 敌人数量"，防止切关静默回退。
-6. 纹理去重自动化：在 `stage_library` 之后自动跑，或 CI 校验 inode 数。
+### 其他浏览器专项
 
-**P2（系统）**
-7. 按章节切分流式加载（scene.json 454 MB 是移动端瓶颈）。
-8. 真机 GPU 性能基线；SwiftShader 数字不能当交付指标。
+沿用相同环境，按改动范围选跑。先单独测声音和帧时序，避免并行任务干扰。
 
-**并发边界（经验证可行）**
-- 数据侧（`tools/` + `data/`）可多 Agent 并行（烘焙/场景/音频/文本）。
-- 引擎侧（`src/`）**必须单线**，同一批文件由一人主控。
-- 校验工具与探针脚本可并行；文档最后统一收，避免多人抢同一文件。
-- 后台长任务（路线走查）会占 9222 的 tab 与 CPU；与验收不要同时跑。
+```sh
+node tools/accept_wall_edges.mjs
+node tools/accept_skill_edges.mjs
+node tools/accept_pause_edges.mjs
+node tools/check_message_strip.mjs --browser
+node tools/accept_key_sources.mjs 80
+node tools/accept_rating.mjs
+node tools/accept_village.mjs
+node tools/accept_village_audio.mjs
+node tools/accept_gates.mjs
+node tools/accept_shops.mjs
+node tools/accept_snow.mjs
+node tools/accept_shop_storage.mjs
+node tools/accept_desktop.mjs
+node tools/accept_boot.mjs
+node tools/accept_menu.mjs
+node tools/check_attic.mjs
+node tools/check_archive.mjs
+node tools/check_story_flow.mjs
+node tools/accept_history.mjs
+node tools/accept_techniques.mjs
+node tools/accept_aerial.mjs
+node tools/accept_climb.mjs
+node tools/accept_climb.mjs --ringford
+node tools/accept_flight.mjs
+node tools/accept_lessons.mjs
+node tools/accept_tutorial.mjs
+node tools/accept_plant_lesson.mjs
+node tools/accept_tutorial_oswald.mjs
+node tools/accept_difficulty.mjs
+node tools/check_berserk.mjs
+node tools/accept_arrows.mjs
+node tools/accept_arrow_audio.mjs
+node tools/check_damage.mjs
+node tools/accept_loot.mjs
+node tools/accept_growth.mjs
+node tools/accept_crates.mjs
+node tools/accept_phozons.mjs
+node tools/accept_mix.mjs
+node tools/accept_saves.mjs
+node tools/accept_potions.mjs
+node tools/accept_cooking.mjs
+node tools/accept_dining.mjs
+node tools/accept_dining_slope.mjs
+node tools/check_garden.mjs
+node tools/check_garden_animals.mjs
+node tools/accept_garden.mjs
+node tools/accept_planting.mjs
+node tools/accept_transmute.mjs
+node tools/accept_surfaces.mjs
+node tools/accept_attic_audio.mjs
+node tools/check_rewards.mjs
+node tools/accept_powers.mjs
+node tools/accept_finale.mjs
+node tools/accept_finale.mjs --alternate
+node tools/accept_bgm.mjs --rooms
+node tools/accept_stages.mjs
+node tools/accept_hud.mjs
+node tools/accept_pause.mjs
+node tools/accept_settings.mjs
+node tools/accept_drama_ui.mjs
+node tools/check_camera.mjs
+node tools/check_attic_cat.mjs
+node tools/accept_field_drops.mjs --browser
+node tools/accept_footwork.mjs
+node tools/accept_stride_audio.mjs
+node tools/accept_portal_art.mjs
+node tools/accept_checkpoints.mjs
+node tools/check_map_icons.mjs --browser
+node tools/accept_arrivals.mjs
+node tools/accept_npc_groups.mjs
+node tools/accept_motion.mjs
+node tools/accept_commands.mjs
+node tools/accept_combo.mjs
+node tools/accept_guard.mjs
+node tools/accept_portal_wipe.mjs
+node tools/accept_audio.mjs
+node tools/accept_cinema.mjs
+node tools/accept_drama.mjs --all
+node tools/accept_campaign.mjs
+node tools/accept_controls.mjs
+node tools/accept_recovery.mjs
+for hero in gwen cornelius mercedes oswald velvet; do
+  node tools/walk_campaign.mjs "$hero" 1 7 --desktop --cinema || break
+done
+# 分支和据点扩展检查，时间较长
+for hero in gwen cornelius mercedes oswald velvet; do
+  node tools/walk_campaign.mjs "$hero" 1 7 --desktop --branches || break
+  node tools/walk_campaign.mjs "$hero" 1 7 --desktop --homes || break
+done
+swift tools/accept_webkit.swift --port 8765
+```
 
----
-
-## 10. 纪律提醒（来自 AGENTS.md）
-
-1. `data/` 与一切游戏文件**永不入库**；不要 `git add -f` 绕过。
-2. **先取证再实现**：结论必须有实测输出（文件清单/magic/字节分解），不写"据说"。
-3. 不公开发布任何资产或转换产物，只分享工具与解析代码。
-4. 文档跟着结论走：新发现进 `docs/`，结构变更更新 `INDEX.md`。
-5. 改动分级：顺手小错直接改并汇报；结构重排、批量删除、外发先问。
-6. 提交信息附 `Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>`；本仓库没有 remote，
-   不要假设能 push。
-
----
-
-## 11. 接力第一天建议动作（按顺序）
-
-- [ ] 读 `AGENTS.md` / `README.md` / `docs/00` / 本文件。
-- [ ] 起 8765 与 9222，跑 `accept_playable.mjs`（确认 **57/57** 基线绿）。
-- [ ] `route_walk.mjs 12 gwen` 抽查原地切关；再打开浏览器亲手玩 30 秒。
-- [ ] 看 `/tmp/routes_rest_inplace.log`（若仍在跑）或复跑一条其余角色路线，
-      确认 773/773 在切关新代码下成立，把结果补进 docs/32 与 changelog。
-- [ ] `git log --oneline -5` 对齐当前顶点（`c16f58b` / `9911c3f`）。
-- [ ] 从 §9 的 P0 选一件，先写探针取证，再动代码。
+`walk_campaign` 的两个数字是起始章和章数，省略 `--desktop` 使用触控尺寸，`--explore` 跳过战斗。`--cinema` 由书架启动，按清单验证连播次序，将进度条拖到各片段末尾再继续。`--branches` 在七章间连续走访入口能抵达的所有房间，并逐章访问一次据点。`--homes` 单独逐章从暂停菜单进入据点、访问全部邻接房间并走原路返回。两组都点击 NPC 并核对翻页，数据有重叠。`accept_desktop` 使用浏览器自然时钟。`__test.advance(n,false)` 跳过中间绘制，适合逻辑走查。`__test.place` 和 `killEnemy` 仅用于专项用例。滚动和动画截图先走一帧，`reset()` 经 `clampPlayerX()` 限制玩家中心。非循环战役房间距边界至少 60.01，其他情况通常为 40。地形边距与角色挤压半径分开计算。

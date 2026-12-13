@@ -60,8 +60,8 @@ def entry(doc, dirname, old, nfiles):
         "platform_count": len(doc.get("platforms") or []),
         "has_spawns": bool(doc.get("spawns")),
         "spawn_count": len(doc.get("spawns") or []),
-        "has_portals": False,
-        "portal_count": 0,
+        "has_portals": bool(doc.get("portals")),
+        "portal_count": len(doc.get("portals") or []),
         "layers": len(doc.get("layers") or []),
         "quads": quads,
         "textures": len(doc.get("textures") or []),
@@ -88,7 +88,7 @@ def build():
         if doc_id:
             work.setdefault(doc_id, os.path.join(STAGE, d))
     for r in report["results"]:
-        if not r["ok"] or r["id"] in keep_lc:
+        if not r["ok"] or r["id"].lower() in keep_lc:
             continue
         rid = r["id"].lower()
         if rid not in work and rid.startswith("k9_"):
@@ -124,11 +124,37 @@ def build():
         "counts": counts,
         "scenes": scenes,
     }
-    json.dump(out, open(NEW_MANIFEST, "w"), ensure_ascii=False, separators=(",", ":"))
+    write_manifest(out)
     print("STAGE LIBRARY: %(scenes)d scenes (%(kind9_scenes)d kind9 + %(kept_old)d kept), "
           "%(layers)d layers, %(quads)d quads, %(spawns)d spawns, %(platforms)d platforms"
           % counts)
     return out
+
+
+def write_manifest(doc):
+    tmp = NEW_MANIFEST + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as stream:
+        json.dump(doc, stream, ensure_ascii=False, separators=(",", ":"))
+    os.replace(tmp, NEW_MANIFEST)
+
+
+def refresh_portals():
+    """Refresh metadata only. Do not unlink or rebuild any scene files."""
+    manifest = json.load(open(NEW_MANIFEST))
+    assert manifest["schema"] == SCHEMA
+    count = changed = 0
+    for s in manifest["scenes"]:
+        if s.get("origin") != "kind9-stage":
+            continue
+        doc = json.load(open(os.path.join(WEB, s["dir"], "scene.json")))
+        assert doc["id"] == s["id"]
+        n = len(doc.get("portals") or [])
+        changed += int(s.get("portal_count") != n or s.get("has_portals") != bool(n))
+        count += n
+        s.update(has_portals=bool(n), portal_count=n)
+    if changed:
+        write_manifest(manifest)
+    print("Updated %d scene entries, %d kind9 portals" % (changed, count))
 
 
 def verify():
@@ -143,6 +169,9 @@ def verify():
         d = os.path.join(WEB, s["dir"], "scene.json")
         assert os.path.isfile(d), "缺 scene.json: " + d
         doc = json.load(open(d))
+        if s.get("origin") == "kind9-stage":
+            n = len(doc.get("portals") or [])
+            assert s.get("has_portals") == bool(n) and s.get("portal_count") == n, s["id"]
         b = doc.get("bounds", {})
         assert b.get("x2", 0) > b.get("x1", 0), s["id"]
         assert b.get("y_top", 1) < b.get("y_bottom", 0), s["id"]
@@ -154,8 +183,12 @@ def verify():
 
 
 def main():
-    if "--verify" in sys.argv:
+    if sys.argv[1:] == ["--verify"]:
         verify()
+    elif sys.argv[1:] == ["--refresh-portals"]:
+        refresh_portals()
+    elif len(sys.argv)>1:
+        raise SystemExit("usage: stage_library.py [--verify | --refresh-portals]")
     else:
         build()
 

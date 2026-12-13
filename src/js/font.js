@@ -3,8 +3,12 @@ export async function loadFont(V = "") {
   const map = await (await fetch("../../data/web/font/glyph_map.json" + V,
     { cache: "no-store" })).json();
   const img = new Image();
-  img.src = "../../data/web/font/SD_Font.png" + V;
-  await img.decode();
+  // decode() can wait for a compositor frame indefinitely in a hidden tab.
+  await new Promise((resolve,reject) => {
+    img.onload = resolve;
+    img.onerror = () => reject(Error("SD_Font.png"));
+    img.src = "../../data/web/font/SD_Font.png" + V;
+  });
   return { map, img };
 }
 

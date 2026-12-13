@@ -8,7 +8,7 @@ OEB 实测布局（1087/1087 文件）：
   0x14 u32 pool_end       路径池结束偏移（相对 0x10）
   0x18 u32[n] 路径偏移    相对 0x10；n=0 时无此项
   pool_end_abs = 0x10 + pool_end；路径在 0x10 + off，NUL 结尾
-  0x129 字节 prelude      从 pool_end_abs 起
+  0x81 字节 prelude       从 pool_end_abs 起
   records                 从 pool_end_abs + 0x81 (129) 起，两种定长记录：
     0x13/0x88 unit  152 字节
     0x12/0x31 wave   65 字节
@@ -17,10 +17,12 @@ OEB 实测布局（1087/1087 文件）：
 unit 152 字节字段（相对 unit 起点，高置信）：
   +0x04 u32 0x13         +0x08 u32 0x88
   +0x26 u8  mode (0/1/2)
-  +0x27 u8  class id (1..105)
+  +0x27 u32 class id   +0x2b u32 变体   +0x81 u8 NPC 表选择，见 docs/37
+  +0x30 u8 数量候选    +0x39 u8 固定位置候选
   +0x31 f32 x            +0x35 f32 y          （0,0 = 无位置）
   +0x42 u16 delay_frames （10/20/30/60/120/180/240/600，帧计，中置信）
   +0x44 f32 extra_x      （effect 类常有值，中置信）
+  +0x69 u16 event_index  （本文件 ODB 路径索引，ffff 表示无事件）
   +0x82 u8  serial       （文件内递增序号）
   名字槽（NUL 结尾 ASCII）：+0x14（TREASURE/OBJ）、+0x71（角色/NPC）、
   +0x84（BULLET/FIREBREATH 等指令）；其余字段未解（低置信）。
@@ -34,10 +36,10 @@ ORB：0x10 n；0x14 路径池结束（相对 0x10）；0x18 u32[n] 路径偏移�
 路径池后为舞台图 payload（含 MAPSTAGE/PORTAL 名与浮点），本工具只取路径表。
 
 产物 data/work/enemy_arrange/（不入库）：
-  index.json          全库统计、id→观测名、文件清单
+  index.json          全库统计、id→观测名、文件清单（观测名混合两张注册表，不用于绑定）
   oeb/<pkg>/<rel>.json   每个 OEB 的 units/waves/paths
-  rounds/<pkg>/<name>.json 每个 ORB 的场景顺序与 oeb 引用
-  scene_spawns.json   按 ORB 场景汇总的 stage 空间出生点草案
+  rounds/<pkg>/<name>.json 每个 ORB 的路径池顺序与 oeb 引用
+  scene_spawns.json   历史路径池配对草案，关卡绑定使用 build_routes.py --graph
 
 复现：python3 -I tools/enemy_arrange.py [dump_root] [out_root]
 """
@@ -142,14 +144,24 @@ def parse_oeb(d, src="?"):
         if kind == "unit":
             x, y = struct.unpack_from("<ff", rec, 0x31)
             name, slot = _unit_name(rec)
+            event = struct.unpack_from("<H", rec, 0x69)[0]
+            if event != 0xffff and event >= len(paths):
+                raise ValueError("%s: invalid ODB index %d at %#x" % (src, event, rp))
+            if rec[0x81] > 1 or rec[0x39] > 1:
+                raise ValueError("%s: invalid NPC/position flag at %#x" % (src, rp))
             units.append({
                 "wave": wave_idx,
-                "class_id": rec[0x27],
+                "class_id": _u32(rec, 0x27),
+                "variant": _u32(rec, 0x2b),
+                "npc": bool(rec[0x81]),
+                "count": rec[0x30],
+                "fixed": bool(rec[0x39]),
                 "mode": rec[0x26],
                 "x": x,
                 "y": y,
                 "delay_frames": struct.unpack_from("<H", rec, 0x42)[0],
                 "extra_x": struct.unpack_from("<f", rec, 0x44)[0],
+                "event_index": None if event == 0xffff else event,
                 "serial": rec[0x82],
                 "name": name,
                 "name_slot": NAME_SLOT_FAMILY.get(slot),
@@ -257,10 +269,16 @@ def _scan(root, ext):
 
 
 def main(argv):
+    if len(argv) > 3 or any(arg.startswith("-") for arg in argv[1:]):
+        print("usage: python3 -I tools/enemy_arrange.py [dump_root] [out_root]")
+        return 0 if argv[1:] in (["-h"], ["--help"]) else 2
     dump = argv[1] if len(argv) > 1 else "data/dump/cpk"
     out = argv[2] if len(argv) > 2 else "data/work/enemy_arrange"
     oeb_files = _scan(dump, "oeb")
     orb_files = _scan(dump, "orb")
+    if not oeb_files or not orb_files:
+        print("Missing OEB or ORB inputs in %s. No output written." % dump, file=sys.stderr)
+        return 2
 
     oeb_map = {}   # rel path under EnemyArrange -> parsed
     failures = []
@@ -347,6 +365,11 @@ def main(argv):
                         "y": round(u["y"], 4),
                         "has_position": not (u["x"] == 0 and u["y"] == 0),
                         "class_id": u["class_id"],
+                        "variant": u["variant"],
+                        "npc": u["npc"],
+                        "count": u["count"],
+                        "fixed": u["fixed"],
+                        "event_index": u["event_index"],
                         "mode": u["mode"],
                         "name": u["name"],
                         "delay_frames": u["delay_frames"],

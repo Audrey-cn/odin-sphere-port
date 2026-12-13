@@ -1,0 +1,48 @@
+diff --git "a/docs/134-\345\210\207\346\210\277\345\206\205\345\255\230\344\270\216\346\230\276\345\255\230.md" "b/docs/134-\345\210\207\346\210\277\345\206\205\345\255\230\344\270\216\346\230\276\345\255\230.md"
+new file mode 100644
+index 0000000..8100743
+--- /dev/null
++++ "b/docs/134-\345\210\207\346\210\277\345\206\205\345\255\230\344\270\216\346\230\276\345\255\230.md"
+@@ -0,0 +1,42 @@
++# 134　切房内存与显存
++
++## 现象
++
++连续走查时单 Edge 渲染进程 RSS 涨到约 3.85 GB。目标是区分「真泄漏」与
++「未回收垃圾/驱动缓存」，并给切房释放加边界。
++
++## 工具
++
++- `__test.switchStep(step)`（仅测试钩子）：在同一个页面里调用 `switchRoom`
++  切场景，不整页重载。
++- `__test.memory()`：返回 `renderer.info.memory` 与 `performance.memory.usedJSHeapSize`。
++- `tools/check_scene_memory.mjs --seed=<complete.json> --steps=30`：连续切 30 个
++  不同场景，每 5 个强制一次 `HeapProfiler.collectGarbage`，采样纹理/几何/JS heap。
++
++## 结果（2026-12-13）
++
++| 指标 | 第 1 场景 | 第 30 场景 | 峰值（前 5） |
++|---|---:|---:|---:|
++| `renderer.info.memory.textures` | 24 | 24 | — |
++| `renderer.info.memory.geometries` | 216 | 216 | 245 |
++| JS heap（GC 后） | 154 MB | 160 MB | — |
++
++- 纹理/几何计数**不随场景数单调上涨**；场景池只保留当前场景与一个预读场景的引用。
++- JS heap 在强制 GC 后仅 +6 MB；未 GC 时 30 房可涨到 ~451 MB，说明大部分是
++  尚未回收的垃圾与音频缓存，而不是每房必留的强引用。
++- 结论：30 房样本内未发现缺失的 `dispose`；3.85 GB 的 RSS 主要来自未回收垃圾/
++  驱动缓存与（原实现的）无界音频缓冲。
++
++## 修改
++
++- `src/js/sfx.js`：解码短音缓存加 **64 条上限**（LRU；不停止已持有该 buffer 的
++  `AudioBufferSource`）。`configureAudio` 时清空顺序表。
++- `scene-loader` 的纹理池本就按引用计数释放（当前+预读），未新增缓存。
++- 未改动 `THREE` 的资源释放逻辑；`scene.dispose()` 释放几何与材质，纹理按池引用释放。
++
++## 限制
++
++- 仅在 `--use-angle=swiftshader` 的无头 Edge 上测量；真实 GPU/驱动内存不计入
++  `renderer.info`。
++- 未在 536 房的完整串行运行里重测 RSS；本页只证明 30 个不同场景内计数有界。
++- `performance.memory` 是 Chromium 的非标准扩展；其他浏览器需换用 CDP heap 统计。

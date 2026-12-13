@@ -14,6 +14,8 @@ osb_stage_scene.py — 按 OSB kind9 实例在 stage 坐标组装整关场景（
 """
 
 import argparse
+from collections import defaultdict
+from functools import lru_cache
 import glob
 import json
 import os
@@ -21,14 +23,15 @@ import struct
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_routes
+import enemy_registry
+import orb_payload
 import osb_probe          # noqa: E402
 import scene_extract     # noqa: E402
 import ftex_decode       # noqa: E402
 import stage_placement_check as sp   # noqa: E402
 
 DUMP = "data/dump/cpk"
-SPAWNS = "data/work/enemy_arrange/scene_spawns.json"
-CHARS = "data/web/characters_manifest.json"
 
 TEST_SCENES = [
     "data/dump/cpk/Odin2_RE/Stage/Endelphia/Area01_01.osb",
@@ -48,35 +51,38 @@ def ftx_of(mbs_path):
     return p if os.path.exists(p) else None
 
 
-def class_map():
-    if not os.path.exists(CHARS):
-        return {}, set()
-    chars = json.load(open(CHARS))["characters"]
-    ids = {c["id"] for c in chars}
-    return {c["class_id"]: c["id"] for c in chars if c.get("class_id") is not None}, ids
+@lru_cache(maxsize=None)
+def unique_arrangements(dump):
+    """Scene-only play cannot choose among several chapter arrangements."""
+    bindings = defaultdict(set)
+    for code in build_routes.CHARS.values():
+        names = {p.name for pack in build_routes.packs(dump)
+                 for p in (pack / "Round" / code).glob("*.orb")}
+        for name in names:
+            path = build_routes.source("Round/%s/%s" % (code, name), dump)
+            data, status = orb_payload.parse_orb(str(path))
+            if status != "ok":
+                raise ValueError((path, status))
+            paths = [p.replace("\\", "/") for p in orb_payload.paths_of(path.read_bytes())[0]]
+            for s in data["stages"]:
+                ids = s["path_indices"]
+                osb = os.path.basename(paths[ids["osb"]])
+                bindings[osb].add(paths[ids["oeb"]] if ids["oeb"] is not None else None)
+    return {osb: next(iter(refs)) for osb, refs in bindings.items() if len(refs) == 1}
 
 
-def spawns_for(osb_base, x0, y0, class_ids, char_ids):
-    if not os.path.exists(SPAWNS):
+def spawns_for(osb_base, x0, y0, width, dump):
+    # A route-specific graph entry always supersedes these standalone defaults.
+    oeb = unique_arrangements(dump).get(osb_base)
+    if not oeb:
         return []
-    out = []
-    for h in json.load(open(SPAWNS)):
-        if h.get("osb") != osb_base:
-            continue
-        for s in h.get("spawns", []):
-            kind = s.get("name") if s.get("name") in char_ids else class_ids.get(s.get("class_id"))
-            if not kind:
-                continue
-            # OEB 与 OSB 同为舞台坐标、y 向下为正。贴地 ±60 归零；低于地面
-            # 或高得离谱（画外/其它层）也归零，避免敌人悬在场地外。
-            dy = s["y"] - y0
-            if abs(dy) <= 60 or dy > 0 or dy < -900:
-                dy = 0.0
-            out.append({"kind": kind, "x": round(s["x"] - x0, 2),
-                        "y": round(dy, 2), "wave": s.get("wave", 0),
-                        "delay_frames": s.get("delay_frames", 0),
-                        "space": "scene", "source": h.get("oeb")})
-    return out
+    units = build_routes.stage_units(oeb, x0, y0, dump)
+    spawns = enemy_registry.fixed_spawns(units, width)
+    for s in spawns:
+        s["source"] = oeb
+        if s["y"] >= -60 or s["y"] < -900:
+            s["y"] = 0
+    return spawns
 
 
 def floor_datum(floors):
@@ -283,8 +289,7 @@ def build(osb_path, out_root, dump_root=DUMP):
                 "source": "kind8 floor",
             })
 
-    class_ids, char_ids = class_map()
-    spawns = spawns_for(os.path.basename(osb_path), x0, y0, class_ids, char_ids)
+    spawns = spawns_for(os.path.basename(osb_path), x0, y0, stage[2] - x0, dump_root)
     portals = portals_of(data, table, x0, y0)
     exits = exits_of(portals, floors, x0, y0)
     spawn_x, spawn_y = player_spawn_for(x0, stage[2] - x0, y0, floors, exits)
@@ -378,7 +383,6 @@ def _build_one(job):
 def respawn_all(scene_root, out_root, dump_root):
     """已生成场景只重算出生/门线/bounds（不重导纹理）。"""
     src = {d: p for d, p in scene_sources(scene_root, dump_root)}
-    class_ids, char_ids = class_map()
     n = 0
     for d in sorted(os.listdir(out_root)):
         jp = os.path.join(out_root, d, "scene.json")
@@ -412,7 +416,7 @@ def respawn_all(scene_root, out_root, dump_root):
         portals = portals_of(data, table, x0, y0)
         exits = exits_of(portals, floors, x0, y0)
         spawn_x, spawn_y = player_spawn_for(x0, stage[2] - x0, y0, floors, exits)
-        doc["spawns"] = spawns_for(os.path.basename(p), x0, y0, class_ids, char_ids)
+        doc["spawns"] = spawns_for(os.path.basename(p), x0, y0, stage[2] - x0, dump_root)
         doc["portals"] = portals
         doc["exits"] = exits
         doc["bounds"] = {

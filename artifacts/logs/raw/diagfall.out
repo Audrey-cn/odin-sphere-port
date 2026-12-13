@@ -1,0 +1,474 @@
+[
+ {
+  "i": 0,
+  "x": 1097,
+  "y": 1376,
+  "st": "IDLE",
+  "vy": 0,
+  "vd": false,
+  "route": {
+   "name": "oswald",
+   "step": 172,
+   "next": "Area58_a_20",
+   "scene": "Area58_29",
+   "chapter": "7_Volkenon",
+   "stage": "MAPSTAGE11",
+   "arrival": "PORTAL01",
+   "residents": [],
+   "mode": "campaign",
+   "complete": false,
+   "paused": false,
+   "transit": false,
+   "switching": false,
+   "advice": {
+    "target": 174,
+    "remaining": 3
+   },
+   "actions": [
+    {
+     "id": "PORTAL00",
+     "x": 292.222,
+     "height": 580.794,
+     "target": 173,
+     "preferred": false,
+     "lock": false
+    },
+    {
+     "id": "PORTAL01",
+     "x": 1147.176,
+     "height": 1376,
+     "target": 167,
+     "preferred": false,
+     "lock": false
+    },
+    {
+     "id": "PORTAL02",
+     "x": 642,
+     "height": null,
+     "target": 174,
+     "preferred": true,
+     "lock": false,
+     "fall": {
+      "type": 3,
+      "x": 642,
+      "y": -67,
+      "dx": 0,
+      "face": 1,
+      "param": 688,
+      "floor": 0
+     }
+    },
+    {
+     "id": "PORTAL03",
+     "x": 1365.99,
+     "height": 1792,
+     "target": 180,
+     "preferred": false,
+     "lock": false
+    }
+   ],
+   "total": 182
+  },
+  "grounded": true
+ },
+ {
+  "i": 1,
+  "x": 1038,
+  "y": 1390,
+  "st": "WALK",
+  "vy": 0,
+  "vd": false,
+  "sw": false,
+  "grounded": true
+ },
+ {
+  "i": 2,
+  "x": 983,
+  "y": 1412,
+  "st": "WALK",
+  "vy": 0,
+  "vd": false,
+  "sw": false,
+  "grounded": true
+ },
+ {
+  "i": 3,
+  "x": 928,
+  "y": 1434,
+  "st": "WALK",
+  "vy": 0,
+  "vd": false,
+  "sw": false,
+  "grounded": true
+ },
+ {
+  "i": 4,
+  "x": 873,
+  "y": 1356,
+  "st": "JUMP",
+  "vy": -630,
+  "vd": false,
+  "sw": false,
+  "grounded": false
+ },
+ {
+  "i": 5,
+  "x": 818,
+  "y": 999,
+  "st": "JUMP",
+  "vy": -1470,
+  "vd": false,
+  "sw": false,
+  "grounded": false
+ },
+ {
+  "i": 6,
+  "x": 763,
+  "y": 362,
+  "st": "JUMP",
+  "vy": -2310,
+  "vd": false,
+  "sw": false,
+  "grounded": false
+ },
+ {
+  "i": 7,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 8,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 9,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 10,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 11,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 12,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 13,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 14,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 15,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 16,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 17,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 18,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 19,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 20,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 21,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 22,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 23,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 24,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 25,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 26,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 27,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 28,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 29,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 30,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 31,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 32,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 33,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 34,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 35,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 36,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 37,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 38,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 39,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ },
+ {
+  "i": 40,
+  "x": 741,
+  "y": 29,
+  "st": "JUMP",
+  "vy": -2646,
+  "vd": false,
+  "sw": true,
+  "grounded": false
+ }
+]

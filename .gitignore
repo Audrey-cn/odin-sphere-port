@@ -38,3 +38,11 @@ __pycache__/
 # 变更日志要入库。注意：目录名 ".log" 本身也匹配 *.log，必须先解除目录排除
 !.log/
 !.log/changes.log
+
+# 考古归档：命令日志入库；截图/录像仅本机保留、不外发
+!artifacts/
+!artifacts/logs/
+!artifacts/logs/*.log
+!artifacts/logs/**/*.log
+artifacts/screenshots/*
+

@@ -25,6 +25,7 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from enemy_registry import ENEMIES
 import mbs_dump
 import web_bake
 from scene_library import sha256_file
@@ -36,62 +37,61 @@ WEB = os.path.join(ROOT, "data/web")
 MANIFEST = os.path.join(WEB, "characters_manifest.json")
 SCHEMA = "odin-sphere-port/characters@1"
 
-# role/class_id 取自 docs/14 §3.6；class_id=None 表示该 rig 未落在 1–39 的
-# 名字映射（docs/14 §八 class 40+ 未解），不是“没有 class”。
+# Only regular enemy class IDs belong in this field. NPC IDs overlap.
+CLASS_IDS = {kind: key for key, kinds in ENEMIES.items() for kind in kinds}
 RIGS = [
     # ---- 5 名主角（Gwendolyn 已在 data/web/gwen）
-    {"id": "cornelius", "role": "player", "rig": "Pooka01", "class_id": None,
+    {"id": "cornelius", "role": "player", "rig": "Pooka01",
      "note": "Cornelius 的 Pooka 战斗形态；CorneliusH.mbs 是 DramaObj 演出 rig（无 ATTACK/JUMP）",
      "anims": {"IDLE": "STAND_A", "WALK": "MOVE_1", "ATTACK": "ATTACK_1",
                "ATTACK2": "ATTACK_2", "ATTACK3": "ATTACK_3",
                "HURT": "KNOCKBACK", "JUMP": "JUMP_A_1", "GUARD": "GUARD"}},
-    {"id": "mercedes", "role": "player", "rig": "Mercedes", "class_id": 18,
+    {"id": "mercedes", "role": "player", "rig": "Mercedes",
      "anims": {"IDLE": "STAND_A", "WALK": "MOVE_1", "ATTACK": "ATTACK_A_1",
                "ATTACK2": "ATTACK_B_1", "ATTACK3": "ATTACK_C_1",
                "HURT": "KNOCKBACK_STAND_A", "JUMP": "JUMP_1", "GUARD": "GUARD"}},
-    {"id": "oswald", "role": "player", "rig": "Oswald", "class_id": 20,
+    {"id": "oswald", "role": "player", "rig": "Oswald",
      "anims": {"IDLE": "STAND", "WALK": "MOVE_1", "ATTACK": "ATTACK_1",
                "ATTACK2": "ATTACK_2", "ATTACK3": "ATTACK_3",
                "HURT": "KNOCKBACK", "JUMP": "JUMP_1", "GUARD": "GUARD"}},
-    {"id": "velvet", "role": "player", "rig": "Velbet", "class_id": None,
+    {"id": "velvet", "role": "player", "rig": "Velbet",
      "note": "Velbet.mbs 是 Velvet 本体 rig（纹理 SD_Velbet 为人形）；Pooka01 不是 Velvet",
      "anims": {"IDLE": "STAND", "WALK": "MOVE_1", "ATTACK": "ATTACK_1",
                "ATTACK2": "ATTACK_2", "ATTACK3": "ATTACK_3",
                "HURT": "KNOCKBACK", "JUMP": "JUMP_1", "GUARD": "GUARD"}},
 
     # ---- 首批战斗敌人（Brigand/ElfKnight/Salamanoid 已在 data/web）
-    {"id": "axeknight", "role": "enemy", "rig": "Axeknight", "class_id": 2,
+    {"id": "axeknight", "role": "enemy", "rig": "Axeknight",
      "anims": {"IDLE": "IDLE_A", "WALK": "MOVE", "ATTACK": "ATTACK_A1",
                "ATTACK2": "ATTACK_B1", "HURT": "KNOCKBACK", "DIE": "DIE"}},
-    {"id": "berserker", "role": "enemy", "rig": "Berserker", "class_id": 3,
+    {"id": "berserker", "role": "enemy", "rig": "Berserker",
      "anims": {"IDLE": "IDLE_A", "WALK": "MOVE_A", "ATTACK": "ATTACK_A",
                "ATTACK2": "ATTACK_B", "HURT": "KNOCKBACK", "DIE": "DIE"}},
-    {"id": "valkyie", "role": "enemy", "rig": "Valkyie", "class_id": 31,
+    {"id": "valkyie", "role": "enemy", "rig": "Valkyie",
      "anims": {"IDLE": "STAND_A", "WALK": "MOVE", "ATTACK": "ATTACK_A_A",
                "ATTACK2": "ATTACK_B_A", "HURT": "KNOCKBACK_A",
                "GUARD": "GUARD", "DIE": "DIE"}},
-    {"id": "warrior", "role": "enemy", "rig": "Warrior", "class_id": 33,
+    {"id": "warrior", "role": "enemy", "rig": "Warrior",
      "anims": {"IDLE": "IDLE", "WALK": "MOVE", "ATTACK": "ATTACK_1_A",
                "ATTACK2": "ATTACK_2", "HURT": "KNOCKBACK",
                "GUARD": "GUARD", "DIE": "DIE_1_A"}},
-    {"id": "grizzly", "role": "enemy", "rig": "Grizzly", "class_id": None,
-     "note": "class 1–39 无名字映射，疑 docs/14 未解的 34",
+    {"id": "grizzly", "role": "enemy", "rig": "Grizzly",
      "anims": {"IDLE": "IDLE", "WALK": "MOVE", "ATTACK": "ATTACK_1",
                "ATTACK2": "ATTACK_2", "HURT": "KNOCKBACK", "DIE": "DIE"}},
-    {"id": "elfhunter", "role": "enemy", "rig": "Elfhunter", "class_id": 8,
+    {"id": "elfhunter", "role": "enemy", "rig": "Elfhunter",
      "anims": {"IDLE": "Z_IDLE", "WALK": "Z_MOVE", "ATTACK": "Z_ATTACK_1",
                "ATTACK2": "Z_ATTACK_2_A", "HURT": "Z_KNOCKBACK",
                "DIE": "Z_DIE_1"}},
-    {"id": "geist", "role": "enemy", "rig": "Geist", "class_id": 12,
+    {"id": "geist", "role": "enemy", "rig": "Geist",
      "anims": {"IDLE": "STAND", "WALK": "WALK", "ATTACK": "ATTACK",
                "ATTACK2": "SHOT_1", "HURT": "KNOCKBACK", "DIE": "DEATH"}},
-    {"id": "mage", "role": "enemy", "rig": "Mage", "class_id": 28,
+    {"id": "mage", "role": "enemy", "rig": "Mage",
      "anims": {"IDLE": "IDLE_A", "WALK": "MOVE_A", "ATTACK": "MAGIC_A_1",
                "ATTACK2": "MAGIC_B_1", "HURT": "KNOCKBACK", "DIE": "DIE"}},
-    {"id": "gargoyle", "role": "enemy", "rig": "Gargoyle", "class_id": None,
+    {"id": "gargoyle", "role": "enemy", "rig": "Gargoyle",
      "anims": {"IDLE": "IDLE_A", "WALK": "MOVE_A_1", "ATTACK": "FIRE_A",
                "ATTACK2": "FIREBALL_1", "HURT": "IMPACT_1", "DIE": "DIE"}},
-    {"id": "redcaps", "role": "enemy", "rig": "RedCaps", "class_id": None,
+    {"id": "redcaps", "role": "enemy", "rig": "RedCaps",
      "anims": {"IDLE": "IDLE_A_01", "WALK": "MOVE_01", "ATTACK": "ATTACK_A",
                "ATTACK2": "DAGGER_A", "HURT": "KNOCKBACK", "DIE": "DIE"}},
 ]
@@ -145,7 +145,7 @@ def bake_one(spec):
 
     entry = {
         "id": spec["id"], "role": spec["role"], "dir": rel(out_dir),
-        "rig": spec["rig"], "class_id": spec["class_id"],
+        "rig": spec["rig"], "class_id": CLASS_IDS.get(spec["id"]),
         "source_mbs": rel(mbs), "source_mbs_sha256": sha256_file(mbs),
         "source_ftx": rel(ftx), "source_ftx_sha256": sha256_file(ftx),
         "actions": actions,

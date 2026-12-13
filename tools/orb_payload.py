@@ -20,8 +20,9 @@ orb_payload.py — .orb 路径表之后的舞台图（MAPSTAGE / PORTAL）解析
       +0x00 u32 subtype(2/3/4)      +0x04 u32 0
       +0x08 char[16] name           +0x18 u16 0
       +0x1a f32 x1,y1,x2,y2        舞台矩形（与 OSB stage_rect 常相等）
-      之后是 65 字节固定块（含 +0x0b/+0x0f 两个 f32 = 舞台锚点）
-      前置 u16 K + K×u16 扩展 id；再后是 5 条 12 字节槽记录，id 固定 0x07..0x0b
+      +0x2a u8 标记、+0x2b u8 K、K×u16 扩展 id；之后是 65 字节固定块（含两个 f32 锚点，
+      +0x13/+0x17/+0x19/+0x1b 四个 u16 分别引用 OSD/OSB/OEB/FMS 路径，ffff=无）
+      再后是 5 条 12 字节槽记录，id 固定 0x07..0x0b
       char[16] 剧情消息表名（如 VEL_REST5 → msgsheet/DramaMsg_VEL_REST5.fms）
       48 字节 0；尾 = u16 C + C×(char[16]+4×u16) + u16 N + N×u16（N 为偶数）
 
@@ -125,16 +126,23 @@ def parse_mapstage(nd):
     rect = [f32(body, 0x1A + 4 * i) for i in range(4)]
     if not all(v == v for v in rect):
         return None, "nan_rect"
-    # V = 0x2a..slot：u16 K + K×u16 + 65 字节固定块
+    # V = 0x2a..slot：u8 标记 + u8 K + K×u16 + 65 字节固定块，见 docs/37。
     v = body[0x2A:st]
     if not (len(v) >= 67 and (len(v) - 67) % 2 == 0):
         return None, "bad_v"
-    k = (len(v) - 67) // 2
+    k = v[1]
+    if v[0] not in (0, 1) or len(v) != 67 + 2 * k:
+        return None, "bad_extra_id_count"
     extra_ids = [u16(v, 2 + 2 * i) for i in range(k)]
     block = v[2 + 2 * k:]
     if len(block) != 65:
         return None, "bad_block"
     anchor = [f32(block, 11), f32(block, 15)]
+    # 文件路径池去重，不能按 .osd / .osb 的出现顺序推断舞台归属。
+    path_indices = {}
+    for ext, offset in (("osd", 0x13), ("osb", 0x17), ("oeb", 0x19), ("fms", 0x1b)):
+        index = u16(block, offset)
+        path_indices[ext] = index if index != 0xffff else None
     slots = []
     for j in range(5):
         o = st + 12 * j
@@ -170,7 +178,11 @@ def parse_mapstage(nd):
         "subtype": u32(body, 0),
         "rect": {"x1": rect[0], "y1": rect[1], "x2": rect[2], "y2": rect[3]},
         "anchor": anchor,
-        "extra_ids": extra_ids,
+        "path_indices": path_indices,
+        "flags": list(block[:11]),
+        "type_raw": u32(block, 29),
+        "level_raw": u32(block, 33),
+        "flag_2a": v[0], "extra_ids": extra_ids,
         "slots": slots,
         "drama_sheet": drama or None,
         "variants": variants,
@@ -236,6 +248,10 @@ def parse_orb(path):
             rec, err = parse_mapstage(nd)
             if err:
                 return None, "fail_kind21@0x%x:%s" % (nd["abs"], err)
+            for ext, index in rec["path_indices"].items():
+                if index is not None and (index >= len(paths) or
+                                          not paths[index].lower().endswith("." + ext)):
+                    return None, "fail_kind21@0x%x:invalid_%s_index_%d" % (nd["abs"], ext, index)
             stages.append(rec)
             cur_stage = len(stages) - 1
         elif nd["kind"] == 22:

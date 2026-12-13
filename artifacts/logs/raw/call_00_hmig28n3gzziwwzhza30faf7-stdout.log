@@ -1,0 +1,712 @@
+RESUME=/tmp/odin-resume-Ne9kE5
+Test directory /tmp/odin-resume-Ne9kE5/odin-reading-SBl87D restored from /tmp/odin-resume-7KaKMr/odin-reading-QHrKfv/latest.json
+(node:33809) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading oswald restored
+room oswald 2_Valentine 50 Area54_a_36 PORTAL00 {
+  steps: 558,
+  battle: false,
+  lift: false,
+  unlocked: 172,
+  hp: 69,
+  score: 668,
+  climb: {
+    steps: 29,
+    jumps: 0,
+    drops: 0,
+    flights: 0,
+    startY: 345,
+    falls: 1,
+    endY: -79,
+    gap: -14.690935715669823,
+    grounded: true
+  },
+  wallJumps: 2
+}
+room oswald 2_Valentine 49 Area54_a_35 PORTAL02 {
+  steps: 1695,
+  battle: false,
+  lift: false,
+  hp: 69,
+  score: 668,
+  key: {
+    id: 624,
+    key: 'flag270',
+    steps: 1335,
+    count: 1,
+    opened: true,
+    already: false
+  }
+}
+room oswald 2_Valentine 50 Area54_a_36 PORTAL02 { steps: 212, battle: false, lift: false, hp: 69, score: 668 }
+room oswald 2_Valentine 37 Area04_14_R PORTAL00 { steps: 464, battle: false, lift: false, hp: 69, score: 668 }
+room oswald 2_Valentine 39 Area54_a_13 PORTAL01 {
+  steps: 546,
+  battle: false,
+  lift: false,
+  unlocked: 170,
+  hp: 24,
+  score: 672
+}
+farm start oswald EnemyArrange/OSW/2_Valentine_ARRANGE35.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/2_Valentine_ARRANGE35.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 7 }
+room oswald 2_Valentine 44 Area54_02_R PORTAL02 {
+  steps: 3313,
+  battle: true,
+  lift: false,
+  hp: 183,
+  score: 820,
+  flight: undefined
+}
+room oswald 2_Valentine 28 Area54_16 PORTAL01 { steps: 507, battle: false, lift: false, hp: 183, score: 820 }
+room oswald 2_Valentine 45 Area54_06 PORTAL00 { steps: 676, battle: false, lift: false, hp: 121, score: 820 }
+room oswald 2_Valentine 47 Area54_a_00 PORTAL01 { steps: 539, battle: false, lift: false, hp: 121, score: 820 }
+card oswald 2 4 04_3 D2_4
+film D2_4_1 18 / 4290
+card oswald 2 5 59 D2_4_B
+room oswald 2_Valentine 26 Area13_00_R finish { steps: 7236, battle: true, lift: false, hp: 50, score: 1004 }
+card oswald 2 6 44 D2_6
+film D2_6_1 1 / 9420
+card oswald 3 1 44 D3_1_H1
+departure oswald 3_Elrit 77 Area44 PORTAL02 { steps: 360, battle: false, lift: false, hp: 202, score: 1004 }
+atlas oswald 3 2
+card oswald 3 2 44 D3_2
+film D3_2_1 18 / 7740
+card oswald 3 3 06 D3_3
+room oswald 3_Elrit 56 Area06_a_12 PORTAL02 { steps: 246, battle: false, lift: false, hp: 202, score: 1004 }
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE19.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE19.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 9 }
+room oswald 3_Elrit 57 Area06_a_03_R PORTAL08 {
+  steps: 2766,
+  battle: true,
+  lift: false,
+  hp: 123,
+  score: 1104,
+  flight: undefined
+}
+room oswald 3_Elrit 60 Area06_a_27 PORTAL02 { steps: 426, battle: false, lift: false, hp: 123, score: 1104 }
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE22.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE22.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 10 }
+room oswald 3_Elrit 58 Area06_a_03_R PORTAL08 {
+  steps: 5354,
+  battle: true,
+  lift: false,
+  hp: 174,
+  score: 1241,
+  flight: undefined
+}
+room oswald 3_Elrit 61 Area06_a_00 PORTAL00 { steps: 148, battle: false, lift: false, hp: 142, score: 1241 }
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE26.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE26.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 10 }
+room oswald 3_Elrit 62 Area06_a_08_R PORTAL08 {
+  steps: 2131,
+  battle: true,
+  lift: false,
+  hp: 229,
+  score: 1261,
+  flight: undefined
+}
+eat oswald 復活節麵包 200 10
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE29.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE29.oeb {
+  hero: 'oswald',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 11
+}
+room oswald 3_Elrit 65 Area56_12_R PORTAL02 {
+  steps: 7282,
+  battle: true,
+  lift: false,
+  hp: 251,
+  score: 1359,
+  flight: undefined
+}
+eat oswald 復活節麵包 200 12
+room oswald 3_Elrit 66 Area06_a_01 PORTAL06 { steps: 624, battle: false, lift: false, hp: 229, score: 1362 }
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE34.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE34.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 12 }
+room oswald 3_Elrit 69 Area06_a_03_R PORTAL08 {
+  steps: 5649,
+  battle: true,
+  lift: false,
+  hp: 172,
+  score: 1603,
+  flight: undefined
+}
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE35.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE35.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 12 }
+room oswald 3_Elrit 70 Area56_a_07_R PORTAL01 {
+  steps: 2845,
+  battle: true,
+  lift: false,
+  hp: 216,
+  score: 1764,
+  flight: undefined
+}
+room oswald 3_Elrit 72 Area06_a_00 PORTAL02 { steps: 439, battle: false, lift: false, hp: 216, score: 1764 }
+farm start oswald EnemyArrange/OSW/3_Elrit_ARRANGE41.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/3_Elrit_ARRANGE41.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 13 }
+room oswald 3_Elrit 73 Area56_a_04_R PORTAL02 {
+  steps: 5167,
+  battle: true,
+  lift: false,
+  hp: 221,
+  score: 1960,
+  flight: undefined
+}
+eat oswald 復活節麵包 200 13
+room oswald 3_Elrit 74 Area56_a_02 PORTAL00 { steps: 720, battle: false, lift: false, hp: 299, score: 1960 }
+card oswald 3 4 06 D3_4
+film D3_4_1 1 / 4920
+card oswald 3 5 52 D3_4_B
+eat oswald 復活節麵包 200 13
+room oswald 3_Elrit 55 Area15_00_R finish { steps: 6958, battle: true, lift: false, hp: 212, score: 2098 }
+film G0_4_1 1 / 1271
+film D3_6_1 1 / 1620
+film D3_6_2 1 / 9390
+card oswald 4 1 01 D4_1_H1
+departure oswald 4_Endelphia 99 Area01_c_00 PORTAL01 { steps: 377, battle: false, lift: false, hp: 320, score: 2098 }
+atlas oswald 4 7
+card oswald 4 2 01_b D4_2
+film D4_2_1 17 / 9390
+card oswald 4 3 01 D4_3
+enhance oswald 2 3 55
+room oswald 4_Endelphia 78 Area01_c_03 PORTAL00 { steps: 189, battle: false, lift: false, hp: 320, score: 2098 }
+farm start oswald EnemyArrange/OSW/4_Endelphia_ARRANGE01.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 4_Endelphia 79 Area01_c_04_R PORTAL00 {
+  steps: 2120,
+  battle: true,
+  lift: false,
+  hp: 152,
+  score: 2194,
+  flight: undefined
+}
+room oswald 4_Endelphia 80 Area01_c_06 PORTAL01 { steps: 441, battle: false, lift: false, hp: 20, score: 2194 }
+room oswald 4_Endelphia 87 Area51_22 PORTAL01 { steps: 586, battle: false, lift: false, hp: 20, score: 2194 }
+farm start oswald EnemyArrange/OSW/4_Endelphia_ARRANGE11.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/4_Endelphia_ARRANGE11.oeb {
+  hero: 'oswald',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 15
+}
+room oswald 4_Endelphia 89 Area51_29_R PORTAL02 {
+  steps: 14450,
+  battle: true,
+  lift: false,
+  hp: 346,
+  score: 2465,
+  flight: undefined
+}
+room oswald 4_Endelphia 91 Area01_03 PORTAL01 { steps: 446, battle: false, lift: false, hp: 346, score: 2467 }
+farm start oswald EnemyArrange/OSW/4_Endelphia_ARRANGE14.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/4_Endelphia_ARRANGE14.oeb {
+  hero: 'oswald',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 16
+}
+room oswald 4_Endelphia 92 Area01_04_R PORTAL01 {
+  steps: 2324,
+  battle: true,
+  lift: false,
+  hp: 268,
+  score: 2612,
+  flight: undefined
+}
+room oswald 4_Endelphia 93 Area51_a_15 PORTAL02 { steps: 360, battle: false, lift: false, hp: 268, score: 2612 }
+room oswald 4_Endelphia 101 Area51_a_16 PORTAL00 {
+  steps: 1533,
+  battle: false,
+  lift: false,
+  hp: 268,
+  score: 2612,
+  key: {
+    id: 618,
+    key: 'flag180',
+    steps: 1173,
+    count: 1,
+    opened: true,
+    already: false
+  }
+}
+room oswald 4_Endelphia 93 Area51_a_15 PORTAL00 { steps: 360, battle: false, lift: false, hp: 268, score: 2612 }
+room oswald 4_Endelphia 92 Area01_04_R PORTAL00 { steps: 290, battle: false, lift: false, hp: 268, score: 2612 }
+room oswald 4_Endelphia 91 Area01_03 PORTAL02 { steps: 407, battle: false, lift: false, hp: 268, score: 2612 }
+farm start oswald EnemyArrange/OSW/4_Endelphia_ARRANGE08.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/4_Endelphia_ARRANGE08.oeb {
+  hero: 'oswald',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 16
+}
+room oswald 4_Endelphia 86 Area51_25_R PORTAL00 {
+  steps: 7593,
+  battle: true,
+  lift: false,
+  unlocked: 182,
+  hp: 385,
+  score: 2727,
+  flight: undefined
+}
+room oswald 4_Endelphia 96 Area01_c_05 PORTAL01 { steps: 528, battle: false, lift: false, hp: 385, score: 2727 }
+room oswald 4_Endelphia 97 Area51_08 PORTAL01 { steps: 243, battle: false, lift: false, hp: 385, score: 2727 }
+card oswald 4 4 10 D4_4
+film D4_4_1 1 / 9180
+card oswald 4 5 50 D4_4_B
+room oswald 4_Endelphia 98 Area10_00_R finish { steps: 15848, battle: true, lift: false, hp: 313, score: 2969 }
+card oswald 4 6 10 D4_6
+film D4_6_1 1 / 4260
+card oswald 5 1 12 D5_1_H1
+departure oswald 5_Winterhorn 105 Area12_00 PORTAL04 { steps: 398, battle: false, lift: false, hp: 406, score: 2969 }
+atlas oswald 5 3
+card oswald 5 2 12 D5_2
+film D5_2_1 1 / 6480
+card oswald 5 3 02 D5_3
+room oswald 5_Winterhorn 102 Area02_a_09-M254 PORTAL04 { steps: 163, battle: false, lift: false, hp: 406, score: 2969 }
+room oswald 5_Winterhorn 107 Area52_b_09 PORTAL01 {
+  steps: 181,
+  battle: false,
+  lift: true,
+  hp: 406,
+  score: 2969,
+  climb: {
+    steps: 55,
+    jumps: 0,
+    drops: 1,
+    flights: 0,
+    startY: 1371,
+    falls: 1,
+    endY: 486,
+    gap: -485.82685714285714,
+    grounded: true
+  }
+}
+farm start oswald EnemyArrange/OSW/5_Winterhorn_ARRANGE25.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/5_Winterhorn_ARRANGE25.oeb {
+  hero: 'oswald',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 18
+}
+room oswald 5_Winterhorn 109 Area02_a_14_R PORTAL00 {
+  steps: 3622,
+  battle: true,
+  lift: false,
+  hp: 437,
+  score: 2981,
+  flight: undefined
+}
+room oswald 5_Winterhorn 103 Area52_b_08 PORTAL00 {
+  steps: 406,
+  battle: false,
+  lift: false,
+  hp: 437,
+  score: 2981,
+  climb: {
+    steps: 380,
+    jumps: 6,
+    drops: 0,
+    flights: 0,
+    startY: 148,
+    endY: 2236,
+    gap: -44.213389381442994,
+    grounded: true
+  }
+}
+farm start oswald EnemyArrange/OSW/5_Winterhorn_ARRANGE26.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 5_Winterhorn 110 Area02_a_06_R PORTAL00 {
+  steps: 17573,
+  battle: true,
+  lift: false,
+  hp: 69,
+  score: 3218,
+  flight: undefined
+}
+room oswald 5_Winterhorn 113 Area52_b_04-M244 PORTAL00 {
+  steps: 258,
+  battle: false,
+  lift: false,
+  hp: 69,
+  score: 3218,
+  climb: {
+    steps: 178,
+    jumps: 3,
+    drops: 0,
+    flights: 0,
+    startY: 13,
+    endY: 1206,
+    gap: 8.531956301369974,
+    grounded: true
+  }
+}
+farm start oswald EnemyArrange/OSW/5_Winterhorn_ARRANGE32.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 5_Winterhorn 116 Area52_a_06_R PORTAL00 {
+  steps: 7488,
+  battle: true,
+  lift: false,
+  hp: 307,
+  score: 3502,
+  flight: undefined
+}
+room oswald 5_Winterhorn 104 Area02_a_02 PORTAL04 { steps: 3781, battle: false, lift: false, hp: 307, score: 3502 }
+farm start oswald EnemyArrange/OSW/5_Winterhorn_ARRANGE39.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/5_Winterhorn_ARRANGE39.oeb {
+  hero: 'oswald',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 20
+}
+room oswald 5_Winterhorn 122 Area02_a_14_R PORTAL02 {
+  steps: 23617,
+  battle: true,
+  lift: false,
+  hp: 498,
+  score: 4055,
+  flight: undefined
+}
+farm start oswald EnemyArrange/OSW/5_Winterhorn_ARRANGE38.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/5_Winterhorn_ARRANGE38.oeb {
+  hero: 'oswald',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 21
+}
+room oswald 5_Winterhorn 121 Area02_a_06_R PORTAL00 {
+  steps: 14906,
+  battle: true,
+  lift: false,
+  hp: 537,
+  score: 4459,
+  flight: undefined
+}
+room oswald 5_Winterhorn 125 Area02_a_08 PORTAL00 { steps: 580, battle: false, lift: false, hp: 537, score: 4459 }
+card oswald 5 4 11 D5_4
+film D5_4_1 12 / 7050
+card oswald 5 5 51 D5_4_B
+room oswald 5_Winterhorn 106 Area11_a_00 finish { steps: 23467, battle: true, lift: false, hp: 391, score: 4800 }
+card oswald 5 6 11 D5_6
+film D5_6_1 1 / 6360
+film D5_6_2 1 / 1020
+card oswald 6 1 31 D6_1_H1
+departure oswald 6_Titania 158 Area31 PORTAL00 { steps: 31, battle: false, lift: false, hp: 563, score: 4800 }
+departure oswald 6_Titania 160 Area42_00 PORTAL00 { steps: 360, battle: false, lift: false, hp: 563, score: 4800 }
+atlas oswald 6 8
+card oswald 6 2 31 D6_2
+film D6_2_1 1 / 6390
+card oswald 6 3 05 D6_3
+room oswald 6_Titania 128 Area05_a_06 PORTAL03 { steps: 239, battle: false, lift: false, hp: 563, score: 4800 }
+farm start oswald EnemyArrange/OSW/6_Titania_ARRANGE27.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 6_Titania 132 Area05_a_00_R PORTAL00 {
+  steps: 3512,
+  battle: true,
+  lift: false,
+  hp: 90,
+  score: 4962,
+  flight: undefined
+}
+room oswald 6_Titania 133 Area05_a_08 PORTAL01 { steps: 440, battle: false, lift: false, hp: 90, score: 4962 }
+farm start oswald EnemyArrange/OSW/6_Titania_ARRANGE30.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/6_Titania_ARRANGE30.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 22 }
+room oswald 6_Titania 135 Area05_a_03_R PORTAL00 {
+  steps: 7619,
+  battle: true,
+  lift: false,
+  hp: 288,
+  score: 5202,
+  flight: undefined
+}
+farm start oswald EnemyArrange/OSW/6_Titania_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/6_Titania_ARRANGE31.oeb {
+  hero: 'oswald',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 23
+}
+room oswald 6_Titania 136 Area05_a_03_R PORTAL00 {
+  steps: 2032,
+  battle: true,
+  lift: false,
+  hp: 614,
+  score: 5250,
+  flight: undefined
+}
+room oswald 6_Titania 137 Area55_16 PORTAL01 {
+  steps: 494,
+  battle: false,
+  lift: false,
+  hp: 614,
+  score: 5250,
+  key: {
+    id: 621,
+    key: 'flag190',
+    steps: 396,
+    count: 1,
+    opened: true,
+    already: false
+  }
+}
+room oswald 6_Titania 136 Area05_a_03_R PORTAL02 { steps: 0, battle: false, lift: false, hp: 614, score: 5250 }
+room oswald 6_Titania 139 Area55_14-M254 PORTAL00 { steps: 720, battle: false, lift: false, hp: 614, score: 5250 }
+farm start oswald EnemyArrange/OSW/6_Titania_ARRANGE36.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/OSW/6_Titania_ARRANGE36.oeb { hero: 'oswald', seed: 2, harvested: 1, spent: 9, xp: 140, level: 23 }
+room oswald 6_Titania 141 Area55_04_R PORTAL02 {
+  steps: 8640,
+  battle: true,
+  lift: false,
+  hp: 230,
+  score: 5723,
+  flight: undefined
+}
+farm start oswald EnemyArrange/OSW/6_Titania_ARRANGE37.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room oswald 6_Titania 142 Area55_00_R PORTAL02 {
+  steps: 10295,
+  battle: true,
+  lift: false,
+  hp: 224,
+  score: 6023,
+  flight: undefined
+}
+room oswald 6_Titania 131 Area55_17 PORTAL02 {
+  steps: 398,
+  battle: false,
+  lift: false,
+  unlocked: 198,
+  hp: 224,
+  score: 6023
+}
+room oswald 6_Titania 143 Area14_05_R-M253 PORTAL01 {
+  steps: 10422,
+  battle: true,
+  lift: false,
+  hp: 461,
+  score: 6340,
+  flight: undefined
+}
+room oswald 6_Titania 145 Area55_10 PORTAL01 { steps: 360, battle: false, lift: false, hp: 461, score: 6340 }
+room oswald 6_Titania 146 Area55_05 PORTAL01 {
+  steps: 380,
+  battle: false,
+  lift: false,
+  unlocked: 201,
+  hp: 461,
+  score: 6340
+}
+room oswald 6_Titania 147 Area14_02-M249 PORTAL00 { steps: 573, battle: false, lift: false, hp: 461, score: 6340 }
+card oswald 6 4 14 D6_4
+film D6_4_1 38 / 10260
+card oswald 6 5 66 D6_4_B
+room oswald 6_Titania 130 Area14_00_R-M252 finish { steps: 56150, battle: true, lift: false, hp: 183, score: 8018 }
+card oswald 6 6 14 D6_6
+film D6_6_1 1 / 4800
+card oswald 7 1 05 D7_1_H1
+departure oswald 7_Volkenon 179 Area05_a_05 PORTAL02 { steps: 360, battle: false, lift: false, hp: 718, score: 8018 }
+atlas oswald 7 5
+card oswald 7 2 17 D7_2
+film D7_2_1 2 / 9240
+card oswald 7 3 08 D7_3
+room oswald 7_Volkenon 161 Area08_08 PORTAL00 { steps: 239, battle: false, lift: false, hp: 718, score: 8018 }
+room oswald 7_Volkenon 162 Area58_22_R PORTAL00 {
+  steps: 35597,
+  battle: true,
+  lift: false,
+  hp: 466,
+  score: 8442,
+  flight: undefined
+}
+room oswald 7_Volkenon 163 Area58_11 PORTAL01 {
+  steps: 56,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 466,
+  score: 8442
+}
+room oswald 7_Volkenon 164 Area58_28 PORTAL01 { steps: 182, battle: false, lift: false, hp: 466, score: 8442 }
+room oswald 7_Volkenon 166 Area58_a_15_R PORTAL00 {
+  steps: 14988,
+  battle: true,
+  lift: false,
+  hp: 211,
+  score: 9034,
+  flight: undefined
+}
+room oswald 7_Volkenon 164 Area58_28 PORTAL00 { steps: 242, battle: false, lift: false, hp: 211, score: 9034 }
+room oswald 7_Volkenon 167 Area58_a_19 PORTAL00 { steps: 360, battle: false, lift: false, hp: 211, score: 9034 }
+room oswald 7_Volkenon 168 Area08_16 PORTAL00 { steps: 1712, battle: false, lift: false, hp: 145, score: 9034 }
+reading stopped Error: Error: no progress {"steps":5093,"budget":23196,"lastProgress":247,"r":{"state":"JUMP","x":1150.521,"facing":1,"score":9034,"progress":0.046511627906976744,"hp":145,"y":463.82457627118646,"vy":-72,"grounded":false,"camX":1244.387666666664,"camY":483.8143787068925,"objectiveDone":false,"clearDone":false,"enemy":null,"enemies":[],"projectiles":0},"wave":null,"route":{"name":"oswald","step":181,"next":"Area08_10","scene":"Area08_19","chapter":"7_Volkenon","stage":"MAPSTAGE23","arrival":"PORTAL00","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":169,"remaining":10},"actions":[{"id":"PORTAL00","x":59.01,"height":-59.438,"target":168,"preferred":false,"lock":false},{"id":"PORTAL01","x":1791.316,"height":-54.769,"target":169,"preferred":true,"lock":false}],"total":182},"motion":{"name":"FALL","invulnerable":false,"object":"JUMP_3","frame":2,"frames":43,"material":0,"segment":0,"layers":31,"counts":[0,31],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","B_CROUCH","C_IDLE","B_C_IDLE","C_TURN","B_C_TURN","CROUCH_END","B_CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_67","POWER_69","POWER_69_AIR","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","DOUBLE_JUMP_3","UP_ATTACK","AIR_UP_ATTACK","DOWN_ATTACK","DOWN_ATTACK_END","DASH_ATTACK","DASH_ATTACK_END","CHARGE","CHARGE2","GRAB_START","GRAB_HOLD","GRAB_DRAIN","GRAB_END","WARP_START","WARP","WARP_END","B_WARP_START","B_WARP","B_WARP_END","BERSERK_CHARGE","BERSERK_START","BERSERK_END","B_CHARGE2","B_CHARGE2_END_A","B_CHARGE2_END_B","GRAB_RECOVER_C","GRAB_RECOVER","GRAB_MISS","GRAB_MISS_END_C","GRAB_MISS_END","B_IDLE","B_RUN","B_RUN_START","B_RUN_END","B_JUMP","B_RISE","B_FALL","B_LAND","B_GUARD","B_HURT","B_KO","B_ATTACK","B_ATTACK2","B_ATTACK3","B_AIR_ATTACK","B_AIR_ATTACK2","B_AIR_ATTACK3","B_TURN","B_RUN_BRAKE","B_DOUBLE_JUMP","B_DODGE","B_AIR_DODGE","B_SLIDE","B_CHARGE_START","B_ATTACK4","B_AIR_ATTACK4","B_DOUBLE_JUMP_2","B_DOUBLE_JUMP_3","B_UP_ATTACK","B_AIR_UP_ATTACK","B_DOWN_ATTACK","B_DOWN_ATTACK_END","B_DASH_ATTACK","B_DASH_ATTACK_END","B_CHARGE","B_VACUUM","B_V_IDLE","B_VACUUM_END","B_RELEASE","B_R_IDLE","B_RELEASE_END","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","B_GUARD_START","B_AIR_GUARD_START","B_AIR_GUARD","B_GUARD_HIT","B_AIR_GUARD_HIT","B_GUARD_END","B_AIR_GUARD_END","B_GUARD_TURN","B_GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":1135.521,"x2":1185.521,"y1":480.82457627118646,"y2":670.8245762711865,"b02":0},"enemy":null},"trace":[{"steps":3213,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":64,"prevDir":1,"grounded":false},{"steps":3255,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":64,"prevDir":1,"grounded":true},{"steps":3307,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":66,"prevDir":1,"grounded":false},{"steps":3349,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":66,"prevDir":1,"grounded":true},{"steps":3401,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":68,"prevDir":1,"grounded":false},{"steps":3443,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":68,"prevDir":1,"grounded":true},{"steps":3495,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":70,"prevDir":1,"grounded":false},{"steps":3537,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":70,"prevDir":1,"grounded":true},{"steps":3589,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":72,"prevDir":1,"grounded":false},{"steps":3631,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":72,"prevDir":1,"grounded":true},{"steps":3683,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":74,"prevDir":1,"grounded":false},{"steps":3725,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":74,"prevDir":1,"grounded":true},{"steps":3777,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":76,"prevDir":1,"grounded":false},{"steps":3819,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":76,"prevDir":1,"grounded":true},{"steps":3871,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":78,"prevDir":1,"grounded":false},{"steps":3913,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":78,"prevDir":1,"grounded":true},{"steps":3965,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":80,"prevDir":1,"grounded":false},{"steps":4007,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":80,"prevDir":1,"grounded":true},{"steps":4059,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":82,"prevDir":1,"grounded":false},{"steps":4101,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":82,"prevDir":1,"grounded":true},{"steps":4153,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":84,"prevDir":1,"grounded":false},{"steps":4195,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":84,"prevDir":1,"grounded":true},{"steps":4247,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":86,"prevDir":1,"grounded":false},{"steps":4289,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":86,"prevDir":1,"grounded":true},{"steps":4341,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":88,"prevDir":1,"grounded":false},{"steps":4383,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":88,"prevDir":1,"grounded":true},{"steps":4435,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":90,"prevDir":1,"grounded":false},{"steps":4477,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":90,"prevDir":1,"grounded":true},{"steps":4529,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":92,"prevDir":1,"grounded":false},{"steps":4571,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":92,"prevDir":1,"grounded":true},{"steps":4623,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":94,"prevDir":1,"grounded":false},{"steps":4665,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":94,"prevDir":1,"grounded":true},{"steps":4717,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":96,"prevDir":1,"grounded":false},{"steps":4759,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":96,"prevDir":1,"grounded":true},{"steps":4811,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":98,"prevDir":1,"grounded":false},{"steps":4853,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":98,"prevDir":1,"grounded":true},{"steps":4905,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":100,"prevDir":1,"grounded":false},{"steps":4947,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":100,"prevDir":1,"grounded":true},{"steps":4999,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":102,"prevDir":1,"grounded":false},{"steps":5041,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":102,"prevDir":1,"grounded":true}]}
+    at stuck (<anonymous>:308:27)
+    at <anonymous>:455:17
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5 {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=oswald&resume=1&cinema=1&reading=1&node=181',
+  page: {},
+  ready: true,
+  frozen: true,
+  steps: 389992,
+  loadingClass: 'hide',
+  state: 'JUMP',
+  switching: false,
+  inventory: true,
+  route: {
+    name: 'oswald',
+    step: 181,
+    next: 'Area08_10',
+    scene: 'Area08_19',
+    chapter: '7_Volkenon',
+    stage: 'MAPSTAGE23',
+    arrival: 'PORTAL00',
+    residents: [],
+    mode: 'campaign',
+    complete: false,
+    paused: false,
+    transit: false,
+    switching: false,
+    advice: { target: 169, remaining: 10 },
+    actions: [ [Object], [Object] ],
+    total: 182
+  },
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Error: no progress {"steps":5093,"budget":23196,"lastProgress":247,"r":{"state":"JUMP","x":1150.521,"facing":1,"score":9034,"progress":0.046511627906976744,"hp":145,"y":463.82457627118646,"vy":-72,"grounded":false,"camX":1244.387666666664,"camY":483.8143787068925,"objectiveDone":false,"clearDone":false,"enemy":null,"enemies":[],"projectiles":0},"wave":null,"route":{"name":"oswald","step":181,"next":"Area08_10","scene":"Area08_19","chapter":"7_Volkenon","stage":"MAPSTAGE23","arrival":"PORTAL00","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":169,"remaining":10},"actions":[{"id":"PORTAL00","x":59.01,"height":-59.438,"target":168,"preferred":false,"lock":false},{"id":"PORTAL01","x":1791.316,"height":-54.769,"target":169,"preferred":true,"lock":false}],"total":182},"motion":{"name":"FALL","invulnerable":false,"object":"JUMP_3","frame":2,"frames":43,"material":0,"segment":0,"layers":31,"counts":[0,31],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","B_CROUCH","C_IDLE","B_C_IDLE","C_TURN","B_C_TURN","CROUCH_END","B_CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_67","POWER_69","POWER_69_AIR","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","DOUBLE_JUMP_3","UP_ATTACK","AIR_UP_ATTACK","DOWN_ATTACK","DOWN_ATTACK_END","DASH_ATTACK","DASH_ATTACK_END","CHARGE","CHARGE2","GRAB_START","GRAB_HOLD","GRAB_DRAIN","GRAB_END","WARP_START","WARP","WARP_END","B_WARP_START","B_WARP","B_WARP_END","BERSERK_CHARGE","BERSERK_START","BERSERK_END","B_CHARGE2","B_CHARGE2_END_A","B_CHARGE2_END_B","GRAB_RECOVER_C","GRAB_RECOVER","GRAB_MISS","GRAB_MISS_END_C","GRAB_MISS_END","B_IDLE","B_RUN","B_RUN_START","B_RUN_END","B_JUMP","B_RISE","B_FALL","B_LAND","B_GUARD","B_HURT","B_KO","B_ATTACK","B_ATTACK2","B_ATTACK3","B_AIR_ATTACK","B_AIR_ATTACK2","B_AIR_ATTACK3","B_TURN","B_RUN_BRAKE","B_DOUBLE_JUMP","B_DODGE","B_AIR_DODGE","B_SLIDE","B_CHARGE_START","B_ATTACK4","B_AIR_ATTACK4","B_DOUBLE_JUMP_2","B_DOUBLE_JUMP_3","B_UP_ATTACK","B_AIR_UP_ATTACK","B_DOWN_ATTACK","B_DOWN_ATTACK_END","B_DASH_ATTACK","B_DASH_ATTACK_END","B_CHARGE","B_VACUUM","B_V_IDLE","B_VACUUM_END","B_RELEASE","B_R_IDLE","B_RELEASE_END","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","B_GUARD_START","B_AIR_GUARD_START","B_AIR_GUARD","B_GUARD_HIT","B_AIR_GUARD_HIT","B_GUARD_END","B_AIR_GUARD_END","B_GUARD_TURN","B_GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":1135.521,"x2":1185.521,"y1":480.82457627118646,"y2":670.8245762711865,"b02":0},"enemy":null},"trace":[{"steps":3213,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":64,"prevDir":1,"grounded":false},{"steps":3255,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":64,"prevDir":1,"grounded":true},{"steps":3307,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":66,"prevDir":1,"grounded":false},{"steps":3349,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":66,"prevDir":1,"grounded":true},{"steps":3401,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":68,"prevDir":1,"grounded":false},{"steps":3443,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":68,"prevDir":1,"grounded":true},{"steps":3495,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":70,"prevDir":1,"grounded":false},{"steps":3537,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":70,"prevDir":1,"grounded":true},{"steps":3589,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":72,"prevDir":1,"grounded":false},{"steps":3631,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":72,"prevDir":1,"grounded":true},{"steps":3683,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":74,"prevDir":1,"grounded":false},{"steps":3725,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":74,"prevDir":1,"grounded":true},{"steps":3777,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":76,"prevDir":1,"grounded":false},{"steps":3819,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":76,"prevDir":1,"grounded":true},{"steps":3871,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":78,"prevDir":1,"grounded":false},{"steps":3913,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":78,"prevDir":1,"grounded":true},{"steps":3965,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":80,"prevDir":1,"grounded":false},{"steps":4007,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":80,"prevDir":1,"grounded":true},{"steps":4059,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":82,"prevDir":1,"grounded":false},{"steps":4101,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":82,"prevDir":1,"grounded":true},{"steps":4153,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":84,"prevDir":1,"grounded":false},{"steps":4195,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":84,"prevDir":1,"grounded":true},{"steps":4247,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":86,"prevDir":1,"grounded":false},{"steps":4289,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":86,"prevDir":1,"grounded":true},{"steps":4341,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":88,"prevDir":1,"grounded":false},{"steps":4383,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":88,"prevDir":1,"grounded":true},{"steps":4435,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":90,"prevDir":1,"grounded":false},{"steps":4477,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":90,"prevDir":1,"grounded":true},{"steps":4529,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":92,"prevDir":1,"grounded":false},{"steps":4571,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":92,"prevDir":1,"grounded":true},{"steps":4623,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":94,"prevDir":1,"grounded":false},{"steps":4665,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":94,"prevDir":1,"grounded":true},{"steps":4717,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":96,"prevDir":1,"grounded":false},{"steps":4759,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":96,"prevDir":1,"grounded":true},{"steps":4811,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":98,"prevDir":1,"grounded":false},{"steps":4853,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":98,"prevDir":1,"grounded":true},{"steps":4905,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":100,"prevDir":1,"grounded":false},{"steps":4947,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":100,"prevDir":1,"grounded":true},{"steps":4999,"x":1151,"y":464,"state":"JUMP","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":102,"prevDir":1,"grounded":false},{"steps":5041,"x":1151,"y":35,"state":"IDLE","attack":false,"defend":false,"dir":1,"missed":0,"nearest":641,"lastProgress":247,"wallJumps":102,"prevDir":1,"grounded":true}]}
+    at stuck (<anonymous>:308:27)
+    at <anonymous>:455:17
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5
+
+Node.js v26.12.1

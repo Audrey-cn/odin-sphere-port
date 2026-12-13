@@ -1,0 +1,66 @@
+/* Refined battle skill list. The full interaction area shares the FMBS coordinate space. */
+#skillRing {
+  --skill-px:min(100vw / 960,100vh / 540);
+  --accent:#93d6ff;
+  position:fixed;inset:0;z-index:38;overflow:hidden;touch-action:none;outline:0;
+  background:linear-gradient(90deg,#050611a8,#05061135 70%),linear-gradient(0deg,#040713c7,transparent 32%);
+  color:#fff9e5;text-shadow:0 1px 3px #000,0 0 5px #000;
+  font:calc(var(--skill-px)*20)/1.28 "Songti SC","Noto Serif CJK SC",serif;
+}
+#skillRing[data-theme=B]{--accent:#ffacca}
+#skillRing .skill-stage {
+  position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:calc(var(--skill-px)*960);height:calc(var(--skill-px)*540)
+}
+#skillRing button {
+  padding:0;margin:0;border:0;border-radius:0;background:none;
+  text-shadow:inherit;white-space:nowrap
+}
+#skillRing button:hover{color:var(--accent)}
+#skillRing .skill-arc {
+  position:absolute;inset:0;width:100%;height:100%;mix-blend-mode:screen;
+  opacity:.54;pointer-events:none
+}
+#skillRing .skill-slot {
+  position:absolute;text-align:left;height:calc(var(--skill-px)*42);width:calc(var(--skill-px)*420);
+  font-weight:600;line-height:1;letter-spacing:.06em
+}
+#skillRing .skill-ink {
+  position:absolute;top:calc(var(--skill-px)*-26);left:0;
+  width:100%;height:calc(var(--skill-px)*80);pointer-events:none
+}
+#skillRing .skill-icon {
+  position:absolute;top:50%;left:calc(var(--skill-px)*44);
+  width:calc(var(--skill-px)*43);height:calc(var(--skill-px)*43);
+  transform:translate(-50%,-65%);object-fit:contain;pointer-events:none
+}
+#skillRing .skill-slot[aria-current=true] .skill-icon {
+  width:calc(var(--skill-px)*64);height:calc(var(--skill-px)*64);
+  filter:drop-shadow(0 0 .3em var(--accent))
+}
+#skillRing .skill-slot span {position:absolute;top:50%;transform:translateY(-62%)}
+#skillRing .skill-label {left:calc(var(--skill-px)*124)}
+#skillRing .skill-price {left:calc(var(--skill-px)*344);font:600 1.05em/1 Georgia,serif}
+#skillRing .skill-bound {left:calc(var(--skill-px)*85);font:700 .78em/1 Georgia,serif;color:var(--accent)}
+#skillRing .skill-slot[data-low=true] .skill-price,#skillRing .skill-info[data-low=true]{color:#ffb7a3}
+#skillRing .skill-slot[aria-current=true]{color:#fff;z-index:1}
+#skillRing[data-sorting=true] .skill-slot[aria-current=true]{color:#ffe098}
+#skillRing:not([data-ring=ready]) .skill-slot[aria-current=true]{color:var(--accent)}
+#skillRing:not([data-ring=ready]) .skill-price{left:calc(var(--skill-px)*282)}
+#skillRing .skill-vitals {
+  position:absolute;right:5%;top:9%;font:600 .94em Georgia,serif;letter-spacing:.05em;color:#ffffec
+}
+#skillRing .skill-info {
+  position:absolute;left:10%;bottom:15%;width:80%;text-align:center;
+  font-size:1em;white-space:pre-line
+}
+#skillRing .skill-actions {
+  position:absolute;bottom:1.8%;left:3%;width:94%;height:11%;display:flex;
+  justify-content:center;align-items:stretch;gap:1%
+}
+#skillRing .skill-actions button {
+  min-width:18%;padding:0 1.35em;font-size:.97em;font-weight:bold;
+  background:linear-gradient(90deg,transparent,#030509ac 12%,#030509ac 88%,transparent)
+}
+#skillRing .skill-actions button:hover {background-color:#29344a85}
+body:has(#skillRing) :is(#hud,#hint,#lesson,#find,#touch,#markers,#actions){visibility:hidden}

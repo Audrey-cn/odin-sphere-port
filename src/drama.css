@@ -1,0 +1,35 @@
+#theatre{position:fixed;inset:0;display:grid;place-items:center;background:#05070c;z-index:55;isolation:isolate}
+#theatre:focus{outline:0}
+#theatre .screen{position:relative;width:min(100vw,177.7778vh);aspect-ratio:16/9;overflow:hidden}
+#theatre .film{width:100%;height:100%;cursor:pointer}
+#theatre .shade{position:absolute;inset:0;pointer-events:none;background:#020203}
+#theatre .captions{pointer-events:none;position:absolute;bottom:max(7%,46px);width:100%;height:auto}
+#theatre .captions.above{bottom:auto;top:max(7%,46px)}
+#theatre .bar{position:absolute;left:0;right:0;display:flex;align-items:center;gap:10px;padding-inline:var(--left) var(--right);font-size:14px}
+#theatre .top{top:0;padding-block:max(10px,env(safe-area-inset-top)) 20px;background:linear-gradient(#05070cd6,transparent)}
+#theatre .bottom{bottom:0;padding-block:18px var(--bottom);background:linear-gradient(transparent,#05070cdb)}
+#theatre :is(button,select){background:#0b111ddd;color:var(--paper);padding:7px 13px;border-color:#e6c69088;min-width:0;white-space:nowrap}
+#theatre select{font-family:"Songti SC",serif;color:var(--gold);max-width:47%}
+#theatre .spacer,#theatre input{flex:1;min-width:0}
+#theatre input{height:30px;accent-color:var(--gold);cursor:pointer;touch-action:none}
+#theatre output{font:14px/1.4 Georgia,serif;color:#fff3cf;font-variant-numeric:tabular-nums;white-space:nowrap}
+#theatre .message{position:absolute;top:50%;transform:translateY(-50%);text-align:center;padding:12px 24px;background:#0b111def;color:var(--gold);border-block:1px solid var(--line);max-width:90%}
+@media(max-height:480px),(max-width:740px){
+ #theatre .bar{font-size:12px;gap:5px}
+ #theatre :is(button,select){padding:5px 8px}
+ #theatre .top{padding-top:4px}
+ #theatre .bottom{padding-bottom:max(3px,env(safe-area-inset-bottom))}
+ #theatre .captions{bottom:max(32px,env(safe-area-inset-bottom))}
+ #theatre .captions.above{top:max(32px,env(safe-area-inset-top))}
+ #theatre output{font-size:12px}
+}
+#theatre.story .bar{opacity:0;transition:opacity .2s}
+#theatre.story .bar:is(:hover,:focus-within){opacity:1}
+#theatre.pausing .bar{visibility:hidden}
+#theatre .drama-pause{position:absolute;inset:0;container-type:inline-size;isolation:isolate}
+#theatre .drama-pause canvas{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+#theatre .drama-pause button{position:absolute;left:30%;width:40%;height:6.66667%;padding:0;transform:translateY(-50%);border:0;box-shadow:none;border-radius:0;background:#18130fec;color:white;font:bold 2.14cqw/1 Georgia,"Times New Roman",serif;letter-spacing:.035em;text-shadow:0 0 2px black,1px 1px 2px black}
+#theatre .drama-pause:not(.loaded) button[aria-current="true"]{background:#805936}
+#theatre .drama-pause.loaded button{background:transparent;opacity:var(--label,0)}
+#drama-card{position:fixed;inset:0;display:grid;place-items:center;background:#000;z-index:56;cursor:pointer}
+#drama-card canvas{width:min(100vw,177.7778vh);aspect-ratio:16/9;height:auto}

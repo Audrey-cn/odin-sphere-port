@@ -1,0 +1,82 @@
+#!/usr/bin/env node
+// Browser checks use user input and the fixed-step clock. No warps or kill hooks.
+import assert from "node:assert/strict";
+import {openGame} from "./playtest_browser.mjs";
+const b = await openGame();
+const {go,wait,ev,shot,resize,send} = b;
+const key = async (code,down=true) => send("Input.dispatchKeyEvent", {type:down?"keyDown":"keyUp",code,key:code==="Enter"?"Enter":code.slice(3).toLowerCase()});
+const tap = async code => {await key(code); await key(code,false);};
+const tick = n => ev("__test.advance("+n+")");
+const freeze = () => ev("__test.freeze(true)");
+try {
+  await resize(1280,720);
+  await go("?campaign=gwen");
+  await freeze();
+  const initial = await ev("__test.route()");
+  assert.equal(initial?.scene,"Area04_09","GWE chapter 1 starts at MAPSTAGE11");
+  assert.equal(await ev("__test.story()"),null);
+  assert.equal((await tick(1)).enemies.length,0);
+  assert.ok((await tick(0)).x < 220);
+  // 1280×720 displays a 480-unit field. At the entrance and the low
+  // section of Area04_09 the original camera exposed the bottom of the art.
+  const checkBottom = async r=>{
+    const bounds=await ev("__test.objective().vertical");
+    assert.ok(r.camY-240>=bounds.bottom-.01,"camera exposes bottom at x="+r.x);
+    assert.ok(r.camY-r.y<=156,"camera must keep feet above the HUD");
+  };
+  await checkBottom(await tick(0));
+  await tap("Escape"); await key("ArrowRight");
+  const a=await tick(0);
+  assert.equal((await tick(70)).x,a.x, "pause must block movement");
+  await key("ArrowRight",false); await tap("Escape");
+  await tap("ArrowRight"); await key("ArrowRight");
+  await checkBottom(await tick(92));
+  await checkBottom(await tick(105));
+  const end=await tick(383); await key("ArrowRight",false);
+  assert.ok(end.x>1800 && !end.objectiveDone,"right edge cannot clear a chapter");
+  await shot("first-gate");
+  await tap("KeyF");
+  await wait("window.__test?.route()?.scene==='Area04_11_R'");
+  assert.ok((await tick(1)).x>4700,"arrival at the other side of PORTAL01");
+  assert.ok(await ev("window.__frozen"),"switch should keep the document");
+  await go("?campaign=gwen&resume=1"); await freeze();
+  assert.equal((await ev("__test.route()")).scene,"Area04_11_R");
+  console.log("PASS entrance, pause, walk, portal and resume");
+  await resize(844,390,true);
+  await go("?route=gwen&step=0"); await freeze(); await tick(1);
+  const st=await ev("__test.story()");
+  assert.equal(st.table,"msgsheet/DramaMsg_GWE_REST1");
+  assert.equal(st.count,3);
+  assert.equal((await tick(1)).enemies.length,0, "NPCs must not turn hostile");
+  const button=await ev("document.getElementById('story').getBoundingClientRect().toJSON()");
+  const controls=await ev("document.getElementById('touch').getBoundingClientRect().toJSON()");
+  assert.ok(button.bottom<=controls.top);
+  await shot("dialogue");
+  const pt={x:button.x+button.width/2,y:button.y+button.height/2};
+  await send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[pt]});
+  await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  await wait("__test.story()?.index===1");
+  console.log("PASS touch dialogue and chapter-specific NPC");
+  await resize(844,390,true); await go("?campaign=gwen&mode=explore"); await freeze();
+  const start = await tick(1);
+  await key("ArrowRight");
+  await resize(390,844,true);
+  await wait("document.body.classList.contains('rotate')",1800);
+  assert.equal((await tick(120)).x,start.x);
+  assert.ok(await ev("getComputedStyle(document.querySelector('#touch')).display==='none'"));
+  await shot("rotate");
+  await resize(844,390,true);
+  await wait("!document.body.classList.contains('rotate')");
+  assert.equal((await tick(8)).x,start.x,"rotation must cancel held input");
+  await key("ArrowRight",false);
+  await key("ArrowRight"); assert.ok((await tick(30)).x>start.x); await key("ArrowRight",false);
+  await tap("Escape"); await resize(390,844,true);
+  await wait("document.body.classList.contains('rotate')");
+  await resize(844,390,true); await wait("!document.body.classList.contains('rotate')");
+  assert.equal((await ev("__test.route()")).paused,true,"manual pause survives rotation");
+  await go("?menu=1"); await shot("mobile-menu");
+  assert.equal(await ev("document.querySelectorAll('#heroes button').length"),5);
+  assert.ok(await ev("document.documentElement.scrollWidth <= innerWidth && document.getElementById('book').scrollHeight <= innerHeight+1"));
+  assert.deepEqual(b.errors,[]);
+  console.log("PASS landscape controls, portrait lock, rotation and launcher");
+} finally {await b.close();}

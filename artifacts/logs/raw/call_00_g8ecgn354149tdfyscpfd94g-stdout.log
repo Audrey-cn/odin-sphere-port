@@ -1,0 +1,55 @@
+RESUME=/tmp/odin-resume-wLf6mO
+Test directory /tmp/odin-resume-wLf6mO/odin-reading-VwQuoX restored from /tmp/odin-resume-pHrwdI/odin-reading-bsFBSN/latest.json
+(node:12022) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading gwen restored
+reading stopped Error: Error: no progress {"steps":5351,"budget":200400,"lastProgress":536,"r":{"state":"IDLE","x":4184.200168201578,"facing":1,"score":637,"progress":0.08333333333333333,"hp":167,"y":0,"vy":0,"grounded":true,"camX":4278.066834868235,"camY":156,"objectiveDone":false,"clearDone":false,"enemy":{"x":4289.200168201578,"y":0,"state":"IDLE","hp":1298,"kind":"extra_frostben"},"enemies":[{"kind":"extra_frostben","x":4289.200168201578,"y":0,"state":"IDLE","hp":1298,"maxHp":1535,"level":12,"contact":105}],"projectiles":0},"wave":{"index":0,"alive":1,"pending":0,"done":false,"failed":false},"route":{"name":"gwen","step":46,"next":"Area52_b_04-M235","scene":"Area02_a_15_R","chapter":"3_Winterhorn","stage":"MAPSTAGE14","arrival":"PORTAL00","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":49,"remaining":6},"actions":[{"id":"PORTAL00","x":2563.149,"height":0,"target":38,"preferred":false,"lock":false},{"id":"PORTAL01","x":6466,"height":0,"target":49,"preferred":true,"lock":false},{"id":"PORTAL02","x":4317.314,"height":0,"target":47,"preferred":false,"lock":false}],"total":168},"motion":{"name":"LAND","invulnerable":false,"object":"JUMP_END","frame":1,"frames":12,"material":2,"segment":1,"layers":27,"counts":[0,22,5],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","C_IDLE","C_TURN","CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_1","POWER_2","POWER_2_AIR","POWER_3","POWER_3_AIR","POWER_6","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","UP_ATTACK","AIR_UP_ATTACK","DOWN_ATTACK","DOWN_ATTACK_END","DASH_ATTACK","DASH_ATTACK_END","GLIDE_START","GLIDE","GLIDE_END","GLIDE_ATTACK_START","GLIDE_ATTACK","GLIDE_ATTACK_RECOVER","GLIDE_ATTACK_END","AIR_DASH_ATTACK","AIR_DASH_ATTACK_END","CHARGE","CHARGE2","CHARGE3","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":4160.200168201578,"x2":4208.200168201578,"y1":47,"y2":209,"b02":0},"enemy":{"data":true,"hurt":{"x1":4242.436779342542,"x2":4283.518634975714,"y1":123.1862797778972,"y2":199.23141680100306,"b02":2},"attack":null}}}
+    at stuck (<anonymous>:303:27)
+    at <anonymous>:433:17
+    at <anonymous>:698:7
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5 {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=gwen&resume=1&cinema=1&reading=1&node=46',
+  ready: true,
+  frozen: true,
+  steps: 5351,
+  loadingClass: 'hide',
+  state: 'IDLE',
+  switching: false,
+  inventory: true,
+  route: {
+    name: 'gwen',
+    step: 46,
+    next: 'Area52_b_04-M235',
+    scene: 'Area02_a_15_R',
+    chapter: '3_Winterhorn',
+    stage: 'MAPSTAGE14',
+    arrival: 'PORTAL00',
+    residents: [],
+    mode: 'campaign',
+    complete: false,
+    paused: false,
+    transit: false,
+    switching: false,
+    advice: { target: 49, remaining: 6 },
+    actions: [ [Object], [Object], [Object] ],
+    total: 168
+  },
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Error: no progress {"steps":5351,"budget":200400,"lastProgress":536,"r":{"state":"IDLE","x":4184.200168201578,"facing":1,"score":637,"progress":0.08333333333333333,"hp":167,"y":0,"vy":0,"grounded":true,"camX":4278.066834868235,"camY":156,"objectiveDone":false,"clearDone":false,"enemy":{"x":4289.200168201578,"y":0,"state":"IDLE","hp":1298,"kind":"extra_frostben"},"enemies":[{"kind":"extra_frostben","x":4289.200168201578,"y":0,"state":"IDLE","hp":1298,"maxHp":1535,"level":12,"contact":105}],"projectiles":0},"wave":{"index":0,"alive":1,"pending":0,"done":false,"failed":false},"route":{"name":"gwen","step":46,"next":"Area52_b_04-M235","scene":"Area02_a_15_R","chapter":"3_Winterhorn","stage":"MAPSTAGE14","arrival":"PORTAL00","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":49,"remaining":6},"actions":[{"id":"PORTAL00","x":2563.149,"height":0,"target":38,"preferred":false,"lock":false},{"id":"PORTAL01","x":6466,"height":0,"target":49,"preferred":true,"lock":false},{"id":"PORTAL02","x":4317.314,"height":0,"target":47,"preferred":false,"lock":false}],"total":168},"motion":{"name":"LAND","invulnerable":false,"object":"JUMP_END","frame":1,"frames":12,"material":2,"segment":1,"layers":27,"counts":[0,22,5],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","C_IDLE","C_TURN","CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_1","POWER_2","POWER_2_AIR","POWER_3","POWER_3_AIR","POWER_6","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","ATTACK4","AIR_ATTACK4","DOUBLE_JUMP_2","UP_ATTACK","AIR_UP_ATTACK","DOWN_ATTACK","DOWN_ATTACK_END","DASH_ATTACK","DASH_ATTACK_END","GLIDE_START","GLIDE","GLIDE_END","GLIDE_ATTACK_START","GLIDE_ATTACK","GLIDE_ATTACK_RECOVER","GLIDE_ATTACK_END","AIR_DASH_ATTACK","AIR_DASH_ATTACK_END","CHARGE","CHARGE2","CHARGE3","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","GUARD_LAND","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":4160.200168201578,"x2":4208.200168201578,"y1":47,"y2":209,"b02":0},"enemy":{"data":true,"hurt":{"x1":4242.436779342542,"x2":4283.518634975714,"y1":123.1862797778972,"y2":199.23141680100306,"b02":2},"attack":null}}}
+    at stuck (<anonymous>:303:27)
+    at <anonymous>:433:17
+    at <anonymous>:698:7
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5
+
+Node.js v26.12.1

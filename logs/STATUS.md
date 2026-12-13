@@ -1,0 +1,8 @@
+- updated: 2026-12-13 20:52:00
+- stage: Stage 0 安全落袋：建状态信标 + 本地 checkpoint commit（424 项改动）
+- state: RUNNING
+- active_job: none
+- retry_count: 0
+- last_truth: final4 走查 536 房/226 战/lifts []/204 剧情/30 结局（artifacts/logs/20261213-final4-walk-reading.log）；git ls-files data = 0
+- blocker: none
+- next: 提交 checkpoint → 读 docs/133 落地投掷/药瓶 → accept_item_effects 回归

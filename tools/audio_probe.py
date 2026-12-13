@@ -2,13 +2,8 @@
 """
 CRI 音频容器取证（AWB / ACB / ACF），纯标准库。
 
-只解析容器与索引；`--decode-vag` 另提供一个实验性的 PS-ADPCM 解码。
-  - AWB (AFS2)：头、ID 表、偏移表；逐个 subfile 读 RIFF/WAVE 的 fmt/fact/data 或 VAGp 头。
-  - ACB / ACF (@UTF)：顶层表 + Cue/CueName/Waveform 子表，输出每个 cue 的索引信息。
-
-注意：data/dump/cpk 里的 BOOT 文件被 cpk_extract.py 截掉了前 16 字节
-（非 CRILAYLA 分支没有 seek 回 FileOffset），不能直接喂给本工具；
-请从 CPK 原始条目导出，见 docs/09-音频格式笔记.md。
+解析容器与索引；`--decode-vag` 使用外部 vgmstream-cli 解码 HE-VAG。
+请使用修正了 16 字节偏移的 CPK 提取结果（data/dump/cpk/Odin2_BOOT/Sound）。
 
 用法：
   python3 -I tools/audio_probe.py <file.awb|.acb|.acf> [--limit N] [--export DIR [--decode-vag]]
@@ -39,7 +34,7 @@ WAV_GUID = {
 
 # ACB WaveformTable.EncodeType：本数据集里 10 的载荷是 VAGp，11 的载荷是
 # WAV/ATRAC9 —— 该映射是实测相关，不是格式文档。
-ENCODE_TYPE = {10: "VAG/PS-ADPCM", 11: "ATRAC9"}
+ENCODE_TYPE = {10: "HE-VAG", 11: "ATRAC9"}
 
 
 def cstr(buf, off):
@@ -152,59 +147,43 @@ def wav_info(payload):
 
 
 def vag_info(payload):
-    """解析 VAGp（PS-ADPCM 变体）。头 0x30，data_size 在 +0x0C，采样率在 +0x10。"""
+    """解析 VAGp（Vita HE-VAG）。头 0x30，data_size 在 +0x0C，采样率在 +0x10。"""
     if payload[:4] != b"VAGp":
         return None
     data_size = struct.unpack(">I", payload[0x0C:0x10])[0]
     rate = struct.unpack(">I", payload[0x10:0x14])[0]
     name = payload[0x20:0x30].split(b"\0", 1)[0].decode("ascii", "replace")
     samples = data_size // 16 * 28 if data_size % 16 == 0 else None
-    # 实测：块头在块内偏移 1（高 nibble=shift，低 nibble=filter），
-    # 2..15 是 14 字节 nibble 数据，偏移 0 的字节语义未知（记为 unknown）。
-    bad = 0
-    for b in range(data_size // 16):
-        hdr = payload[0x30 + b * 16 + 1]
-        if (hdr & 0x0F) > 4 or (hdr >> 4) > 12:
-            bad += 1
-    return {"codec": "PS-ADPCM (VAGp, empirical block layout)", "channels": 1,
+    if len(payload) < 0x30 + data_size or samples is None:
+        raise ValueError("invalid VAGp data size")
+    if payload[4:8] != b"\x00\x02\x00\x01":
+        raise ValueError("unverified VAGp version")
+    # HE-VAG: byte 0 low nibble = shift, byte 1 low nibble = flags.
+    # High nibbles jointly select one of 128 four-tap predictors.
+    bad = sum((payload[i] & 15) > 12 or payload[i+1] >= 128 or
+              (payload[i+1] & 15) > 7 for i in range(48, 48 + data_size, 16))
+    return {"codec": "HE-VAG", "channels": 1,
             "rate": rate, "samples": samples,
             "duration": samples / rate if samples and rate else None,
             "bitrate_kbps": data_size * 8 / (samples / rate) / 1000
             if samples and rate else None,
             "vag_end": 0x30 + data_size, "vag_name": name,
             "vag_version": struct.unpack(">I", payload[4:8])[0],
-            "vag_bad_headers": bad, "vag_unknown_byte0": True}
+            "vag_bad_headers": bad}
 
 
-def vag_to_pcm(payload):
-    """VAGp -> 16-bit mono PCM（实验性：块布局见 docs/09，未经独立解码器对拍）。
-
-    实测布局：每 16 字节块 = [未知字节][header][14 字节 nibble]；
-    header 低 nibble = filter（0/2 为主，6/7 出现在块尾/循环标记），
-    高 nibble = shift；nibble 顺序为高 4 位在前（整字节 nibble 交换过）。
-    """
-    coef = ((0.0, 0.0), (15 / 16, 0.0), (115 / 64, -52 / 64),
-            (98 / 64, -55 / 64), (122 / 64, -60 / 64))
-    data_size = struct.unpack(">I", payload[0x0C:0x10])[0]
-    if data_size % 16:
-        raise ValueError("VAG data_size %d 不是 16 的倍数" % data_size)
-    out = bytearray()
-    p1 = p2 = 0
-    for b in range(data_size // 16):
-        base = 0x30 + b * 16
-        hdr = payload[base + 1]           # 实测块头位置
-        shift, filt = hdr >> 4, hdr & 0x0F  # nibble 角色与教科书相反
-        if filt > 4 or shift > 12:
-            filt, shift = 0, 12           # 未知块头（标记块）：当静音处理
-        c1, c2 = coef[filt]
-        for j in range(28):
-            nib = (payload[base + 2 + j // 2] >> ((1 - (j & 1)) * 4)) & 0x0F
-            s = (nib - 16 if nib & 8 else nib) << 12
-            s = (s >> shift) + p1 * c1 + p2 * c2
-            s = -32768 if s < -32768 else (32767 if s > 32767 else int(s))
-            out += struct.pack("<h", s)
-            p2, p1 = p1, s
-    return bytes(out)
+def decode_wave(payload, output, decoder):
+    """Decode a single demuxed HE-VAG or ATRAC9 file, without extending loops."""
+    import subprocess
+    import tempfile
+    from pathlib import Path
+    if not decoder:
+        raise RuntimeError("decoding requires vgmstream-cli on PATH or VGMSTREAM_CLI")
+    with tempfile.TemporaryDirectory(prefix="odin-audio-") as tmp:
+        source = Path(tmp) / ("stream.vag" if payload[:4] == b"VAGp" else "stream.wav")
+        source.write_bytes(payload)
+        subprocess.run([decoder, "-i", "-o", str(output), str(source)],
+                       capture_output=True, check=True, timeout=120)
 
 
 def codec_name(tag, guid_key, payload):
@@ -222,7 +201,9 @@ def probe_awb(path, data, limit, export, decode_vag):
         raise ValueError("不是 AFS2")
     ver, offset_size, id_size, unknown = data[4], data[5], data[6], data[7]
     count = struct.unpack("<I", data[8:12])[0]
-    align = struct.unpack("<I", data[12:16])[0]
+    align = struct.unpack("<H", data[12:14])[0]
+    if not align:
+        raise ValueError("AFS2 alignment is zero")
     if offset_size not in (2, 4) or id_size not in (0, 2, 4):
         raise ValueError("未支持的 offset_size=%d id_size=%d" % (offset_size, id_size))
     id_fmt = {0: None, 2: "<%dH", 4: "<%dI"}[id_size]
@@ -235,7 +216,7 @@ def probe_awb(path, data, limit, export, decode_vag):
     print("kind: AWB (CRI AFS2)")
     print("header: magic=AFS2 version=%d offset_size=%d id_size=%d unknown[0x07]=%d"
           % (ver, offset_size, id_size, unknown))
-    print("        subfiles=%d unknown_u32[0x0c]=%d (RIFF starts are 16-byte aligned)"
+    print("        subfiles=%d alignment=%d bytes"
           % (count, align))
     print("offsets: %d entries, absolute; header_size=%#x first=%#x last=%#x file_size=%#x"
           % (len(offsets), header_size, offsets[0], offsets[-1], len(data)))
@@ -243,10 +224,9 @@ def probe_awb(path, data, limit, export, decode_vag):
     subs = []
     for k in range(count):
         off, nxt = offsets[k], offsets[k + 1]
-        marks = [(t, data.find(t, off, min(nxt, off + 1024)))
-                 for t in (b"RIFF", b"VAGp")]
-        m, magic = min(((p, t) for t, p in marks if p >= 0), default=(None, None))
-        pad = m - off if m is not None else None
+        m = (off + align - 1) // align * align
+        magic = data[m:m + 4]
+        pad = m - off
         sub = {"index": k, "id": ids[k] if ids else k, "off": off, "size": nxt - off,
                "pad": pad, "codec": "unknown", "channels": None, "rate": None,
                "samples": None, "duration": None, "bitrate_kbps": None,
@@ -278,7 +258,7 @@ def probe_awb(path, data, limit, export, decode_vag):
     print("subfile codecs:", dict(kinds))
     vag_bad = sum(s.get("vag_bad_headers", 0) for s in subs)
     if vag_bad:
-        print("VAG unknown/marker block headers: %d (decoder treats them as silence)" % vag_bad)
+        print("HE-VAG invalid headers: %d" % vag_bad)
     print("channels:", dict(Counter("%s/ch%d" % (s["codec"], s["channels"])
                                     for s in subs if s["channels"])))
     rates = sorted({s["rate"] for s in subs if s["rate"]})
@@ -308,6 +288,9 @@ def probe_awb(path, data, limit, export, decode_vag):
         errors.append("last offset %#x != file size %#x" % (offsets[-1], len(data)))
     if any(offsets[i] >= offsets[i + 1] for i in range(len(offsets) - 1)):
         errors.append("offset table not monotonic")
+    if vag_bad:
+        errors.append("invalid HE-VAG headers: %d" % vag_bad)
+    errors += ["subfile %d: unknown magic" % s["index"] for s in subs if s["kind"] == "unknown"]
     errors += ["subfile %d: payload end != next offset" % s["index"]
                for s in subs if s["kind"] != "unknown" and not s["end_ok"]]
     print("verify:", "ok" if not errors else "; ".join(errors))
@@ -329,19 +312,97 @@ def probe_awb(path, data, limit, export, decode_vag):
                 with open(base + ".wav", "wb") as f:
                     f.write(s["payload"])
             elif decode_vag:
-                import wave
-                pcm = vag_to_pcm(s["payload"])
-                with wave.open(base + ".wav", "wb") as w:
-                    w.setnchannels(1)
-                    w.setsampwidth(2)
-                    w.setframerate(s["rate"])
-                    w.writeframes(pcm)
+                import shutil
+                decoder = os.environ.get("VGMSTREAM_CLI") or shutil.which("vgmstream-cli")
+                decode_wave(s["payload"], base + ".wav", decoder)
             else:
                 with open(base + ".vag", "wb") as f:
                     f.write(s["payload"])
             written += 1
         print("export: %d files -> %s (WAV=ATRAC9 passthrough, VAG=%s)"
               % (written, export, "decoded PCM" if decode_vag else "raw"))
+
+
+def blob(table, field):
+    off, size = field
+    start = table.data_off + off
+    if start + size > len(table.body):
+        raise ValueError("UTF blob exceeds data section")
+    return table.body[start:start + size]
+
+
+def acb_tables(raw):
+    top = UTFTable(raw, 0)
+    tr = next(top.rows())
+    tabs = {}
+    for name in ("CueTable", "CueNameTable", "WaveformTable", "SynthTable",
+                 "SequenceTable", "TrackTable", "CommandTable", "WaveformExtensionDataTable"):
+        val = tr.get(name)
+        if val and len(val) == 2 and val[1]:
+            tabs[name] = UTFTable(raw, top.data_off + 8 + val[0])
+    return tr, tabs
+
+
+def embedded_awb(raw, tr):
+    field = tr.get("AwbFile")
+    return blob(UTFTable(raw, 0), field) if field and field[1] else None
+
+
+def track_notes(tabs, rows, track):
+    """2000/4 is a synth note. 2001/4 advances the current track in ms."""
+    event = v(rows["TrackTable"][track], "EventIndex")
+    packet = blob(tabs["CommandTable"], rows["CommandTable"][event]["Command"])
+    pos = ms = 0
+    while pos < len(packet):
+        op, size = struct.unpack_from(">HB", packet, pos)
+        pos += 3
+        arg = packet[pos:pos + size]
+        pos += size
+        if len(arg) != size:
+            raise ValueError("truncated event command")
+        if op == 2001:
+            ms += struct.unpack(">I", arg)[0]
+        elif op == 2000:
+            kind, synth = struct.unpack(">HH", arg)
+            ref = rows["SynthTable"][synth]["ReferenceItems"]
+            item, waveform = struct.unpack(">HH", blob(tabs["SynthTable"], ref))
+            if (kind, item) != (2, 1) or waveform >= len(rows["WaveformTable"]):
+                raise ValueError("unsupported synth link")
+            yield {"track": track, "ms": ms, "wave": waveform}
+        elif op not in (0, 1200, 1201, 4000):
+            raise ValueError("unverified event opcode %d" % op)
+
+
+def cue_rows(stem, tabs):
+    rows = {k: list(t.rows()) for k, t in tabs.items()}
+    names = {v(r, "CueIndex"): v(r, "CueName") for r in rows["CueNameTable"]}
+    extensions = rows.get("WaveformExtensionDataTable", [])
+    for i, cue in enumerate(rows["CueTable"]):
+        if v(cue, "ReferenceType") != 3:
+            raise ValueError("expected sequence")
+        ref = v(cue, "ReferenceIndex")
+        seq = rows["SequenceTable"][ref]
+        tracks = blob(tabs["SequenceTable"], seq["TrackIndex"])
+        if len(tracks) != 2 * v(seq, "NumTracks"):
+            raise ValueError("invalid track count")
+        notes = [note for (track,) in struct.iter_unpack(">H", tracks)
+                 for note in track_notes(tabs, rows, track)]
+        name = names[i]
+        length = v(cue, "Length")
+        extra = {}
+        if stem == "bgm" and len(notes) == 1:
+            w = rows["WaveformTable"][notes[0]["wave"]]
+            if v(w, "LoopFlag") == 2:
+                ext = extensions[v(w, "ExtensionData")]
+                start, end = v(ext, "LoopStart"), v(ext, "LoopEnd")
+                if not (0 <= start < end <= v(w, "NumSamples")):
+                    raise ValueError("invalid loop in " + name)
+                extra["loop"] = [notes[0]["ms"] / 1000 + t / v(w, "SamplingRate")
+                                 for t in (start, end)]
+        yield {**extra, "container": stem, "name": name, "id": stem + "/" + name,
+               "reference_index": ref, "sequence_type": v(seq, "Type"),
+               "cue_id": v(cue, "CueId"), "length_ms": None if length == 0xffffffff else length,
+               "notes": notes, "waveforms": [n["wave"] for n in notes]}
 
 
 def probe_utf(path, data, limit):
@@ -361,13 +422,7 @@ def probe_utf(path, data, limit):
         print("embedded AWB: at file offset %#x, %d bytes (extract and probe as .awb)"
               % (data_base + rel, size))
 
-    tables = {}
-    for name in ("CueTable", "CueNameTable", "WaveformTable"):
-        if name in top_row and top_row[name][0]:
-            try:
-                tables[name] = UTFTable(data, data_base + top_row[name][0])
-            except ValueError as ex:
-                print("  %s: parse error %s" % (name, ex))
+    _, tables = acb_tables(data)
     for name, t in tables.items():
         print("  %-14s off=%#-8x rows=%-4d cols=%s"
               % (name, t.off, t.nrows, [c["name"] for c in t.cols]))
@@ -377,8 +432,6 @@ def probe_utf(path, data, limit):
     waves = list(tables["WaveformTable"].rows())
     cues = list(tables["CueTable"].rows()) if "CueTable" in tables else []
     names = list(tables["CueNameTable"].rows()) if "CueNameTable" in tables else []
-    by_cue = {v(r, "CueIndex"): v(r, "CueName") for r in names}
-
     enc = Counter((v(w, "EncodeType"), v(w, "Streaming"), v(w, "NumChannels"))
                   for w in waves)
     print("waveforms: %d; (EncodeType, Streaming, Channels): %s" % (len(waves), dict(enc)))
@@ -391,24 +444,19 @@ def probe_utf(path, data, limit):
     print("cues:")
     n = len(cues)
     shown = n if limit == 0 else min(limit, n)
-    for i in range(shown):
-        cue = cues[i]
-        name = by_cue.get(i, "unknown")
-        ref_type, ref_idx = v(cue, "ReferenceType"), v(cue, "ReferenceIndex")
-        length = v(cue, "Length")
-        length_s = "unknown" if length in (None, 0xFFFFFFFF) else "%dms" % length
-        if ref_type == 3 and ref_idx is not None and 0 <= ref_idx < len(waves):
-            w = waves[ref_idx]
-            samples, rate = v(w, "NumSamples"), v(w, "SamplingRate")
-            dur = "%.3fs" % (samples / rate) if samples and rate else "unknown"
-            codec = ENCODE_TYPE.get(v(w, "EncodeType"), "unknown(EncodeType=%s)" % v(w, "EncodeType"))
-            print("  [%3d] %-14s cueId=%-5s ref=type%d,idx%d len=%s  %s ch=%s %sHz "
-                  "samples=%s dur=%s streamAwbId=%s"
-                  % (i, name, v(cue, "CueId"), ref_type, ref_idx, length_s, codec,
-                     v(w, "NumChannels"), rate, samples, dur, v(w, "StreamAwbId")))
-        else:
-            print("  [%3d] %-14s cueId=%-5s ref=type%s,idx%s len=%s  codec=unknown(ref)"
-                  % (i, name, v(cue, "CueId"), ref_type, ref_idx, length_s))
+    stem = os.path.splitext(os.path.basename(path))[0]
+    for i, cue in enumerate(cue_rows(stem, tables)):
+        if i >= shown:
+            break
+        detail = []
+        for note in cue["notes"]:
+            row = waves[note["wave"]]
+            kind = ENCODE_TYPE.get(v(row, "EncodeType"), "unknown")
+            awb_id = v(row, "StreamAwbId" if v(row, "Streaming") else "MemoryAwbId")
+            detail.append("%dms: wave=%d awb=%d %s" % (note["ms"], note["wave"], awb_id, kind))
+        print("  [%3d] %-14s cueId=%-5s seq=%d lenMs=%s  %s" % (
+            i, cue["name"], cue["cue_id"], cue["reference_index"], cue["length_ms"],
+            ", ".join(detail) or "no tracks"))
     if shown < n:
         print("  ... (%d more, --limit 0 for all)" % (n - shown))
 
@@ -434,7 +482,7 @@ def main():
                     help="每个列表打印前 N 条；0 = 全部（默认 12）")
     ap.add_argument("--export", help="AWB: 写出每个 subfile（WAV=原样，VAG=原始 .vag）")
     ap.add_argument("--decode-vag", action="store_true",
-                    help="配合 --export：把 VAG 解成 PCM WAV（实验性布局）")
+                    help="配合 --export：用 vgmstream-cli 把 HE-VAG 解成 PCM WAV")
     args = ap.parse_args()
 
     with open(args.file, "rb") as f:
@@ -446,9 +494,7 @@ def main():
     elif data[:4] == b"@UTF":
         probe_utf(args.file, data, args.limit)
     else:
-        sys.exit("bad magic %r\n"
-                 "若是 data/dump/cpk 导出的文件：前 16 字节已被截断，"
-                 "请从 CPK 原始条目导出（见 docs/09）。" % data[:4])
+        sys.exit("Unsupported magic %r" % data[:4])
 
 
 if __name__ == "__main__":

@@ -1,0 +1,928 @@
+RESUME=/tmp/odin-resume-optojq
+Test directory /tmp/odin-resume-optojq/odin-reading-v86ogb restored from /tmp/odin-resume-oawUq9/odin-reading-ktyC9B/latest.json
+(node:44831) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading oswald restored
+room oswald 7_Volkenon 172 Area58_29 PORTAL02 {
+  steps: 88,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 447,
+  score: 9767
+}
+room oswald 7_Volkenon 174 Area58_a_20 PORTAL01 { steps: 239, battle: false, lift: false, hp: 447, score: 9767 }
+room oswald 7_Volkenon 177 Area58_07 PORTAL01 { steps: 431, battle: false, lift: false, hp: 109, score: 9767 }
+card oswald 7 4 45 D7_4
+film D7_4_1 14 / 6750
+card oswald 7 5 63 D7_4_B
+room oswald 7_Volkenon 178 Area17_00_R finish { steps: 117121, battle: true, lift: false, hp: 412, score: 11057 }
+card oswald 7 6 45 D7_6
+film D7_6_1 1 / 8820
+film D7_6_2 1 / 3870
+PASS {"hero":"oswald","stop":"attic","node":178,"complete":true,"rooms":118,"battles":[7,9,10,19,0,30,32,37,44,26,57,58,62,65,69,70,73,55,79,89,92,86,98,109,110,116,122,121,106,132,135,136,141,142,143,130,162,166,171,178],"bosses":[0,26,55,98,106,130,178],"courses":[],"offRouteLessons":[],"films":["D0_2_2","D0_6_1","D0_6_2","D1_2_1","D1_4_1","D1_6_1","D2_2_1","D2_2_2","D2_4_1","D2_6_1","D3_2_1","D3_4_1","G0_4_1","D3_6_1","D3_6_2","D4_2_1","D4_4_1","D4_6_1","D5_2_1","D5_4_1","D5_6_1","D5_6_2","D6_2_1","D6_4_1","D6_6_1","D7_2_1","D7_4_1","D7_6_1","D7_6_2"],"level":29}
+Reading velvet new book
+card velvet 0 1 06 E0_2
+film E0_2_2 1 / 12252
+card velvet 0 2 06 E0_5
+tutorial 0 VELBET {
+  steps: 2537,
+  battle: true,
+  lift: false,
+  hp: 11,
+  score: 48,
+  training: [ 'IDLE' ]
+}
+card velvet 0 3 11 E0_6
+film E0_6_1 19 / 10888
+card velvet 1 1 40 E1_1_H1
+departure velvet 1_Endelphia 19 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 110, score: 0 }
+departure velvet 1_Endelphia 22 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 110, score: 0 }
+atlas velvet 1 7
+card velvet 1 2 04 E1_2
+film E1_2_1 1 / 12774
+card velvet 1 3 01 E1_3
+key route velvet 90
+room velvet 1_Endelphia 0 Area51_a_10 PORTAL02 { steps: 211, battle: false, lift: false, hp: 110, score: 0 }
+room velvet 1_Endelphia 1 Area51_a_04_R PORTAL00 {
+  steps: 1277,
+  battle: true,
+  lift: false,
+  hp: 81,
+  score: 28,
+  flight: undefined
+}
+eat velvet 桑椹 30 2
+room velvet 1_Endelphia 2 Area51_a_11 PORTAL00 { steps: 496, battle: false, lift: false, hp: 116, score: 28 }
+farm start velvet EnemyArrange/VEL/1_Endelphia_ARRANGE03.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/1_Endelphia_ARRANGE03.oeb { hero: 'velvet', seed: 1, harvested: 2, spent: 6, xp: 60, level: 3 }
+room velvet 1_Endelphia 3 Area51_a_04_R PORTAL00 {
+  steps: 1996,
+  battle: true,
+  lift: false,
+  hp: 95,
+  score: 109,
+  flight: undefined
+}
+room velvet 1_Endelphia 4 Area01_14 PORTAL00 { steps: 403, battle: false, lift: false, hp: 95, score: 109 }
+farm start velvet EnemyArrange/VEL/1_Endelphia_ARRANGE06.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/1_Endelphia_ARRANGE06.oeb { hero: 'velvet', seed: 1, harvested: 2, spent: 6, xp: 60, level: 4 }
+room velvet 1_Endelphia 6 Area01_02_R PORTAL01 {
+  steps: 1074,
+  battle: true,
+  lift: false,
+  hp: 136,
+  score: 125,
+  flight: undefined
+}
+room velvet 1_Endelphia 7 Area51_a_05 PORTAL00 { steps: 930, battle: false, lift: false, hp: 136, score: 125 }
+room velvet 1_Endelphia 8 Area51_a_13_R PORTAL02 {
+  steps: 1836,
+  battle: true,
+  lift: false,
+  hp: 131,
+  score: 172,
+  flight: undefined
+}
+farm start velvet EnemyArrange/VEL/1_Endelphia_ARRANGE12.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/1_Endelphia_ARRANGE12.oeb { hero: 'velvet', seed: 1, harvested: 2, spent: 6, xp: 60, level: 5 }
+room velvet 1_Endelphia 12 Area51_a_12_R PORTAL01 {
+  steps: 3049,
+  battle: true,
+  lift: false,
+  hp: 92,
+  score: 299,
+  flight: undefined
+}
+enhance velvet 1 2 20
+room velvet 1_Endelphia 16 Area51_27 PORTAL00 { steps: 373, battle: false, lift: false, hp: 92, score: 299 }
+room velvet 1_Endelphia 17 Area01_c_05 PORTAL00 { steps: 686, battle: false, lift: false, hp: 92, score: 299 }
+card velvet 1 4 01_b E1_4
+film E1_4_1 1 / 10038
+card velvet 1 5 57 E1_4_B
+room velvet 1_Endelphia 18 Area10_00_R finish { steps: 1944, battle: true, lift: false, hp: 95, score: 361 }
+card velvet 1 6 10 E1_6
+film E1_6_1 21 / 8797
+card velvet 2 1 40 E2_1_H1
+departure velvet 2_Ringford 28 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 145, score: 361 }
+departure velvet 2_Ringford 53 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 145, score: 361 }
+atlas velvet 2 6
+card velvet 2 2 04 E2_2
+film E2_2_1 4 / 8249
+card velvet 2 3 07 E2_3
+room velvet 2_Ringford 24 Area07_03 PORTAL00 { steps: 245, battle: false, lift: false, hp: 145, score: 361 }
+room velvet 2_Ringford 33 Area57_16 PORTAL00 {
+  steps: 153,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 145,
+  score: 361
+}
+farm start velvet EnemyArrange/VEL/2_Ringford_ARRANGE23.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room velvet 2_Ringford 35 Area07_01_R-M254 PORTAL02 {
+  steps: 2893,
+  battle: true,
+  lift: false,
+  hp: 76,
+  score: 470,
+  flight: undefined
+}
+room velvet 2_Ringford 26 Area07_05 PORTAL01 { steps: 689, battle: false, lift: false, hp: 76, score: 470 }
+farm start velvet EnemyArrange/VEL/2_Ringford_ARRANGE25.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room velvet 2_Ringford 37 Area07_04_R-M253 PORTAL01 {
+  steps: 5417,
+  battle: true,
+  lift: false,
+  hp: 42,
+  score: 590,
+  flight: undefined
+}
+room velvet 2_Ringford 46 Area57_a_06-M253 PORTAL01 { steps: 87, battle: false, lift: false, hp: 42, score: 590 }
+room velvet 2_Ringford 45 Area57_a_05 PORTAL00 { steps: 65, battle: false, lift: false, hp: 42, score: 590 }
+farm start velvet EnemyArrange/VEL/2_Ringford_ARRANGE28.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/2_Ringford_ARRANGE28.oeb { hero: 'velvet', seed: 1, harvested: 2, spent: 6, xp: 60, level: 6 }
+room velvet 2_Ringford 40 Area07_04_R-M253 PORTAL01 {
+  steps: 2400,
+  battle: true,
+  lift: false,
+  hp: 89,
+  score: 679,
+  flight: undefined
+}
+room velvet 2_Ringford 51 Area57_19 PORTAL02 {
+  steps: 330,
+  battle: false,
+  lift: false,
+  hp: 89,
+  score: 679,
+  climb: {
+    steps: 244,
+    jumps: 3,
+    drops: 0,
+    flights: 0,
+    startY: 1568,
+    chains: 1,
+    dodges: 1,
+    endY: 2848,
+    gap: 0.00033333333340124227,
+    grounded: true
+  }
+}
+room velvet 2_Ringford 44 Area57_18 PORTAL01 {
+  steps: 716,
+  battle: false,
+  lift: false,
+  hp: 89,
+  score: 679,
+  climb: {
+    steps: 678,
+    jumps: 10,
+    drops: 0,
+    flights: 0,
+    startY: -90,
+    endY: 3032,
+    gap: 0.06059573838228971,
+    grounded: true
+  }
+}
+farm start velvet EnemyArrange/VEL/2_Ringford_ARRANGE38.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/2_Ringford_ARRANGE38.oeb { hero: 'velvet', seed: 2, harvested: 0, spent: 9, xp: 0, level: 6 }
+room velvet 2_Ringford 49 Area57_07_R PORTAL01 {
+  steps: 6501,
+  battle: true,
+  lift: false,
+  hp: 89,
+  score: 988,
+  flight: undefined
+}
+room velvet 2_Ringford 27 Area57_10 PORTAL02 {
+  steps: 1412,
+  battle: false,
+  lift: false,
+  hp: 89,
+  score: 988,
+  wallJumps: 1
+}
+room velvet 2_Ringford 41 Area57_10-M254 PORTAL02 {
+  steps: 1934,
+  battle: false,
+  lift: false,
+  hp: 41,
+  score: 990,
+  wallJumps: 1
+}
+farm start velvet EnemyArrange/VEL/2_Ringford_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/2_Ringford_ARRANGE31.oeb { hero: 'velvet', seed: 2, harvested: 1, spent: -3, xp: 140, level: 7 }
+room velvet 2_Ringford 42 Area07_04_R-M253 PORTAL00 {
+  steps: 11167,
+  battle: true,
+  lift: false,
+  hp: 166,
+  score: 1301,
+  flight: undefined
+}
+room velvet 2_Ringford 43 Area07_05 PORTAL01 { steps: 689, battle: false, lift: false, hp: 166, score: 1301 }
+card velvet 2 4 44 E2_4
+film E2_4_1 27 / 5906
+card velvet 2 5 56 E2_4_B
+room velvet 2_Ringford 25 Area16_01_R finish { steps: 2822, battle: true, lift: false, hp: 86, score: 1409 }
+card velvet 2 6 04 E2_6
+film E2_6_1 24 / 8201
+card velvet 3 1 40 E3_1_H1
+departure velvet 3_Valentine 60 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 176, score: 1409 }
+departure velvet 3_Valentine 81 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 176, score: 1409 }
+atlas velvet 3 1
+card velvet 3 2 04_2 E3_2
+film E3_2_1 2 / 10664
+card velvet 3 3 04_2 E3_3
+room velvet 3_Valentine 55 Area04_09 PORTAL01 { steps: 256, battle: false, lift: false, hp: 176, score: 1409 }
+farm start velvet EnemyArrange/VEL/3_Valentine_ARRANGE13.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/3_Valentine_ARRANGE13.oeb { hero: 'velvet', seed: 2, harvested: 1, spent: 9, xp: 140, level: 9 }
+room velvet 3_Valentine 63 Area04_13_R PORTAL02 {
+  steps: 5280,
+  battle: true,
+  lift: false,
+  hp: 188,
+  score: 1584,
+  flight: undefined
+}
+room velvet 3_Valentine 64 Area54_a_01 PORTAL01 { steps: 503, battle: false, lift: false, hp: 161, score: 1588 }
+farm start velvet EnemyArrange/VEL/3_Valentine_ARRANGE26.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/3_Valentine_ARRANGE26.oeb { hero: 'velvet', seed: 2, harvested: 1, spent: 9, xp: 140, level: 9 }
+room velvet 3_Valentine 66 Area54_01_R PORTAL02 {
+  steps: 2180,
+  battle: true,
+  lift: false,
+  hp: 192,
+  score: 1724,
+  flight: undefined
+}
+room velvet 3_Valentine 58 Area54_17 PORTAL01 { steps: 683, battle: false, lift: false, hp: 192, score: 1724 }
+farm start velvet EnemyArrange/VEL/3_Valentine_ARRANGE32.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/3_Valentine_ARRANGE32.oeb {
+  hero: 'velvet',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 10
+}
+room velvet 3_Valentine 71 Area54_01_R PORTAL00 {
+  steps: 8453,
+  battle: true,
+  lift: false,
+  hp: 213,
+  score: 1874,
+  flight: undefined
+}
+room velvet 3_Valentine 72 Area54_a_24-M254 PORTAL00 { steps: 396, battle: false, lift: false, hp: 185, score: 1874 }
+farm start velvet EnemyArrange/VEL/3_Valentine_ARRANGE36.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/3_Valentine_ARRANGE36.oeb {
+  hero: 'velvet',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 11
+}
+room velvet 3_Valentine 75 Area04_04_R PORTAL00 {
+  steps: 4280,
+  battle: true,
+  lift: false,
+  hp: 231,
+  score: 2202,
+  flight: undefined
+}
+room velvet 3_Valentine 59 Area54_a_04 PORTAL01 { steps: 720, battle: false, lift: false, hp: 231, score: 2202 }
+farm start velvet EnemyArrange/VEL/3_Valentine_ARRANGE37.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/3_Valentine_ARRANGE37.oeb { hero: 'velvet', seed: 2, harvested: 1, spent: 9, xp: 140, level: 12 }
+room velvet 3_Valentine 76 Area54_14_R PORTAL00 {
+  steps: 33129,
+  battle: true,
+  lift: false,
+  hp: 203,
+  score: 2971,
+  flight: undefined
+}
+room velvet 3_Valentine 80 Area54_a_02 PORTAL02 { steps: 360, battle: false, lift: false, hp: 203, score: 2971 }
+card velvet 3 4 13 E3_4
+film E3_4_1 1 / 7623
+card velvet 3 5 54 E3_4_B
+room velvet 3_Valentine 56 Area13_00_R finish { steps: 10162, battle: true, lift: false, hp: 211, score: 3151 }
+card velvet 3 6 13_4 E3_6
+film E3_6_1 1 / 6968
+card velvet 4 1 40 E4_1_H1
+departure velvet 4_Winterhorn 86 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 263, score: 3151 }
+departure velvet 4_Winterhorn 110 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 263, score: 3151 }
+atlas velvet 4 3
+card velvet 4 2 04 E4_2
+film E4_2_1 1 / 6881
+card velvet 4 3 02 E4_3
+enhance velvet 2 3 55
+room velvet 4_Winterhorn 84 Area02_a_09 PORTAL04 { steps: 210, battle: false, lift: false, hp: 263, score: 3151 }
+farm start velvet EnemyArrange/VEL/4_Winterhorn_ARRANGE26.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/4_Winterhorn_ARRANGE26.oeb {
+  hero: 'velvet',
+  seed: 2,
+  harvested: 1,
+  spent: -3,
+  xp: 140,
+  level: 13
+}
+room velvet 4_Winterhorn 90 Area52_a_06_R PORTAL00 {
+  steps: 917,
+  battle: true,
+  lift: false,
+  hp: 267,
+  score: 3169,
+  flight: undefined
+}
+room velvet 4_Winterhorn 95 Area52_b_17-M253 PORTAL02 {
+  steps: 259,
+  battle: false,
+  lift: false,
+  hp: 267,
+  score: 3169,
+  climb: {
+    steps: 259,
+    jumps: 4,
+    drops: 0,
+    flights: 0,
+    startY: 14,
+    endY: 1386,
+    gap: 19.779091081761635,
+    grounded: true
+  }
+}
+room velvet 4_Winterhorn 92 Area02_a_07-M254 PORTAL00 { steps: 1107, battle: false, lift: false, hp: 267, score: 3169 }
+farm start velvet EnemyArrange/VEL/4_Winterhorn_ARRANGE29.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/4_Winterhorn_ARRANGE29.oeb {
+  hero: 'velvet',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 14
+}
+room velvet 4_Winterhorn 91 Area02_a_14_R PORTAL02 {
+  steps: 23683,
+  battle: true,
+  lift: false,
+  hp: 293,
+  score: 3522,
+  flight: undefined
+}
+room velvet 4_Winterhorn 97 Area52_b_18 PORTAL02 { steps: 245, battle: false, lift: false, hp: 293, score: 3522 }
+room velvet 4_Winterhorn 98 Area02_a_02 PORTAL04 { steps: 1084, battle: false, lift: false, hp: 24, score: 3522 }
+farm start velvet EnemyArrange/VEL/4_Winterhorn_ARRANGE34.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/4_Winterhorn_ARRANGE34.oeb { hero: 'velvet', seed: 2, harvested: 1, spent: 9, xp: 140, level: 15 }
+room velvet 4_Winterhorn 100 Area02_a_15_R PORTAL02 {
+  steps: 5926,
+  battle: true,
+  lift: false,
+  hp: 164,
+  score: 3718,
+  flight: undefined
+}
+room velvet 4_Winterhorn 109 Area52_b_19 PORTAL00 {
+  steps: 377,
+  battle: false,
+  lift: false,
+  hp: 164,
+  score: 3718,
+  climb: {
+    steps: 338,
+    jumps: 5,
+    drops: 0,
+    flights: 0,
+    startY: 169,
+    endY: 1808,
+    gap: 14.877567196779637,
+    grounded: true
+  }
+}
+farm start velvet EnemyArrange/VEL/4_Winterhorn_ARRANGE42.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/4_Winterhorn_ARRANGE42.oeb {
+  hero: 'velvet',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 15
+}
+room velvet 4_Winterhorn 107 Area02_a_14_R PORTAL02 {
+  steps: 54476,
+  battle: true,
+  lift: false,
+  hp: 321,
+  score: 4542,
+  flight: undefined
+}
+room velvet 4_Winterhorn 108 Area02_a_01 PORTAL00 { steps: 902, battle: false, lift: false, hp: 321, score: 4542 }
+card velvet 4 4 11 E4_4
+film E4_4_1 1 / 6107
+card velvet 4 5 51 E4_4_B
+room velvet 4_Winterhorn 87 Area11_a_00 finish { steps: 15184, battle: true, lift: false, hp: 22, score: 4860 }
+card velvet 4 6 11 E4_6
+film E4_6_1 2 / 10958
+film G0_5_1 1 / 840
+card velvet 5 1 12 E5_1_H1
+departure velvet 5_Elrit 113 Area12_00 PORTAL04 { steps: 571, battle: false, lift: false, hp: 341, score: 4860 }
+atlas velvet 5 2
+card velvet 5 2 02 E5_2
+film E5_2_1 1 / 8136
+film E5_2_2 1 / 6612
+card velvet 5 3 06 E5_3
+room velvet 5_Elrit 115 Area06_a_12 PORTAL02 { steps: 246, battle: false, lift: false, hp: 341, score: 4860 }
+farm start velvet EnemyArrange/VEL/5_Elrit_ARRANGE09.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/5_Elrit_ARRANGE09.oeb { hero: 'velvet', seed: 3, harvested: 1, spent: 2, xp: 500, level: 17 }
+room velvet 5_Elrit 116 Area06_a_03_R PORTAL08 {
+  steps: 4242,
+  battle: true,
+  lift: false,
+  hp: 260,
+  score: 5155,
+  flight: undefined
+}
+room velvet 5_Elrit 117 Area06_a_00 PORTAL02 { steps: 701, battle: false, lift: false, hp: 23, score: 5159 }
+farm start velvet EnemyArrange/VEL/5_Elrit_ARRANGE21.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/5_Elrit_ARRANGE21.oeb {
+  hero: 'velvet',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 19
+}
+room velvet 5_Elrit 118 Area06_a_03_R PORTAL08 {
+  steps: 27164,
+  battle: true,
+  lift: false,
+  hp: 423,
+  score: 5607,
+  flight: undefined
+}
+farm start velvet EnemyArrange/VEL/5_Elrit_ARRANGE23.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/5_Elrit_ARRANGE23.oeb {
+  hero: 'velvet',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 20
+}
+room velvet 5_Elrit 120 Area56_06_R PORTAL02 {
+  steps: 8577,
+  battle: true,
+  lift: false,
+  hp: 455,
+  score: 6198,
+  flight: undefined
+}
+room velvet 5_Elrit 131 Area56_13 PORTAL00 { steps: 496, battle: false, lift: false, hp: 455, score: 6198 }
+farm start velvet EnemyArrange/VEL/5_Elrit_ARRANGE27.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/5_Elrit_ARRANGE27.oeb {
+  hero: 'velvet',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 21
+}
+room velvet 5_Elrit 124 Area06_a_08_R PORTAL06 {
+  steps: 5770,
+  battle: true,
+  lift: false,
+  hp: 491,
+  score: 6482,
+  flight: undefined
+}
+farm start velvet EnemyArrange/VEL/5_Elrit_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/5_Elrit_ARRANGE31.oeb {
+  hero: 'velvet',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 22
+}
+room velvet 5_Elrit 128 Area56_a_04_R PORTAL01 {
+  steps: 8642,
+  battle: true,
+  lift: false,
+  hp: 522,
+  score: 6833,
+  flight: undefined
+}
+room velvet 5_Elrit 130 Area06_a_06 PORTAL02 { steps: 489, battle: false, lift: false, hp: 522, score: 6833 }
+card velvet 5 4 42 E5_4
+film E5_4_1 1 / 11685
+card velvet 5 5 50 E5_4_B
+room velvet 5_Elrit 114 Area15_00_R finish { steps: 20406, battle: true, lift: false, hp: 223, score: 7251 }
+card velvet 5 6 06 E5_6
+film E5_6_1 23 / 9954
+film E5_6_2 1 / 3543
+card velvet 6 1 40 E6_1_H1
+departure velvet 6_Titania 137 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 553, score: 7251 }
+departure velvet 6_Titania 156 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 553, score: 7251 }
+atlas velvet 6 8
+card velvet 6 2 04 E6_2
+film E6_2_1 5 / 6083
+card velvet 6 3 05 E6_3
+room velvet 6_Titania 133 Area05_a_06 PORTAL03 { steps: 239, battle: false, lift: false, hp: 553, score: 7251 }
+farm start velvet EnemyArrange/VEL/6_Titania_ARRANGE28.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/6_Titania_ARRANGE28.oeb {
+  hero: 'velvet',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 24
+}
+room velvet 6_Titania 140 Area05_a_00_R PORTAL00 {
+  steps: 5013,
+  battle: true,
+  lift: false,
+  hp: 595,
+  score: 7707,
+  flight: undefined
+}
+room velvet 6_Titania 141 Area55_18 PORTAL00 { steps: 183, battle: false, lift: false, hp: 595, score: 7707 }
+farm start velvet EnemyArrange/VEL/6_Titania_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room velvet 6_Titania 142 Area14_09_R PORTAL01 {
+  steps: 8545,
+  battle: true,
+  lift: false,
+  hp: 207,
+  score: 7985,
+  flight: undefined
+}
+room velvet 6_Titania 154 Area55_19 PORTAL02 { steps: 216, battle: false, lift: false, hp: 207, score: 7985 }
+room velvet 6_Titania 151 Area05_a_03_R PORTAL02 {
+  steps: 33525,
+  battle: true,
+  lift: false,
+  hp: 403,
+  score: 9439,
+  flight: undefined
+}
+room velvet 6_Titania 154 Area55_19 PORTAL00 { steps: 290, battle: false, lift: false, hp: 403, score: 9439 }
+room velvet 6_Titania 142 Area14_09_R PORTAL00 {
+  steps: 354,
+  battle: false,
+  lift: false,
+  unlocked: 242,
+  hp: 403,
+  score: 9439
+}
+room velvet 6_Titania 143 Area14_02-M249 PORTAL01 { steps: 720, battle: false, lift: false, hp: 403, score: 9439 }
+card velvet 6 4 43 E6_4
+film E6_4_1 1 / 9076
+card velvet 6 5 67 E6_4_B
+room velvet 6_Titania 135 Area14_00_R-M252 finish { steps: 35695, battle: true, lift: false, hp: 139, score: 11028 }
+card velvet 6 6 14 E6_6
+film E6_6_1 10 / 8756
+film E6_6_2 16 / 2003
+card velvet 7 1 04 E7_1_H1
+departure velvet 7_Nebulapolis 160 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 715, score: 11028 }
+departure velvet 7_Nebulapolis 186 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 715, score: 11028 }
+atlas velvet 7 4
+card velvet 7 2 10 E7_2
+film E7_2_1 2 / 7006
+film E7_2_2 1 / 5090
+card velvet 7 3 03 E7_3
+room velvet 7_Nebulapolis 163 Area03_04 PORTAL02 { steps: 245, battle: false, lift: false, hp: 715, score: 11028 }
+room velvet 7_Nebulapolis 164 Area03_00_R-M254 PORTAL01 {
+  steps: 48320,
+  battle: true,
+  lift: false,
+  hp: 43,
+  score: 11660,
+  flight: undefined
+}
+room velvet 7_Nebulapolis 165 Area03_00 PORTAL01 { steps: 973, battle: false, lift: false, hp: 519, score: 11660 }
+room velvet 7_Nebulapolis 166 Area03_01_R PORTAL01 {
+  steps: 36860,
+  battle: true,
+  lift: false,
+  hp: 223,
+  score: 12352,
+  flight: undefined
+}
+room velvet 7_Nebulapolis 167 Area03_00 PORTAL01 { steps: 1103, battle: false, lift: false, hp: 127, score: 12352 }
+room velvet 7_Nebulapolis 169 Area03_10_R PORTAL01 {
+  steps: 53817,
+  battle: true,
+  lift: false,
+  hp: 201,
+  score: 14699,
+  flight: undefined
+}
+enhance velvet 3 4 100
+room velvet 7_Nebulapolis 167 Area03_00 PORTAL00 { steps: 911, battle: false, lift: false, hp: 156, score: 14699 }
+room velvet 7_Nebulapolis 166 Area03_01_R PORTAL02 { steps: 395, battle: false, lift: false, hp: 156, score: 14699 }
+room velvet 7_Nebulapolis 165 Area03_00 PORTAL00 { steps: 596, battle: false, lift: false, hp: 5, score: 14699 }
+room velvet 7_Nebulapolis 164 Area03_00_R-M254 PORTAL03 {
+  steps: 426,
+  battle: false,
+  lift: false,
+  unlocked: 250,
+  hp: 5,
+  score: 14699
+}
+room velvet 7_Nebulapolis 170 Area03_05_R PORTAL01 {
+  steps: 36151,
+  battle: true,
+  lift: false,
+  hp: 22,
+  score: 15827,
+  flight: undefined
+}
+room velvet 7_Nebulapolis 172 Area53_a_05_R-M253 PORTAL00 {
+  steps: 15642,
+  battle: true,
+  lift: false,
+  hp: 63,
+  score: 17488,
+  flight: undefined
+}
+room velvet 7_Nebulapolis 174 Area03_02_R PORTAL02 {
+  steps: 12538,
+  battle: true,
+  lift: false,
+  unlocked: 253,
+  hp: 69,
+  score: 17900,
+  flight: undefined
+}
+room velvet 7_Nebulapolis 162 Area53_a_00 PORTAL01 { steps: 360, battle: false, lift: false, hp: 69, score: 17900 }
+room velvet 7_Nebulapolis 179 Area53_05_R PORTAL00 {
+  steps: 30118,
+  battle: true,
+  lift: false,
+  hp: 197,
+  score: 19174,
+  flight: undefined
+}
+room velvet 7_Nebulapolis 178 Area53_a_06_R PORTAL00 {
+  steps: 97792,
+  battle: true,
+  lift: false,
+  hp: 243,
+  score: 21501,
+  flight: undefined
+}
+room velvet 7_Nebulapolis 183 Area53_a_00 PORTAL01 { steps: 360, battle: false, lift: false, hp: 243, score: 21501 }
+card velvet 7 4 41 E7_4
+film E7_4_1 1 / 11488
+card velvet 7 5 61 E7_4_B
+room velvet 7_Nebulapolis 159 Area12_02_R finish { steps: 25734, battle: true, lift: false, hp: 92, score: 22940 }
+card velvet 7 6 12 E7_6
+film E7_6_1 1 / 7659
+film E7_6_2 2 / 7859
+PASS {"hero":"velvet","stop":"attic","node":159,"complete":true,"rooms":90,"battles":[1,3,6,8,12,18,35,37,40,49,42,25,63,66,71,75,76,56,90,91,100,107,87,116,118,120,124,128,114,140,142,151,135,164,166,169,170,172,174,179,178,159],"bosses":[18,25,56,87,114,135,159],"courses":[],"offRouteLessons":[],"films":["E0_2_2","E0_6_1","E1_2_1","E1_4_1","E1_6_1","E2_2_1","E2_4_1","E2_6_1","E3_2_1","E3_4_1","E3_6_1","E4_2_1","E4_4_1","E4_6_1","G0_5_1","E5_2_1","E5_2_2","E5_4_1","E5_6_1","E5_6_2","E6_2_1","E6_4_1","E6_6_1","E6_6_2","E7_2_1","E7_2_2","E7_4_1","E7_6_1","E7_6_2"],"level":33}
+film F0_1_1 46 / 12107
+film F0_1_2 25 / 7470
+film F0_1_3 2 / 4368
+film F0_1_4 1 / 7110
+film F0_1_5 1 / 6720
+film F1_1_2 1 / 6960
+film F1_2_2 1 / 8100
+Ragnarok 1 1 cornelius boss_darkover { steps: 13454, battle: true, lift: false, hp: 832, score: 511 } null
+film F2_1_4 1 / 6390
+film F2_2_4 31 / 7500
+Ragnarok 1 2 oswald boss_galon { steps: 19674, battle: true, lift: false, hp: 432, score: 426 } null
+film F3_1_3 1 / 8652
+film F3_2_3 1 / 7750
+Ragnarok 1 3 mercedes boss_onyx { steps: 70269, battle: true, lift: false, hp: 56, score: 1247 } null
+film F4_1_5 1 / 5882
+film F4_2_5 36 / 6936
+Ragnarok 1 4 velvet boss_cauldron { steps: 25322, battle: true, lift: false, hp: 46, score: 439 } null
+film F5_1_1 34 / 6750
+film F5_2_1 19 / 6548
+Ragnarok 1 5 gwen boss_leavanthan { steps: 32622, battle: true, lift: false, hp: 348, score: 649 } null
+film F6_1_2 1 / 9507
+PASS Ragnarok 1 missing flags [
+  '711', '713', '714', '715',
+  '717', '718', '719', '721',
+  '722', '724', '725', '727',
+  '728', '729', '731', '732',
+  '734', '737', '739', '740'
+]
+film F6_2_1 1 / 14490
+film F6_2_2_A 17 / 5610
+film StaffRollTrue 13 / 20385
+film F6_2_4 16 / 10830
+PASS StaffRollTrue curtain [ 'F6_2_4' ] missing flags [
+  '711', '713', '714',
+  '715', '717', '718',
+  '719', '721', '722',
+  '724', '725', '727',
+  '728', '729', '731',
+  '732', '734', '737',
+  '739'
+]
+film F0_1_1 1 / 12107
+film F0_1_2 1 / 7470
+film F0_1_3 1 / 4368
+film F0_1_4 1 / 7110
+film F0_1_5 1 / 6720
+film F1_1_1 1 / 5880
+film F1_2_1 1 / 4110
+Ragnarok 2 1 oswald boss_darkover { steps: 19799, battle: true, lift: false, hp: 825, score: 1059 } null
+film F2_1_1 21 / 6450
+film F2_2_1 14 / 4590
+Ragnarok 2 2 mercedes boss_galon { steps: 22995, battle: true, lift: false, hp: 122, score: 477 } null
+film F3_1_2 1 / 4679
+film F3_2_2 1 / 4732
+Ragnarok 2 3 velvet boss_onyx { steps: 62160, battle: true, lift: false, hp: 48, score: 998 } null
+film F4_1_1 29 / 4200
+film F4_2_1 1 / 4702
+Ragnarok 2 4 gwen boss_cauldron { steps: 21130, battle: true, lift: false, hp: 745, score: 310 } null
+film F5_1_2 18 / 4070
+film F5_2_2 1 / 3573
+Ragnarok 2 5 cornelius boss_leavanthan { steps: 25777, battle: true, lift: false, hp: 17, score: 513 } null
+film F6_1_1 1 / 3120
+PASS Ragnarok 2 missing flags [
+  '713', '714',
+  '717', '718',
+  '722', '724',
+  '727', '728',
+  '731'
+]
+film F0_1_1 1 / 12107
+film F0_1_2 16 / 7470
+film F0_1_3 2 / 4368
+film F0_1_4 1 / 7110
+film F0_1_5 1 / 6720
+film F1_1_3 21 / 6210
+film F1_2_3 18 / 8760
+Ragnarok 3 1 mercedes boss_darkover { steps: 31750, battle: true, lift: false, hp: 383, score: 1261 } null
+film F2_1_1 1 / 6450
+film F2_2_1 14 / 4590
+Ragnarok 3 2 velvet boss_galon { steps: 6439, battle: true, lift: false, hp: 17, score: 336 } null
+film F3_1_1 2 / 7582
+film F3_2_1 1 / 5942
+Ragnarok 3 3 gwen boss_onyx { steps: 58446, battle: true, lift: false, hp: 337, score: 736 } null
+film F4_1_2 1 / 4200
+reading stopped Error: Timeout Runtime.evaluate
+    at Timeout._onTimeout (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:20:65)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7) {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=cornelius&ragnarok=1&cinema=1',
+  ready: true,
+  frozen: true,
+  steps: 200405,
+  loadingClass: 'hide',
+  state: 'RUN',
+  switching: false,
+  inventory: true,
+  route: {
+    name: 'cornelius',
+    step: 0,
+    next: null,
+    scene: 'Area13_02_R',
+    chapter: 'Ragnarok',
+    stage: 'MAPSTAGE03',
+    residents: [],
+    mode: 'campaign',
+    complete: false,
+    paused: false,
+    transit: false,
+    switching: false,
+    actions: [ [Object] ],
+    total: 1
+  },
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Timeout Runtime.evaluate
+    at Timeout._onTimeout (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:20:65)
+    at listOnTimeout (node:internal/timers:685:17)
+    at process.processTimers (node:internal/timers:618:7)
+
+Node.js v26.12.1

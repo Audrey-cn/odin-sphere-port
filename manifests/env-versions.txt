@@ -1,0 +1,16 @@
+# Environment snapshot
+date: 2026-12-13T08:46:09Z
+host: 192.168.1.14
+os: macOS 27.2.1 (26B131)
+arch: arm64
+node: v26.12.1
+python: Python 3.9.6
+edge: Microsoft Edge 159.0.4402.55 
+git: 013f272 on main
+data:
+  1.3G	data/pkg
+  5.8G	data/dump
+  2.3G	data/web
+  3.4G	data/work
+web modules:       64 entries
+dump cpk:        7 dirs

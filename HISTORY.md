@@ -1,0 +1,87 @@
+# HISTORY · 奥丁领域 Web 移植考古
+
+> 给后来者的总时间线。详细论述在 `docs/`，逐次尝试与错误在 `logs/`，原始输出在 `artifacts/`。
+> 本仓库的长期目标不只是这一个游戏：所有 PSV / PS 系列镜像的移植探索，都按同一套「取证 → 尝试 → 留证」协议归档。
+
+## 阶段 0 · 资产取证（2026-12-11）
+
+- 输入：本机 PSV 日版 `PCSG00524`（Refined 版）VPK + 补丁；`eboot.bin` 与 6 个 CPK。
+- 容器：CRIWARE CPK + CRILAYLA；加密/压缩边界与体积账单。
+- 结论：**3.318 GB / 9,748 个文件**，按类别/语言/格式的分解与容器大小 0 差异。
+- 图形：`FTEX`（2,613 个，99.6% DXT5，Morton 扭纹）；quad 渲染模型；`MBS` 动画（1,518 个）；`ODB` 演出（1,986 个）。
+- 证据：[体积账单](docs/02-体积账单.md)、[CPK](docs/03-CPK解析笔记.md)、[FTEX/ODB](docs/04-FTEX与ODB格式笔记.md)、[FMBS](docs/05-FMBS格式笔记.md)、[对齐复审](docs/11-对齐复审.md)、[资产分类](docs/13-资产分类.md)。
+
+## 阶段 1 · 可玩切片（2026-12-11 至 12-12）
+
+- three.js 运行时：场景、角色、动画、输入、HUD、存档。
+- 单角色待机与行走、一刀；Vita3K 仅覆盖首段对照（外部依赖仍缺）。
+- 证据：[可玩切片与运行时](docs/06-可玩切片与运行时.md)、[场景包契约](docs/07-场景包契约.md)、[OSB 拼装](docs/08-osb关卡拼装.md)。
+
+## 阶段 2 · 战斗与手感（2026-12-12 至 12-13）
+
+- 连击、格挡、回避、受击、空中动作、敌人 AI、物理、评级。
+- 道具环、下蹲拾取、进食/喝药动作与声音；地面体宽挤压与贴身命中；菜单键位与旧存档迁移。
+- 证据：[动作与演出验收](docs/45-动作与演出验收.md)、[防御动作](docs/126-防御动作.md)、[连击与命中](docs/127-连击与命中判定.md)、[道具动作](docs/128-道具动作数据.md)、[近身碰撞](docs/129-近身碰撞与命中.md)、[菜单与键位](docs/130-菜单与键位.md)。
+
+## 阶段 3 · 整关、剧情与据点（2026-12-13）
+
+- 路线图 909 Node / 902 对门、35 章 ORB、世界图、据点、钥匙门、商店、种植、料理、终焉选角与两份片尾。
+- 证据：[整卷走查](docs/76-整卷走查.md)、[启动至终焉验收](docs/59-启动至终焉验收.md)、[据点出发与钥匙门](docs/98-据点出发与钥匙门验收.md)、[战场出入口](docs/102-战场出入口.md)、[检查点](docs/104-检查点.md)、[战场地图](docs/105-战场地图.md)。
+
+## 阶段 4 · 连续新档走查与终焉（2026-12-13，本轮）
+
+目标：按 HANDOFF 的下一轮建议，用**同一个新档**连续走完五卷与终焉，再独立审计；沿途问题随手修复并留证。
+
+- 基线：`accept_playable` **58/58**；只读组（体宽/连击/烘焙/菜单）全绿。
+- 连续链结果：Gwen 97 房、Cornelius 132 房、Mercedes 99 房、Oswald 118 房、Velvet 90 房全部 `PASS`；
+  终焉 5 轮 25 战 + 两份片尾；`PASS story 204 unique scene records, all 30 ending flags`。
+- 运行时修复 1 处：`area08_14/18/19` 的分段接缝面被误当实体墙（详见 [docs/131](docs/131-连续走查与回归修复.md)）。
+- 测试工具修复 11 处：进食收招、盾/血量下限、野外波穿越、回避门槛与周期、旧滑翔越过巡逻、落穴进度与容差、近战突刺 reach、封门战预算、低弹上限、KO 进度复位。
+- 逐次失败、根因与复测见 [`logs/2026-12-13-continuous-run.md`](logs/2026-12-13-continuous-run.md)；原始输出在 `artifacts/logs/`。
+
+## 阶段 5 · AI 对齐、回归提速与内存（2026-12-13 后段）
+
+- `tools/probe_enemy_ai.py` 从 PATCH1 `DbReg` 导出 86 条敌方 AI 映射到
+  `data/web/enemy-ai.json`；静态反汇编确认 RANGE_S/L 是中心距离阈值、`MOVE_SPEED`
+  每帧、`MOVE_SCALE=1.0`、`IDLETIME` 不是攻击冷却（docs/132）。
+- `src/js/enemy.js` 接入 `attackRange=RANGE_S`、`chaseRange=RANGE_L`、
+  `chaseSpeed=MOVE_SPEED×60`；冷却保留网页值并标 `web-TODO`。
+- 回归提速：`walk_reading --hero=` 单卷、`--seed` 解锁书架、`walk_books_parallel`
+  五卷并发（本次 5/5 PASS，实际约 20 分钟）。
+- 内存：`switchStep` 钩子 + 30 场景检查通过（textures 24、geometries 216、
+  GC 后 heap 154→160 MB）；`sfx.js` 解码缓存加 64 条上限（docs/134）。
+- 野外波战斗专项：Area01_01/Area06_a_05 各 4 杀，+400/+4 XP；fieldChest 随机未生成。
+- 道具效果：item id 分派、参数行、持续帧/生成数量/威力字段已取证；投掷物生成与
+  最终伤害公式仍缺，THROW/DUMP 保持提示且不扣物（docs/133、D32）。
+
+## 被推翻 / 修正的假设（防返工）
+
+| 假设 | 结果 | 记录 |
+|---|---|---|
+| 吃食物按键即结算，等 2 帧即可断言 XP | **错**；在 `EAT_1` 标记帧才施效，且还有 `EAT_END` | docs/128、logs/2026-12-13 |
+| `area08_14/18/19` 的全高 type-2 面是实体墙 | **错**；同 x 正反零厚、对齐 stage rect 边界，是分段接缝 | docs/131 |
+| 近战打到贴身（contact+2）更容易命中 | **错**；突刺前滑会越过窄弱点（cauldron 眼 21 宽） | docs/131 |
+| 野外波贴近就该停下开打 | **错**；可穿过的波应跑动+回避穿越 | docs/131 |
+| 墙跳可以越过 663 高的接缝墙 | **错**；最高只到 y≈465，必须按区域边界处理 | docs/131 |
+| `lowShots` 12,000 步足够打完 cauldron | **错**；145 发只打掉 1876/9919 血 | docs/131 |
+| 封门战 180,000 步预算足够所有章节 | **错**；Lv35 `loopStage` 多波房最后一只元素 283/1444 耗尽 | docs/131 |
+| 一次 fresh 走查就能干净通过 | **错**；首轮 fresh 连续暴露 11 处（含运行时 1 处） | logs/2026-12-13 |
+| 网页 105/720/1.5s/52 可继续当敌方 AI | **错**；改为 RANGE_S/L + MOVE_SPEED×60，冷却保留 web-TODO | docs/132 |
+| 3.85 GB 是每房强引用泄漏 | **错（30 房样本）**；GC 后仅 +6 MB，主要是未回收垃圾/驱动缓存 + 无界音频缓存 | docs/134 |
+| THROW/DUMP 已可安全接入 | **错**；投掷物生成/落地与 `+0xd44` 伤害公式缺失，保持提示不扣物 | docs/133 |
+| `kind5` 四个 float 是 `x,y,w,h`，接缝对齐 stage rect 右界 | **错**；是 `CamLimitMin/Max`，`CameraWallOff=0`，右界证据作废 | logs/agents/2026-12-13-seam-osb |
+| `enemy.js` 的 105/720/1.5s/52 是原版 AI 参数 | **错**；原值在 PATCH1 `DbReg.drg` 物种段（RANGE/IDLETIME/MOVE_SPEED）；105/720/52 均非对应键 | logs/agents/2026-12-13-enemy-ai-static |
+| 野外波在原版必然追上并打死跑动玩家 | **错（数据倾向）**；原版 MOVE_SPEED 1.5–3/帧、哥布林 30，玩家 9.2/帧；动态证明仍待 Vita3K | logs/decisions.md D29 |
+
+## 考古入口
+
+| 类型 | 位置 |
+|---|---|
+| 逐次尝试/RUN 记录 | `logs/active/`、`logs/YYYY-MM-DD-*.md` |
+| 决策 | `logs/decisions.md`、`docs/decisions/` |
+| 原始命令输出 | `artifacts/logs/` |
+| 运行证据（事件/快照） | `artifacts/evidence/` |
+| 代码改动补丁 | `artifacts/patches/` |
+| 环境与数据清单 | `manifests/` |
+| 方法论 | `methodology/` |
+| 复现脚本 | `scripts/` |

@@ -1,0 +1,660 @@
+RESUME=/tmp/odin-resume-5BeKtC
+Test directory /tmp/odin-resume-5BeKtC/odin-reading-0ppxcr restored from /tmp/odin-resume-RPs2Mw/odin-reading-8hHN3e/latest.json
+(node:29893) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading cornelius restored
+room cornelius 5_Valentine 109 Area54_a_16 PORTAL01 {
+  steps: 3647,
+  battle: false,
+  lift: false,
+  unlocked: 34,
+  hp: 429,
+  score: 4244,
+  climb: {
+    steps: 21,
+    jumps: 0,
+    drops: 0,
+    flights: 0,
+    startY: 277,
+    falls: 1,
+    endY: -77,
+    gap: -14.687741176076543,
+    grounded: true
+  },
+  wallJumps: 2
+}
+room cornelius 5_Valentine 120 Area54_08 PORTAL02 { steps: 308, battle: false, lift: false, hp: 429, score: 4244 }
+room cornelius 5_Valentine 121 Area54_09_R PORTAL03 {
+  steps: 17223,
+  battle: true,
+  lift: false,
+  hp: 288,
+  score: 4632,
+  flight: undefined
+}
+room cornelius 5_Valentine 124 Area54_02_R PORTAL01 {
+  steps: 8538,
+  battle: true,
+  lift: false,
+  hp: 162,
+  score: 4954,
+  flight: undefined
+}
+enhance cornelius 3 4 100
+room cornelius 5_Valentine 125 Area54_00 PORTAL01 { steps: 1067, battle: false, lift: false, hp: 507, score: 4956 }
+room cornelius 5_Valentine 127 Area54_10_R PORTAL02 {
+  steps: 7255,
+  battle: true,
+  lift: false,
+  hp: 39,
+  score: 5122,
+  flight: undefined
+}
+room cornelius 5_Valentine 125 Area54_00 PORTAL00 { steps: 1132, battle: false, lift: false, hp: 302, score: 5122 }
+room cornelius 5_Valentine 124 Area54_02_R PORTAL00 { steps: 324, battle: false, lift: false, hp: 302, score: 5122 }
+room cornelius 5_Valentine 121 Area54_09_R PORTAL02 {
+  steps: 404,
+  battle: false,
+  lift: false,
+  unlocked: 35,
+  hp: 302,
+  score: 5122
+}
+room cornelius 5_Valentine 123 Area54_18-M253 PORTAL00 { steps: 308, battle: false, lift: false, hp: 302, score: 5122 }
+room cornelius 5_Valentine 126 Area54_a_05 PORTAL01 {
+  steps: 547,
+  battle: false,
+  lift: false,
+  hp: 302,
+  score: 5122,
+  climb: {
+    steps: 81,
+    jumps: 1,
+    drops: 0,
+    flights: 0,
+    startY: -116,
+    endY: 16,
+    gap: -8.55126316977222,
+    grounded: true
+  }
+}
+card cornelius 5 4 13_3 B5_4
+film B5_4_1 37 / 5280
+card cornelius 5 5 56 B5_4_B
+room cornelius 5_Valentine 107 Area13_00_R finish { steps: 12175, battle: true, lift: false, hp: 183, score: 5324 }
+card cornelius 5 6 13_3 B5_6
+film B5_6_1 1 / 11160
+film B5_6_2 1 / 2250
+card cornelius 6 1 40 B6_1_H1
+departure cornelius 6_Volkenon 164 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 559, score: 5324 }
+departure cornelius 6_Volkenon 166 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 559, score: 5324 }
+atlas cornelius 6 5
+card cornelius 6 2 40 B6_2
+film B6_2_1 20 / 7170
+card cornelius 6 3 08 B6_3
+room cornelius 6_Volkenon 137 Area08_08 PORTAL00 { steps: 239, battle: false, lift: false, hp: 559, score: 5324 }
+room cornelius 6_Volkenon 138 Area08_12_R PORTAL00 {
+  steps: 11327,
+  battle: true,
+  lift: false,
+  hp: 220,
+  score: 5611,
+  flight: undefined
+}
+room cornelius 6_Volkenon 139 Area58_13 PORTAL03 {
+  steps: 24,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 220,
+  score: 5611
+}
+room cornelius 6_Volkenon 169 Area58_30 PORTAL01 {
+  steps: 139,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 220,
+  score: 5611
+}
+room cornelius 6_Volkenon 143 Area58_a_09 PORTAL01 { steps: 282, battle: false, lift: false, hp: 220, score: 5611 }
+room cornelius 6_Volkenon 142 Area58_14 PORTAL02 { steps: 487, battle: false, lift: false, hp: 220, score: 5611 }
+room cornelius 6_Volkenon 148 Area08_02_R PORTAL02 {
+  steps: 19143,
+  battle: true,
+  lift: false,
+  hp: 380,
+  score: 6084,
+  flight: undefined
+}
+room cornelius 6_Volkenon 150 Area08_05 PORTAL02 { steps: 614, battle: false, lift: false, hp: 16, score: 6084 }
+room cornelius 6_Volkenon 151 Area08_01_R PORTAL00 {
+  steps: 53072,
+  battle: true,
+  lift: false,
+  hp: 388,
+  score: 6303,
+  flight: undefined
+}
+room cornelius 6_Volkenon 153 Area58_25 PORTAL02 {
+  steps: 1044,
+  battle: false,
+  lift: false,
+  hp: 388,
+  score: 6303,
+  climb: {
+    steps: 990,
+    jumps: 14,
+    drops: 0,
+    flights: 0,
+    startY: 429,
+    falls: 1,
+    endY: 4178,
+    gap: 0.0032391357262895326,
+    grounded: true
+  },
+  wallJumps: 2
+}
+room cornelius 6_Volkenon 155 Area58_09_R PORTAL01 {
+  steps: 4156,
+  battle: true,
+  lift: false,
+  hp: 25,
+  score: 6590,
+  flight: undefined
+}
+room cornelius 6_Volkenon 160 Area58_a_00_R PORTAL01 {
+  steps: 27729,
+  battle: true,
+  lift: false,
+  hp: 457,
+  score: 6917,
+  flight: undefined
+}
+room cornelius 6_Volkenon 161 Area58_07 PORTAL00 { steps: 453, battle: false, lift: false, hp: 261, score: 6917 }
+room cornelius 6_Volkenon 162 Area08_12_R PORTAL00 {
+  steps: 29275,
+  battle: true,
+  lift: false,
+  hp: 220,
+  score: 7460,
+  flight: undefined
+}
+enhance cornelius 4 5 150
+room cornelius 6_Volkenon 163 Area58_12 PORTAL01 {
+  steps: 56,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 220,
+  score: 7460
+}
+room cornelius 6_Volkenon 139 Area58_13 PORTAL03 {
+  steps: 81,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 220,
+  score: 7460
+}
+room cornelius 6_Volkenon 169 Area58_30 PORTAL01 {
+  steps: 139,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 220,
+  score: 7460
+}
+room cornelius 6_Volkenon 143 Area58_a_09 PORTAL02 {
+  steps: 226,
+  battle: false,
+  lift: false,
+  unlocked: 42,
+  hp: 220,
+  score: 7460
+}
+room cornelius 6_Volkenon 146 Area58_04 PORTAL01 { steps: 487, battle: false, lift: false, hp: 220, score: 7460 }
+card cornelius 6 4 17 B6_4
+film B6_4_1 2 / 9630
+card cornelius 6 5 65 B6_4_B
+room cornelius 6_Volkenon 147 Area17_00_R finish { steps: 26758, battle: true, lift: false, hp: 674, score: 7823 }
+card cornelius 6 6 17 B6_6
+film B6_6_1 1 / 11250
+film B6_6_2 14 / 3120
+card cornelius 7 1 05 B7_1_H1
+departure cornelius 7_Titania 175 Area05_a_05 PORTAL02 { steps: 392, battle: false, lift: false, hp: 689, score: 7823 }
+atlas cornelius 7 8
+card cornelius 7 2 05_2 B7_2
+film B7_2_1 2 / 11280
+card cornelius 7 3 05 B7_3
+room cornelius 7_Titania 176 Area05_a_06 PORTAL03 { steps: 239, battle: false, lift: false, hp: 689, score: 7823 }
+room cornelius 7_Titania 177 Area05_a_00_R PORTAL01 {
+  steps: 10899,
+  battle: true,
+  lift: false,
+  hp: 412,
+  score: 8179,
+  flight: undefined
+}
+room cornelius 7_Titania 178 Area55_02 PORTAL01 { steps: 720, battle: false, lift: false, hp: 412, score: 8179 }
+room cornelius 7_Titania 179 Area55_00_R PORTAL01 {
+  steps: 10241,
+  battle: true,
+  lift: false,
+  hp: 178,
+  score: 8599,
+  flight: undefined
+}
+room cornelius 7_Titania 180 Area55_00_R PORTAL00 {
+  steps: 25935,
+  battle: true,
+  lift: false,
+  hp: 51,
+  score: 9073,
+  flight: undefined
+}
+room cornelius 7_Titania 183 Area55_12 PORTAL01 { steps: 720, battle: false, lift: false, hp: 51, score: 9073 }
+room cornelius 7_Titania 182 Area05_a_00_R PORTAL00 {
+  steps: 1649,
+  battle: true,
+  lift: false,
+  hp: 183,
+  score: 9093,
+  flight: undefined
+}
+room cornelius 7_Titania 183 Area55_12 PORTAL00 { steps: 720, battle: false, lift: false, hp: 183, score: 9093 }
+room cornelius 7_Titania 180 Area55_00_R PORTAL01 { steps: 378, battle: false, lift: false, hp: 183, score: 9093 }
+room cornelius 7_Titania 179 Area55_00_R PORTAL00 { steps: 324, battle: false, lift: false, hp: 183, score: 9093 }
+room cornelius 7_Titania 178 Area55_02 PORTAL02 {
+  steps: 503,
+  battle: false,
+  lift: false,
+  unlocked: 48,
+  hp: 183,
+  score: 9093
+}
+room cornelius 7_Titania 171 Area14_00_R-M249 PORTAL02 {
+  steps: 44827,
+  battle: true,
+  lift: false,
+  hp: 35,
+  score: 9521,
+  flight: undefined
+}
+room cornelius 7_Titania 185 Area14_02-M249 PORTAL01 { steps: 1099, battle: false, lift: false, hp: 15, score: 9521 }
+room cornelius 7_Titania 186 Area14_00_R-M249 PORTAL02 {
+  steps: 8824,
+  battle: true,
+  lift: false,
+  hp: 99,
+  score: 9760,
+  flight: undefined
+}
+room cornelius 7_Titania 187 Area55_14-M253 PORTAL00 { steps: 611, battle: false, lift: false, hp: 99, score: 9760 }
+room cornelius 7_Titania 188 Area55_00_R PORTAL02 {
+  steps: 29241,
+  battle: true,
+  lift: false,
+  hp: 409,
+  score: 10478,
+  flight: undefined
+}
+room cornelius 7_Titania 189 Area55_15 PORTAL00 { steps: 731, battle: false, lift: false, hp: 409, score: 10478 }
+room cornelius 7_Titania 190 Area05_a_03_R PORTAL02 {
+  steps: 31403,
+  battle: true,
+  lift: false,
+  hp: 77,
+  score: 10919,
+  flight: undefined
+}
+room cornelius 7_Titania 191 Area05_a_00_R PORTAL01 {
+  steps: 11889,
+  battle: true,
+  lift: false,
+  hp: 396,
+  score: 11311,
+  flight: undefined
+}
+room cornelius 7_Titania 190 Area05_a_03_R PORTAL01 { steps: 0, battle: false, lift: false, hp: 396, score: 11311 }
+room cornelius 7_Titania 189 Area55_15 PORTAL01 { steps: 744, battle: false, lift: false, hp: 50, score: 11311 }
+room cornelius 7_Titania 188 Area55_00_R PORTAL00 { steps: 436, battle: false, lift: false, hp: 50, score: 11311 }
+room cornelius 7_Titania 187 Area55_14-M253 PORTAL01 { steps: 1478, battle: false, lift: false, hp: 444, score: 11311 }
+room cornelius 7_Titania 197 Area55_05 PORTAL01 {
+  steps: 509,
+  battle: false,
+  lift: false,
+  unlocked: 51,
+  hp: 109,
+  score: 11311
+}
+room cornelius 7_Titania 198 Area14_02-M252 PORTAL01 { steps: 604, battle: false, lift: false, hp: 109, score: 11311 }
+card cornelius 7 4 14 B7_4
+film B7_4_1 1 / 7770
+film B7_4_2 2 / 3780
+card cornelius 7 5 52 B7_4_B
+room cornelius 7_Titania 173 Area14_00_R-M252 finish { steps: 67095, battle: true, lift: false, hp: 97, score: 11931 }
+card cornelius 7 6 14 B7_6
+film B7_6_1 18 / 3960
+film B7_6_2 2 / 4950
+film B7_6_3 21 / 8190
+PASS {"hero":"cornelius","stop":"attic","node":173,"complete":true,"rooms":132,"battles":[1,3,7,8,14,15,18,32,33,34,24,38,39,23,53,54,58,63,66,67,71,73,75,83,87,89,92,94,98,79,112,115,119,121,124,127,107,138,148,151,155,160,162,147,177,179,180,182,171,186,188,190,191,173],"bosses":[18,23,73,79,107,147,173],"courses":[],"offRouteLessons":[],"films":["B0_2_2","B0_2_4","B0_6_1","B0_2_3","B1_2_1","B1_4_1","B1_6_1","G0_2_1","B2_2_1","B2_2_2","B2_4_1","B2_6_1","B3_2_1","B3_2_2","B3_4_1","B3_6_1","B4_2_1","B4_4_1","B4_6_1","B4_6_2","B4_6_3","B5_2_1","B5_4_1","B5_6_1","B5_6_2","B6_2_1","B6_4_1","B6_6_1","B6_6_2","B7_2_1","B7_4_1","B7_4_2","B7_6_1","B7_6_2","B7_6_3"],"level":30}
+Reading mercedes new book
+card mercedes 0 1 16 C0_2
+film C0_2_2 2 / 10556
+card mercedes 0 2 07 C0_5
+tutorial 0 MERCEDES {
+  steps: 1121,
+  battle: false,
+  lift: false,
+  hp: 105,
+  score: 0,
+  climb: {
+    steps: 154,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: 0,
+    endY: 800,
+    gap: 0,
+    grounded: true
+  }
+}
+tutorial 1 MERCEDES2 {
+  steps: 3984,
+  battle: true,
+  lift: false,
+  hp: 105,
+  score: 33,
+  training: [
+    'IDLE',
+    'TURN',
+    'WALK',
+    'RUN_START',
+    'RUN',
+    'HURT',
+    'CHARGE_START',
+    'LOW_SHOT',
+    'ATTACK'
+  ]
+}
+card mercedes 0 3 13_2 C0_6
+film C0_6_1 1 / 6353
+film C0_6_2 1 / 8040
+card mercedes 1 1 44 C1_1_H1
+departure mercedes 1_Elrit 19 Area44 PORTAL02 { steps: 360, battle: false, lift: false, hp: 105, score: 0 }
+atlas mercedes 1 2
+card mercedes 1 2 44 C1_2
+film C1_2_1 1 / 7015
+card mercedes 1 3 06 C1_3
+key route mercedes 99
+room mercedes 1_Elrit 3 Area06_a_12 PORTAL02 { steps: 246, battle: false, lift: false, hp: 105, score: 0 }
+room mercedes 1_Elrit 4 Area06_a_03_R PORTAL08 {
+  steps: 2491,
+  battle: true,
+  lift: false,
+  hp: 4,
+  score: 40,
+  flight: undefined
+}
+eat mercedes 桑椹 30 2
+eat mercedes 桑椹 30 2
+room mercedes 1_Elrit 5 Area06_a_23 PORTAL01 { steps: 393, battle: false, lift: false, hp: 72, score: 40 }
+farm start mercedes EnemyArrange/MER/1_Elrit_ARRANGE24.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/1_Elrit_ARRANGE24.oeb { hero: 'mercedes', seed: 1, harvested: 2, spent: 6, xp: 60, level: 3 }
+room mercedes 1_Elrit 6 Area06_a_08_R PORTAL08 {
+  steps: 1650,
+  battle: true,
+  lift: false,
+  hp: 123,
+  score: 56,
+  flight: undefined
+}
+farm start mercedes EnemyArrange/MER/1_Elrit_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/1_Elrit_ARRANGE31.oeb { hero: 'mercedes', seed: 1, harvested: 2, spent: 6, xp: 60, level: 4 }
+room mercedes 1_Elrit 12 Area56_a_07_R PORTAL00 {
+  steps: 2200,
+  battle: true,
+  lift: false,
+  hp: 133,
+  score: 105,
+  flight: undefined
+}
+room mercedes 1_Elrit 16 Area56_09_R PORTAL00 {
+  steps: 4248,
+  battle: true,
+  lift: false,
+  hp: 73,
+  score: 229,
+  flight: undefined
+}
+enhance mercedes 1 2 20
+room mercedes 1_Elrit 17 Area06_a_05 PORTAL01 { steps: 521, battle: false, lift: false, hp: 59, score: 229 }
+room mercedes 1_Elrit 1 Area06_a_13 PORTAL02 { steps: 360, battle: false, lift: false, hp: 59, score: 229 }
+card mercedes 1 4 15 C1_4
+film C1_4_1 2 / 8248
+card mercedes 1 5 52 C1_4_B
+room mercedes 1_Elrit 2 Area15_00_R finish { steps: 2933, battle: true, lift: false, hp: 137, score: 294 }
+card mercedes 1 6 15 C1_6
+film C1_6_1 1 / 6751
+card mercedes 2 1 06 C2_1_H1
+departure mercedes 2_Ringford 44 Area06_a_00 PORTAL02 { steps: 613, battle: false, lift: false, hp: 137, score: 294 }
+atlas mercedes 2 6
+card mercedes 2 2 06 C2_2
+film C2_2_1 1 / 4159
+card mercedes 2 3 07 C2_3
+room mercedes 2_Ringford 21 Area07_03 PORTAL00 { steps: 245, battle: false, lift: false, hp: 137, score: 294 }
+farm start mercedes EnemyArrange/MER/2_Ringford_ARRANGE01.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room mercedes 2_Ringford 25 Area07_04_R-M253 PORTAL00 {
+  steps: 3007,
+  battle: true,
+  lift: false,
+  hp: 78,
+  score: 344,
+  flight: undefined
+}
+room mercedes 2_Ringford 26 Area57_09 PORTAL01 {
+  steps: 424,
+  battle: false,
+  lift: false,
+  hp: 78,
+  score: 344,
+  climb: {
+    steps: 260,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: 224,
+    endY: 1664,
+    gap: 0.0019999999999527063,
+    grounded: true
+  }
+}
+farm start mercedes EnemyArrange/MER/2_Ringford_ARRANGE19.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room mercedes 2_Ringford 27 Area07_07_R-M253 PORTAL02 {
+  steps: 2893,
+  battle: true,
+  lift: false,
+  hp: 48,
+  score: 394,
+  flight: undefined
+}
+room mercedes 2_Ringford 24 Area57_10-M254 PORTAL00 {
+  steps: 2557,
+  battle: false,
+  lift: false,
+  hp: 48,
+  score: 394,
+  wallJumps: 6
+}
+room mercedes 2_Ringford 30 Area57_12 PORTAL01 {
+  steps: 500,
+  battle: false,
+  lift: false,
+  hp: 48,
+  score: 394,
+  climb: {
+    steps: 407,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: -95,
+    endY: 2207,
+    gap: -8.217317077910593,
+    grounded: true
+  }
+}
+farm start mercedes EnemyArrange/MER/2_Ringford_ARRANGE25.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/2_Ringford_ARRANGE25.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 6
+}
+room mercedes 2_Ringford 31 Area07_04_R-M253 PORTAL01 {
+  steps: 14170,
+  battle: true,
+  lift: false,
+  hp: 148,
+  score: 787,
+  flight: undefined
+}
+room mercedes 2_Ringford 36 Area57_13 PORTAL01 {
+  steps: 587,
+  battle: false,
+  lift: false,
+  hp: 148,
+  score: 787,
+  climb: {
+    steps: 560,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: -78,
+    endY: 3038,
+    gap: -7.993109285702758,
+    grounded: true
+  }
+}
+farm start mercedes EnemyArrange/MER/2_Ringford_ARRANGE30.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/2_Ringford_ARRANGE30.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: -3,
+  xp: 140,
+  level: 7
+}
+room mercedes 2_Ringford 35 Area07_01_R-M253 PORTAL02 {
+  steps: 7991,
+  battle: true,
+  lift: false,
+  hp: 127,
+  score: 1000,
+  flight: undefined
+}
+farm start mercedes EnemyArrange/MER/2_Ringford_ARRANGE32.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/2_Ringford_ARRANGE32.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 8
+}
+room mercedes 2_Ringford 37 Area07_07_R-M251 PORTAL02 {
+  steps: 9583,
+  battle: true,
+  lift: false,
+  hp: 159,
+  score: 1244,
+  flight: undefined
+}
+reading stopped Error: Error: no progress {"steps":5492,"budget":53669,"lastProgress":683,"r":{"state":"DODGE","x":2793.1982341631133,"facing":1,"score":1245,"progress":0.5606060606060606,"hp":119,"y":1120,"vy":0,"grounded":true,"camX":2905.9763182235106,"camY":1269.9999966440723,"objectiveDone":false,"clearDone":false,"enemy":{"x":2687.2119937084285,"y":1328.5910047186785,"state":"WALK","hp":148,"kind":"extra_elfcaster"},"enemies":[{"kind":"extra_elfcaster","x":2687.2119937084285,"y":1328.5910047186785,"state":"WALK","hp":148,"maxHp":194,"level":7,"contact":0},{"kind":"extra_elfhunter","x":5662.400999999994,"y":528.3997500000014,"state":"WALK","hp":218,"maxHp":218,"level":7,"contact":0},{"kind":"extra_elfhunter","x":4653.847183944056,"y":562.1528160559437,"state":"WALK","hp":218,"maxHp":218,"level":7,"contact":0},{"kind":"extra_elfhunter","x":1527.869666666684,"y":1568,"state":"WALK","hp":218,"maxHp":218,"level":7,"contact":0},{"kind":"extra_elfhunter","x":2639.7684630756135,"y":1364.17365269329,"state":"WALK","hp":218,"maxHp":218,"level":7,"contact":0},{"kind":"extra_elfhunter","x":2897.571666666602,"y":921.8960606060723,"state":"IDLE","hp":218,"maxHp":218,"level":7,"contact":0}],"projectiles":0},"wave":{"index":0,"alive":6,"pending":0,"done":false,"failed":false,"field":true,"locked":false},"route":{"name":"mercedes","step":39,"next":"Area16_01_R","scene":"Area57_01","chapter":"2_Ringford","stage":"MAPSTAGE35","arrival":"PORTAL01","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":22,"remaining":1},"actions":[{"id":"PORTAL00","x":60.01,"height":1920,"target":22,"preferred":true,"lock":false},{"id":"PORTAL01","x":7199.99,"height":31.995,"target":37,"preferred":false,"lock":false},{"id":"PORTAL02","x":3088.953,"height":887.099,"target":null}],"total":171},"motion":{"name":"DODGE","invulnerable":false,"object":"N_AVOID","frame":37,"frames":66,"material":1,"segment":12,"layers":34,"counts":[34,0],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","C_IDLE","C_IDLE_B","C_TURN","CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_45","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","DOUBLE_JUMP_2","LOW_SHOT","LOW_SHOT_L","FLIGHT","FLY_IDLE","FLY_MOVE","FLY_UP","FLY_DOWN","FLY_DASH_START","FLY_DASH","FLY_DASH_END","FLY_DODGE","FLY_ATTACK","FLY_ATTACK_UP","FLY_ATTACK_DOWN","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":2766.298234163113,"x2":2819.0982341631134,"y1":1134.86,"y2":1292.03,"b02":0},"enemy":{"data":true,"hurt":{"x1":2626.4119937084283,"x2":2738.0119937084287,"y1":1395.7410047186786,"y2":1524.2610047186786,"b02":0},"attack":null}},"trace":[{"steps":4993,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5011,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5012,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5030,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5048,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5049,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5067,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5085,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5086,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5104,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5122,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5123,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5141,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5159,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5160,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5178,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5196,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5197,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5215,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5233,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5234,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5252,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5270,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5271,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5289,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5307,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5308,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5326,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5344,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5345,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5363,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5381,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5382,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5400,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5418,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5419,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5437,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5455,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5456,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5474,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true}]}
+    at stuck (<anonymous>:308:27)
+    at <anonymous>:455:17
+    at <anonymous>:753:7
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5 {
+  url: 'http://127.0.0.1:8765/src/index.html?campaign=mercedes&cinema=1&reading=1&node=39&resume=1',
+  page: {},
+  ready: true,
+  frozen: true,
+  steps: 71542,
+  loadingClass: 'hide',
+  state: 'DODGE',
+  switching: false,
+  inventory: true,
+  route: {
+    name: 'mercedes',
+    step: 39,
+    next: 'Area16_01_R',
+    scene: 'Area57_01',
+    chapter: '2_Ringford',
+    stage: 'MAPSTAGE35',
+    arrival: 'PORTAL01',
+    residents: [],
+    mode: 'campaign',
+    complete: false,
+    paused: false,
+    transit: false,
+    switching: false,
+    advice: { target: 22, remaining: 1 },
+    actions: [ [Object], [Object], [Object] ],
+    total: 171
+  },
+  hint: ''
+}
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+Error: Error: no progress {"steps":5492,"budget":53669,"lastProgress":683,"r":{"state":"DODGE","x":2793.1982341631133,"facing":1,"score":1245,"progress":0.5606060606060606,"hp":119,"y":1120,"vy":0,"grounded":true,"camX":2905.9763182235106,"camY":1269.9999966440723,"objectiveDone":false,"clearDone":false,"enemy":{"x":2687.2119937084285,"y":1328.5910047186785,"state":"WALK","hp":148,"kind":"extra_elfcaster"},"enemies":[{"kind":"extra_elfcaster","x":2687.2119937084285,"y":1328.5910047186785,"state":"WALK","hp":148,"maxHp":194,"level":7,"contact":0},{"kind":"extra_elfhunter","x":5662.400999999994,"y":528.3997500000014,"state":"WALK","hp":218,"maxHp":218,"level":7,"contact":0},{"kind":"extra_elfhunter","x":4653.847183944056,"y":562.1528160559437,"state":"WALK","hp":218,"maxHp":218,"level":7,"contact":0},{"kind":"extra_elfhunter","x":1527.869666666684,"y":1568,"state":"WALK","hp":218,"maxHp":218,"level":7,"contact":0},{"kind":"extra_elfhunter","x":2639.7684630756135,"y":1364.17365269329,"state":"WALK","hp":218,"maxHp":218,"level":7,"contact":0},{"kind":"extra_elfhunter","x":2897.571666666602,"y":921.8960606060723,"state":"IDLE","hp":218,"maxHp":218,"level":7,"contact":0}],"projectiles":0},"wave":{"index":0,"alive":6,"pending":0,"done":false,"failed":false,"field":true,"locked":false},"route":{"name":"mercedes","step":39,"next":"Area16_01_R","scene":"Area57_01","chapter":"2_Ringford","stage":"MAPSTAGE35","arrival":"PORTAL01","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"advice":{"target":22,"remaining":1},"actions":[{"id":"PORTAL00","x":60.01,"height":1920,"target":22,"preferred":true,"lock":false},{"id":"PORTAL01","x":7199.99,"height":31.995,"target":37,"preferred":false,"lock":false},{"id":"PORTAL02","x":3088.953,"height":887.099,"target":null}],"total":171},"motion":{"name":"DODGE","invulnerable":false,"object":"N_AVOID","frame":37,"frames":66,"material":1,"segment":12,"layers":34,"counts":[34,0],"hidden":0,"hit":0,"bolts":0,"ice":0,"rapid":0,"runDir":0,"viewingDrama":false},"hit":{"player":["IDLE","WALK","RUN","RUN_START","RUN_END","JUMP","RISE","FALL","LAND","GUARD","HURT","KO","ATTACK","ATTACK2","ATTACK3","AIR_ATTACK","AIR_ATTACK2","AIR_ATTACK3","CROUCH","C_IDLE","C_IDLE_B","C_TURN","CROUCH_END","EAT_1","EAT_2","EAT_END","DRINK_1","DRINK_2","DRINK_END","HOIST","H_IDLE","HOIST_END","THROW","DUMP","ITEM","I_IDLE","ITEM_END","ITEM2","I2_IDLE","ITEM2_END","WALK_BACK","PLANT","DUMP_B","VACUUM","V_IDLE","VACUUM_END","RELEASE","R_IDLE","RELEASE_END","POWER_45","DOUBLE_JUMP","DODGE","AIR_DODGE","SLIDE","CHARGE_START","DOUBLE_JUMP_2","LOW_SHOT","LOW_SHOT_L","FLIGHT","FLY_IDLE","FLY_MOVE","FLY_UP","FLY_DOWN","FLY_DASH_START","FLY_DASH","FLY_DASH_END","FLY_DODGE","FLY_ATTACK","FLY_ATTACK_UP","FLY_ATTACK_DOWN","GUARD_START","AIR_GUARD_START","AIR_GUARD","GUARD_HIT","AIR_GUARD_HIT","GUARD_END","AIR_GUARD_END","GUARD_TURN","TURN","WALK_END","RUN_BRAKE"],"attack":null,"body":{"x1":2766.298234163113,"x2":2819.0982341631134,"y1":1134.86,"y2":1292.03,"b02":0},"enemy":{"data":true,"hurt":{"x1":2626.4119937084283,"x2":2738.0119937084287,"y1":1395.7410047186786,"y2":1524.2610047186786,"b02":0},"attack":null}},"trace":[{"steps":4993,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5011,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5012,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5030,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5048,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5049,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5067,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5085,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5086,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5104,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5122,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5123,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5141,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5159,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5160,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5178,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5196,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5197,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5215,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5233,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5234,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5252,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5270,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5271,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5289,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5307,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5308,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5326,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5344,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5345,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5363,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5381,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5382,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5400,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5418,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5419,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5437,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5455,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5456,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true},{"steps":5474,"x":2793,"y":1120,"state":"DODGE","attack":false,"defend":false,"dir":-1,"missed":0,"nearest":2733,"lastProgress":683,"wallJumps":0,"prevDir":-1,"grounded":true}]}
+    at stuck (<anonymous>:308:27)
+    at <anonymous>:455:17
+    at <anonymous>:753:7
+    at Object.ev (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:53:35)
+    at async activateDoor (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_door.mjs:8:16)
+    at async campaign (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:437:18)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/walk_reading.mjs:497:5
+
+Node.js v26.12.1
