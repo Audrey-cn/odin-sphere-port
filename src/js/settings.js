@@ -7,7 +7,9 @@ const pageDefaults={pageLeft:"KeyQ",pageRight:"KeyE"};
 const pageActions=Object.keys(pageDefaults);
 const directions={KeyW:"ArrowUp",KeyA:"ArrowLeft",KeyS:"ArrowDown",KeyD:"ArrowRight"};
 const initial={bgm:100,se:100,voice:100,drama:100,output:"STEREO",hud:true,radar:true,
-  minimap:true,category:7,message:0,gauges:0,tips:true,exp:true,fixedCamera:false,dropThrough:false,simpleMap:false};
+  minimap:true,category:7,message:0,gauges:0,tips:true,exp:true,fixedCamera:false,dropThrough:false,simpleMap:false,
+  // Web-only comfort settings (docs/135). Browser-scoped, not story scoped.
+  vibration:true,padStrength:60,inputMode:"keyboard"};
 export const preferences={...initial};
 let binding={...defaults};
 let pages={...pageDefaults};
@@ -15,6 +17,7 @@ const canonical=new Set(Object.values(defaults));
 function valid(key,value) {
   if (!Object.hasOwn(initial,key)) return false;
   if (key==="output") return value==="MONO" || value==="STEREO";
+  if (key==="inputMode") return value==="keyboard" || value==="touch" || value==="gamepad";
   if (key==="category") return Number.isInteger(value) && value>=0 && value<=7;
   if (key==="message") return Number.isInteger(value) && value>=0 && value<=4;
   if (key==="gauges") return Number.isInteger(value) && value>=0 && value<=3;

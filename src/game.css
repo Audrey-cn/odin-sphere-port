@@ -53,20 +53,51 @@ h2{font-size:32px;margin:12px 0}
 #overheard{max-width:90vw;max-height:24vh;pointer-events:none}
 #overheard[data-anchor=speaker]{position:fixed;transform:translateX(-50%)}
 #story{position:fixed;left:50%;bottom:var(--bottom);transform:translateX(-50%);z-index:15;display:none;max-width:92vw;max-height:52vh;cursor:pointer}
-#touch{position:fixed;bottom:var(--bottom);left:var(--left);right:var(--right);display:none;justify-content:space-between;align-items:end;z-index:20;touch-action:none;pointer-events:none}
-.side{display:flex;gap:clamp(5px,1.5vw,14px);align-items:end}
-.tbtn{--size:clamp(43px,14vw,66px);width:var(--size);height:var(--size);padding:0;border-radius:50%;font-size:20px;border:1px solid #fff2cc9c;background:#101928ba;pointer-events:auto;touch-action:none}
-.tbtn.attack{background:#7a3534d9}
+/* Touch pad: one absolutely positioned overlay. Positions come from
+   touch-pad.js so the layout editor, presets and the fan share one model. */
+#touch{position:fixed;inset:0;display:none;z-index:20;touch-action:none;pointer-events:none}
+.tbtn{position:absolute;transform:translate(-50%,-50%);padding:0;border-radius:50%;font-size:20px;line-height:1;border:1px solid #fff2cc9c;background:#101928ba;pointer-events:auto;touch-action:none;display:grid;place-content:center}
+.tbtn.attack{background:#7a3534d9;border-width:2px}
+.tbtn.edge{background:#0e1622c4;font-size:15px}
+.tbtn.dir{background:#16202ecc}
+.tbtn.gear{background:#0b1320cc;font-size:16px}
 .tbtn:active{background:#b08b52}
+.tbtn.editing{outline:2px dashed #ffd98a;outline-offset:2px;touch-action:none}
+.tbtn.dragging{z-index:30;box-shadow:0 0 18px #ffd98a88}
+/* Virtual thumb stick: ring + knob; the four direction buttons sit on it. */
+.pad-stick{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#0a1220a8;border:1px solid #ffffff26;pointer-events:auto;touch-action:none;transition:opacity .18s}
+.pad-stick .stick-ring{position:absolute;inset:12%;border-radius:50%;border:1px dashed #ffffff2e}
+.pad-stick .stick-knob{position:absolute;left:50%;top:50%;width:32%;height:32%;margin:-16% 0 0 -16%;border-radius:50%;background:#d9c79b3d;border:1px solid #ffefc166;pointer-events:none}
+#touch.editing .tbtn{outline:2px dashed #ffd98a;outline-offset:2px}
+/* Web-only control settings card: controller map, rumble, touch presets. */
+#padSettings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(92vw,470px);max-height:88vh;overflow:auto;padding:16px 18px;border-radius:10px;border:1px solid var(--line);background:#0d1421f5;box-shadow:0 18px 60px #000c;color:var(--paper);font-size:14px}
+#padSettings h2{font-size:20px;margin:0 0 10px;color:var(--gold);letter-spacing:.12em}
+#padSettings .pad-map{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:13px}
+#padSettings .pad-map caption{caption-side:top;text-align:left;color:#a9bacd;font-size:12px;padding-bottom:4px}
+#padSettings .pad-map td{padding:3px 6px;border-bottom:1px solid #ffffff14;color:#d6e2ef}
+#padSettings .pad-map td:nth-child(odd){color:var(--gold);font-weight:600;width:20%}
+#padSettings .pad-toggle,#padSettings .pad-slider{display:flex;align-items:center;gap:8px;margin:6px 0;color:#d9cba8}
+#padSettings .pad-slider input[type=range]{flex:1;accent-color:#ebca87}
+#padSettings .pad-touch{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;display:grid;gap:6px}
+#padSettings .pad-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#padSettings .pad-row.end{justify-content:flex-end;margin-top:10px}
+#padSettings button{padding:5px 11px;font-size:13px;border-radius:5px}
+#padSettings #padEdit[aria-pressed=true]{border-color:var(--gold);background:#31261b}
+#padSettings .pad-note{font-size:12px;color:#a9bacd;margin:2px 0 0}
 body.menu :is(#hud,#hint,#touch),body.reading :is(#actions,#hint,#markers),body.paused #touch{display:none}
 @media (any-pointer:coarse),(max-width:680px){#touch{display:flex}#hint,#state{display:none}#story,#actions{bottom:calc(var(--bottom) + 76px)}#hud{font-size:13px}#vitals,#objective{padding:6px 9px}#actions button{padding:5px 9px}}
-@media (max-height:580px) and (orientation:landscape){#book{width:55%;margin-left:var(--left);padding:10px 4px}h1{font-size:34px;margin:1px 0 6px}#heroes{display:grid;grid-template-columns:1fr 1fr;padding:3px 0;margin-bottom:6px}#heroes button{font-size:15px;padding:5px}#heroes button::before{width:31px;font-size:13px}.row{margin-top:5px}#book .row>*{font-size:14px;padding-block:5px}#note{font-size:12px}#library{background:linear-gradient(90deg,#0b1120f7 35%,#0f1729ab 60%,transparent)}.tbtn{--size:54px}#story,#actions{bottom:calc(var(--bottom) + 62px)}}
-#rotation{display:none;background:radial-gradient(ellipse at top,#253345,#0b1020);color:var(--gold);position:fixed;inset:0;z-index:100;justify-items:center;align-content:center;text-align:center}
-#rotation span{color:#dabf97;font-size:14px}
-body.rotate #rotation{display:grid}
-body.rotate>:not(#rotation){display:none!important}
-@media (orientation:portrait) and (any-pointer:coarse){#rotation{display:grid}body>:not(#rotation){display:none!important}}
-@media (orientation:landscape) and (max-height:365px){#book{padding-block:4px}#note{display:none}#heroes button{padding-block:4px}#hint{display:none}.tbtn{--size:46px}}
+@media (max-height:580px) and (orientation:landscape){#book{width:55%;margin-left:var(--left);padding:10px 4px}h1{font-size:34px;margin:1px 0 6px}#heroes{display:grid;grid-template-columns:1fr 1fr;padding:3px 0;margin-bottom:6px}#heroes button{font-size:15px;padding:5px}#heroes button::before{width:31px;font-size:13px}.row{margin-top:5px}#book .row>*{font-size:14px;padding-block:5px}#note{font-size:12px}#library{background:linear-gradient(90deg,#0b1120f7 35%,#0f1729ab 60%,transparent)}#story,#actions{bottom:calc(var(--bottom) + 62px)}}
+/* Portrait is a hint, never a wall: assets keep loading and the audio graph
+   keeps warming behind the notice. Only a real coarse *primary* pointer on a
+   portrait viewport shows it, so a narrow desktop window never does. */
+#rotation{display:none;position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:60;max-width:92vw;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:#0d1729f2;color:var(--gold);text-align:center;box-shadow:0 10px 40px #0009;pointer-events:auto}
+#rotation svg{width:44px;height:36px;opacity:.8}
+#rotation h2{font-size:16px;margin:2px 0}
+#rotation span{color:#dabf97;font-size:12px;display:block}
+#rotation .rotate-actions{display:flex;gap:8px;justify-content:center;margin-top:8px}
+#rotation .rotate-actions button{padding:4px 12px;font-size:13px}
+body.rotate #rotation{display:block}
+@media (orientation:landscape) and (max-height:365px){#book{padding-block:4px}#note{display:none}#heroes button{padding-block:4px}#hint{display:none}}
 
 #actions button[aria-pressed=true]{border-color:var(--gold);background:#31261beb}
 body.reading #touch{visibility:hidden}

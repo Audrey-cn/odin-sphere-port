@@ -17,8 +17,12 @@
   <svg viewBox="0 0 80 64" width="80" height="64" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
     <rect x="10" y="22" width="60" height="34" rx="6"/><path d="M63 35v8M22 15Q40 -1 58 15m-1 -10 1 10 -10 1"/>
   </svg>
-  <h2>请横屏游玩</h2>
-  <span>将手机横过来即可继续</span>
+  <h2>横屏体验更佳</h2>
+  <span>竖屏也能继续游玩，画面会自适应缩放</span>
+  <div class="rotate-actions">
+    <button id="rotateLock">全屏横屏</button>
+    <button id="rotateContinue" class="primary">继续</button>
+  </div>
 </div>
 <div id="loading" role="status">正在展开书卷…</div>
 <div id="fade"></div><div id="flash"></div>
@@ -69,7 +73,7 @@
     <div id="map"></div>
     <div id="options"></div>
     <p id="help">WASD 或方向键移动和选择，同向双击并按住冲刺。<span data-binding="attack">J</span> 连击，配合上、下方向可对空、滑踢或蓄力。<span data-binding="jump">空格</span> 跳跃，再按一次二段跳。<span data-binding="guard">K</span> 格挡，<span data-binding="dodge">L</span> 闪避。S 或 ↓ 下蹲拾取，按住下方向再按<span data-binding="jump">空格</span>下穿平台。<span data-binding="bag">I</span> 打开道具环，<span data-binding="pageLeft">Q</span> / <span data-binding="pageRight">E</span> 切换类别或翻页，<span data-binding="attack">J</span> 调合。战斗中 <span data-binding="list">Q</span> 打开技能列表，<span data-binding="skill">C</span> 发动快捷技能。按住 <span data-binding="absorb">V</span> 吸收、<span data-binding="emit">B</span> 放出魔素。F 互动或确认，<span data-binding="map">M</span> 地图，Esc 暂停。手柄 A 跳、X 攻、B 挡、Y 互动，Start 暂停，道具环 LT / RT 切换类别。</p>
-    <div class="row"><button id="unpause" class="primary">继续</button><button class="sound">声音开</button><a href="./">返回标题</a></div>
+    <div class="row"><button id="unpause" class="primary">继续</button><button id="padSettings">操作设定</button><button class="sound">声音开</button><a href="./">返回标题</a></div>
   </div>
 </section>
 <script type="module" src="js/game.js"></script>

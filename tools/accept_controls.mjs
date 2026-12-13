@@ -18,8 +18,12 @@ try {
   await resize(390,844,true);
   await send("Page.navigate",{url:base+"/src/?campaign=gwen"});
   await wait("document.body?.classList.contains('rotate') && !!window.__test");
-  assert.ok(await ev("!window.__ready && getComputedStyle(document.getElementById('rotation')).display==='grid'"));
+  // v1.5: a portrait phone sees a dismissible hint instead of a wall, and the
+  // loader/audio keep warming behind it.
+  assert.notEqual(await ev("getComputedStyle(document.getElementById('rotation')).display"),"none");
   assert.equal(await ev("localStorage.getItem('odin.room.1.gwen')"),null);
+  await ev("document.getElementById('rotateContinue').click()");
+  await wait("!document.body.classList.contains('rotate')");
   await resize(844,390,true);
   await wait("window.__ready");
   await frozen();
@@ -37,7 +41,7 @@ try {
   const landed=await tick(12);
   assert(landed.grounded);
   assert.equal((await tick(20)).x,landed.x,"no held touch on landing");
-  console.log("PASS portrait cold start blocked, landscape two-finger movement and jump");
+  console.log("PASS portrait hint dismissed, landscape two-finger movement and jump");
   await resize(1100,620);
   await go("?campaign=gwen&node=0&bgm=BGM02");
   await frozen();

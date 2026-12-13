@@ -1,5 +1,6 @@
 // State 17 covers startup, idle, turn and release. State 18 supplies the
 // impact clip. The bake cuts non-looping phases at the FMBS 0x2000 marker.
+import {rumble} from "./input-mode.js";
 const phase = (s,key) => (s.grounded?"":"AIR_")+key;
 function once(a,s,key,then=()=>a.play(phase(s,"GUARD"))) {
   a.play(key,{loop:false,restart:true});
@@ -51,6 +52,7 @@ export function blockHit(a,s,source,projectile,powers,drain) {
     a.setFlip(s.facing);
   }
   if (projectile && powers && drain>0) powers.pp=Math.min(powers.maxPP,powers.pp+drain);
+  rumble("block");
   const key=phase(s,"GUARD_HIT");
   if (a.anims[key]) once(a,s,key);
 }

@@ -1,0 +1,89 @@
+{
+  "layout": {
+    "viewport": [
+      873,
+      393
+    ],
+    "count": 13,
+    "outside": [],
+    "overlap": [],
+    "arc": {
+      "jump": 192,
+      "guard": 191,
+      "dodge": 191,
+      "emit": 191,
+      "absorb": 190
+    }
+  },
+  "editor": {
+    "card": {
+      "rows": 7,
+      "vibe": true,
+      "strength": "60",
+      "hasEdit": true,
+      "presets": 4
+    },
+    "drag": {
+      "from": [
+        688,
+        347
+      ],
+      "to": [
+        608,
+        307
+      ],
+      "stored": {
+        "x": 0.6964490263459335,
+        "y": 0.7811704834605598
+      }
+    }
+  },
+  "presets": {
+    "left": {
+      "attackX": 185,
+      "attackW": 66
+    },
+    "compact": {
+      "attackX": 712,
+      "attackW": 57
+    },
+    "fan": {
+      "attackX": 688,
+      "attackW": 66
+    }
+  },
+  "persist": {
+    "before": [
+      608,
+      307
+    ],
+    "afterReload": [
+      608,
+      307
+    ]
+  },
+  "modes": {
+    "keyboard": {
+      "mode": "keyboard",
+      "body": "input-keys field-hud",
+      "attack": "J"
+    },
+    "gamepad": {
+      "mode": "gamepad",
+      "body": "field-hud input-pad",
+      "attack": "X",
+      "hint": "左摇杆 移动　X 连击　A 跳跃　B 格挡　RB 闪避　LB 道具环　LT 技能列表　Back 地图　Start 暂停"
+    },
+    "touch": {
+      "mode": "touch",
+      "body": "field-hud input-touch",
+      "attack": "攻"
+    }
+  },
+  "rumble": {
+    "on": true,
+    "calls": 1,
+    "off": false,
+    "callsAfterDisabled": 1
+  }
+}

@@ -6,6 +6,8 @@ import {difficultyPanel} from "./difficulty.js";
 // 逻辑固定 60fps 步长（累加器 + 真实时钟），渲染跟随 rAF。
 
 import {preferences as prefs, setPreference, controlCode, keySettings, actionKey, menuDirection, panelCode} from "./settings.js";
+import * as InputMode from "./input-mode.js";
+import {mountTouchPad} from "./touch-pad.js";
 import {reset as resetCamera,follow as followCamera} from "./camera.js";
 import {FieldGroups,battleLocked} from "./field.js";
 import * as THREE from "../vendor/three.module.js";
@@ -92,16 +94,11 @@ function insertedLesson(dest,loot) {
   const item=loot.interludes?.[dest.oeb];
   if (item && (item.stage==="PSYPHER" || item.stage==="MAURY_COOKING" || loot.mix?.rules && loot.mix.lessons[item.oeb]) && !courses.has(item.tutorialIndex)) return {...item,exit:false};
 }
-// Touch layouts replace keyboard names with the on-screen button labels.
+// Prompts follow the input that last really happened: keyboard keycaps,
+// touch button names or controller glyphs (docs/135).
 function touchHintText(text) {
-  if (!(touchScreen.matches || navigator.maxTouchPoints > 0)) return text;
-  const map = [["attack","攻"],["jump","跳"],["guard","挡"],["dodge","闪"],
-    ["absorb","吸"],["emit","放"],["bag","物"],["map","地圖"],["list","術"],
-    ["pageLeft","左"],["pageRight","右"]];
-  let out=text;
-  for (const [action,label] of map) out=out.replaceAll(actionKey(action),label);
-  return out.replaceAll("↓","降").replaceAll("↑","跃")
-    .replaceAll(" F "," 互動 ").replaceAll("\nF","\n互動");
+  if (!(touchScreen.matches || navigator.maxTouchPoints > 0) && InputMode.current()==="keyboard") return text;
+  return InputMode.hintText(text);
 }
 
 function updateCourse() {
@@ -228,13 +225,25 @@ const flashEl = document.getElementById("flash");
 document.body.classList.toggle("hide-tips",!prefs.tips);
 const keys = {};
 window.__keys = keys;
+const hintEl=document.getElementById("hint");
+const hintOriginal=hintEl?.innerHTML ?? "";
 function refreshKeyHints() {
   for (const el of document.querySelectorAll("[data-binding]")) {
-    const key=actionKey(el.dataset.binding);
-    el.textContent=key==="Space"?"空格":key;
+    const label=InputMode.label(el.dataset.binding);
+    el.textContent=label;
+    el.classList.toggle("pad-glyph",InputMode.current()==="gamepad");
+  }
+  if (hintEl) {
+    if (InputMode.current()==="gamepad") {
+      hintEl.textContent="左摇杆 移动　X 连击　A 跳跃　B 格挡　RB 闪避　LB 道具环　LT 技能列表　Back 地图　Start 暂停";
+    } else {
+      hintEl.innerHTML=hintOriginal;
+      for (const el of hintEl.querySelectorAll("[data-binding]")) el.textContent=InputMode.label(el.dataset.binding);
+    }
   }
 }
 refreshKeyHints();
+InputMode.subscribe(()=>refreshKeyHints());
 const commands=new Commands(keys);
 const padHeld = new Set();
 let padRageChord=false,carryWalk=false;
@@ -384,8 +393,10 @@ function browse(delta) {
   location.search = q;
 }
 addEventListener("keydown", e => {
+  if (padCardOpen) { padCardKey(e); return; }
   if (portrait || viewingDrama || readingArchive || titleUI?.modal || e.altKey || e.ctrlKey || e.metaKey || (originalTitle && !titleUI)) return;
   unlockAudio();
+  if (e.code && e.code !== "Unidentified" && !e.ctrlKey) InputMode.note("keyboard");
   if (choicePanel) {
     e.preventDefault();
     const code=panelCode(e.code,choicePanel.paging,$("itemRing") || $("skillRing"));
@@ -444,20 +455,92 @@ document.addEventListener("visibilitychange", () => {
 addEventListener("pointerdown", unlockAudio);
 addEventListener("pointerup", unlockAudio);
 addEventListener("click", unlockAudio);
-$("ringKey").onclick=openBag;
-$("listKey").onclick=openPowers;
-for (const btn of document.querySelectorAll("#touch .tbtn[data-key]")) {
-  const code = btn.dataset.key;
-  btn.onpointerdown = e => {
-    e.preventDefault();
-    if (portrait || viewingDrama || choicePanel || state.ko || paused || !steering(code) || transit || (campaign && story)) return;
-    if (confirmLesson(code)) return;
-    setControl(code,true,e.pointerId);
-    try { btn.setPointerCapture(e.pointerId); } catch {}
-  };
-  btn.onpointerup = btn.onpointercancel = btn.onlostpointercapture = e => {
-    setControl(code,false,e.pointerId,e.type!=="pointerup");
-  };
+// The touch pad owns its geometry (fan layout, drag edits, presets) and
+// feeds the same logical codes as the keyboard.
+const touchPad=mountTouchPad({
+  onBag:openBag,
+  onPowers:openPowers,
+  onKey(code,down,source,cancelled){ setControl(code,down,source,cancelled); },
+  accept(code) {
+    if (portrait || viewingDrama || choicePanel || state.ko || paused || !steering(code) || transit || (campaign && story)) return false;
+    if (confirmLesson(code)) return false;
+    InputMode.note("touch");
+    return true;
+  },
+  onSettings(){ showPadSettings(); },
+});
+
+// ---- Control settings card (docs/135) ---------------------------------
+// Web-only: a controller button map, rumble strength and the touch layout
+// presets. Everything here is browser-scoped, like the other web settings.
+let padCard=null,padCardOpen=false;
+function closePadSettings() {
+  if (!padCardOpen) return;
+  padCardOpen=false;
+  touchPad.setEdit(false);
+  padCard?.remove();
+  padCard=null;
+}
+function padCardKey(e) {
+  if (e.code==="Escape" || e.code==="Backspace") { e.preventDefault(); closePadSettings(); }
+  else if (e.code==="Enter" || e.code==="Space") {
+    if (e.target.matches?.("button,input")) return; // native click
+  }
+}
+function showPadSettings() {
+  if (padCardOpen) return;
+  padCardOpen=true;
+  clearInput();
+  const touch=!!touchPad;
+  const ui=document.createElement("div");
+  ui.id="padSettings";
+  ui.setAttribute("role","dialog");
+  ui.setAttribute("aria-modal","true");
+  ui.innerHTML=`
+    <h2>操作設定</h2>
+    <table class="pad-map"><caption>手把按鍵（標準 Xbox 對應）</caption><tbody>
+      <tr><td>A</td><td>跳躍</td><td>B</td><td>格擋</td></tr>
+      <tr><td>X</td><td>攻擊</td><td>Y</td><td>互動</td></tr>
+      <tr><td>LB</td><td>道具環</td><td>RB</td><td>迴避</td></tr>
+      <tr><td>LT</td><td>魔晶技能列表</td><td>RT</td><td>快捷技能</td></tr>
+      <tr><td>Back</td><td>地圖</td><td>Start</td><td>暫停</td></tr>
+      <tr><td>L3</td><td>吸收魔素</td><td>R3</td><td>釋放魔素</td></tr>
+      <tr><td colspan="2">RB + Y</td><td colspan="2">狂暴化</td></tr>
+    </tbody></table>
+    <label class="pad-toggle"><input id="padVibe" type="checkbox" ${prefs.vibration?"checked":""}> 手把震動</label>
+    <label class="pad-slider">強度 <input id="padStrength" type="range" min="0" max="100" value="${prefs.padStrength}"></label>
+    ${touch?`<div class="pad-touch">
+      <div class="pad-row"><b>觸控鍵位</b>
+        <button data-preset="fan">扇形</button><button data-preset="compact">緊湊</button>
+        <button data-preset="left">左手</button><button data-preset="reset">重置</button>
+        <button id="padEdit">編輯位置</button></div>
+      <label class="pad-slider">大小 <input id="padSize" type="range" min="65" max="150" value="${Math.round(touchPad.state.size*100)}"></label>
+      <label class="pad-slider">透明 <input id="padAlpha" type="range" min="25" max="100" value="${Math.round(touchPad.state.opacity*100)}"></label>
+      <label class="pad-toggle"><input id="padFloat" type="checkbox" ${touchPad.state.stickMode==="float"?"checked":""}> 浮動搖桿</label>
+      <p class="pad-note">編輯位置時可拖曳任一圓鍵；設定會存在此瀏覽器。</p>
+    </div>`:""}
+    <div class="pad-row end"><button id="padClose" class="primary">完成</button></div>`;
+  document.body.append(ui);
+  padCard=ui;
+  ui.querySelector("#padClose").onclick=closePadSettings;
+  ui.querySelector("#padVibe").onchange=e=>setPreference("vibration",e.target.checked);
+  ui.querySelector("#padStrength").oninput=e=>setPreference("padStrength",Number(e.target.value));
+  if (touch) {
+    ui.querySelector("#padEdit").onclick=e=>{
+      const on=!touchPad.editing;
+      touchPad.setEdit(on);
+      e.target.setAttribute("aria-pressed",String(on));
+      e.target.textContent=on?"完成拖曳":"編輯位置";
+    };
+    for (const b of ui.querySelectorAll("[data-preset]"))
+      b.onclick=()=>{ touchPad.applyPreset(b.dataset.preset);
+        ui.querySelector("#padSize").value=Math.round(touchPad.state.size*100);
+        ui.querySelector("#padAlpha").value=Math.round(touchPad.state.opacity*100);
+        ui.querySelector("#padFloat").checked=touchPad.state.stickMode==="float"; };
+    ui.querySelector("#padSize").oninput=e=>touchPad.setSize(Number(e.target.value)/100);
+    ui.querySelector("#padAlpha").oninput=e=>touchPad.setOpacity(Number(e.target.value)/100);
+    ui.querySelector("#padFloat").onchange=e=>touchPad.setFloat(e.target.checked);
+  }
 }
 // Menu navigation is separate from game controls. Use physical button
 // names as the latch so holding A/Start across a mode change cannot repeat.
@@ -494,6 +577,9 @@ function pollPad() {
   if (!pad) padRageChord=false;
   if (failedLoad || (!pad && !padHeld.size)) return;
   const active = new Set();
+  // Any real button or stick movement makes the controller the active mode.
+  if (pad && (pad.buttons.some(b => b?.pressed) || Math.hypot(pad.axes[0]||0, pad.axes[1]||0) > 0.3))
+    InputMode.note("gamepad");
   if (pad) {
     const mapping = {0:"Space",1:"KeyK",2:"KeyJ",3:"KeyF",4:"KeyI",5:"KeyL",6:"KeyQ",7:"KeyC",8:"KeyM",9:"Escape",10:"KeyV",11:"KeyB",
       12:"ArrowUp",13:"ArrowDown",14:"ArrowLeft",15:"ArrowRight"};
@@ -1278,19 +1364,44 @@ const BOUNDS_MARGIN = 40;    // 玩家中心离场景边缘的最小距离
 
 
 const touchScreen = matchMedia("(any-pointer: coarse)");
-let resumeLaunch;
+// Portrait is a hint, not a gate (docs/135): a real coarse *primary* pointer
+// on a portrait viewport sees a dismissible notice. Narrow desktop windows
+// and split screens simply keep the adaptive camera. Nothing here stops the
+// asset loader or the audio graph.
+const coarsePrimary = matchMedia("(pointer: coarse)");
+let resumeLaunch, rotateDismissed = false;
+function portraitHint() {
+  const coarse = coarsePrimary.matches || (navigator.maxTouchPoints > 0 && matchMedia("(hover: none)").matches);
+  return coarse && innerHeight >= innerWidth && !rotateDismissed;
+}
 function checkRotation() {
-  const next = (navigator.maxTouchPoints > 0 || touchScreen.matches) && innerHeight >= innerWidth;
+  const next = portraitHint();
+  document.body.classList.toggle("rotate", next);
+  document.getElementById("rotation")?.setAttribute("aria-hidden", String(!next));
   if (portrait === next) return;
   portrait = next;
-  syncPauseClock();
-  document.body.classList.toggle("rotate",portrait);
+  // Input is held while the notice is up; loading and sound keep running.
   clearInput();
-  syncAudio();
   last = performance.now();
   acc = 0;
   if (!portrait) resumeLaunch?.();
 }
+function dismissRotation(lock=false) {
+  rotateDismissed = true;
+  if (lock) {
+    const root = document.documentElement;
+    const go = async () => {
+      try { await root.requestFullscreen?.(); } catch {}
+      try { await screen.orientation?.lock?.("landscape"); } catch {}
+    };
+    go().finally(checkRotation);
+  }
+  checkRotation();
+  resize();
+}
+$("padSettings").onclick=()=>showPadSettings();
+document.getElementById("rotateContinue").onclick = () => dismissRotation(false);
+document.getElementById("rotateLock").onclick = () => dismissRotation(true);
 let restaurantView,tracking;
 function fixedCamera() {
   // Flight has a scripted camera. A boolean short circuit here used to
@@ -1828,6 +1939,7 @@ function hurtPlayer(source) {
   rage?.hurt(damage,MAX_HP);
   currentRating()?.hurt(damage,MAX_HP,!inventory?.effect(390));
   state.hp-=damage;
+  InputMode.rumble("hurt");
   powers?.hurt(damage,MAX_HP);
   state.invuln = campaign && !tutorial && difficulty==="SWEET"?2.2:1.1;
   shake(6, 0.3);
@@ -1926,6 +2038,7 @@ function resolveStrike(box, fromX, alreadyHit,scale=1,chain=null) {
       if (result==="hit") techniques.grab(e);
     }
     if (e.waveIndex!==-1) currentRating()?.hit(damage,hpBefore,e.stats?.classKey);
+    InputMode.rumble("hit");
     alreadyHit?.add(e);
     state.counter=state.energized=0;
     if (inventory?.bonus(11)) refreshHealth(Math.floor(dealt*inventory.bonus(11)/100));
@@ -2272,6 +2385,7 @@ function step(dt) {
     const previous=rage.phase;
     const free=!busy && state.grounded && !techniques.name && !planting;
     transition=rageQueued && free && !previous?rage.toggle():rage.step(free);
+    if (rageQueued && transition && transition!==previous) InputMode.rumble("rage");
     rageQueued=false;
     physics=techniques.p=rage.physics(basePhysics);
     if (transition) {
@@ -4614,6 +4728,12 @@ function frame() {
 // 确定性测试钩子（CDP / 自动化）
 window.__test = {
   setKey(code, v) { setControl(code,!!v,"test"); },
+  // Input mode + rumble probes for the control tests (docs/135).
+  inputMode: () => InputMode.current(),
+  inputLabel: action => InputMode.label(action),
+  rumble: kind => InputMode.rumble(kind),
+  setPref: (k, v) => setPreference(k, v),
+  touchPad: () => touchPad && touchPad.state,
   motion() {
     const visible = anim.slots.filter(s=>s.mesh.visible), clip = anim.anim;
     return {name:anim.animName,invulnerable:!!techniques?.invulnerable, object:clip.object, frame:anim.frame, frames:clip.frames,material:actionAudio?.material,

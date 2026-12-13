@@ -1,8 +1,8 @@
-- updated: 2026-12-14 01:20:00
-- stage: v1.0 准毕业收口完成（final5 + 5 卷并发 + 专项套件 + 移动仿真）
-- state: READY_FOR_REVIEW
-- active_job: none（远端 Edge/计划任务、SSH 隧道、play.py 已清理）
+- updated: 2026-12-14 06:40:00
+- stage: Stage1 控制层完成（三态输入/扇形触控/自定义/竖屏提示/手柄震动），Stage2 压缩工具开发中
+- state: RUNNING
+- active_job: none
 - retry_count: 0
-- last_truth: final5=536 房/226 战/lifts[]/204 剧情/30 结局，audit exit 0；并发 5/5 PASS；套件 14/14（mobile 20 房 58.6fps，touch/throw 全过）；git ls-files data=0
+- last_truth: accept_touchpad 全绿；accept_mobile 25 房 60.2fps min60.1；accept_controls/accept_pause/accept_menu_keys PASS；git ls-files data=0
 - blocker: none
-- next: 用户验收；如需真机抽验另行预约
+- next: Stage1 checkpoint commit；Stage2 PNG→WebP / WAV→AAC / 大型 JSON gzip-static
