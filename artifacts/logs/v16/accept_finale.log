@@ -1,0 +1,15 @@
+START MAPSTAGE00 boss_darkover hero cornelius level 50 hp 1603 boss boss_darkover hp 19838 at 2015.451036666667 -1.727042669616452
+PASS MAPSTAGE00 boss_darkover { steps: 6454, battle: true, lift: false, hp: 1603, score: 231 }
+START MAPSTAGE01 boss_galon hero oswald level 50 hp 1662 boss boss_galon hp 7935 at 2282.194816666666 -0.8283021645021371
+PASS MAPSTAGE01 boss_galon { steps: 8317, battle: true, lift: false, hp: 585, score: 129 }
+START MAPSTAGE02 boss_onyx hero mercedes level 50 hp 1405 boss boss_onyx hp 21821 at 2015.451036666667 -1.727042669616452
+PASS MAPSTAGE02 boss_onyx { steps: 18183, battle: true, lift: false, hp: 970, score: 390 }
+file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64
+    throw Error("Timeout " + expr + " " + await ev("location.href+' '+document.querySelector('#loading')?.textContent"));
+          ^
+
+Error: Timeout window.__ready && window.__test.route()?.stage==="MAPSTAGE03" http://127.0.0.1:8765/src/index.html?campaign=velvet&ragnarok=1&cinema=1 加载失败 · Cannot set properties of null (setting 'hidden')重试改为自由探索返回书架
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_finale.mjs:68:5
+
+Node.js v26.12.1

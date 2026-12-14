@@ -90,7 +90,14 @@ async function tap(...codes){
 async function cue(name,action){
   const [notes,...variants]=bank.actions.cues[name];
   assert.equal(variants.length,0,"expected fixed notes "+name);
-  const files=notes.map(n=>wave(n[0])).sort(),start=await mark();
+  const files=notes.map(n=>wave(n[0])).sort();
+  // B (test sync): setup keys such as the pause-map button play their own
+  // confirmation cue. Its first-use wave is still decoding when this cue is
+  // measured, so the source connects after mark() and would be counted here.
+  // Solely fixing the measurement window; the runtime still plays each cue
+  // once per input, as the synchronous __test.sfx() counts show.
+  await wait("__test.sfx().pendingSamples===0",3000);
+  const start=await mark();
   await action();
   await wait("audioRows().slice("+start+").filter(r=>r.peak>.00001 && "+
     JSON.stringify(files)+".includes(r.file)).length>="+files.length,5000);

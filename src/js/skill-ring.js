@@ -86,13 +86,14 @@ export function skillRing(powers,version,cast,close,assign) {
   const detail=add(stage,"div","skill-info");
   detail.setAttribute("aria-live","polite");
   const bar=add(stage,"div","skill-actions");
-  function button(cls,fn) {
+  function button(cls,fn,label) {
     const b=add(bar,"button","skill-"+cls);
+    b.setAttribute("aria-label",label);
     b.onclick=fn;
     return b;
   }
-  const use=button("use",activate), shortcut=button("shortcut",setShortcut);
-  const reorder=button("sort",sort), back=button("close",cancel);
+  const use=button("use",activate,"發動技能"), shortcut=button("shortcut",setShortcut,"設定快捷操作");
+  const reorder=button("sort",sort,"變更技能排序"), back=button("close",cancel,"返回");
   document.body.append(box);
   box.focus({preventScroll:true});
   const maxPow=powers.g?.powMax||10000;
@@ -165,7 +166,8 @@ export function skillRing(powers,version,cast,close,assign) {
       }
       add(slot,"span","skill-label",skill.name);
       add(slot,"span","skill-price",(pack?"":row.usesPP||row.pp?"PP ":"POW ")+(row.usesPP||row.pp?row.pp:pct(row.powRaw)));
-      if (id===powers.current) add(slot,"span","skill-bound",actionKey("skill"));
+      if (id===powers.current && !document.body.classList.contains("input-touch"))
+        add(slot,"span","skill-bound",actionKey("skill"));
       slot.onclick=()=>index===current?activate():choose(index);
       if (intro && !reduce) appear(slot,p,i,angle);
       else if (active && !reduce && p.ITEM_SELLECT_MOVE_TIME)
@@ -194,10 +196,12 @@ export function skillRing(powers,version,cast,close,assign) {
     }
     use.hidden=shortcut.hidden=!node;
     reorder.hidden=ids.length<2;
-    use.textContent=sorting?"F　確認":"F　發動";
-    shortcut.textContent=actionKey("attack")+(sorting?"　取消":"　設定快捷操作");
-    reorder.textContent=actionKey("bag")+(sorting?"　確認排序":"　變更排序");
-    back.textContent=sorting?"Esc　取消":"Esc　返回";
+    // v1.6 touch mode keeps the Chinese action only: no F/Esc/Q/C letters.
+    const finger=document.body.classList.contains("input-touch");
+    use.textContent=(finger?"":"F　")+(sorting?"確認":"發動");
+    shortcut.textContent=(finger?"":actionKey("attack")+"　")+(sorting?"取消":"設定快捷操作");
+    reorder.textContent=(finger?"":actionKey("bag")+"　")+(sorting?"確認排序":"變更排序");
+    back.textContent=(finger?"":"Esc　")+"返回";
   }
   function leave() {
     if (done) return;

@@ -1,0 +1,10 @@
+FAIL touchpad Cannot read properties of null (reading 'cx')
+file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_touchpad.mjs:61
+  const dist = q => Math.round(Math.hypot(q.cx - attack0.cx, q.cy - attack0.cy));
+                                            ^
+
+TypeError: Cannot read properties of null (reading 'cx')
+    at dist (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_touchpad.mjs:61:45)
+    at file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_touchpad.mjs:62:88
+
+Node.js v26.12.1

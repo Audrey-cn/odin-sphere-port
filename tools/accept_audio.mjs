@@ -93,7 +93,10 @@ const probe = `{
 }`;
 
 async function expectNotes(rows) {
-  const actual=await wait("probe.clips.length>="+rows.length+" && probe.clips",5000);
+  // A previous cue may still be scheduled on the audio clock. Count only
+  // sources that start at or after the marker set by the caller.
+  const fresh=`probe.clips.filter(c=>typeof c[1]!=="number" || c[1]>=(window.__t0??0)-0.002)`;
+  const actual=await wait(fresh+".length>="+rows.length+" && "+fresh,5000);
   assert.equal(actual.length,rows.length,JSON.stringify({rows,actual,sfx:await ev("__test.sfx()")}));
   const sorted = rows.map(([wave,ms])=>{
     const w=waves.get(wave);
@@ -115,6 +118,10 @@ try {
     const starts=otm[hero].ATTACK.filter(([frame,id,,,flag])=>id>31 && !flag && frame<15);
     const names=starts.map(row=>row[2]);
     assert(starts.length>=2);
+    // Boot/room cues may still be decoding when the first attack starts.
+    // Clear only the measurement window, never the playback path (v1.6).
+    await ev("probe.clips=[]; window.__t0=__test.sfx().now??0");
+    await wait("__test.sfx().pendingSamples===0",3000);
     await tap("KeyJ",Math.max(...starts.map(row=>row[0])));
     await expectNotes(names.flatMap(k=>bank.cues[k][0]));
     const peak=await wait("probe.peak>0.08 && probe.peak",5000);
@@ -123,13 +130,13 @@ try {
     await tick(90);
     await ev("import('./js/sfx.js').then(m=>{window.sounds=m})");
     for (const [i,[weapon,effort]] of actor.attack.entries()) {
-      await ev("probe.clips=[]; sounds.play('attack',"+(i+1)+",true)");
+      await ev("probe.clips=[]; window.__t0=__test.sfx().now??0; sounds.play('attack',"+(i+1)+",true)");
       await expectNotes([...bank.cues[weapon][0],...bank.cues[effort][0]]);
     }
     for (const event of ["hurt","ko","wake"]) {
       const choices=bank.cues[actor[event]];
       for (const notes of [...choices,choices[0]]) {
-        await ev("probe.clips=[]; sounds.play("+JSON.stringify(event)+")");
+        await ev("probe.clips=[]; window.__t0=__test.sfx().now??0; sounds.play("+JSON.stringify(event)+")");
         const actual=await expectNotes(notes);
         if (notes.length===2 && notes[1][1]>100) {
           const gap=Math.abs(actual[0][1]-actual[1][1])*1000;

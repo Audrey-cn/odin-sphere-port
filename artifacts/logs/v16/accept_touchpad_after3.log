@@ -1,0 +1,17 @@
+PASS compact layout [ 873, 393 ] 6 buttons {"jump":82,"guard":82,"dodge":82}
+FAIL touchpad compact preset did not shrink
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: compact preset did not shrink
+    at file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_touchpad.mjs:111:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.12.1

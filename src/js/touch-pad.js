@@ -1,23 +1,33 @@
-// Right-thumb fan touch layout with a draggable layout editor (docs/135).
-// The run-time keeps the same logical codes as the keyboard (Arrow*, Space,
-// KeyJ …) so gameplay, lessons and menus need no second input path.
+// v1.6 native-mobile touch layer (docs/135 §2, rev 1.6).
 //
-// Layout model:
-//  * positions are computed from the smaller viewport edge so a 393px-tall
-//    phone and a 720px-tall window stay usable;
-//  * a user edit is stored as a normalised centre (0..1 of the viewport) in
-//    localStorage `odin.touchpad.1`, so rotations and resizes do not scatter
-//    the layout;
-//  * presets (fan / compact / left) only change the derived defaults.
+// Two thumb zones:
+//  * Left: an invisible floating stick. Press anywhere in the left 45% of the
+//    viewport (above the bottom action strip) and a soft ring + knob appear
+//    under the finger; drag emits ArrowLeft/Right/Up/Down, release fades it.
+//    `state.stickMode="fixed"` keeps the legacy visible pad + four keys.
+//  * Right: only four combat keys — a big `攻` and a compact arc of
+//    `跳`/`闪`/`挡`. `吸`/`放`/`狂` are contextual (`setContextualCombat`),
+//    hidden until the room offers them. No drop/interaction key.
+//  * Top-right: a light column of `物` / `術` / `⏸`. The minimap is anchored
+//    above `#ringKey` by hud.js, so ring stays the lowest item of this column.
+//
+// Every keyed control still carries `.tbtn[data-key]` with the same logical
+// codes as the keyboard, so gameplay, lessons and menus need no second path.
+//
+// Storage `odin.touchpad.1` is backward compatible: old `preset`, `size`,
+// `opacity`, `custom` coordinates survive; a missing stickMode now means
+// "float" (v1.5 defaulted to fixed), while an explicitly saved "fixed"
+// stays fixed so existing users keep their visible pad.
 
 const STORE = "odin.touchpad.1";
 const DIRS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
+const PRESETS = ["fan", "compact", "left"];
 
 const defaults = () => ({
   preset: "fan",
   size: 1,
-  opacity: 0.92,
-  stickMode: "fixed", // "fixed" | "float"
+  opacity: 0.9,
+  stickMode: "float", // v1.6 default; "fixed" keeps the visible pad
   custom: {},
 });
 
@@ -26,10 +36,12 @@ function readStore() {
     const saved = JSON.parse(localStorage.getItem(STORE));
     if (!saved || typeof saved !== "object") return defaults();
     const out = defaults();
-    if (["fan", "compact", "left"].includes(saved.preset)) out.preset = saved.preset;
+    if (PRESETS.includes(saved.preset)) out.preset = saved.preset;
     if (Number.isFinite(saved.size)) out.size = Math.max(0.65, Math.min(1.5, saved.size));
     if (Number.isFinite(saved.opacity)) out.opacity = Math.max(0.25, Math.min(1, saved.opacity));
-    if (saved.stickMode === "float") out.stickMode = "float";
+    // Migration: only an explicit old "fixed" is honoured, anything else
+    // (including a missing key) becomes the new float default.
+    if (saved.stickMode === "fixed") out.stickMode = "fixed";
     if (saved.custom && typeof saved.custom === "object") {
       for (const [id, p] of Object.entries(saved.custom)) {
         if (Number.isFinite(p?.x) && Number.isFinite(p?.y)) out.custom[id] = { x: p.x, y: p.y };
@@ -45,36 +57,71 @@ function writeStore(state) {
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// Buttons that carry gameplay codes. Edge utilities are listed separately.
+// Persistent combat keys, compact arc above the big attack key.
 const FAN = [
-  { id: "jumpKey", code: "Space", label: "跳", angle: 180 },
-  { id: "guardKey", code: "KeyK", label: "挡", angle: 210 },
-  { id: "dodgeKey", code: "KeyL", label: "闪", angle: 240 },
-  { id: "emitKey", code: "KeyB", label: "放", angle: 270 },
-  { id: "absorbKey", code: "KeyV", label: "吸", angle: 300 },
+  { id: "jumpKey", code: "Space", label: "跳", angle: 195, aria: "跳跃" },
+  { id: "dodgeKey", code: "KeyL", label: "闪", angle: 235, aria: "回避" },
+  { id: "guardKey", code: "KeyK", label: "挡", angle: 272, aria: "格挡" },
 ];
-const EDGE = [
-  { id: "rageKey", code: "KeyR", label: "狂" },
-  { id: "skillKey", code: "KeyC", label: "技" },
-  { id: "ringKey", code: null, label: "物" },
-  { id: "listKey", code: null, label: "術" },
+// Contextual powers: hidden by default, revealed by setContextualCombat().
+const CONTEXTUAL = [
+  { id: "absorbKey", code: "KeyV", label: "吸", angle: 190, aria: "吸收魔素", flag: "canAbsorb" },
+  { id: "emitKey", code: "KeyB", label: "放", angle: 220, aria: "释放魔素", flag: "canEmit" },
+  { id: "rageKey", code: "KeyR", label: "狂", angle: 250, aria: "狂暴化", flag: "canRage" },
+];
+// Top-right light pair, left to right: listKey, ringKey. ringKey is the
+// minimap anchor in hud.js (the map is drawn just above its top edge), so
+// both sit as one horizontal pair below the minimap and below the native
+// #pause. v1.6 does not render a pause button here: the engine HUD already
+// owns #pause; onPause stays accepted for API compatibility.
+const TOPBAR = [
+  { id: "listKey", label: "術", aria: "魔晶技能列表", kind: "list" },
+  { id: "ringKey", label: "物", aria: "道具环", kind: "ring" },
 ];
 
-export function mountTouchPad({ onKey, accept, onSettings, onBag, onPowers }) {
+export function mountTouchPad({
+  onKey,
+  accept,
+  onSettings,
+  onBag,
+  onPowers,
+  onPause,
+  onWorldTap,
+  viewport = () => ({ w: innerWidth, h: innerHeight }),
+} = {}) {
   const root = document.getElementById("touch");
   if (!root) return null;
   let state = readStore();
   let editing = false;
   let drag = null;
+  let suspended = false;
+  let contextual = { canAbsorb: false, canEmit: false, canRage: false };
+  let lastWorldTap = null;
+  const keyIn = (code, down, id, cancelled) => onKey?.(code, down, id, cancelled);
 
-  // 1. Build the control elements once. The page keeps the ids used by the
-  //    existing tools, and every keyed control keeps its data-key.
+  // 1. Build the controls once. Ids are the contract used by tools and game.js.
   root.replaceChildren();
+  root.classList.toggle("float-stick", state.stickMode === "float");
+
   const stick = document.createElement("div");
   stick.className = "pad-stick";
   stick.id = "stick";
   stick.innerHTML = `<div class="stick-ring"></div><div class="stick-knob" id="stickKnob"></div>`;
   root.append(stick);
+
+  const dirs = new Map();
+  const dirOffsets = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] };
+  for (const code of DIRS) {
+    const b = document.createElement("button");
+    b.className = "tbtn dir";
+    b.dataset.key = code;
+    b.id = code === "ArrowDown" ? "downKey" : code === "ArrowUp" ? "upKey"
+      : code === "ArrowLeft" ? "leftKey" : "rightKey";
+    b.textContent = { ArrowUp: "↑", ArrowDown: "↓", ArrowLeft: "◀", ArrowRight: "▶" }[code];
+    b.setAttribute("aria-label", { ArrowUp: "向上", ArrowLeft: "向左", ArrowRight: "向右", ArrowDown: "向下" }[code]);
+    stick.append(b);
+    dirs.set(code, b);
+  }
 
   const attack = document.createElement("button");
   attack.className = "tbtn attack";
@@ -84,97 +131,92 @@ export function mountTouchPad({ onKey, accept, onSettings, onBag, onPowers }) {
   attack.setAttribute("aria-label", "攻击");
   root.append(attack);
 
-  const nodes = new Map();
+  const nodes = new Map([["attackKey", attack]]);
   for (const def of FAN) {
     const b = document.createElement("button");
     b.className = "tbtn fan";
     b.id = def.id;
     b.dataset.key = def.code;
     b.textContent = def.label;
-    b.setAttribute("aria-label", { Space: "跳跃", KeyK: "格挡", KeyL: "回避", KeyV: "吸收魔素", KeyB: "释放魔素" }[def.code]);
-    // Absorb/emit appear with the phozon powers, so start hidden.
-    if (def.code === "KeyV" || def.code === "KeyB") b.hidden = true;
+    b.setAttribute("aria-label", def.aria);
     root.append(b);
     nodes.set(def.id, b);
   }
-  for (const def of EDGE) {
+  for (const def of CONTEXTUAL) {
     const b = document.createElement("button");
-    b.className = "tbtn edge";
+    b.className = "tbtn ctx";
     b.id = def.id;
-    if (def.code) b.dataset.key = def.code;
+    b.dataset.key = def.code;
     b.textContent = def.label;
-    b.setAttribute("aria-label", { rageKey: "狂暴化", skillKey: "魔晶技能", ringKey: "道具環", listKey: "魔晶技能列表" }[def.id]);
-    // Feature-gated controls keep the previous boot state: hidden until the
-    // room actually offers them.
+    b.setAttribute("aria-label", def.aria);
     b.hidden = true;
+    b.style.pointerEvents = "none";
     root.append(b);
     nodes.set(def.id, b);
   }
-
-  // Swing directions live inside the stick so the left thumb never leaves
-  // its own zone. They stay real buttons: multi-touch taps keep working.
-  const dirs = new Map();
-  for (const code of DIRS) {
+  for (const def of TOPBAR) {
     const b = document.createElement("button");
-    b.className = "tbtn dir";
-    b.dataset.key = code;
-    b.id = code === "ArrowDown" ? "drop" : "";
-    b.textContent = { ArrowUp: "↑", ArrowLeft: "◀", ArrowRight: "▶", ArrowDown: "↓" }[code];
-    b.setAttribute("aria-label", { ArrowUp: "向上", ArrowLeft: "向左", ArrowRight: "向右", ArrowDown: "向下或拾取" }[code]);
-    if (code === "ArrowDown") b.hidden = true; // shown when pickup is offered
-    stick.append(b);
-    dirs.set(code, b);
+    b.className = "tbtn top";
+    b.id = def.id;
+    b.textContent = def.label;
+    b.setAttribute("aria-label", def.aria);
+    root.append(b);
+    nodes.set(def.id, b);
   }
-
-  const gear = document.createElement("button");
-  gear.className = "tbtn gear";
-  gear.id = "padKey";
-  gear.textContent = "⚙";
-  gear.setAttribute("aria-label", "操作設定");
-  root.append(gear);
 
   // 2. Geometry ----------------------------------------------------------
+  // All distances derive from the short viewport edge, so a 393px phone and
+  // a 720px desktop window both stay reachable without overlap.
   function geometry() {
-    const w = innerWidth, h = innerHeight, m = Math.min(w, h);
-    const scale = state.size * (state.preset === "compact" ? 0.86 : 1);
-    const primary = clamp(m * 0.168, 42, 82) * scale;
-    const small = clamp(m * 0.114, 34, 62) * scale;
-    const pad = clamp(m * 0.42, 150, 270) * (state.preset === "compact" ? 0.92 : 1);
-    const inset = clamp(m * 0.02, 5, 16);
-    // Edge column owns the right border; the fan is an arc around the
-    // attack key and must clear both the edge column and the pause button.
-    const edgeX = w - small / 2 - inset;
-    const radius = primary * 2.9;
-    const attackX = edgeX - small / 2 - primary / 2 - radius * 0.5 - 4;
-    const attackY = h - primary / 2 - inset * 1.6;
-    const edgeY = Math.max(m * 0.205, primary * 1.18);
+    const { w, h } = viewport();
+    const m = Math.min(w, h);
+    const scale = state.size * (state.preset === "compact" ? 0.9 : 1);
+    const primary = clamp(m * 0.135, 44, 66) * scale;
+    const small = clamp(m * 0.088, 28, 40) * scale;
+    const ctxSize = clamp(m * 0.062, 24, 32) * scale;
+    const topSize = clamp(m * 0.082, 26, 36) * scale;
+    const gap = clamp(m * 0.02, 6, 12);
+    const inset = clamp(m * 0.018, 5, 14);
+    const attackX = w - inset - primary * 0.58;
+    const attackY = h - inset - primary * 0.58;
+    const radius = primary * 1.55;
+    const ctxRadius = primary * 2.18;
+    const stickR = clamp(m * 0.17, 62, 120) * scale;
+    const stickSize = stickR * 2;
     const g = {
-      w, h, m, primary, small, pad, padR: pad / 2, radius,
+      w, h, m, primary, small, ctxSize, topSize, gap, inset, radius, ctxRadius,
       attack: { x: attackX, y: attackY, size: primary },
-      stick: { x: pad / 2 + inset, y: h - pad / 2 - inset * 1.6, size: pad },
-      edges: [],
-      fan: [],
+      stickSize, stickR,
+      stick: { x: inset + stickSize / 2, y: h - inset - stickSize / 2 },
+      fan: [], ctx: [], top: [],
     };
     const mirror = state.preset === "left";
-    if (mirror) {
-      g.attack.x = w - g.attack.x;
-      g.stick.x = w - g.stick.x;
-    }
+    if (mirror) g.attack.x = w - attackX;
+    // Compact arc: jump at 195°, dodge 235°, guard 272° around attack.
     for (const def of FAN) {
       const a = def.angle * Math.PI / 180;
       let x = g.attack.x + Math.cos(a) * radius;
       let y = g.attack.y + Math.sin(a) * radius;
       if (mirror) x = w - x;
-      g.fan.push({ id: def.id, x, y, size: primary });
+      g.fan.push({ id: def.id, x, y, size: small });
     }
-    const step = small + clamp(m * 0.018, 6, 13);
-    for (const def of EDGE) {
-      const x = mirror ? w - edgeX : edgeX;
-      g.edges.push({ id: def.id, x, y: edgeY, size: small });
+    // Contextual keys sit further out on the same arc, above/outside combat.
+    for (const def of CONTEXTUAL) {
+      const a = def.angle * Math.PI / 180;
+      let x = g.attack.x + Math.cos(a) * ctxRadius;
+      let y = g.attack.y + Math.sin(a) * ctxRadius;
+      if (mirror) x = w - x;
+      g.ctx.push({ id: def.id, x, y, size: ctxSize });
     }
-    g.edgeStep = step;
-    // The gear closes the column under the last edge button.
-    g.gear = { x: mirror ? w - edgeX : edgeX, y: edgeY + EDGE.length * step };
+    // Top-right horizontal pair. It sits below the native #pause and below
+    // the minimap, whose bottom edge hud.js pins 4px above #ringKey's top.
+    // One shared row keeps both icons out of the map's right-side drawing.
+    const pairCenter = Math.max(topSize / 2 + 92, h * 0.315);
+    const pairX = w - inset - topSize / 2;
+    const pairStep = topSize + gap;
+    TOPBAR.forEach((def, i) => {
+      g.top.push({ id: def.id, x: pairX - i * pairStep, y: pairCenter, size: topSize });
+    });
     return g;
   }
 
@@ -183,81 +225,230 @@ export function mountTouchPad({ onKey, accept, onSettings, onBag, onPowers }) {
     el.style.top = Math.round(y) + "px";
     el.style.width = Math.round(size) + "px";
     el.style.height = Math.round(size) + "px";
-    el.style.fontSize = Math.round(size * 0.3) + "px";
+    el.style.fontSize = Math.round(size * (el.classList.contains("top") ? 0.42 : 0.34)) + "px";
     el.style.opacity = state.opacity;
   }
 
   function layout() {
     const g = geometry();
-    stick.style.left = Math.round(g.stick.x) + "px";
-    stick.style.top = Math.round(g.stick.y) + "px";
-    stick.style.width = Math.round(g.stick.size) + "px";
-    stick.style.height = Math.round(g.stick.size) + "px";
-    stick.style.opacity = state.opacity;
-    const dirSize = Math.round(g.pad * 0.30);
-    const off = g.pad * 0.335;
-    // Direction buttons are children of the stick, so their offsets are
-    // relative to it, never to the viewport.
-    const at = { ArrowUp: [0, -off], ArrowDown: [0, off], ArrowLeft: [-off, 0], ArrowRight: [off, 0] };
-    for (const [code, el] of dirs) {
-      const [dx, dy] = at[code];
-      el.style.left = "calc(50% + " + Math.round(dx) + "px)";
-      el.style.top = "calc(50% + " + Math.round(dy) + "px)";
-      el.style.width = el.style.height = Math.round(dirSize) + "px";
-      el.style.fontSize = Math.round(dirSize * 0.3) + "px";
-      el.style.opacity = state.opacity;
+    // Fixed pad only: a visible floating pad is positioned by the touch itself.
+    if (!stickActive) {
+      const dirSize = Math.round(g.stickSize * 0.30);
+      const off = g.stickSize * 0.335;
+      stick.style.left = Math.round(g.stick.x) + "px";
+      stick.style.top = Math.round(g.stick.y) + "px";
+      stick.style.width = stick.style.height = Math.round(g.stickSize) + "px";
+      stick.style.opacity = state.opacity;
+      for (const [code, el] of dirs) {
+        const [ux, uy] = dirOffsets[code];
+        el.style.left = "calc(50% + " + Math.round(ux * off) + "px)";
+        el.style.top = "calc(50% + " + Math.round(uy * off) + "px)";
+        el.style.width = el.style.height = Math.round(dirSize) + "px";
+        el.style.fontSize = Math.round(dirSize * 0.32) + "px";
+      }
     }
-    const custom = id => state.custom[id];
     const put = (id, el, x, y, size) => {
-      const c = custom(id);
-      if (c) { x = c.x * innerWidth; y = c.y * innerHeight; }
+      const c = state.custom[id];
+      if (c) { x = c.x * g.w; y = c.y * g.h; }
       place(el, x, y, size);
     };
     put("attackKey", attack, g.attack.x, g.attack.y, g.attack.size);
     for (const item of g.fan) put(item.id, nodes.get(item.id), item.x, item.y, item.size);
-    g.edges.forEach((item, i) => put(item.id, nodes.get(item.id), item.x, item.y + i * g.edgeStep, item.size));
-    place(gear, g.gear.x, g.gear.y, g.small);
+    for (const item of g.ctx) put(item.id, nodes.get(item.id), item.x, item.y, item.size);
+    for (const item of g.top) {
+      const el = nodes.get(item.id);
+      place(el, item.x, item.y, item.size);
+    }
   }
 
-  // 3. Touch handling ----------------------------------------------------
-  const keyed = [...root.querySelectorAll(".tbtn[data-key]")];
-  for (const btn of keyed) {
+  // 3. Key routing -------------------------------------------------------
+  const held = new Map(); // pointerId -> {code}
+  function pressKey(pointerId, code, el) {
+    if (suspended || editing) return false;
+    if (!accept?.(code)) return false;
+    held.set(pointerId, { code, el });
+    el?.classList.add("pressed");
+    keyIn(code, true, pointerId);
+    return true;
+  }
+  function releaseKey(pointerId, cancelled = false) {
+    const rec = held.get(pointerId);
+    if (!rec) return;
+    held.delete(pointerId);
+    rec.el?.classList.remove("pressed");
+    keyIn(rec.code, false, pointerId, cancelled);
+  }
+
+  for (const [id, btn] of nodes) {
+    if (TOPBAR.some(def => def.id === id)) continue; // top bar uses callbacks
     const code = btn.dataset.key;
     btn.onpointerdown = e => {
       e.preventDefault();
       if (editing) { startDrag(btn, e); return; }
-      if (!accept(code)) return;
-      onKey(code, true, e.pointerId);
+      if (!pressKey(e.pointerId, code, btn)) return;
       try { btn.setPointerCapture(e.pointerId); } catch {}
     };
-    btn.onpointerup = btn.onpointercancel = btn.onlostpointercapture = e => {
+    const up = e => {
       if (editing) return;
-      onKey(code, false, e.pointerId, e.type !== "pointerup");
+      releaseKey(e.pointerId, e.type !== "pointerup");
     };
+    btn.onpointerup = btn.onpointercancel = btn.onlostpointercapture = up;
   }
 
-  // Analog thumb stick: drag anywhere on the pad (or its knob). The four
-  // direction buttons keep discrete presses for exact single taps.
-  const active = new Map();
-  function emitDirs(pointerId, dx, dy) {
-    const dead = stick.getBoundingClientRect().width * 0.12;
+  // 4. Top-right pair callbacks -----------------------------------------
+  nodes.get("ringKey").onclick = e => { e.preventDefault(); onBag?.(); };
+  nodes.get("listKey").onclick = e => { e.preventDefault(); onPowers?.(); };
+  // onPause remains part of the public options for compatibility, but v1.6
+  // renders no pause key: the engine HUD's #pause is the single pause entry.
+
+  // 5. Floating stick (left thumb) --------------------------------------
+  let floatId = null;
+  let floatOrigin = null; // clamped screen centre {x,y,r}
+  let floatMoved = false;
+  let floatStart = 0;
+  let floatPressed = false; // did accept() pass?
+  let stickActive = false;
+  const origin = new Map(); // fixed-mode drag origin
+  const activeDirs = new Map(); // pointerId -> Set(code)
+
+  function emitDirs(pointerId, dx, dy, radius) {
+    const dead = Math.max(10, radius * 0.18);
     const want = new Set();
     if (dx < -dead) want.add("ArrowLeft");
     if (dx > dead) want.add("ArrowRight");
     if (dy < -dead) want.add("ArrowUp");
     if (dy > dead) want.add("ArrowDown");
-    const have = active.get(pointerId) || new Set();
-    for (const code of have) if (!want.has(code)) onKey(code, false, pointerId);
-    for (const code of want) if (!have.has(code)) onKey(code, true, pointerId);
-    active.set(pointerId, want);
+    const have = activeDirs.get(pointerId) || new Set();
+    for (const code of have) if (!want.has(code)) keyIn(code, false, pointerId);
+    for (const code of want) if (!have.has(code)) keyIn(code, true, pointerId);
+    activeDirs.set(pointerId, want);
   }
-  const origin = new Map();
+  function releaseDirs(pointerId) {
+    for (const code of activeDirs.get(pointerId) || []) keyIn(code, false, pointerId);
+    activeDirs.delete(pointerId);
+  }
+  function moveKnob(dx, dy) {
+    const knob = document.getElementById("stickKnob");
+    if (knob) knob.style.transform = `translate(${dx}px,${dy}px)`;
+  }
+
+  function rootVisible() {
+    if (suspended) return false;
+    const cs = getComputedStyle(root);
+    return cs.display !== "none" && cs.visibility !== "hidden";
+  }
+
+  function isControlTarget(target) {
+    return !!target?.closest?.(
+      ".pad-stick,button,a,input,select,textarea,#actions,#hud,#overlay,#library,#story,#shop,#itemRing,#padSettings,.context-actions"
+    );
+  }
+
+  function startFloat(e) {
+    if (strokeSkip(e)) return false;
+    if (state.stickMode !== "float") return false; // fixed pad handles itself
+    const { w, h } = viewport();
+    // Left 45%, below the top icon strip, above the bottom action strip.
+    if (e.clientX > w * 0.45) return false;
+    if (e.clientY < Math.max(48, h * 0.11)) return false;
+    if (e.clientY > h - Math.max(96, h * 0.16)) return false;
+    if (!rootVisible() || editing || floatId !== null || drag) return false;
+    if (!accept?.("ArrowRight")) return false;
+    const at = {
+      pointerId: e.pointerId, startX: e.clientX, startY: e.clientY,
+      startAt: performance.now(), moved: false,
+    };
+    const g = geometry();
+    const r = g.stickR;
+    const cx = clamp(e.clientX, r + 4, w - r - 4);
+    const cy = clamp(e.clientY, r + 4, h - r - 4);
+    floatId = e.pointerId;
+    floatOrigin = { x: cx, y: cy, r, startX: at.startX, startY: at.startY, startAt: at.startAt };
+    floatMoved = false;
+    floatPressed = true;
+    stickActive = true;
+    stick.hidden = false;
+    stick.classList.remove("fading");
+    stick.classList.add("active");
+    stick.style.left = Math.round(cx) + "px";
+    stick.style.top = Math.round(cy) + "px";
+    stick.style.width = stick.style.height = Math.round(r * 2) + "px";
+    stick.style.opacity = Math.min(0.7, state.opacity);
+    moveKnob(0, 0);
+    return true;
+  }
+
+  function strokeSkip(e) {
+    if (e.pointerType === "mouse" && e.buttons === 0) return true;
+    return false;
+  }
+
+  function moveFloat(e) {
+    if (e.pointerId !== floatId || !floatOrigin) return;
+    const dx = e.clientX - floatOrigin.startX;
+    const dy = e.clientY - floatOrigin.startY;
+    if (Math.hypot(dx, dy) > 8) floatMoved = true;
+    const r = floatOrigin.r;
+    const len = Math.hypot(dx, dy) || 1;
+    const k = Math.min(1, len / r);
+    moveKnob(dx / len * k * r * 0.42, dy / len * k * r * 0.42);
+    emitDirs(e.pointerId, dx, dy, r);
+  }
+
+  function endFloat(e, cancelled) {
+    if (e.pointerId !== floatId || !floatOrigin) return;
+    const o = floatOrigin;
+    releaseDirs(e.pointerId);
+    floatId = null;
+    floatOrigin = null;
+    moveKnob(0, 0);
+    stick.classList.remove("active");
+    stick.classList.add("fading");
+    setTimeout(() => {
+      if (!stickActive || floatId !== null) return;
+      stick.classList.remove("fading");
+      if (state.stickMode === "float") stick.hidden = true;
+      else layout();
+      stickActive = false;
+    }, 190);
+    // A short, nearly still tap inside the zone is a world tap, not a drag.
+    const dt = performance.now() - o.startAt;
+    if (!cancelled && floatPressed && !floatMoved && dt < 280) {
+      // game.js also promotes short canvas taps to worldTap(). When that path
+      // already hit an entity it paints a ripple synchronously (its listener
+      // runs on the canvas before this window-level release), so skip the
+      // second activation instead of opening the same door twice.
+      const ripple = document.getElementById("contextFx");
+      const alreadyActivated = !!(ripple && [...ripple.children].some(el => {
+        const x = parseFloat(el.style.left), y = parseFloat(el.style.top);
+        return Math.abs(x - o.startX) <= 2 && Math.abs(y - o.startY) <= 2;
+      }));
+      lastWorldTap = { x: o.startX, y: o.startY, at: Date.now(), consumed: !!onWorldTap && !alreadyActivated,
+        deduped: alreadyActivated };
+      if (!alreadyActivated) onWorldTap?.(o.startX, o.startY);
+    }
+    floatPressed = false;
+  }
+
+  addEventListener("pointerdown", e => {
+    if (startFloat(e)) { try { e.preventDefault(); } catch {} }
+  }, { passive: false });
+  addEventListener("pointermove", e => { if (floatId !== null) moveFloat(e); });
+  addEventListener("pointerup", e => { if (floatId !== null) endFloat(e, false); });
+  addEventListener("pointercancel", e => { if (floatId !== null) endFloat(e, true); });
+
+  // Fixed pad: drag background (not a direction key) and world-tap the pad.
+  let padTap = null;
   stick.onpointerdown = e => {
-    if (e.target.closest(".tbtn")) return; // direction buttons own their taps
+    if (e.target.closest(".tbtn")) return;
+    if (editing) return;
+    if (state.stickMode === "float") return; // hidden pad owns no input
+    if (!accept?.("ArrowRight")) return;
+    if (!rootVisible()) return;
     e.preventDefault();
-    if (!accept("ArrowRight")) return;
     origin.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    active.set(e.pointerId, new Set());
+    padTap = { id: e.pointerId, at: performance.now(), moved: false, x: e.clientX, y: e.clientY };
+    activeDirs.set(e.pointerId, new Set());
     try { stick.setPointerCapture(e.pointerId); } catch {}
     moveKnob(0, 0);
   };
@@ -265,28 +456,28 @@ export function mountTouchPad({ onKey, accept, onSettings, onBag, onPowers }) {
     const o = origin.get(e.pointerId);
     if (!o) return;
     const dx = e.clientX - o.x, dy = e.clientY - o.y;
+    if (Math.hypot(dx, dy) > 8 && padTap) padTap.moved = true;
     const r = stick.getBoundingClientRect().width / 2;
     const len = Math.hypot(dx, dy) || 1;
     const k = Math.min(1, len / r);
     moveKnob(dx / len * k * r * 0.42, dy / len * k * r * 0.42);
-    emitDirs(e.pointerId, dx, dy);
+    emitDirs(e.pointerId, dx, dy, r);
   };
   const releaseStick = e => {
     if (!origin.has(e.pointerId)) return;
-    for (const code of active.get(e.pointerId) || []) onKey(code, false, e.pointerId);
-    active.delete(e.pointerId);
+    releaseDirs(e.pointerId);
     origin.delete(e.pointerId);
     moveKnob(0, 0);
+    const tap = padTap;
+    padTap = null;
+    if (tap && tap.id === e.pointerId && !tap.moved && performance.now() - tap.at < 280) {
+      lastWorldTap = { x: tap.x, y: tap.y, at: Date.now(), consumed: !!onWorldTap };
+      onWorldTap?.(tap.x, tap.y);
+    }
   };
-  stick.onpointerup = stick.onpointercancel = stick.onlostpointercapture = releaseStick;
-  function moveKnob(dx, dy) {
-    const knob = document.getElementById("stickKnob");
-    if (knob) knob.style.transform = `translate(${dx}px,${dy}px)`;
-  }
+  stick.onpointerup = stick.onpointercancel = stick.onlostpointercapture = e => releaseStick(e);
 
-  // 4. Layout editor -----------------------------------------------------
-  // The settings card lives in game.js (`#padSettings`); this module only
-  // exposes the model it edits and the drag behaviour of the controls.
+  // 6. Layout editor -----------------------------------------------------
   function startDrag(el, e) {
     e.preventDefault();
     const r = el.getBoundingClientRect();
@@ -295,32 +486,34 @@ export function mountTouchPad({ onKey, accept, onSettings, onBag, onPowers }) {
     try { el.setPointerCapture(e.pointerId); } catch {}
     el.classList.add("dragging");
   }
-  root.addEventListener("pointermove", e => {
+  addEventListener("pointermove", e => {
     if (!drag || !editing) return;
-    const x = clamp((e.clientX - drag.rect.left - drag.dx) / innerWidth, 0.02, 0.98);
-    const y = clamp((e.clientY - drag.rect.top - drag.dy) / innerHeight, 0.02, 0.98);
+    const { w, h } = viewport();
+    const x = clamp((e.clientX - drag.rect.left - drag.dx) / w, 0.02, 0.98);
+    const y = clamp((e.clientY - drag.rect.top - drag.dy) / h, 0.02, 0.98);
     state.custom[drag.id] = { x, y };
-    drag.el.style.left = Math.round(x * innerWidth) + "px";
-    drag.el.style.top = Math.round(y * innerHeight) + "px";
+    drag.el.style.left = Math.round(x * w) + "px";
+    drag.el.style.top = Math.round(y * h) + "px";
   });
-    const endDrag = () => {
+  function endDrag() {
     if (!drag) return;
     drag.el.classList.remove("dragging");
     drag = null;
     writeStore(state);
-  };
-  root.addEventListener("pointerup", endDrag);
-  root.addEventListener("pointercancel", endDrag);
+  }
+  addEventListener("pointerup", endDrag);
+  addEventListener("pointercancel", endDrag);
 
   function applyPreset(name) {
     if (name === "reset") {
       state = defaults();
-      root.classList.remove("float-stick");
-    } else {
+    } else if (PRESETS.includes(name)) {
       state.preset = name;
       state.custom = {};
     }
     writeStore(state);
+    root.classList.toggle("float-stick", state.stickMode === "float");
+    syncStickVisibility();
     layout();
   }
 
@@ -331,26 +524,97 @@ export function mountTouchPad({ onKey, accept, onSettings, onBag, onPowers }) {
     for (const el of root.querySelectorAll(".tbtn")) el.classList.toggle("editable", editing);
   }
 
-  // Entry points: the gear inside the pad and the pause settings row.
-  gear.onclick = e => {
-    e.preventDefault();
-    onSettings?.();
-  };
+  // 7. Stick visibility, suspension and contextual combat ----------------
+  function syncStickVisibility() {
+    const float = state.stickMode === "float";
+    root.classList.toggle("float-stick", float);
+    if (float) {
+      stick.hidden = !stickActive;
+      for (const el of dirs.values()) el.hidden = true;
+    } else {
+      stick.hidden = false;
+      for (const el of dirs.values()) el.hidden = false;
+      layout();
+    }
+  }
 
-  nodes.get("ringKey").onclick = onBag ?? null;
-  nodes.get("listKey").onclick = onPowers ?? null;
-  root.classList.toggle("float-stick", state.stickMode === "float");
+  function releaseAll() {
+    for (const pointerId of [...held.keys()]) releaseKey(pointerId, true);
+    for (const pointerId of [...origin.keys()]) releaseDirs(pointerId);
+    for (const pointerId of [...activeDirs.keys()]) releaseDirs(pointerId);
+    origin.clear();
+    padTap = null;
+    if (floatId !== null) {
+      releaseDirs(floatId);
+      floatId = null;
+      floatOrigin = null;
+      floatMoved = false;
+      floatPressed = false;
+    }
+    for (const el of root.querySelectorAll(".tbtn")) el.classList.remove("pressed");
+    moveKnob(0, 0);
+    stick.classList.remove("active");
+    stickActive = false;
+    if (state.stickMode === "float") stick.hidden = true;
+  }
+
+  function setOverlaySuspended(on) {
+    suspended = !!on;
+    root.classList.toggle("pad-suspended", suspended);
+    root.setAttribute("aria-hidden", String(suspended));
+    if (suspended) {
+      setEdit(false);
+      releaseAll();
+    } else {
+      syncStickVisibility();
+      layout();
+    }
+  }
+
+  function setContextualCombat(patch) {
+    if (!patch || typeof patch !== "object") return;
+    for (const def of CONTEXTUAL) {
+      if (typeof patch[def.flag] === "boolean") contextual[def.flag] = patch[def.flag];
+    }
+    for (const def of CONTEXTUAL) {
+      const el = nodes.get(def.id);
+      el.hidden = !contextual[def.flag];
+      el.style.pointerEvents = el.hidden ? "none" : "";
+    }
+    layout();
+  }
+
+  // 8. Boot / API --------------------------------------------------------
+  syncStickVisibility();
   layout();
-  addEventListener("resize", layout);
+  addEventListener("resize", () => {
+    if (floatId !== null) endFloat({ pointerId: floatId }, true);
+    layout();
+  });
 
   const api = {
     layout, setEdit, applyPreset,
     get state() { return JSON.parse(JSON.stringify(state)); },
     get editing() { return editing; },
+    get suspended() { return suspended; },
+    get contextual() { return { ...contextual }; },
+    get lastWorldTap() { return lastWorldTap ? { ...lastWorldTap } : null; },
+    get pressed() { return [...held.values()].map(r => r.code); },
     setSize(v) { state.size = Math.max(0.65, Math.min(1.5, v)); writeStore(state); layout(); },
     setOpacity(v) { state.opacity = Math.max(0.25, Math.min(1, v)); writeStore(state); layout(); },
-    setFloat(on) { state.stickMode = on ? "float" : "fixed"; root.classList.toggle("float-stick", on); writeStore(state); },
-    reset() { applyPreset("reset"); },
+    setFloat(on) {
+      state.stickMode = on ? "float" : "fixed";
+      if (on && stickActive && floatId === null) releaseAll();
+      writeStore(state);
+      syncStickVisibility();
+      layout();
+    },
+    reset() { applyPreset("reset"); syncStickVisibility(); },
+    setOverlaySuspended,
+    setContextualCombat,
+    // Kept for compatibility with the existing settings card; the gear entry
+    // itself is gone in v1.6 (the pause menu owns 操作設定).
+    onSettings,
   };
   window.__touchPad = api;
   return api;

@@ -1,0 +1,29 @@
+before {"sfx":{},"n":0}
+afterM {"sfx":{"menu":1,"confirm":1},"n":3}
+afterF {"sfx":{"menu":1,"confirm":2},"n":4}
+STARTS [
+ {
+  "stack": "Error\n    at BaseAudioContext.createBufferSource (<anonymous>:4:95)\n    at start (http://127.0.0.1:8765/src/js/sfx.js:478:28)",
+  "dur": 0.5434166666666667,
+  "ch": 1,
+  "sr": 48000
+ },
+ {
+  "stack": "Error\n    at BaseAudioContext.createBufferSource (<anonymous>:4:95)\n    at start (http://127.0.0.1:8765/src/js/sfx.js:478:28)",
+  "dur": 0.5434166666666667,
+  "ch": 1,
+  "sr": 48000
+ },
+ {
+  "stack": "Error\n    at BaseAudioContext.createBufferSource (<anonymous>:4:95)\n    at start (http://127.0.0.1:8765/src/js/sfx.js:478:28)",
+  "dur": 0.7678125,
+  "ch": 2,
+  "sr": 48000
+ },
+ {
+  "stack": "Error\n    at BaseAudioContext.createBufferSource (<anonymous>:4:95)\n    at start (http://127.0.0.1:8765/src/js/sfx.js:478:28)",
+  "dur": 0.7678125,
+  "ch": 2,
+  "sr": 48000
+ }
+]

@@ -197,6 +197,9 @@ body:has(#difficulty) :is(#hud,#notices,#markers,#actions,#touch,#hint){visibili
 #itemRing .ring-equip{border:0;background:linear-gradient(90deg,transparent,#130e0ed9 15% 85%,transparent)}
 #itemRing .ring-equip[aria-current=true]{color:#ffdb67;text-decoration:underline}
 #itemRing [data-key]::before{content:attr(data-key);color:#fff4c2;display:inline-block;min-width:1.5em;line-height:1.4;font:inherit;font-weight:bold;box-shadow:inset 0 0 0 1px #e1c78c83;border-radius:.25em;margin-right:.5em}
+/* v1.6: a finger UI must not advertise keyboard letters. The Chinese label
+   remains, and every command is directly tappable. */
+body.input-touch #itemRing [data-key]::before{content:none!important;display:none!important}
 #itemRing button:focus-visible{outline:2px solid #ffdb67;outline-offset:1px}
 #itemRing .ring-close,.ring-use{top:64%;border:0;padding:.1em 2em;background:linear-gradient(90deg,transparent,#4f392bef,transparent)}
 #itemRing .ring-close{top:93%;left:88%}
@@ -362,3 +365,27 @@ body.hide-tips #lesson:not(.story-lesson){display:none}
   border-block:1px solid #b5c4d5ab;
   background:linear-gradient(#040715ce,#060613ee 32% 68%,#040715ce);
 }
+
+/* Touch/mouse direct-point hit slop (B: browser interaction adaptation).
+   These elements exist in the authored 16:9 stage; on a 393 px-tall
+   landscape viewport their painted height is often below 44 px. Only the
+   transparent control surface grows; artwork, keyboard and gamepad paths
+   are untouched. */
+@media (any-pointer: coarse) {
+  .save-row,
+  .gui-back {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .object { min-height: 44px; }
+  .pause-item { min-height: 44px; }
+  #gameOptions :is(.option-name, .option-value) { min-height: 44px; }
+  #gameOptions :is(.option-scroll, .option-back, .option-browser) { min-height: 44px; min-width: 44px; }
+  #itemRing :is(.ring-prev, .ring-next, .ring-category) { min-height: 44px; }
+  #itemRing :is(.ring-use, .ring-combine, .ring-search, .ring-discard, .ring-equip) { min-height: 44px; }
+  #worldAtlas button,
+  #travelQuestion button { min-height: 44px; min-width: 44px; }
+}
+#itemRing button, #worldAtlas button, #travelQuestion button { touch-action: manipulation; }

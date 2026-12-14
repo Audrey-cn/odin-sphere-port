@@ -1,0 +1,6 @@
+ERRS [
+ [
+  "TypeError: Cannot set properties of null (setting 'hidden')\n    at init (http://127.0.0.1:8765/src/js/game.js:4554:27)\n    at async launch (http://127.0.0.1:8765/src/js/game.js:5031:3)"
+ ]
+]
+STATE {"errs":[],"load":"加载失败 · Cannot set properties of null (setting 'hidden')重试改为自由探索返回书架","url":"http://127.0.0.1:8765/src/index.html?campaign=velvet&ragnarok=1&cinema=1","route":{"name":"velvet","step":0,"next":null,"scene":"Area13_02_R","residents":[],"mode":"campaign","complete":false,"paused":true,"transit":false,"switching":false,"actions":[],"total":1}}

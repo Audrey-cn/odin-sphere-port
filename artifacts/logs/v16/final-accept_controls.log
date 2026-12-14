@@ -1,0 +1,18 @@
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(j.x>a.x && j.y>a.y+20 && !j.grounded)
+
+    at file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_controls.mjs:37:10 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v26.12.1

@@ -989,8 +989,10 @@ export function itemRing(bag,version,use,close,options) {
         control.onclick=()=>selectCategory(i);
       }
       if (!seeds.length && equipSlot===null && (packed?grid.sheets>1:pages.filter(g=>g.indices.length).length>1)) {
-        add("button","ring-prev","‹ "+actionKey("pageLeft")).onclick=()=>changeCategory(-1);
-        add("button","ring-next",actionKey("pageRight")+" ›").onclick=()=>changeCategory(1);
+        // v1.6 touch mode shows direction words, never keyboard letters.
+        const finger=document.body.classList.contains("input-touch");
+        add("button","ring-prev",finger?"左":"‹ "+actionKey("pageLeft")).onclick=()=>changeCategory(-1);
+        add("button","ring-next",finger?"右":actionKey("pageRight")+" ›").onclick=()=>changeCategory(1);
       }
       if (views && !seeds.length && !foods.length && equipSlot===null) {
         const label=mix?.active?msg[stats?796:795]:msg[packed?773:772];

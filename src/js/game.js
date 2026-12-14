@@ -8,6 +8,7 @@ import {difficultyPanel} from "./difficulty.js";
 import {preferences as prefs, setPreference, controlCode, keySettings, actionKey, menuDirection, panelCode} from "./settings.js";
 import * as InputMode from "./input-mode.js";
 import {mountTouchPad} from "./touch-pad.js";
+import {createContextActions,hitTestWorldTargets} from "./context-actions.js";
 import {reset as resetCamera,follow as followCamera} from "./camera.js";
 import {FieldGroups,battleLocked} from "./field.js";
 import * as THREE from "../vendor/three.module.js";
@@ -458,8 +459,8 @@ addEventListener("click", unlockAudio);
 // The touch pad owns its geometry (fan layout, drag edits, presets) and
 // feeds the same logical codes as the keyboard.
 const touchPad=mountTouchPad({
-  onBag:openBag,
-  onPowers:openPowers,
+  onBag(){ InputMode.note("touch"); openBag(); },
+  onPowers(){ InputMode.note("touch"); openPowers(); },
   onKey(code,down,source,cancelled){ setControl(code,down,source,cancelled); },
   accept(code) {
     if (portrait || viewingDrama || choicePanel || state.ko || paused || !steering(code) || transit || (campaign && story)) return false;
@@ -468,6 +469,28 @@ const touchPad=mountTouchPad({
     return true;
   },
   onSettings(){ showPadSettings(); },
+  onPause(){ if (!complete && !waveState?.showResult) showPause(true); },
+  onWorldTap(x,y){ worldTap(x,y); },
+});
+
+// v1.6 contextual capsules / world taps (src/js/context-actions.js).
+// The module owns only DOM: game.js decides which entities are interactable.
+const touchUI=createContextActions({onActivate(target){ target.run?.(); }});
+
+// A short, still tap on the world canvas is an entity click. Drags and long
+// presses stay with the camera/selection code; only a <10px, <500ms tap is
+// promoted, so accidental swipes never open a menu.
+let canvasTapStart=null;
+renderer.domElement.addEventListener("pointerdown", e=>{
+  if (e.target!==renderer.domElement || e.button!==0 || (e.pointerType==="touch" && !e.isPrimary)) return;
+  canvasTapStart={id:e.pointerId,x:e.clientX,y:e.clientY,at:performance.now()};
+});
+renderer.domElement.addEventListener("pointerup", e=>{
+  const start=canvasTapStart;
+  canvasTapStart=null;
+  if (!start || start.id!==e.pointerId || e.target!==renderer.domElement || e.button!==0) return;
+  if (performance.now()-start.at>500 || Math.hypot(e.clientX-start.x,e.clientY-start.y)>10) return;
+  worldTap(e.clientX,e.clientY);
 });
 
 // ---- Control settings card (docs/135) ---------------------------------
@@ -766,7 +789,7 @@ function openPowers() {
     acc=0;
   },id=>{
     const result=powers.select(id);
-    if (result) $("skillKey").hidden=false;
+    if (result) { const key=$("skillKey"); if (key) key.hidden=false; }
     return result;
   });
 }
@@ -1102,7 +1125,7 @@ function showPause(v,map=false,confirmed=false) {
     },
     choosePower(id) {
       if (ragnarok || !(powers.select(id) || powers.learn(id))) return false;
-      $("skillKey").hidden=false;
+      { const key=$("skillKey"); if (key) key.hidden=false; }
       storeRoom();
       return true;
     },
@@ -3268,10 +3291,15 @@ function updateActions() {
       (!m.checkpoint || state.grounded && m.height-state.y>=-150 && m.height-state.y<=100) &&
       (m.event ? Math.abs(m.height-state.y)<=100 : !locked))
     .sort((a,b)=>Number(!!b.preferred)-Number(!!a.preferred) || Math.abs(a.x-state.x)-Math.abs(b.x-state.x));
-  if (!locked && !state.ko && kitchen?.near(state) && (!kitchen.lesson || courseStage==="chef")) near.unshift(kitchen.action);
+  if (!locked && !state.ko && kitchen?.near(state) && (!kitchen.lesson || courseStage==="chef")) {
+    // Screen-space taps need the bell/talk anchor; the keyboard path ignores it.
+    Object.assign(kitchen.action,{x:kitchen.x,height:kitchen.y});
+    near.unshift(kitchen.action);
+  }
   const chest=lootRoom?.lockAt(state);
   if (chest && !state.ko) {
     chest.action??={lock:true,id:chest.key,label:"開啟",run:()=>lootRoom.open(chest)};
+    Object.assign(chest.action,{x:chest.x,height:chest.y});
     near.unshift(chest.action);
   }
   if (available.length!==near.length || near.some((m,i)=>available[i]!==m)) {
@@ -3312,6 +3340,129 @@ function updateActions() {
     hud.objective.textContent = text;
   }
 }
+
+// ---- v1.6 native touch UX ----------------------------------------------
+// Any modal/overlay hides the floating stick and every combat key. The
+// confirmation dialog is the case v1.5 got wrong: 挡 sat on top of 否.
+function uiOverlayOpen() {
+  return !!(library || originalTitle || titleUI || readingArchive || paused || story ||
+    viewingDrama || portrait || choicePanel || dining || complete || failedLoad ||
+    transit || state.switching || state.ko || waveState?.showResult);
+}
+
+const CONTEXT_ICON={talk:"💬",pickup:"✨",door:"🚪",map:"🗺️",dine:"🍽️",shop:"🛒",chest:"📦",checkpoint:"✨",target:"◆"};
+
+function markerKind(m) {
+  if (m.checkpoint) return "checkpoint";
+  if (m.store) return "shop";
+  if (m.event) return "talk";
+  const id=String(m.id??"");
+  if (m.world || m.finish || m.direct || id.startsWith("PORTAL")) return "map";
+  if (m.lock || id==="item-box") return "chest";
+  return "door";
+}
+
+function targetPos(x,height) {
+  const h=Number.isFinite(height) ? height : (groundAtX?.(x)??0);
+  return {x:innerWidth/2+(x-state.camX)*zoom,
+    y:innerHeight/2+(state.camY-h-202)*zoom};
+}
+
+// Convert the current room's interactable entities to screen targets. The
+// keyboard `available` list already decides what is in range, so taps never
+// reach a distant NPC. Chests and drops are added from the loot room.
+function availableTargets() {
+  if (!campaign || library || !room || flight || uiOverlayOpen()) return [];
+  const list=[];
+  const push=(kind,label,icon,x,height,run,priority)=>{
+    const p=targetPos(x,height);
+    if (!Number.isFinite(p.x)||!Number.isFinite(p.y)) return;
+    if (p.x<-80||p.x>innerWidth+80||p.y<-80||p.y>innerHeight+80) return;
+    list.push({id:kind+"#"+list.length,label,icon:CONTEXT_ICON[kind]??icon,x:p.x,y:p.y,
+      r:Math.max(44,Math.min(92,innerWidth*.055)),kind,priority,run});
+  };
+  for (const [i,m] of available.entries()) {
+    if (typeof m.run!=="function") continue;
+    const kind=markerKind(m);
+    push(kind,m.label,CONTEXT_ICON[kind],m.x,m.height,()=>m.run(),100-i);
+  }
+  for (const o of lootRoom?.objects||[]) {
+    if (o.opened || o.spec?.locked) continue;
+    if (Math.abs(o.x-state.x)>140 || Math.abs((o.y??0)-state.y)>110) continue;
+    push("chest",o.spec?.kind==="chest"?"寶箱":"調查",CONTEXT_ICON.chest,o.x,o.y,
+      ()=>lootRoom.open(o,o.x>state.x?1:-1),40);
+  }
+  for (const d of lootRoom?.drops||[]) {
+    if (!d.drop?.count || d.age<36) continue;
+    if (Math.abs(d.x-state.x)>100 || Math.abs((d.y??0)-state.y)>100) continue;
+    push("pickup","拾取",CONTEXT_ICON.pickup,d.x,d.y,()=>lootRoom.step(state,true),30);
+  }
+  return list;
+}
+
+let lastWorldTap={x:-9999,y:-9999,at:0};
+function worldTap(x,y) {
+  if (!campaign || library || !window.__ready || uiOverlayOpen()) return false;
+  const now=performance.now();
+  // The floating stick and the world canvas can both report one finger tap
+  // (the pad listens at document level). Keep the first hit only.
+  if (now-lastWorldTap.at<420 && Math.hypot(x-lastWorldTap.x,y-lastWorldTap.y)<6) return false;
+  const hit=hitTestWorldTargets(x,y,availableTargets(),{w:innerWidth,h:innerHeight});
+  if (!hit) return false;
+  lastWorldTap={x,y,at:now};
+  touchUI.ripple(x,y,hit.kind);
+  playSfx("select");
+  hit.run?.();
+  return true;
+}
+
+// Called from render(). Cached signatures keep DOM writes out of the frame
+// loop while camera motion still updates hit-test coordinates.
+let contextSignature="";
+let lastOverlay=null,lastCombatSignature="";
+function syncTouchUI() {
+  const open=uiOverlayOpen();
+  // These APIs rebuild geometry / capsules; only call them on a real change.
+  if (open!==lastOverlay) {
+    lastOverlay=open;
+    touchPad?.setOverlaySuspended(open);
+    touchUI.setOverlaySuspended(open);
+    // The minimap hot corner must not open a map behind a dialog.
+    const mini=document.getElementById("minimapButton");
+    if (mini) {
+      if (open) { mini.hidden=true; mini.style.pointerEvents="none"; }
+      else if (mini.style.pointerEvents==="none") mini.style.pointerEvents="";
+    }
+  }
+  const combat={
+    canAbsorb: !open && !!lights?.lights.length,
+    canEmit: !open && (powers?.phozons??0)>0,
+    canRage: !open && !!rage && (rage.full || rage.active),
+  };
+  const combatSignature=[combat.canAbsorb,combat.canEmit,combat.canRage].join("|");
+  if (combatSignature!==lastCombatSignature) {
+    lastCombatSignature=combatSignature;
+    touchPad?.setContextualCombat(combat);
+  }
+  const touchMode=matchMedia("(any-pointer:coarse)").matches || navigator.maxTouchPoints>0;
+  const targets=(open || !campaign || flight || !touchMode) ? [] : availableTargets();
+  // On a finger UI the floating capsules replace the centred static prompt;
+  // showing both mirrored the same door in v1.6 acceptance screenshot 05.
+  const actions=$("actions");
+  if (actions) {
+    if (open || flight || waveState?.showResult || (touchMode && targets.length > 0)) actions.hidden=true;
+    else if (available.length) actions.hidden=false;
+  }
+  if (open || !campaign || flight) {
+    if (contextSignature) { contextSignature=""; touchUI.setTargets([]); }
+    return;
+  }
+  const signature=targets.map(t=>t.id+":"+Math.round(t.x)+":"+Math.round(t.y)).join("|");
+  if (signature!==contextSignature) { contextSignature=signature; touchUI.setTargets(targets); }
+}
+// Read-only diagnostics for the v1.6 native-UX acceptance.
+window.__uxDebug=()=>({open:uiOverlayOpen(),choice:!!choicePanel,paused,story:!!story,
+  drama:viewingDrama,pad:touchPad?.suspended??null,frames:window.__dbg.frames,available:available.length});
 
 function refreshAdvice() {
   const next=plan.advice=routeAdvice(chapterRoute,charId,routeStep,locks,inventory);
@@ -3949,7 +4100,8 @@ async function prepareRoom() {
       (tutorial ? arrivalTable.tutorials : arrivalTable?.entries)?.[charId][routeStep] : null;
     const t = terrain(profile,state.bounds,room.portals,entries);
     terrainNow = t;
-    $("drop").hidden=false;
+    // v1.6 dropped the dedicated pickup key; the open pad has no #drop.
+    { const key=$("drop"); if (key) key.hidden=false; }
     groundAtX = t.ground;
     state.bounds = t.bounds;
     plan = guide(route,routeStep);
@@ -4386,7 +4538,7 @@ async function init() {
       tutorial:()=>tutorial && !!waveState?.drill,
       rank:id=>powers?.ranks[id] || Number(!!abilities?.learned.has(id))
     });
-    $("rageKey").hidden=false;
+    // v1.6 shows 狂 only through setContextualCombat({canRage}).
   }
   footwork = new Footwork(charId,anim,playSfx);
   const [audioSheet,surfaces]=await soundClips;
@@ -4550,11 +4702,11 @@ async function init() {
           if (heal && state.hp<MAX_HP) refreshHealth(heal);
         }
       });
-      $("listKey").hidden=$("absorbKey").hidden=$("emitKey").hidden=false;
-      $("skillKey").hidden=powers.current==null;
+      const listKey=$("listKey"); if (listKey) listKey.hidden=false;
+      const skillKey=$("skillKey"); if (skillKey) skillKey.hidden=powers.current==null;
       MAX_HP=levelStats().maxHp;
       state.hp=MAX_HP;
-      $("ringKey").hidden=false;
+      const ringKey=$("ringKey"); if (ringKey) ringKey.hidden=false;
     } else throw Error("道具清单缺失，请重建 loot 后继续");
   }
   if (Number.isSafeInteger(checkpoint?.score) && checkpoint.score>=0) targets.score=checkpoint.score;
@@ -4665,6 +4817,9 @@ function frame() {
   if (!window.__ready) { last = now; return; }
   window.__dbg.frames++;
   pollPad();
+  // Run before the modal early-returns below: a confirmation prompt has no
+  // frame() callback, so render() never runs while it is open.
+  syncTouchUI();
   if (portrait || viewingDrama || choicePanel) {
     if (viewingDrama || choicePanel) ambient?.stop();
     if (choicePanel?.frame && !portrait && !viewingDrama && !document.hidden && !window.__frozen)

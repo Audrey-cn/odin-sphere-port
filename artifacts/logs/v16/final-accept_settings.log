@@ -1,0 +1,3 @@
+PASS stereo→mono, live BGM, ambience, spoken line and premixed drama levels
+PASS radar pixels, remapped attack, distinct combat voice/SE gains, reset, silent advancing BGM
+PASS malformed levels and duplicate keyboard bindings are ignored

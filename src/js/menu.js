@@ -776,6 +776,29 @@ export async function titleScreen({renderer,version,graph,flow,choose,start,resu
       if (mode==="menu" && !locked && menuWait<=0) preview(-menuWait);
     }
   }
+  // The YES/NO artwork is a compact stacked pair. On a short landscape
+  // viewport each HTML button is only ~30 px tall, so give the pair a
+  // combined 2 × 44 px band while keeping the painted art unchanged.
+  // Taps on real buttons are left to their own handlers; empty areas around
+  // the question resolve to the nearest answer by the band's midpoint.
+  controls.addEventListener("pointerdown", e => {
+    if (locked || mode!=="ask" && mode!=="ending" || !e.isPrimary ||
+        (e.pointerType==="mouse" && e.button!==0)) return;
+    if (e.target.closest?.("button,a,select,input,textarea")) return;
+    const yes=$("answerYes"),no=$("answerNo");
+    if (!yes || !no) return;
+    const rect=stage.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    const x=(e.clientX-rect.left)/rect.width;
+    if (x<.22 || x>.78) return;
+    const a=yes.getBoundingClientRect(),b=no.getBoundingClientRect();
+    const mid=(a.top+a.height/2+b.top+b.height/2)/2;
+    if (e.clientY<mid-44 || e.clientY>mid+44) return;
+    e.preventDefault();
+    const answer=e.clientY<mid;
+    if (mode==="ask") reply(answer);
+    else buttons[answer?0:1]?.click();
+  });
   let boot=await createBoot({renderer,version,stage,controls,hasSave:saves.some(Boolean),
     finish(options) {boot=null;title(options);}});
   if (!boot) {

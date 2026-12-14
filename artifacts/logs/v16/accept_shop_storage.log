@@ -1,0 +1,3 @@
+PASS real clock, pointer confirm, quota rollback, voice + BGM BGM37 sample count 16
+PASS shared box unlock, store, withdraw, rollback and stale-save protection
+node tools/accept_shop_storage.mjs  0.88s user 0.43s system 5% cpu 25.163 total

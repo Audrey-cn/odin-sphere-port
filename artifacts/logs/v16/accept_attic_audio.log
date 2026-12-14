@@ -1,0 +1,3 @@
+PASS attic entry, exact PCM waves, walking, cat, book, chair and stand
+PASS no audio pack or timeline, no delayed audio or blocked interaction
+node tools/$t.mjs  0.24s user 0.11s system 27% cpu 1.270 total

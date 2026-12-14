@@ -1,0 +1,8 @@
+base {}
+KeyM keyDown {"menu":1}
+KeyM keyUp {"menu":1}
+KeyM keyDown {"menu":1,"confirm":1}
+KeyM keyUp {"menu":1,"confirm":1}
+KeyF keyDown {"menu":1,"confirm":2}
+KeyF keyUp {"menu":1,"confirm":2}
+page undefined

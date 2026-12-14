@@ -1,0 +1,1 @@
+PASS native UX {"viewports":["phone-873x393:4c/2t","tablet-1180x820:4c/2t","desktop-1280x720:0c/0t"],"stick":"155->438.25","capsule":{"label":"🗺️世界地圖","w":122,"h":44},"atlas":{"nodes":1,"closed":true},"ring":{"before":"0","after":{"index":"1"}},"skills":{"before":"1","after":"2"}}

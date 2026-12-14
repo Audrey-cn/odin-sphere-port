@@ -7,7 +7,13 @@ import {openGame} from "./playtest_browser.mjs";
 import {activateDoor} from "./playtest_door.mjs";
 import {readJsonDisk} from "./lib/disk-json.mjs";
 const load=path=>readJsonDisk(new URL("../data/web/"+path,import.meta.url));
-const f=load("story-flow.json"),bosses=load("finale/manifest.json");
+const f=load("story-flow.json"),bosses=load("finale/manifest.json"),growth=load("growth/manifest.json");
+// B (fixture): the simulated five-book clear represents finished books, so each
+// character enters《終焉》grown. The last Ragnarok arena is level 50
+// (levels.json Ragnarok_ARRANGE00 level=50) and class 38:1 has 19838 table HP;
+// a fresh level-1 hero is clamped to 1 damage and can never finish. Seed the
+// level-50 cumulative EXP from the growth manifest instead of weakening the boss.
+const LEVEL=50;
 const b=await openGame({freezeAtStart:true});
 const {ev,send,wait,go,shot,resize}=b;
 const tap=async code=>{
@@ -31,7 +37,8 @@ try {
     localStorage.setItem("odin.story.1",'[]');
     for(const [id,v] of Object.entries(${JSON.stringify(Object.fromEntries(Object.entries(load("scenes/route_graph.json").chars).map(([k,r])=>{
       const node=r.chapters.at(-1).goal,{stage,id,chapter}=r.scenes[node];
-      return [k,{node,stage,id,chapter,complete:true,won:[node],visited:[node],hp:3}];
+      return [k,{node,stage,id,chapter,complete:true,won:[node],visited:[node],
+        healthVersion:2,hp:growth.heroes[k].hp[LEVEL-1],inventory:{xp:growth.levels[LEVEL-1].exp}}];
     }))) }))
       localStorage.setItem("odin.room.1."+id,JSON.stringify(v));
   })()`);
@@ -62,7 +69,11 @@ try {
     await wait('__test.wave()?.alive>0');
     const start=await step(2);
     assert.equal(start.enemy.kind,kind);
-    console.log("START",row.stage,kind,start.x,start.y,start.enemy.x,start.enemy.y);
+    // Fixture check: the seeded save must actually reach the boss level.
+    const hero=await ev("__test.inventory().stats");
+    assert.equal(hero.level,LEVEL);
+    console.log("START",row.stage,kind,"hero",id,"level",hero.level,"hp",hero.maxHp,
+      "boss",start.enemy.kind,"hp",start.enemy.hp,"at",start.enemy.x,start.enemy.y);
     await shot("battle-"+i);
     const result=await activateDoor(b,"finish");
     assert(result.steps && result.battle);

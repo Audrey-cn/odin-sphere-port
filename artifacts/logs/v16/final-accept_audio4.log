@@ -1,0 +1,7 @@
+PASS gwen [ 'GWENDLYN_0167', 'GWENDLYN_0104', 'GWENDLYN_0100' ] peak 0.243
+PASS cornelius [ 'POOKA01_0213', 'POOKA01_0104', 'POOKA01_0100' ] peak 0.171
+PASS mercedes [ 'MERCEDES_0257', 'MERCEDES_0100' ] peak 0.142
+PASS oswald [ 'OSWALD_0322', 'OSWALD_0104', 'OSWALD_0100' ] peak 0.145
+PASS velvet [ 'VELBET_0374', 'VELBET_0350', 'VELBET_0100' ] peak 0.191
+PASS movement, impacts, enemies, menus, pause, mute
+PASS missing pack fallback, peak 0.01728 1183 source cue recipes

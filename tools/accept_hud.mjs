@@ -139,7 +139,14 @@ try {
   await wait(`(()=>{
     const c=document.querySelector("#battleHud").getContext("2d");
     const top=document.querySelector("#ringKey").getBoundingClientRect().top;
-    return top>128 && c.getImageData(755,top-120,86,112).data.some((v,i)=>i%4===3 && v>100);
+    // v1.6: the compact 物/術 pair sits at y≈108 and the clipped map remains
+    // in the right corner above it. Assert map pixels above the pair and that
+    // the pair does not overlap the native #pause.
+    const d=c.getImageData(755,0,86,Math.max(1,Math.floor(top-8))).data;
+    const pause=document.querySelector("#pause").getBoundingClientRect();
+    const ring=document.querySelector("#ringKey").getBoundingClientRect();
+    return top>60 && top<140 && d.some((v,i)=>i%4===3 && v>100) &&
+      !(ring.left<pause.right && ring.right>pause.left && ring.top<pause.bottom && ring.bottom>pause.top);
   })()`);
   assert.ok((await sample(760,260,72,75)).solid<20,"map behind touch buttons");
   const point = await ev(`(()=>{

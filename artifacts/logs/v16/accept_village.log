@@ -1,0 +1,15 @@
+PASS combat 5 { '415': 2 } 28 [
+  [ 1, 'S', 1021, 5 ],
+  [ 3, 'A', 786, 9 ],
+  [ 6, 'A', 977, 14 ],
+  [ 8, 'A', 763, 22 ],
+  [ 12, 'B', 583, 28 ]
+]
+PASS cafe rollback, payment, meal and reload { xp: 190, foodHP: 2, coins: { '415': 1 } }
+PASS chapter 4 to 3, reload and return
+PASS independent village, merchant 115, restaurant, world exit
+PASS direct home gate, reload and return to the source door
+PASS failed town download preserves victories and save
+PASS direct battle gate while atlas locked, cancel, reset, reload and return
+PASS chapter selection in a past battlefield persists with stock 116
+node tools/$t.mjs  1.52s user 1.03s system 6% cpu 42.265 total

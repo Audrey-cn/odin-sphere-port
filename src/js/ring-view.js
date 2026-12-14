@@ -190,11 +190,26 @@ function paint(box,title,selected,{data,image},turn,view,atlas) {
       layers.push(layer);
     }
   }
-  const gap=touchScale*Math.min(p.CATEGORY_ICON_OFFSET_X,266/shown.length);
+  const unit=Math.min(innerWidth/960,innerHeight/540)||1;
+  const coarse=matchMedia("(any-pointer:coarse)").matches;
+  const gapBase=touchScale*Math.min(p.CATEGORY_ICON_OFFSET_X,266/shown.length);
+  // Touch category targets must be 44 px in both axes. Keep the painted
+  // icon row at its authored y; the transparent button shifts up just
+  // enough that its enlarged bottom stops above the category caption.
+  const gap=gapBase;
+  const catHeight=coarse?Math.max(39,Math.ceil(44/unit)):39;
+  const categoryNameY=cy+p.CATEGORY_TEXT_POS_Y+(coarse?10:0);
+  // Fit the enlarged hit row between the viewport top and the caption.
+  // maxY uses the caption's projected centre and a 2 px gap.
+  const minY=270+(24-innerHeight/2)/unit;
+  const captionCenter=innerHeight/2+unit*(categoryNameY-270);
+  const maxY=270+(captionCenter-30-innerHeight/2)/unit;
+  const catY=coarse?Math.min(maxY,Math.max(minY,cy+p.CATEGORY_ICON_OFFSET_Y)):
+    cy+p.CATEGORY_ICON_OFFSET_Y;
   shown.forEach((button,i)=>{
     const name=groups[button.dataset.group];
     const x=cx+(i-(shown.length-1)/2)*gap,y=cy+p.CATEGORY_ICON_OFFSET_Y;
-    place(button,x,y,{width:size(gap),height:size(39)});
+    place(button,x,catY,{width:size(gap),height:size(catHeight)});
     if (button.getAttribute("aria-current")==="true") {
       ctx.globalCompositeOperation = "lighter";
       draw("CATEGORY_CURSOR",x,y,touchScale);
@@ -208,7 +223,7 @@ function paint(box,title,selected,{data,image},turn,view,atlas) {
   place(box.querySelector(".ring-prev"),cx-nav,cy,{width:size(70),height:size(60),fontSize:size(23)});
   place(box.querySelector(".ring-next"),cx+nav,cy,{width:size(70),height:size(60),fontSize:size(23)});
   place(box.querySelector(".ring-view"),822,46,{width:size(230),height:size(58),fontSize:size(18),padding:0});
-  place(box.querySelector(".ring-category-name"),cx+p.CATEGORY_TEXT_POS_X,cy+p.CATEGORY_TEXT_POS_Y,{
+  place(box.querySelector(".ring-category-name"),cx+p.CATEGORY_TEXT_POS_X,categoryNameY,{
     width:size(p.CATEGORY_TEXT_WIDTH+12),fontSize:size(p.CATEGORY_TEXT_FONT_SIZE*p.CATEGORY_TEXT_SCALE)});
   const [x,y]=ringPoint(p,batch,0,1);
   const text = title.textContent;
@@ -285,11 +300,15 @@ function paint(box,title,selected,{data,image},turn,view,atlas) {
     }
   });
   const actions=[".ring-use",".ring-combine",".ring-search",".ring-discard"].flatMap(s=>[...box.querySelectorAll(s)]);
-  actions.forEach((button,i)=>place(button,batch?859:718,(batch?228:219)+i*61,{
-    fontSize:size(batch?17:20),width:size(batch?166:220),height:size(54),padding:0
+  // Keep a 44 px action row at phone-landscape sizes without overlapping
+  // the next row. The authored 61-unit pitch is 40.7 px at 640×360.
+  const actionStep=Math.max(61,Math.ceil(50/unit));
+  const actionHeight=Math.max(54,Math.ceil(44/unit));
+  actions.forEach((button,i)=>place(button,batch?859:718,(batch?228:219)+i*actionStep,{
+    fontSize:size(batch?17:20),width:size(batch?166:220),height:size(actionHeight),padding:0
   }));
-  box.querySelectorAll(".ring-equip").forEach((button,i)=>place(button,718,219+i*61,{
-    fontSize:size(19),width:size(285),height:size(54),padding:0
+  box.querySelectorAll(".ring-equip").forEach((button,i)=>place(button,718,219+i*actionStep,{
+    fontSize:size(19),width:size(285),height:size(actionHeight),padding:0
   }));
   place(title,textX,labelY,{
     width:size(w/r-12),fontSize:size(Math.min(font,font*(w/r-12)/(width-24))),whiteSpace:"nowrap",pointerEvents:"none"
@@ -302,6 +321,18 @@ function paint(box,title,selected,{data,image},turn,view,atlas) {
     width:size(594),maxHeight:size(94),overflowY:"auto",touchAction:"pan-y",fontSize:size(18)
   });
   place(box.querySelector(".ring-close"),855,484,{width:size(136),height:size(70),fontSize:size(20),padding:0});
+  // loot.js owns the buttons, but the painted ring is the only place that
+  // knows every control has settled. Fill in accessible names for the
+  // canvas-backed actions whose visible text is a key + label pair, and
+  // mirror the native key hints through aria-keyshortcuts.
+  for (const button of box.querySelectorAll("button")) {
+    if (!button.getAttribute("aria-label")) {
+      const label=String(button.textContent||"").replace(/[‹›]/g," ").replace(/\s+/g," ").trim();
+      if (label) button.setAttribute("aria-label",label);
+    }
+    if (button.dataset.key && !button.hasAttribute("aria-keyshortcuts"))
+      button.setAttribute("aria-keyshortcuts",button.dataset.key);
+  }
   box.dataset.ring = "ready";
 }
 

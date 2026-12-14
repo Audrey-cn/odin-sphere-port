@@ -2,6 +2,12 @@
 
 更新于 2026-12-14，适用于这台 Mac 的本地工作区。接手先读本页，再读 [开发约定](AGENTS.md)、[README](README.md) 和 [讨论日志](docs/00-讨论日志.md)。
 
+**v1.6（2026-12-14）**：触控层改为原生手游范式——左手隐形浮动摇杆、右手 4 战斗键、
+`吸/放/狂` 情境显隐、右上只留 `術/物`（暂停用原生 HUD）；非战斗态统一
+`setOverlaySuspended` 零遮挡；世界实体直点 + 悬浮交互胶囊（`docs/136`）。
+`accept_finale`（5/5 场）与 `accept_village_audio` 两项遗留红测转绿；新增
+`tools/accept_mobile_native_ux.mjs`。`data/web` 仍为 601 MiB（不再压缩音频、角色贴图 q92）。
+
 **v1.5（2026-12-14）**：三态输入（键盘/触控/手柄）与右拇指扇形触控、可拖拽自定义键位（`docs/135`）；
 `data/web` 由 2326 MiB 压到 **612 MiB**（-73.7%）：PNG→WebP、WAV/MP3→AAC、大 JSON→`json.gz`
 gzip_static、转换后重建硬链接（`docs/v1.5-compression-report.md`）。五卷并发回归

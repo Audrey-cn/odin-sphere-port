@@ -1,0 +1,2 @@
+PASS real clock, pointer confirm, quota rollback, voice + BGM BGM37 sample count 16
+PASS shared box unlock, store, withdraw, rollback and stale-save protection

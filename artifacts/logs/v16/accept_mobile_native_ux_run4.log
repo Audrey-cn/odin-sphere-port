@@ -1,0 +1,22 @@
+FAIL native UX world map node tap did not select it
+
+undefined !== '1'
+ []
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: world map node tap did not select it
+
+undefined !== '1'
+
+    at file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_mobile_native_ux.mjs:180:10 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: undefined,
+  expected: '1',
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.12.1

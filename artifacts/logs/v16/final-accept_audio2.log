@@ -1,0 +1,20 @@
+PASS gwen [ 'GWENDLYN_0167', 'GWENDLYN_0104', 'GWENDLYN_0100' ] peak 0.136
+node:internal/modules/run_main:111
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: {"rows":[[473,0],[483,0]],"actual":[[0.20845833333333333,0.21733333333333332],[0.2415,0.184],[0.25825,0.11733333333333333],[0.391,0.11733333333333333]],"sfx":{"GWENDLYN_0167":1,"GWENDLYN_0104":1,"GWENDLYN_0100":1,"S_DEFAULT_S102":1,"attack":1,"pendingSamples":0}}
+
+4 !== 2
+
+    at expectNotes (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_audio.mjs:97:10)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_audio.mjs:127:7 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 4,
+  expected: 2,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v26.12.1

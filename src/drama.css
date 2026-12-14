@@ -33,3 +33,9 @@
 #theatre .drama-pause.loaded button{background:transparent;opacity:var(--label,0)}
 #drama-card{position:fixed;inset:0;display:grid;place-items:center;background:#000;z-index:56;cursor:pointer}
 #drama-card canvas{width:min(100vw,177.7778vh);aspect-ratio:16/9;height:auto}
+
+/* Playback bar controls: keep native touch targets reachable. */
+@media (pointer: coarse) {
+  #theatre .bar :is(button, select) { min-height: 44px; }
+  #theatre input { height: 44px; }
+}

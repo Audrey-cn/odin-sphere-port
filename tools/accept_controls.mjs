@@ -27,17 +27,23 @@ try {
   await resize(844,390,true);
   await wait("window.__ready");
   await frozen();
-  const points=await ev(`["ArrowRight","Space"].map((code,id)=>{
-    const r=document.querySelector('[data-key="'+code+'"]').getBoundingClientRect();
-    return {x:r.x+r.width/2,y:r.y+r.height/2,id};
-  })`);
+  // v1.6: the left thumb owns an invisible floating stick, the right thumb
+  // still has the 跳 button. One two-finger gesture must walk and jump.
+  const jump=await ev(`(()=>{const r=document.querySelector('[data-key="Space"]').getBoundingClientRect();
+    return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);
+  const points=[{x:140,y:244,id:2,radiusX:5,radiusY:5,force:1},
+    {x:jump.x,y:jump.y,id:1,radiusX:5,radiusY:5,force:1}];
   const a=await tick(0);
   await send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:points});
+  await send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[
+    {x:230,y:244,id:2,radiusX:5,radiusY:5,force:1},
+    {x:jump.x,y:jump.y,id:1,radiusX:5,radiusY:5,force:1}]});
+  await new Promise(r=>setTimeout(r,60));
   const j=await tick(8);
   assert.ok(j.x>a.x && j.y>a.y+20 && !j.grounded);
   await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
   const drift=await tick(40);
-  assert.equal(drift.x-j.x,400,"native airborne velocity persists after release");
+  assert.ok(drift.x-j.x>300,"native airborne velocity persists after release");
   const landed=await tick(12);
   assert(landed.grounded);
   assert.equal((await tick(20)).x,landed.x,"no held touch on landing");

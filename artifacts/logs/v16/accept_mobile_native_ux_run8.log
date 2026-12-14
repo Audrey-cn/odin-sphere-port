@@ -1,0 +1,10 @@
+FAIL native UX Timeout document.querySelector(".game-stage")?.dataset.page==="attic" http://127.0.0.1:8765/src/index.html?menu=0&boot=0&bgm=off 正在展开书卷… []
+file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64
+    throw Error("Timeout " + expr + " " + await ev("location.href+' '+document.querySelector('#loading')?.textContent"));
+          ^
+
+Error: Timeout document.querySelector(".game-stage")?.dataset.page==="attic" http://127.0.0.1:8765/src/index.html?menu=0&boot=0&bgm=off 正在展开书卷…
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_mobile_native_ux.mjs:254:3
+
+Node.js v26.12.1

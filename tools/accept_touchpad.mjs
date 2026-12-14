@@ -38,7 +38,7 @@ try {
   await settle();
   await shot("touchpad-01-default");
 
-  // ---- 1. Fan geometry -------------------------------------------------
+  // ---- 1. v1.6 compact core + contextual powers ------------------------
   const layout = parse(await ev(`(()=>{const els=[...document.querySelectorAll("#touch .tbtn")];
     const box=els.filter(e=>e.getClientRects().length).map(e=>{const r=e.getBoundingClientRect();
       return {id:e.id||e.dataset.key||e.textContent.trim(),x:r.x,y:r.y,w:r.width,h:r.height};});
@@ -48,23 +48,52 @@ try {
       const ix=Math.max(0,Math.min(a.x+a.w,c.x+c.w)-Math.max(a.x,c.x));
       const iy=Math.max(0,Math.min(a.y+a.h,c.y+c.h)-Math.max(a.y,c.y));
       if(ix>8&&iy>8) overlap.push([a.id,c.id,Math.round(ix*iy)]);}
-    return JSON.stringify({viewport:[innerWidth,innerHeight],count:box.length,outside,overlap});})()`));
+    return JSON.stringify({viewport:[innerWidth,innerHeight],count:box.length,ids:box.map(q=>q.id),outside,overlap});})()`));
   report.layout = layout;
   assert.equal(layout.outside.length, 0, "controls outside viewport: " + JSON.stringify(layout.outside));
   assert.equal(layout.overlap.length, 0, "controls overlap: " + JSON.stringify(layout.overlap));
+  const combat = ["attackKey", "jumpKey", "guardKey", "dodgeKey"];
+  assert.equal(combat.filter(id => layout.ids.includes(id)).length, 4, "four combat keys expected");
   const attack0 = await rect("attackKey");
   assert.ok(attack0, "attack button missing");
   assert.ok(attack0.cx > layout.viewport[0] * 0.6, "attack is not on the right thumb: " + attack0.cx);
-  // The five combat actions sit on an arc around the attack key.
-  const jump = await rect("jumpKey"), guard = await rect("guardKey"), dodge = await rect("dodgeKey"),
-        emit = await rect("emitKey"), absorb = await rect("absorbKey");
+  // Jump / dodge / guard sit on a compact arc; absorb/emit/rage stay hidden.
+  const jump = await rect("jumpKey"), guard = await rect("guardKey"), dodge = await rect("dodgeKey");
   const dist = q => Math.round(Math.hypot(q.cx - attack0.cx, q.cy - attack0.cy));
-  report.layout.arc = {jump: dist(jump), guard: dist(guard), dodge: dist(dodge), emit: dist(emit), absorb: dist(absorb)};
-  console.log("PASS fan layout", layout.viewport, layout.count, "buttons", JSON.stringify(report.layout.arc));
+  report.layout.arc = {jump: dist(jump), guard: dist(guard), dodge: dist(dodge)};
+  assert.ok(jump && guard && dodge, "arc keys missing");
+  assert.equal(await rect("absorbKey"), null, "absorb key visible without a phozon");
+  const contextual = parse(await ev(`JSON.stringify((()=>{
+    __touchPad.setContextualCombat({canAbsorb:true,canEmit:true,canRage:true});
+    const ids=["absorbKey","emitKey","rageKey"], rows=ids.map(id=>{
+      const e=document.getElementById(id), r=e.getBoundingClientRect();
+      return {id,hidden:e.hidden,w:Math.round(r.width),h:Math.round(r.height)};
+    });
+    return {state:__touchPad.contextual,rows};})())`));
+  assert.ok(contextual.rows.every(q => !q.hidden && q.w > 8), "contextual powers did not appear: " + JSON.stringify(contextual));
+  await ev("__touchPad.setContextualCombat({canAbsorb:false,canEmit:false,canRage:false})");
+  await frames(2);
+  assert.equal(await rect("absorbKey"), null, "contextual powers did not hide");
+  // The invisible stick owns no screen box until a finger lands.
+  const idleStick = parse(await ev(`JSON.stringify((()=>{const e=document.getElementById("stick");
+    return {hidden:e.hidden,rects:e.getClientRects().length};})())`));
+  assert.ok(idleStick.hidden || idleStick.rects === 0, "floating stick visible while idle");
+  console.log("PASS compact layout", layout.viewport, layout.count, "buttons", JSON.stringify(report.layout.arc));
+
+  // The settings card is reached from the pause menu (no gear in v1.6).
+  async function openPadSettings() {
+    await tapId("pause");
+    await wait("document.getElementById('overlay')?.hidden===false");
+    await click("padSettings");
+    await wait('!!document.getElementById("padSettings")');
+    // Keep the card open but return to the live world so #touch geometry is
+    // measurable (body.paused hides the pad, as in normal play).
+    await ev('document.getElementById("unpause")?.click()');
+    await wait("document.getElementById('overlay')?.hidden===true");
+  }
 
   // ---- 2. Settings card ------------------------------------------------
-  await tapId("padKey");
-  await wait('!!document.getElementById("padSettings")');
+  await openPadSettings();
   const card = parse(await ev(`JSON.stringify({rows:document.querySelectorAll("#padSettings .pad-map tr").length,
     vibe:document.getElementById("padVibe").checked,
     strength:document.getElementById("padStrength").value,
@@ -124,7 +153,7 @@ try {
       "custom layout did not survive a reload");
     await shot("touchpad-04-persisted");
     // Reset for the remaining checks.
-    await tapId("padKey");
+    await openPadSettings();
     await ev(`document.querySelector('#padSettings [data-preset="reset"]').click()`);
     await click("padClose");
     await frames(2);

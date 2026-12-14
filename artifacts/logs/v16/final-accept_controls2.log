@@ -1,0 +1,5 @@
+PASS portrait hint dismissed, landscape two-finger movement and jump
+PASS NPC dialogue, voice playback, timed subtitle, music, advance and close
+PASS default controller confirmation resumes the saved room
+PASS held Y crosses only once, A opens skills, B returns and Start resumes
+PASS keyboard selection between stacked exits

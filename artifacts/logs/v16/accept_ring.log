@@ -1,0 +1,4 @@
+PASS ring labels, five panels and page coverage 368
+PASS view toggle, remembered category, batch eating and undo, locked / missing / confirmed recipes and reload
+PASS badges, category touch, pages, grade selection, mixing, equip/replace/remove, reload, seed undo, empty/fallback
+node tools/accept_ring.mjs  0.70s user 0.45s system 9% cpu 11.770 total

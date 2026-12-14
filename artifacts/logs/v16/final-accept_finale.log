@@ -1,0 +1,11 @@
+START MAPSTAGE00 boss_darkover hero cornelius level 50 hp 1603 boss boss_darkover hp 19838 at 2015.451036666667 -1.727042669616452
+PASS MAPSTAGE00 boss_darkover { steps: 6454, battle: true, lift: false, hp: 1603, score: 231 }
+START MAPSTAGE01 boss_galon hero oswald level 50 hp 1662 boss boss_galon hp 7935 at 2282.194816666666 -0.8283021645021371
+PASS MAPSTAGE01 boss_galon { steps: 8317, battle: true, lift: false, hp: 560, score: 129 }
+START MAPSTAGE02 boss_onyx hero mercedes level 50 hp 1405 boss boss_onyx hp 21821 at 2015.451036666667 -1.727042669616452
+PASS MAPSTAGE02 boss_onyx { steps: 18059, battle: true, lift: false, hp: 1016, score: 392 }
+START MAPSTAGE03 boss_cauldron hero velvet level 50 hp 1471 boss boss_cauldron hp 9919 at 1354.6 20
+PASS MAPSTAGE03 boss_cauldron { steps: 14166, battle: true, lift: false, hp: 1444, score: 198 }
+START MAPSTAGE04 boss_leavanthan hero gwen level 50 hp 1530 boss boss_leavanthan hp 19838 at 3663.1766666666663 0
+PASS MAPSTAGE04 boss_leavanthan { steps: 8362, battle: true, lift: false, hp: 168, score: 272 }
+PASS [ 'F6_1_2' ] return to attic, no regular saves changed

@@ -64,3 +64,11 @@
 }
 #skillRing .skill-actions button:hover {background-color:#29344a85}
 body:has(#skillRing) :is(#hud,#hint,#lesson,#find,#touch,#markers,#actions){visibility:hidden}
+
+/* Touch targets: the authored 42 px slot row is only ~31 px at 393 px
+   viewport height. Grow the transparent click row, not the ink. */
+@media (any-pointer: coarse) {
+  #skillRing .skill-slot { min-height: 44px; }
+  #skillRing .skill-actions { min-height: 44px; }
+  #skillRing .skill-actions button { min-height: 44px; }
+}

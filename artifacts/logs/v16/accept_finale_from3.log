@@ -1,0 +1,9 @@
+file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64
+    throw Error("Timeout " + expr + " " + await ev("location.href+' '+document.querySelector('#loading')?.textContent"));
+          ^
+
+Error: Timeout window.__ready && window.__test.route()?.stage==="MAPSTAGE03" http://127.0.0.1:8765/src/index.html?campaign=velvet&ragnarok=1&cinema=1 加载失败 · Cannot set properties of null (setting 'hidden')重试改为自由探索返回书架
+    at wait (file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/playtest_browser.mjs:64:11)
+    at async file:///Users/audrey/%E9%A1%B9%E7%9B%AE/odin-sphere-port/tools/accept_finale.mjs:68:5
+
+Node.js v26.12.1

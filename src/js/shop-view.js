@@ -28,7 +28,10 @@ export class ShopView {
     this.canvas.onclick=e=>{
       const r=this.canvas.getBoundingClientRect();
       const x=(e.clientX-r.left)*800/r.width,y=(e.clientY-r.top)*450/r.height;
-      const hit=this.zones.findLast(z=>Math.abs(x-z.x)<z.w/2 && Math.abs(y-z.y)<z.h/2);
+      // Expanded touch zones can overlap at their edges. Pick the zone whose
+      // centre is nearest so a tap near a row's middle stays on that row.
+      const hit=this.zones.filter(z=>Math.abs(x-z.x)<=z.w/2 && Math.abs(y-z.y)<=z.h/2)
+        .sort((a,b)=>(x-a.x)**2+(y-a.y)**2-((x-b.x)**2+(y-b.y)**2))[0];
       if (hit) {hit.run();this.draw();}
     };
     this.canvas.onwheel=e=>{
@@ -37,7 +40,13 @@ export class ShopView {
     };
   }
   close(){this.el.remove();document.body.classList.remove("shopping");}
-  zone(x,y,w,h,run){this.zones.push({x,y,w,h,run});}
+  zone(x,y,w,h,run){
+    // 44 px hit minimum in the canvas' local 800×450 space. Rows and footer
+    // strips are ~31–44 px tall at phone-landscape sizes; the canvas remains
+    // the visible artwork.
+    const unit=this.unit||1,min=44*unit;
+    this.zones.push({x,y,w:Math.max(w,min),h:Math.max(h,min),run});
+  }
   sprite(name,x,y,scale=1,rotation=0) {
     const [u,v,w,h,dx,dy,res]=this.ui.frames[name];
     const c=this.c;
@@ -205,15 +214,22 @@ export class ShopView {
     c.fillStyle=bg;c.fillRect(0,380,800,70);
     this.text(hint,400,407,14,cream,"center",744);
     let commands=[];
+    // A finger UI keeps the same tappable zones but shows Chinese labels only.
+    const finger=document.body.classList.contains("input-touch");
     const pages=actionKey("pageLeft")+" "+actionKey("pageRight")+" 翻頁";
-    if (mode==="buy") commands=[["← → 數量","ArrowRight"],[pages,"KeyE"]];
-    if (s.selling) commands=[["J 一併出售","KeyJ"],...(s.ctx.hasBox?[["I "+(s.side?"背包":"道具箱"),"KeyI"]]:[])];
-    if (mode==="sell") commands.push(["C "+(s.ring?"背包式":"道具環式"),"KeyC"]);
-    if (mode==="box") {
-      commands=[["I 交換","KeyI"],[pages,"KeyE"]];
-      if (s.ctx.boxes.length>1) commands.push(["T "+s.ctx.boxes[s.boxIndex].name,"KeyT"]);
+    const pagesText=finger?"翻頁":pages;
+    if (mode==="buy") commands=[[finger?"數量":"← → 數量","ArrowRight"],[pagesText,"KeyE"]];
+    if (s.selling) {
+      commands=[[finger?"一併出售":"J 一併出售","KeyJ"]];
+      if (s.ctx.hasBox) commands.push([finger?"背包":"I "+(s.side?"背包":"道具箱"),"KeyI"]);
     }
-    commands.push(["F "+(mode==="box"?"移動道具":"決定"),"Enter"],["K "+(mode==="main"?"離開":"取消"),"Escape"]);
+    if (mode==="sell") commands.push([finger?"背包式":"C "+(s.ring?"背包式":"道具環式"),"KeyC"]);
+    if (mode==="box") {
+      commands=[[finger?"交換":"I 交換","KeyI"],[pagesText,"KeyE"]];
+      if (s.ctx.boxes.length>1) commands.push([finger?s.ctx.boxes[s.boxIndex].name:"T "+s.ctx.boxes[s.boxIndex].name,"KeyT"]);
+    }
+    commands.push([finger?(mode==="box"?"移動道具":"決定"):"F "+(mode==="box"?"移動道具":"決定"),"Enter"],
+      [finger?(mode==="main"?"離開":"取消"):"K "+(mode==="main"?"離開":"取消"),"Escape"]);
     const step=Math.min(145,785/commands.length);
     commands.forEach(([name,key],i)=>{
       const x=400+step*(i-(commands.length-1)*.5);
@@ -246,6 +262,8 @@ export class ShopView {
     const s=this.shop,c=this.c;
     const mode=s.mode==="closing"?s.closingFrom:s.mode;
     this.zones=[];
+    const cr=this.canvas.getBoundingClientRect();
+    this.unit=cr.height?450/cr.height:1;
     c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,800,450);
     if (mode!=="opening" && !(s.mode==="closing" && s.ticks>=10)) {
       if (mode==="box") {

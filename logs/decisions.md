@@ -41,3 +41,8 @@
 | D35 | 音频编码用 **AAC-LC（m4a）** 而非 Opus | 本机 afconvert 只有 Opus 解码注册，编码实测 `!dat` 失败；无 ffmpeg/opusenc/brew。AAC 全量 3901/3901 经 afinfo 回读通过 | 已执行（B，docs/v1.5-compression-report） |
 | D36 | 大 JSON 用 **gzip_static**（磁盘只留 `.json.gz`），离线工具直读的 1411 个小文件保留明文 | 读写链路：浏览器靠 `Content-Encoding` 零改动解压；74 个 mjs 改走 `readJsonDisk`；`play.py` 内置映射 | 已执行（B） |
 | D37 | 纹理 lossy q92 / alpha100；UI·字体·像素图 lossless+exact | 抽样 12 张：场景 6.2%（PSNR 44.6）、CG 25%、Boss/角色 33–36%（可见区 MAE 2–4/255）、字体无损；alpha 误差 0 | 已执行（B） |
+| D38 | v1.6 默认触控改为**隐形浮动摇杆 + 4 战斗键 + 情境键**，不再常驻方向键/拾取键/技能键 | v1.5 目视审查 9 圆键+大十字盘遮挡主角、`挡` 压 `否`；现代 ARPG 手机范式；旧 `odin.touchpad.1` 坐标/大小/透明度平滑迁移 | 已执行（B，docs/136） |
+| D39 | 非战斗态一律 `setOverlaySuspended(true)`，触控层可见键数必须为 0 | 确认框/对白/道具环/技能/商店/料理/地图/暂停/标题/阁楼/结算零遮挡；`syncTouchUI()` 放在 rAF 开头，因为确认框没有 `frame()` 回调 | 已执行（B） |
+| D40 | 世界交互改为「直点实体 + 悬浮胶囊」双通道；触屏有胶囊时隐藏底部静态提示条 | 取消常驻交互键；胶囊最多 2 条、44px；Canvas/浮动摇杆轻点去重（400ms 同点）；`accept_mobile_native_ux` 覆盖门/商店/料理/阁楼 | 已执行（B） |
+| D41 | `accept_finale` 红测根因是**测试夹具缺成长**（xp=0→level 1 打 level 50），不是 boss 数据缺口 | 实测 boss stats/HP 链完整（38:1 level 50 hp 19838）；夹具种入 `inventory.xp=396820/healthVersion:2` 后 5/5 PASS；未改运行时伤害/HP | 已执行（B，测试夹具） |
+| D42 | `accept_village_audio` 双行来自**测试测量窗口跨到上一动作的延迟 source**，不是 cue 双触发 | `__test.sfx()` 每动作仅 +1；`sfx.js` 增 `pendingSamples` 观测，测试取样前等待归零；播放语义未改 | 已执行（B，测试同步） |

@@ -39,6 +39,20 @@
 - 测试工具修复 11 处：进食收招、盾/血量下限、野外波穿越、回避门槛与周期、旧滑翔越过巡逻、落穴进度与容差、近战突刺 reach、封门战预算、低弹上限、KO 进度复位。
 - 逐次失败、根因与复测见 [`logs/2026-12-13-continuous-run.md`](logs/2026-12-13-continuous-run.md)；原始输出在 `artifacts/logs/`。
 
+## 阶段 5 · 原生手游触控与两项红测清零（2026-12-14，v1.6）
+
+目视审查 v1.5 触控截图后，总工拍板放弃“模拟器按键铺满屏”，改为现代 ARPG 手游交互。
+
+- 触控：默认隐形浮动摇杆 + 4 战斗键 + `吸/放/狂` 情境键；右上只留 `術/物`（暂停用原生 HUD）；
+  世界实体直点 + 悬浮交互胶囊；非战斗态统一 `setOverlaySuspended`，确认框/对白/环/商店/
+  料理/地图/暂停/阁楼/结算期间战斗键可见数为 0（`docs/136`）。
+- 红测：`accept_finale` 根因是测试夹具缺 `inventory.xp`（1 级打 50 级 boss），种入成长后 5/5；
+  `accept_village_audio` 双行是测量窗口跨到上一动作的延迟 source，加 `pendingSamples` 同步后 PASS。
+- 回归：五卷并发 **5/5 PASS**；`accept_mobile` 25 房 60.1 fps（min 59.3）；`accept_playable` 58/58；
+  新增 `tools/accept_mobile_native_ux.mjs`。
+- 证据：[文档 136](docs/136-原生手游触控交互.md)、`logs/agents/v16-s1..s3.md`、
+  `artifacts/logs/v16/`、`artifacts/screenshots/v1.6-mobile-ux/`（截图不入库）。
+
 ## 阶段 5 · AI 对齐、回归提速与内存（2026-12-13 后段）
 
 - `tools/probe_enemy_ai.py` 从 PATCH1 `DbReg` 导出 86 条敌方 AI 映射到

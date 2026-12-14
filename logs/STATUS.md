@@ -1,8 +1,8 @@
-- updated: 2026-12-14 08:55:00
-- stage: v1.5 Stage1+Stage2 完成并各自 commit；Stage3 验收收口中
+- updated: 2026-12-14 09:35:00
+- stage: v1.6 原生手游触控重构 + 两项红测清零；全量回归完成
 - state: READY_FOR_REVIEW
 - active_job: none
 - retry_count: 0
-- last_truth: data/web 2326→601 MiB(-74.2%)；verify=0；五卷并发 5/5（97/132/99/118/90 房）；accept_mobile 25 房 60.2fps(min 59.3)；accept_playable 58/58；触控/controls/pause/menu/menu_keys/hud/audio/bgm/village/planting… PASS
-- blocker: accept_finale 在 MAPSTAGE00 卡死（boss stats 空→伤害 1，疑为既有缺口）；accept_village_audio 同一 wave 双行
-- next: 7 段式汇报；两个失败项待用户裁决定优先级
+- last_truth: 五卷并发 PASS 5/5；accept_finale 5/5；accept_village_audio PASS；accept_mobile 25 房 60.1fps(min 59.3)；accept_mobile_native_ux PASS（商店 total6/料理 recipe646→644/阁楼 free→carry）；accept_playable 58/58；controls/menu/ring/shop/village/cooking/attic/audio/hud/touchpad 全 PASS
+- blocker: none
+- next: 已本地 checkpoint commit `8656fb5`（禁 push）；按 7 段式收板汇报

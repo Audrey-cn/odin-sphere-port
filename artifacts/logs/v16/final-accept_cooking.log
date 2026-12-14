@@ -1,0 +1,35 @@
+PASS 60 meal rules, unlocks, takeout, fruit, seed and bone persistence
+(node:10681) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+{ x: 605.833, y: -11.656127659574476, phase: 'bell' } {
+  key: 'flag258',
+  kind: 'crate',
+  x: 345.667,
+  y: -36.78065833333333,
+  opened: false,
+  locked: false,
+  clip: 'IDLE'
+} MAURY_COOKING
+{
+  x: 605.833,
+  y: -11.656127659574476,
+  seatX: 388.83299999999997,
+  seatY: -25.25010000000001,
+  phase: 'ready',
+  chef: 'IDLE_A',
+  frame: 307
+}
+egg { '212': 1 } { '130': 1 }
+seat {
+  x: 605.833,
+  y: -11.656127659574476,
+  seatX: 388.83299999999997,
+  seatY: -25.25010000000001,
+  phase: 'chew',
+  chef: 'DISH_2',
+  frame: 22,
+  bite: 0,
+  pose: 'HT_EAT_A2',
+  dish: 'OMELET_1'
+}
+PASS bell, chef, egg & archive, menu, three bites, XP, chapter return, resume { x: 604.983, y: -11.909319148936186, phase: 'bell' }

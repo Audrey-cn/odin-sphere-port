@@ -1,0 +1,158 @@
+// v1.6 contextual interaction layer (docs/135 rev 1.6).
+//
+// Wave 2 wires this from game.js:
+//   const context = createContextActions({onActivate: t => interactWith(t)});
+//   context.setTargets([{id,label,icon,x,y,r,kind,priority}, ...]);
+//
+// Two thin capsules sit at the right-middle-upper edge (below the touch top
+// bar, clear of the minimap column). They are hints for world entities —
+// "💬 交談", "✨ 拾取 ×N", "🚪 進入區域", "🗺️ 世界地圖", "🍽️ 點餐", "🛒 商店".
+//
+// This module owns no game state: it renders targets it is given, reports
+// activation, hit-tests screen taps against those targets, and paints short
+// click ripples. All DOM lives outside #touch so it never steals canvas
+// input; the containers are pointer-events:none, capsules re-enable clicks.
+
+const ACTIONS_ID = "contextActions";
+const FX_ID = "contextFx";
+const MAX_CAPSULES = 2;
+
+const isFiniteNumber = v => typeof v === "number" && Number.isFinite(v);
+
+function ensureLayer(id, className) {
+  let el = document.getElementById(id);
+  if (!el) {
+    el = document.createElement("div");
+    el.id = id;
+    el.className = className;
+    document.body.append(el);
+  }
+  return el;
+}
+
+function reducedMotion() {
+  try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
+}
+
+// Keep the two most urgent/nearest targets. Priority wins; distance is the
+// tie-breaker so the capsules describe what the player is standing next to.
+function pickTargets(targets, viewport) {
+  const cx = viewport.w / 2, cy = viewport.h / 2;
+  return [...targets]
+    .filter(t => t && isFiniteNumber(t.x) && isFiniteNumber(t.y))
+    .sort((a, b) => (b.priority ?? 0) - (a.priority ?? 0) ||
+      Math.hypot(a.x - cx, a.y - cy) - Math.hypot(b.x - cx, b.y - cy))
+    .slice(0, MAX_CAPSULES);
+}
+
+export function createContextActions({ onActivate, viewport } = {}) {
+  const view = viewport || (() => ({ w: innerWidth, h: innerHeight }));
+  const root = ensureLayer(ACTIONS_ID, "context-actions");
+  const fx = ensureLayer(FX_ID, "context-fx");
+  let targets = [];
+  let suspended = false;
+
+  function render() {
+    root.replaceChildren();
+    if (suspended || !targets.length) {
+      root.hidden = true;
+      return;
+    }
+    const vp = view();
+    const picked = pickTargets(targets, vp);
+    if (!picked.length) {
+      root.hidden = true;
+      return;
+    }
+    root.hidden = false;
+    for (const target of picked) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ctx-action";
+      btn.dataset.target = String(target.id ?? "");
+      btn.dataset.kind = String(target.kind ?? "");
+      btn.setAttribute("aria-label", String(target.label ?? target.kind ?? "互动"));
+      const icon = document.createElement("span");
+      icon.className = "ctx-icon";
+      icon.textContent = String(target.icon ?? "◆");
+      const label = document.createElement("span");
+      label.className = "ctx-label";
+      label.textContent = String(target.label ?? "");
+      btn.append(icon, label);
+      btn.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        ripple(e.clientX, e.clientY, target.kind);
+        onActivate?.(target);
+      });
+      root.append(btn);
+    }
+  }
+
+  function setTargets(list) {
+    targets = Array.isArray(list) ? list.filter(t => t && isFiniteNumber(t.x) && isFiniteNumber(t.y)) : [];
+    render();
+  }
+
+  function setOverlaySuspended(on) {
+    suspended = !!on;
+    if (suspended) { root.hidden = true; fx.replaceChildren(); return; }
+    render();
+  }
+
+  function ripple(x, y, kind) {
+    if (!isFiniteNumber(x) || !isFiniteNumber(y) || reducedMotion()) return;
+    const dot = document.createElement("span");
+    dot.className = "ctx-ripple";
+    if (kind) dot.dataset.kind = String(kind);
+    dot.style.left = Math.round(x) + "px";
+    dot.style.top = Math.round(y) + "px";
+    fx.append(dot);
+    let done = false;
+    const remove = () => {
+      if (done) return;
+      done = true;
+      dot.remove();
+    };
+    dot.addEventListener("animationend", remove, { once: true });
+    setTimeout(remove, 450);
+  }
+
+  function dispose() {
+    root.remove();
+    fx.remove();
+    targets = [];
+    suspended = false;
+  }
+
+  return { setTargets, setOverlaySuspended, dispose, root, ripple };
+}
+
+// Screen-space hit test for world taps. The radius is widened to 28px so a
+// finger does not have to hit a small sprite exactly. `viewport` clips taps
+// outside the rendered area. Overlaps resolve by priority, then distance.
+export function hitTestWorldTargets(clientX, clientY, targets, viewport) {
+  if (!isFiniteNumber(clientX) || !isFiniteNumber(clientY)) return null;
+  const vp = viewport || { w: innerWidth, h: innerHeight };
+  if (clientX < 0 || clientY < 0 || clientX > vp.w || clientY > vp.h) return null;
+  let best = null;
+  let bestPriority = -Infinity;
+  let bestDistance = Infinity;
+  for (const target of targets || []) {
+    if (!target || !isFiniteNumber(target.x) || !isFiniteNumber(target.y)) continue;
+    const radius = Math.max(isFiniteNumber(target.r) ? target.r : 0, 28);
+    const distance = Math.hypot(clientX - target.x, clientY - target.y);
+    if (distance > radius) continue;
+    const priority = isFiniteNumber(target.priority) ? target.priority : 0;
+    if (priority > bestPriority || (priority === bestPriority && distance < bestDistance)) {
+      best = target;
+      bestPriority = priority;
+      bestDistance = distance;
+    }
+  }
+  return best;
+}
+
+export const CONTEXT_ICONS = Object.freeze({
+  talk: "💬", pickup: "✨", door: "🚪", map: "🗺️", dine: "🍽️", shop: "🛒",
+});

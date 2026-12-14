@@ -1,0 +1,6 @@
+PASS compact layout [ 873, 393 ] 6 buttons {"jump":82,"guard":82,"dodge":82}
+PASS presets {"left":{"attackX":38,"attackW":53},"compact":{"attackX":838,"attackW":48},"fan":{"attackX":835,"attackW":53}}
+PASS drag + persistence {"before":[755,315],"afterReload":[755,315]}
+PASS rumble {"on":true,"calls":1,"off":false,"callsAfterDisabled":1}
+PASS modes {"keyboard":{"mode":"keyboard","body":"input-keys field-hud","attack":"J"},"gamepad":{"mode":"gamepad","body":"field-hud input-pad","attack":"X","hint":"左摇杆 移动　X 连击　A 跳跃　B 格挡　RB 闪避　LB 道具环　LT 技能列表　Back 地图　Start 暂停"},"touch":{"mode":"touch","body":"field-hud input-touch","attack":"攻"}}
+PASS touchpad {"layout":6,"drag":[755,315],"persist":[755,315],"modes":["keyboard","gamepad","touch"]}

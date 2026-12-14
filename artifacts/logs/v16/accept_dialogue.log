@@ -1,0 +1,7 @@
+PASS A NPC / player { x: 641, y: 156.5 } { x: 499, y: 190.5 }
+PASS B NPC / player { x: 550, y: 104 } { x: 449, y: 128.5 }
+PASS C NPC / player { x: 846, y: 210.5 } { x: 669, y: 258.5 }
+PASS D NPC / player { x: 851, y: 211.5 } { x: 669, y: 258.5 }
+PASS 只有聲音 NPC / player { x: 846, y: 210.5 } { x: 669, y: 258.5 }
+PASS voice-only reload, missing and muted voice fallbacks, touch and desktop
+node tools/$t.mjs  0.58s user 0.31s system 11% cpu 7.415 total

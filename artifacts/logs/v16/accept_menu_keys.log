@@ -1,0 +1,5 @@
+PASS direction aliases, page swap, protected commands, legacy E attack
+PASS pause, equipment, BGM volume and page settings via WASD
+PASS reloaded G/H hints, Q skill list, mock gamepad LT/RT/LB
+PASS world travel, chapter selection and archive categories
+node tools/accept_menu_keys.mjs  0.56s user 0.39s system 15% cpu 6.023 total

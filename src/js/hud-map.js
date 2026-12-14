@@ -29,6 +29,76 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
   let assets,loading,cache;
   const sheets=new Map();
   const path=name=>url("../battle-map/"+name);
+  // The live minimap is painted into the aria-hidden battle canvas, so a
+  // transparent native button over the same rect is the touch/mouse entry
+  // to the atlas. It mirrors the manual's map key without covering the
+  // title/pause controls or the new top-right status strip.
+  let mapButton,hideTimer;
+  if (typeof document!=="undefined") {
+    mapButton=document.createElement("button");
+    mapButton.id="minimapButton";
+    mapButton.type="button";
+    mapButton.setAttribute("aria-label","打開地圖");
+    mapButton.setAttribute("aria-keyshortcuts","M");
+    mapButton.tabIndex=-1;
+    mapButton.hidden=true;
+    Object.assign(mapButton.style,{position:"fixed",zIndex:"4",margin:"0",padding:"0",
+      border:"0",background:"transparent",opacity:"0",cursor:"pointer",touchAction:"manipulation"});
+    mapButton.onclick=e=>{
+      e.stopPropagation();
+      mapButton.hidden=true;
+      mapButton.blur();
+      dispatchEvent(new KeyboardEvent("keydown",{code:"KeyM",key:"m",bubbles:true,cancelable:true}));
+    };
+    document.body.append(mapButton);
+  }
+  function mapButtonRect() {
+    if (!layout || !mapButton) return null;
+    const w=innerWidth,h=innerHeight;
+    if (!w || !h) return null;
+    const scale=Math.min(w/960,h/544), sx=scale*960/800, sy=scale*544/448;
+    let origin=h-224*sy;
+    if (matchMedia("(any-pointer:coarse), (max-width:680px)").matches) {
+      const rage=document.getElementById("rageKey");
+      const button=rage && !rage.hidden?rage:document.getElementById("ringKey");
+      const top=button?.getBoundingClientRect().top;
+      if (top) origin=Math.min(origin,top-4-(layout.POS_Y+layout.SCI_H*layout.SCALE/2)*sy);
+    }
+    const rect={
+      left:w-400*sx+sx*(layout.POS_X-layout.SCI_W*layout.SCALE/2),
+      top:origin+sy*(layout.POS_Y-layout.SCI_H*layout.SCALE/2),
+      width:layout.SCI_W*layout.SCALE*sx,
+      height:layout.SCI_H*layout.SCALE*sy
+    };
+    if (rect.left>=0 && rect.top>=0) return rect;
+    // v1.6 top-bar pair (y≈108) pins the clipped map's origin above the
+    // screen. The painted map is still visible in the right corner above
+    // the pair, so give that region a tappable 44px+ box that leaves the
+    // native #pause untouched.
+    const ringTop=document.getElementById("ringKey")?.getBoundingClientRect().top;
+    const pause=document.getElementById("pause")?.getBoundingClientRect();
+    const right=Math.max(44,(pause && pause.width>1?pause.left:w)-8);
+    return {
+      left:Math.max(0,right-210),
+      top:6,
+      width:Math.max(44,right-Math.max(0,right-210)),
+      height:Math.max(44,(ringTop??h*.3)-14)
+    };
+  }
+  function placeMapButton() {
+    if (!mapButton || !layout) return;
+    const overlay=document.getElementById("overlay");
+    const blocked=!overlay?.hidden || document.body.classList.contains("paused") ||
+      document.body.classList.contains("menu") || document.body.classList.contains("dining") ||
+      document.getElementById("theatre") || document.getElementById("drama-card");
+    const rect=!blocked && mapButtonRect();
+    if (!rect || rect.left<0 || rect.top<0) {mapButton.hidden=true;return;}
+    Object.assign(mapButton.style,{left:Math.max(0,rect.left)+"px",top:Math.max(0,rect.top)+"px",
+      width:Math.max(44,rect.width)+"px",height:Math.max(44,rect.height)+"px"});
+    mapButton.hidden=false;
+    clearTimeout(hideTimer);
+    hideTimer=setTimeout(()=>{mapButton.hidden=true;},400);
+  }
   function start() {
     loading=Promise.all([fetch(path("manifest.json")).then(r=>r.json()),loadImage(path("markers.webp"))])
       .then(([data,markers])=>{
@@ -105,5 +175,6 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
     ctx.globalCompositeOperation="lighter";
     sprite(markers,data.markers.M_MARKER_0_1,0,0);
     ctx.restore();
+    placeMapButton();
   };
 }

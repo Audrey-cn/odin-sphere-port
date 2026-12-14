@@ -1,0 +1,7 @@
+START MAPSTAGE00 boss_darkover {"state":"IDLE","x":922.499,"facing":1,"score":0,"progress":0.0043859649122807015,"hp":120,"y":-13.428647619047617,"vy":0,"grounded":true,"camX":953.3043333333334,"camY":138.5713523809524,"objectiveDone":false,"clearDone":false,"enemy":{"x":2015.451036666667,"y":-1.727042669616452,"state":"WALK","hp":19838,"kind":"boss_darkover"},"enemies":[{"kind":"boss_darkover","x":2015.451036666667,"y":-1.727042669616452,"state":"WALK","hp":19838,"maxHp":19838,"level":50,"contact":93.15600791354065,"attackRange":235,"cooldown":1.5,"aiSource":{"classKey":"38:1","species":"DARKOVER","attack":"A-","chase":"A-","speed":"web-TODO","cooldown":"web-TODO"}}],"projectiles":0}
+INV {"xp":0,"stats":{"level":1,"xp":0,"prev":0,"next":30,"ap":0,"maxHp":120}}
+WAVE {"index":0,"alive":1,"pending":0,"done":false,"failed":false}
+ENEMY {"index":0,"alive":1,"pending":0,"done":false,"failed":false}
+BOSS {"text":"終焉　章末战 · 19838 / 19838 →","done":false,"clearing":false,"clearDone":false,"exits":[],"vertical":{"top":1033,"bottom":-159},"spawns":1,"pending":0}
+HERO {"level":1,"maxHp":120}
+ENEMYLIST 1

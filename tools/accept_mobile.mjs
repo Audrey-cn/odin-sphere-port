@@ -79,13 +79,13 @@ try {
   assert.equal(overlap.length, 0, "touch controls overlap: " + JSON.stringify(overlap));
   console.log("PASS mobile layout", report.layout.viewport, report.layout.buttons, "buttons");
 
-  // Touch mode must not advertise keyboard keys on the centred action prompt.
-  const prompts = await ev(`[...document.querySelectorAll("#actions button")].map(b=>b.textContent)`);
-  assert.ok(prompts.length > 0, "no action prompt at spawn");
+  // v1.6: the floating capsules replace the centred static prompt on touch.
+  const prompts = await ev(`[...document.querySelectorAll("#contextActions .ctx-action")].map(b=>b.textContent)`);
+  assert.ok(prompts.length > 0, "no contextual capsule at spawn");
   assert.ok(prompts.every(t => !/^(↑ \+ )?F/.test(t)), "keyboard prefix still shown on touch: " + JSON.stringify(prompts));
   report.layout.prompts = prompts;
-  const promptRect = (await rects("#actions button")).list.find(q => q.w > 0);
-  assert.ok(promptRect, "action prompt not visible");
+  const promptRect = (await rects("#contextActions .ctx-action")).list.find(q => q.w > 0);
+  assert.ok(promptRect, "contextual capsule not visible");
   const beforeStep = await ev("__test.route()?.step ?? -1");
   await shot("mobile-05-prompt-before");
   await touch(promptRect.x + promptRect.w / 2, promptRect.y + promptRect.h / 2);
@@ -123,7 +123,16 @@ try {
   await wait("__test.motion().name.includes('ATTACK')", 2500, "attack");
   report.touch.attack = await ev("__test.motion().name");
   const x0 = await ev("__test.advance(0).x");
-  await holdKey("ArrowRight", 700);
+  // Empty left-half press + short drag drives the invisible floating stick.
+  await send("Input.dispatchTouchEvent", {type: "touchStart",
+    touchPoints: [{x: 140, y: 244, id: 1, radiusX: 5, radiusY: 5, force: 1}]});
+  for (let i = 1; i <= 6; i++) {
+    await send("Input.dispatchTouchEvent", {type: "touchMove",
+      touchPoints: [{x: 140 + 15 * i, y: 244, id: 1, radiusX: 5, radiusY: 5, force: 1}]});
+    await new Promise(r => setTimeout(r, 18));
+  }
+  await new Promise(r => setTimeout(r, 700));
+  await send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
   const x1 = await ev("__test.advance(0).x");
   assert.ok(x1 > x0 + 20, "touch hold did not walk: " + x0 + " -> " + x1);
   report.touch.move = {from: x0, to: x1};

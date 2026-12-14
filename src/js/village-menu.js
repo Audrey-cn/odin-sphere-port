@@ -83,8 +83,10 @@ export function diningMenu(k) {
         text(j?"否":"是",x,313,24,yes===!j?"#813119":"#51352b",70,"center");
       }
     }
-    const hint=mode!=="list"?"← → 選擇　　　 F 決定　　　 K 返回":
-      error||"↑ ↓ 選擇料理　　 "+actionKey("pageLeft")+" "+actionKey("pageRight")+" 翻頁　　 F 決定　　 K 離開店裡";
+    const finger=document.body.classList.contains("input-touch");
+    const hint=mode!=="list"?(finger?"選擇　　　決定　　　返回":"← → 選擇　　　 F 決定　　　 K 返回"):
+      error||(finger?"選擇料理　　 翻頁　　 決定　　 離開店裡":
+        "↑ ↓ 選擇料理　　 "+actionKey("pageLeft")+" "+actionKey("pageRight")+" 翻頁　　 F 決定　　 K 離開店裡");
     text(hint,480,521,19,error?"#ffbd92":"#ffedbf",880,"center");
   }
   function change(n) {
@@ -138,7 +140,15 @@ export function diningMenu(k) {
       else key("KeyK");
       return;
     }
-    if (Math.abs(travel)>30) return change(Math.sign(travel));
+    if (Math.abs(travel)>30) {
+      // One short flick should not crawl through a 20+ dish menu one row at
+      // a time. Scale the swipe to the painted row height and repeat the
+      // existing selection step, so keyboard, wheel and touch share one path.
+      const steps=Math.min(8,Math.max(1,Math.round(Math.abs(travel)/Math.max(28,dy))));
+      const sign=Math.sign(travel);
+      for (let n=0;n<steps;n++) change(sign);
+      return;
+    }
     if (x>570 && y>=top-22 && y<=top+dy*per-22) {
       const i=start()+Math.floor((y-top+22)/dy);
       if (i>=menu.length) return;

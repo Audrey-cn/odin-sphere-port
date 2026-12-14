@@ -53,22 +53,48 @@ h2{font-size:32px;margin:12px 0}
 #overheard{max-width:90vw;max-height:24vh;pointer-events:none}
 #overheard[data-anchor=speaker]{position:fixed;transform:translateX(-50%)}
 #story{position:fixed;left:50%;bottom:var(--bottom);transform:translateX(-50%);z-index:15;display:none;max-width:92vw;max-height:52vh;cursor:pointer}
-/* Touch pad: one absolutely positioned overlay. Positions come from
-   touch-pad.js so the layout editor, presets and the fan share one model. */
+/* v1.6 touch layer: one absolutely positioned overlay. Positions come from
+   touch-pad.js so the layout editor, presets and the floating stick share
+   one model. */
 #touch{position:fixed;inset:0;display:none;z-index:20;touch-action:none;pointer-events:none}
-.tbtn{position:absolute;transform:translate(-50%,-50%);padding:0;border-radius:50%;font-size:20px;line-height:1;border:1px solid #fff2cc9c;background:#101928ba;pointer-events:auto;touch-action:none;display:grid;place-content:center}
-.tbtn.attack{background:#7a3534d9;border-width:2px}
-.tbtn.edge{background:#0e1622c4;font-size:15px}
+.tbtn{position:absolute;transform:translate(-50%,-50%);padding:0;border-radius:50%;font-size:20px;line-height:1;border:1px solid #fff2cc8c;background:#0e1624c4;pointer-events:auto;touch-action:none;display:grid;place-content:center;transition:opacity .16s,background .16s}
+.tbtn.attack{background:#7a3534d9;border-width:2px;box-shadow:0 2px 12px #0006}
+.tbtn.fan{background:#131e2dd4;border-color:#e9d9b470;font-size:17px}
 .tbtn.dir{background:#16202ecc}
-.tbtn.gear{background:#0b1320cc;font-size:16px}
-.tbtn:active{background:#b08b52}
+.tbtn.top{background:#0b1320d6;border-color:#e9d9b470;color:#f2dfb7}
+.tbtn.ctx{background:#2a2214d9;border-color:#f3cf8b9c;color:#ffe6a8;box-shadow:0 0 10px #f3cf8b3d}
+.tbtn:active,.tbtn.pressed{background:#b08b52}
 .tbtn.editing{outline:2px dashed #ffd98a;outline-offset:2px;touch-action:none}
 .tbtn.dragging{z-index:30;box-shadow:0 0 18px #ffd98a88}
-/* Virtual thumb stick: ring + knob; the four direction buttons sit on it. */
-.pad-stick{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#0a1220a8;border:1px solid #ffffff26;pointer-events:auto;touch-action:none;transition:opacity .18s}
+/* Floating stick: hidden until the left thumb lands; soft ring + knob fade
+   in at the touch point and fade out after release. Fixed mode keeps a
+   visible plate with the four discrete direction keys. */
+.pad-stick{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#0a1220a8;border:1px solid #ffffff26;pointer-events:auto;touch-action:none;transition:opacity .18s,visibility .18s}
+.pad-stick.active{border-color:#fff2cc55;box-shadow:0 0 26px #d9c79b22}
+.pad-stick.fading{opacity:0!important}
 .pad-stick .stick-ring{position:absolute;inset:12%;border-radius:50%;border:1px dashed #ffffff2e}
-.pad-stick .stick-knob{position:absolute;left:50%;top:50%;width:32%;height:32%;margin:-16% 0 0 -16%;border-radius:50%;background:#d9c79b3d;border:1px solid #ffefc166;pointer-events:none}
+.pad-stick.active .stick-ring{border-color:#fff3cf59}
+.pad-stick .stick-knob{position:absolute;left:50%;top:50%;width:32%;height:32%;margin:-16% 0 0 -16%;border-radius:50%;background:#d9c79b3d;border:1px solid #ffefc166;pointer-events:none;transition:transform .06s linear}
 #touch.editing .tbtn{outline:2px dashed #ffd98a;outline-offset:2px}
+/* Suspension: dialogs, story and menus own the screen; nothing in the touch
+   layer may be visible or clickable, and touch-pad.js releases every key. */
+#touch.pad-suspended,#touch.pad-suspended .tbtn,#touch.pad-suspended .pad-stick,#touch.pad-suspended .stick-knob{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+/* Contextual world-action capsules (src/js/context-actions.js). They sit
+   right-middle-upper, clear of the far-right top-bar column and of the
+   minimap that hud.js anchors above #ringKey. */
+#contextActions{position:fixed;right:10%;top:18%;z-index:19;display:grid;gap:8px;justify-items:end;pointer-events:none;max-width:46vw}
+#contextActions[hidden]{display:none!important}
+.ctx-action{display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:46vw;padding:0 15px;border-radius:999px;border:1px solid #ebca8766;background:#0b1420d9;color:#fff2d5;font-size:14px;letter-spacing:.06em;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 18px #0007;backdrop-filter:blur(4px)}
+.ctx-action:hover,.ctx-action:active{border-color:var(--gold);color:#fff8e3;background:#162235e6}
+.ctx-icon{font-size:17px;line-height:1;filter:saturate(.9)}
+.ctx-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Full-screen, input-transparent click ripple; at most 400ms and removed. */
+#contextFx{position:fixed;inset:0;z-index:23;pointer-events:none;overflow:hidden}
+.ctx-ripple{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1px solid #ffefc699;box-shadow:0 0 12px #ebca8755;animation:ctxRipple .38s ease-out forwards}
+.ctx-ripple[data-kind=door]{border-color:#9fd8ffaa}
+.ctx-ripple[data-kind=pickup]{border-color:#ffe08aaa}
+@keyframes ctxRipple{from{transform:scale(.6);opacity:.85}to{transform:scale(4.6);opacity:0}}
+@media (prefers-reduced-motion:reduce){.pad-stick,.pad-stick .stick-knob,.tbtn{transition:none}.ctx-ripple{display:none}}
 /* Web-only control settings card: controller map, rumble, touch presets. */
 #padSettings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(92vw,470px);max-height:88vh;overflow:auto;padding:16px 18px;border-radius:10px;border:1px solid var(--line);background:#0d1421f5;box-shadow:0 18px 60px #000c;color:var(--paper);font-size:14px}
 #padSettings h2{font-size:20px;margin:0 0 10px;color:var(--gold);letter-spacing:.12em}

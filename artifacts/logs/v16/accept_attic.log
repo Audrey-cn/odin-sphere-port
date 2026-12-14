@@ -1,0 +1,4 @@
+PASS mouse pickup, sit, history, release 2630
+PASS landscape taps, floor cat through sit and reading 2519 [ 2513, 2513, 604 ]
+PASS seven covers accessible before and after cat crosses them
+node tools/accept_attic.mjs  0.36s user 0.24s system 22% cpu 2.721 total

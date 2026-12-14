@@ -1,0 +1,14 @@
+PASS A1_2_1 154 gwendolyn/SHOUT_C_TALK
+PASS B0_2_2 225 king/
+PASS C0_2_2 302 matthew/
+PASS D0_2_2 830 oswald/STAND_C
+PASS E0_2_2 213 velbet/
+PASS A0_2_2 195 grizelda_a/
+PASS A1_6_1 350 valkyie_a/KNEEL_TALK
+PASS F4_2_4 480 ValentineKing/
+PASS three alternate playcha bindings
+PASS StaffRollTrue OS_M111_RE FIN2
+PASS StaffRollComplete OS_M112_RE FIN3
+PASS missing local subtitles preserve original captions and audio
+PASS audio, seek, language, orientation, return, campaign skip
+node tools/$t.mjs  0.53s user 0.29s system 6% cpu 12.936 total

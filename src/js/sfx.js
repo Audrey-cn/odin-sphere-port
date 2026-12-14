@@ -470,9 +470,16 @@ export function stopCue(handle) {
   handle.sources.clear();
 }
 
+// Test hooks wait for zero before measuring a new cue. A cold wave stays
+// pending while fetch/decode runs, so the previous cue's source connects
+// later than its synchronous play() count.
+let pendingSamples = 0;
 function sample(file, cue, volume, at, footfall = false, stride, handle, loop) {
   const epoch = generation;
+  pendingSamples++;
+  let settled = false;
   function start(buffer) {
+    if (!settled) {settled = true; pendingSamples--;}
     if (!buffer || epoch !== generation || handle?.stopped || !audible()) return;
     if (footfall && context.currentTime-at > .10) return; // stale cold load
     const source = context.createBufferSource();
@@ -640,4 +647,4 @@ export function play(name, detail, airborne = false) {
   }
 }
 
-export function sfxStats() { return {...counts}; }
+export function sfxStats() { return {...counts,pendingSamples,now:context?.currentTime}; }
