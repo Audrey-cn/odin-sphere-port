@@ -112,8 +112,9 @@ python3 tools/play.py --port 8765
 
 本仓库不仅包含移植实现，还完整沉淀了从 0 到主机级 1.0 的排障实录与可迁移方法论，供同好直接学习与复用：
 
-- **深度工程复盘**：[`docs/engineering/porting-retrospective.md`](docs/engineering/porting-retrospective.md) — 收录 v1→v2.5 架构演进、6 个反直觉真实排障案例（原版 `Interface` 点阵字母逆向合成 `INPUT`、60–120Hz 插值隔离、逐层交叉淡入修复、反假绿门禁等）与云地分离协作范式。
-- **开箱即用 Agent Skills**（可直接放入 Claude Code / Codex / Antigravity 技能目录）：
+- **深度工程复盘**：[`docs/engineering/porting-retrospective.md`](docs/engineering/porting-retrospective.md) — 收录 v1→v2.5 架构演进、6 个反直觉真实排障案例、**帧率提升/渲染增强/画质优化/极限体积压缩全景实战**与云地分离协作范式。
+- **开箱即用 Agent Skills（3 套）**（可直接放入 Claude Code / Codex / Antigravity 技能目录）：
+  - [`skills/game-port-perf-visual-compression/SKILL.md`](skills/game-port-perf-visual-compression/SKILL.md) — **帧率稳帧、渲染画质增强与极限体积压缩技能**（60–120Hz 插值隔离 · CAS/空气透视/分级 AF · WebP/Opus/Brotli/Meshopt/Zstd-19 VFS/HEVC 硬解 · 反假绿门禁）
   - [`skills/retro-console-ui-craft/SKILL.md`](skills/retro-console-ui-craft/SKILL.md) — **原生主机菜单复刻与做旧融合技能**（拆包复用优先 · 分辨率/柔化对齐 · 去网页表单化铁律 · 真资产终审）
   - [`skills/console-to-touch-ux/SKILL.md`](skills/console-to-touch-ux/SKILL.md) — **主机移植移动端三态触控与动态语境交互技能**（触屏 / 手柄 / 键鼠三态无感切换 · 拇指人体工学 · 动态交互胶囊）
 
