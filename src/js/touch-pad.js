@@ -1,4 +1,13 @@
-// v1.7 native-mobile touch layer (docs/135 §2, rev 1.7).
+// v2.0 grimoire touch layer (docs/136 §5, direction A "Grimoire Filigree").
+//
+// v2.0 keeps every v1.7 id/dataset/geometry contract and swaps the plain
+// v1.7 glass discs for inline-SVG filigree: an antique-bronze double ring,
+// four cardinal diamond tips, wing/wind/crest relics and a real Psypher
+// crystal cut from the skill-ring atlas. No image files are added; the only
+// external art is the existing `data/web/skill-ring/atlas.webp` frame and
+// (optionally) a loot icon the heal capsule may receive from game.js.
+// Five hero palettes live in book-theme.js and tint the same art through
+// --book-accent / --book-glow / --book-deep.
 //
 // Two thumb zones:
 //  * Left: an invisible floating stick. Press anywhere in the left 45% of the
@@ -25,6 +34,8 @@
 // `opacity`, `custom` coordinates survive; a missing stickMode now means
 // "float" (v1.5 defaulted to fixed), while an explicitly saved "fixed"
 // stays fixed so existing users keep their visible pad.
+
+import {applyBookTheme} from "./book-theme.js";
 
 const STORE = "odin.touchpad.1";
 const DIRS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
@@ -64,6 +75,21 @@ function writeStore(state) {
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+// Guarded DOM writers for the v2.0 dirty diff: an unchanged model must issue
+// zero DOM, zero style and zero layout work from the rAF sync path.
+const setClass = (el, name, on) => {
+  if (el.classList.contains(name) !== !!on) el.classList.toggle(name, on);
+};
+const setHidden = (el, on) => { if (el.hidden !== !!on) el.hidden = !!on; };
+const setText = (el, text) => {
+  if (el && el.textContent !== String(text)) el.textContent = String(text);
+};
+const setKey = (el, key) => { if (el.dataset.key !== key) el.dataset.key = key; };
+const setAria = (el, label) => {
+  if (el.getAttribute("aria-label") !== label) el.setAttribute("aria-label", label);
+};
+const skillKeyOf = slot => slot ? slot.name + "|" + slot.cost + "|" + slot.ready : "-";
+
 // Persistent combat keys, ergonomic arc around the big attack key:
 // 跳 sits almost straight above (282°) for the upward thumb flick, 闪 on the
 // upper-left diagonal (225°) and 挡 on the left (185°).
@@ -79,15 +105,53 @@ const CONTEXTUAL = [
   { id: "skillKey", code: "KeyC", label: "技", angle: 225, aria: "快捷魔晶技能", kind: "skill" },
   { id: "rageKey", code: "KeyR", label: "狂", angle: 270, aria: "狂暴化", kind: "rage" },
 ];
-// Top-right light pair, left to right: listKey, ringKey. ringKey is the
-// minimap anchor in hud.js (the map is drawn just above its top edge), so
-// both sit as one horizontal pair below the minimap and below the native
-// #pause. v1.6 does not render a pause button here: the engine HUD already
-// owns #pause; onPause stays accepted for API compatibility.
+// Top-right light row: listKey, ringKey, then the settings seal. ringKey is
+// the minimap anchor in hud.js (the map is drawn just above its top edge),
+// so the row stays below the minimap and below the native #pause. v2.0
+// restores the gear because the 操作設定 card (and its 畫質 switch) needs a
+// visible entry; v1.6 had removed it.
 const TOPBAR = [
   { id: "listKey", label: "術", aria: "魔晶技能列表", kind: "list" },
   { id: "ringKey", label: "物", aria: "道具环", kind: "ring" },
+  { id: "settingsKey", label: "⚙", aria: "畫質與按鍵設定", kind: "settings" },
 ];
+
+// Inline filigree art. Every path uses a 0..100 square and is stretched to
+// the button box; all strokes are hairline so the disc still feathers into
+// the painted background. Colours stay antique bronze except the skill ring,
+// which takes the active hero crystal accent from --book-accent.
+const ART = Object.freeze({
+  attack: `<circle cx="50" cy="50" r="47.5" fill="none" stroke="rgba(240,212,146,.74)" stroke-width="1.2"/>
+    <circle cx="50" cy="50" r="42.5" fill="none" stroke="rgba(232,199,126,.4)" stroke-width=".7"/>
+    <polygon points="50,1 53.2,6 50,10 46.8,6" fill="rgba(252,232,180,.92)"/>
+    <polygon points="50,99 53.2,94 50,90 46.8,94" fill="rgba(252,232,180,.86)"/>
+    <polygon points="1,50 6,46.8 10,50 6,53.2" fill="rgba(252,232,180,.8)"/>
+    <polygon points="99,50 94,46.8 90,50 94,53.2" fill="rgba(252,232,180,.8)"/>
+    <path d="M33 74 L72 35 M62 31 L75 31 L75 44" fill="none" stroke="rgba(255,230,180,.3)" stroke-width="1.6" stroke-linecap="round"/>`,
+  jumpKey: `<circle cx="50" cy="50" r="46" fill="none" stroke="rgba(238,208,150,.62)" stroke-width="1.1"/>
+    <path d="M28 57 Q40 38 50 33 Q60 38 72 57 M36 63 Q50 47 64 63 M44 69 Q50 59 56 69" fill="none" stroke="rgba(252,236,204,.38)" stroke-width="1.3" stroke-linecap="round"/>`,
+  dodgeKey: `<circle cx="50" cy="50" r="46" fill="none" stroke="rgba(238,208,150,.56)" stroke-width="1.1"/>
+    <path d="M27 43 Q50 39 73 43 M31 53 Q52 49 75 53 M37 63 Q54 59 69 63" fill="none" stroke="rgba(186,230,255,.36)" stroke-width="1.3" stroke-linecap="round"/>`,
+  guardKey: `<circle cx="50" cy="50" r="46" fill="none" stroke="rgba(238,208,150,.56)" stroke-width="1.1"/>
+    <path d="M50 27 L66 33 V51 Q66 63 50 71 Q34 63 34 51 V33 Z" fill="none" stroke="rgba(246,220,172,.4)" stroke-width="1.4"/>
+    <path d="M50 36 V62" fill="none" stroke="rgba(246,220,172,.26)" stroke-width="1"/>`,
+  skill: `<circle cx="50" cy="50" r="46" fill="none" stroke="var(--book-accent,#8fd8ff)" stroke-opacity=".62" stroke-width="1.2"/>
+    <circle cx="50" cy="50" r="40.5" fill="none" stroke="var(--book-accent,#8fd8ff)" stroke-opacity=".24" stroke-width=".8" stroke-dasharray="3.5 3"/>`,
+  rage: `<circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,212,118,.8)" stroke-width="1.4"/>
+    <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,152,72,.5)" stroke-width="1" stroke-dasharray="5 3"/>`,
+  phozonAbsorb: `<circle cx="50" cy="50" r="45" fill="none" stroke="rgba(214,170,255,.68)" stroke-width="1.2"/>
+    <polygon points="50,8 55,45 92,50 55,55 50,92 45,55 8,50 45,45" fill="rgba(200,156,255,.22)" stroke="rgba(226,198,255,.62)" stroke-width=".8"/>`,
+  phozonEmit: `<circle cx="50" cy="50" r="45" fill="none" stroke="rgba(166,228,128,.62)" stroke-width="1.2"/>
+    <path d="M50 78 V46 M50 58 Q37 51 32 62 M50 53 Q63 45 69 56 M50 64 Q39 65 34 74 M50 69 Q61 70 66 79" fill="none" stroke="rgba(218,248,180,.46)" stroke-width="1.4" stroke-linecap="round"/>`,
+  top: `<circle cx="50" cy="50" r="44" fill="none" stroke="rgba(234,202,130,.56)" stroke-width="1"/>
+    <circle cx="50" cy="50" r="38.5" fill="none" stroke="rgba(234,202,130,.28)" stroke-width=".8" stroke-dasharray="2.6 3.4"/>`,
+});
+
+function art(body, cls = "") {
+  return '<svg class="book-art' + (cls ? " " + cls : "")
+    + '" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">'
+    + body + "</svg>";
+}
 
 export function mountTouchPad({
   onKey,
@@ -97,6 +161,7 @@ export function mountTouchPad({
   onPowers,
   onPause,
   onWorldTap,
+  hero = null,
   viewport = () => ({ w: innerWidth, h: innerHeight }),
 } = {}) {
   const root = document.getElementById("touch");
@@ -113,6 +178,18 @@ export function mountTouchPad({
 
   // 1. Build the controls once. Ids are the contract used by tools and game.js.
   root.replaceChildren();
+  // v2.0 crystal palette + atlas URL. The atlas path follows import.meta.url,
+  // so the page can sit under any mount; the page owns the data version.
+  applyBookTheme(hero);
+  function setAtlasVersion(version) {
+    try {
+      const atlas = new URL("../../data/web/skill-ring/atlas.webp", import.meta.url);
+      if (version) atlas.searchParams.set("v", String(version));
+      root.style.setProperty("--book-atlas", 'url("' + atlas.href + '")');
+    } catch {}
+  }
+  setAtlasVersion(typeof location !== "undefined"
+    ? new URLSearchParams(location.search).get("v") : null);
   root.classList.toggle("float-stick", state.stickMode === "float");
 
   const stick = document.createElement("div");
@@ -139,7 +216,7 @@ export function mountTouchPad({
   attack.className = "tbtn attack";
   attack.id = "attackKey";
   attack.dataset.key = "KeyJ";
-  attack.textContent = "攻";
+  attack.innerHTML = art(ART.attack) + '<span class="book-label">攻</span>';
   attack.setAttribute("aria-label", "攻击");
   root.append(attack);
 
@@ -149,7 +226,7 @@ export function mountTouchPad({
     b.className = "tbtn fan";
     b.id = def.id;
     b.dataset.key = def.code;
-    b.textContent = def.label;
+    b.innerHTML = art(ART[def.id]) + '<span class="book-label">' + def.label + "</span>";
     b.setAttribute("aria-label", def.aria);
     root.append(b);
     nodes.set(def.id, b);
@@ -161,17 +238,24 @@ export function mountTouchPad({
     b.dataset.key = def.code;
     b.dataset.kind = def.kind;
     if (def.kind === "skill") {
-      // Minimal soft sigil + two stacked rows: short name above, cost below.
-      b.innerHTML = '<span class="skill-top"><span class="skill-mark">✦</span>'
+      // v2.0: the real Psypher crystal cut from the skill-ring atlas replaces
+      // the v1.7 ✦ sigil. Two stacked rows stay: short name above, cost below.
+      b.innerHTML = art(ART.skill) + '<span class="skill-top">'
+        + '<span class="skill-gem" aria-hidden="true"></span>'
         + '<span class="skill-abbr">技</span></span><span class="skill-cost"></span>';
+    } else if (def.kind === "phozon") {
+      // One merged slot with two art layers; applyHud swaps them and only
+      // rewrites the text node of `.phozon-label`, so the SVG never dies.
+      b.innerHTML = art(ART.phozonAbsorb, "art-absorb")
+        + art(ART.phozonEmit, "art-emit")
+        + '<span class="phozon-label">' + def.label + "</span>";
     } else {
-      b.textContent = def.label;
+      b.innerHTML = art(ART.rage) + '<span class="book-label">' + def.label + "</span>";
     }
     b.setAttribute("aria-label", def.aria);
-    // `hidden` alone loses to `.tbtn{display:grid}`, so the v1.6 contextual
-    // dots were rendered all along. `.is-hidden` is the authoritative hide;
-    // the attribute stays in sync because hud-map.js picks the minimap
-    // anchor from `#rageKey.hidden`.
+    // `hidden` alone loses to `.tbtn{display:grid}`, so `.is-hidden` is the
+    // authoritative hide; the attribute stays in sync because hud-map.js picks
+    // the minimap anchor from `#rageKey.hidden`.
     b.hidden = true;
     b.classList.add("is-hidden");
     root.append(b);
@@ -181,11 +265,14 @@ export function mountTouchPad({
     const b = document.createElement("button");
     b.className = "tbtn top";
     b.id = def.id;
-    b.textContent = def.label;
+    b.innerHTML = art(ART.top) + '<span class="book-label">' + def.label + "</span>";
     b.setAttribute("aria-label", def.aria);
     root.append(b);
     nodes.set(def.id, b);
   }
+  const phozonLabel = nodes.get("phozonKey").querySelector(".phozon-label");
+  const skillAbbr = nodes.get("skillKey").querySelector(".skill-abbr");
+  const skillCost = nodes.get("skillKey").querySelector(".skill-cost");
 
   // 2. Geometry ----------------------------------------------------------
   // All distances derive from the short viewport edge, so a 393px phone and
@@ -350,6 +437,7 @@ export function mountTouchPad({
   // 4. Top-right pair callbacks -----------------------------------------
   nodes.get("ringKey").onclick = e => { e.preventDefault(); onBag?.(); };
   nodes.get("listKey").onclick = e => { e.preventDefault(); onPowers?.(); };
+  nodes.get("settingsKey").onclick = e => { e.preventDefault(); onSettings?.(); };
   // onPause remains part of the public options for compatibility, but v1.6
   // renders no pause key: the engine HUD's #pause is the single pause entry.
 
@@ -623,6 +711,13 @@ export function mountTouchPad({
     }
   }
 
+  // v2.0 dirty diff. `setContextualCombat` and `applyHud` keep a signature of
+  // the visible model; an unchanged model returns before any classList,
+  // attribute, text, style or layout write. game.js may keep its own call
+  // cadence — this guard is local and does not touch syncTouchUI.
+  let lastContextKey = null;
+  let lastHudKey = null;
+
   function setContextualCombat(patch) {
     if (!patch || typeof patch !== "object") return;
     if (typeof patch.canAbsorb === "boolean") contextual.canAbsorb = patch.canAbsorb;
@@ -630,6 +725,10 @@ export function mountTouchPad({
     if (typeof patch.canRage === "boolean") contextual.canRage = patch.canRage;
     if (typeof patch.combat === "boolean") combatOn = patch.combat;
     if (patch.skill !== undefined) skillSlot = patch.skill;
+    const sign = [contextual.canAbsorb, contextual.canEmit, contextual.canRage,
+      combatOn, skillKeyOf(skillSlot)].join("|");
+    if (sign === lastContextKey) return;
+    lastContextKey = sign;
     applyHud();
   }
 
@@ -637,40 +736,44 @@ export function mountTouchPad({
   // holds Phozons; otherwise floating Phozons offer `吸`; neither → hidden.
   function applyHud() {
     const phozon = contextual.canEmit ? "emit" : contextual.canAbsorb ? "absorb" : null;
+    const skill = combatOn && !!skillSlot ? skillSlot : null;
+    // Only visibility / label / readiness drive the DOM here; geometry was
+    // positioned once by layout() at boot and only moves on resize/preset.
+    // So a stable model performs zero writes and never triggers layout.
+    const sign = [phozon || "", contextual.canRage, combatOn, skillKeyOf(skill)].join("|");
+    if (sign === lastHudKey) return;
+    lastHudKey = sign;
+
     const phozonEl = nodes.get("phozonKey");
-    phozonEl.classList.toggle("is-hidden", !phozon);
-    phozonEl.hidden = !phozon; // hud-map.js anchors the minimap on these
-    phozonEl.classList.toggle("emit", phozon === "emit");
-    phozonEl.classList.toggle("absorb", phozon === "absorb");
+    setClass(phozonEl, "is-hidden", !phozon);
+    setHidden(phozonEl, !phozon); // hud-map.js anchors the minimap on these
+    setClass(phozonEl, "emit", phozon === "emit");
+    setClass(phozonEl, "absorb", phozon === "absorb");
     if (phozon) {
-      phozonEl.dataset.key = phozon === "emit" ? "KeyB" : "KeyV";
-      phozonEl.textContent = phozon === "emit" ? "灌" : "吸";
-      phozonEl.setAttribute("aria-label", phozon === "emit" ? "注入魔素到幼苗" : "吸收魔素");
+      setKey(phozonEl, phozon === "emit" ? "KeyB" : "KeyV");
+      setText(phozonLabel, phozon === "emit" ? "灌" : "吸");
+      setAria(phozonEl, phozon === "emit" ? "注入魔素到幼苗" : "吸收魔素");
     }
 
     const rageEl = nodes.get("rageKey");
-    rageEl.classList.toggle("is-hidden", !contextual.canRage);
-    rageEl.hidden = !contextual.canRage;
+    setClass(rageEl, "is-hidden", !contextual.canRage);
+    setHidden(rageEl, !contextual.canRage);
 
     // Combat-only keys: `挡`/`闪` fade out cleanly in safe zones; `攻`/`跳`
     // always stay so the player can still break props and climb.
     for (const id of ["guardKey", "dodgeKey"]) {
-      nodes.get(id).classList.toggle("combat-off", !combatOn);
+      setClass(nodes.get(id), "combat-off", !combatOn);
     }
     const skillEl = nodes.get("skillKey");
-    const skill = combatOn && !!skillSlot ? skillSlot : null;
-    skillEl.classList.toggle("is-hidden", !skill);
-    skillEl.hidden = !skill;
-    skillEl.classList.toggle("combat-off", !skill);
+    setClass(skillEl, "is-hidden", !skill);
+    setHidden(skillEl, !skill);
+    setClass(skillEl, "combat-off", !skill);
     if (skill) {
-      const abbr = skillEl.querySelector(".skill-abbr");
-      const cost = skillEl.querySelector(".skill-cost");
-      if (abbr) abbr.textContent = skill.name;
-      if (cost) cost.textContent = skill.cost;
-      skillEl.classList.toggle("muted", !skill.ready);
-      skillEl.setAttribute("aria-label", "快捷技能 " + skill.name + " " + skill.cost);
+      setText(skillAbbr, skill.name);
+      setText(skillCost, skill.cost);
+      setClass(skillEl, "muted", !skill.ready);
+      setAria(skillEl, "快捷技能 " + skill.name + " " + skill.cost);
     }
-    layout();
   }
 
   // 8. Boot / API --------------------------------------------------------
@@ -704,6 +807,9 @@ export function mountTouchPad({
     reset() { applyPreset("reset"); syncStickVisibility(); },
     setOverlaySuspended,
     setContextualCombat,
+    // v2.0 crystal palette entry for game.js hero switches.
+    setBookTheme: applyBookTheme,
+    setAtlasVersion,
     // Kept for compatibility with the existing settings card; the gear entry
     // itself is gone in v1.6 (the pause menu owns 操作設定).
     onSettings,

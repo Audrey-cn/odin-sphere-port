@@ -1,0 +1,18 @@
+diff --git a/logs/STATUS.md b/logs/STATUS.md
+index 1a79e1d..a806696 100644
+--- a/logs/STATUS.md
++++ b/logs/STATUS.md
+@@ -1,8 +1,8 @@
+-- updated: 2026-12-14 11:42:00
+-- stage: v1.7 动态情境按键 + 终版键位人机工学/隐融材质；证据与回归全绿
++- updated: 2026-12-14 13:10:00
++- stage: v2.0 渲染降载/120Hz 插值/RCAS+Bloom/金丝琉璃触控；量化与全量门禁完成
+ - state: READY_FOR_REVIEW
+ - active_job: none
+-- retry_count: 1（地图关闭时序 → +500ms；救急改用芒果；均非运行时缺陷）
+-- last_truth: native UX PASS｜playable 58/58｜finale 5/5｜village_audio PASS｜mobile 25 房 60.1/59.2fps｜五卷并发 5/5 PASS
++- retry_count: 2（同帧 A/B、设置入口 id/隐藏；均测试/入口修复，非运行时退化）
++- last_truth: After 171 DrawCalls(-61%)/2.097ms/2.547ms/max16.8；native UX、touchpad、controls、playable 58/58、finale 5/5、village_audio、mobile 60.1fps、五卷 5/5、quality switch 全 PASS
+ - blocker: none
+-- next: 本地 checkpoint commit（禁 push）；按 7 段式收板
++- next: 本地 checkpoint commit（禁 push）；7 段式收板

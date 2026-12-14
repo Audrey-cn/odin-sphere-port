@@ -1,4 +1,4 @@
-:root{color-scheme:dark;--gold:#ebca87;--ink:#111727;--paper:#fff2d5;--line:#ddbd7961;--bottom:max(14px,env(safe-area-inset-bottom));--left:max(18px,env(safe-area-inset-left));--right:max(18px,env(safe-area-inset-right))}
+:root{color-scheme:dark;--gold:#ebca87;--ink:#111727;--paper:#fff2d5;--line:#ddbd7961;--bottom:max(14px,env(safe-area-inset-bottom));--left:max(18px,env(safe-area-inset-left));--right:max(18px,env(safe-area-inset-right));--book-accent:#8fd8ff;--book-glow:rgba(127,212,255,.52);--book-deep:#0d2436;--book-gem2:#9f86ff;--book-gold:#ecd08a;--book-atlas:url(../data/web/skill-ring/atlas.webp)}
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101521;color:var(--paper);font:15px/1.5 system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
 [hidden]{display:none!important}
@@ -53,38 +53,52 @@ h2{font-size:32px;margin:12px 0}
 #overheard{max-width:90vw;max-height:24vh;pointer-events:none}
 #overheard[data-anchor=speaker]{position:fixed;transform:translateX(-50%)}
 #story{position:fixed;left:50%;bottom:var(--bottom);transform:translateX(-50%);z-index:15;display:none;max-width:92vw;max-height:52vh;cursor:pointer}
-/* v1.6 touch layer: one absolutely positioned overlay. Positions come from
-   touch-pad.js so the layout editor, presets and the floating stick share
-   one model. */
+/* v2.0 魔导书金丝琉璃 (direction A) over v1.7 ergonomics: inline-SVG bronze
+   filigree on feathered dark glass, hero crystal tint via --book-accent
+   (src/js/book-theme.js). No image files are added; only the skill ball
+   reuses the existing skill-ring atlas frame ppA.30.0. No hard border:
+   edges are inset hairlines and outer glow. */
 #touch{position:fixed;inset:0;display:none;z-index:20;touch-action:none;pointer-events:none}
-/* v1.7 绘本隐融 material: no black plate, no hard white/red stroke. A soft
-   frosted glass disc with a feathered pale-gold edge, resting at 0.55–0.65
-   so the hand-drawn art stays dominant; only a press brightens it. */
 .tbtn{position:absolute;transform:translate(-50%,-50%);padding:0;border-radius:50%;
   font-family:"Songti SC","Noto Serif CJK SC",serif;font-weight:500;letter-spacing:.06em;
   font-size:20px;line-height:1;color:#eadcc2;
-  border:1px solid rgba(246,228,196,.30);
-  background:radial-gradient(120% 120% at 50% 32%,rgba(42,32,50,.62),rgba(16,12,22,.34) 70%);
-  box-shadow:inset 0 0 14px rgba(255,236,196,.12),0 0 16px rgba(255,226,170,.14),0 3px 12px rgba(0,0,0,.38);
+  border:0;
+  background:radial-gradient(118% 118% at 50% 30%,rgba(40,31,48,.64),rgba(15,12,22,.34) 66%,rgba(12,9,18,0) 100%);
+  box-shadow:inset 0 0 18px rgba(236,208,138,.10),inset 0 0 0 1px rgba(246,228,196,.10),
+    0 0 16px rgba(255,226,170,.10),0 3px 12px rgba(0,0,0,.30);
   text-shadow:0 1px 2px rgba(0,0,0,.55);
   pointer-events:auto;touch-action:none;display:grid;place-content:center;
   transition:opacity .2s,transform .2s,background .16s,box-shadow .16s,filter .16s}
-/* 攻: warm antique-bronze glow. */
+/* Inline filigree is decorative only: never a hit target, never a layout box. */
+.tbtn .book-art{position:absolute;inset:-2px;width:calc(100% + 4px);height:calc(100% + 4px);z-index:0;pointer-events:none;opacity:.85}
+.tbtn > :is(.book-label,.phozon-label,.skill-top,.skill-cost){position:relative;z-index:1}
+.book-label,.phozon-label{line-height:1}
+/* 攻: dark grimoire glass, antique-bronze double ring + four diamond tips. */
 .tbtn.attack{color:#f7e4c2;
-  background:radial-gradient(120% 120% at 50% 32%,rgba(112,70,40,.64),rgba(34,22,16,.36) 72%);
-  box-shadow:inset 0 0 20px rgba(255,220,160,.16),0 0 22px rgba(226,176,104,.30),0 3px 12px rgba(0,0,0,.36)}
+  background:radial-gradient(120% 120% at 50% 32%,rgba(100,62,42,.62),rgba(28,18,20,.42) 66%,rgba(18,12,16,0) 100%);
+  box-shadow:inset 0 0 22px rgba(255,220,160,.16),inset 0 0 0 1px rgba(236,208,138,.18),
+    0 0 24px var(--book-glow),0 0 34px rgba(226,176,104,.16),0 3px 14px rgba(0,0,0,.34)}
+.tbtn.attack .book-art{opacity:.95}
 .tbtn.fan{color:#eee2cc;font-size:17px;
-  background:radial-gradient(120% 120% at 50% 32%,rgba(46,38,52,.58),rgba(16,13,22,.30) 70%)}
-.tbtn.dir{background:radial-gradient(120% 120% at 50% 32%,rgba(40,34,50,.56),rgba(14,12,20,.28) 70%)}
+  background:radial-gradient(118% 118% at 50% 32%,rgba(46,38,52,.58),rgba(16,13,22,.30) 68%,rgba(12,9,18,0) 100%)}
+.tbtn.dir{border-radius:50%;
+  background:radial-gradient(118% 118% at 50% 32%,rgba(40,34,50,.56),rgba(14,12,20,.28) 68%,rgba(12,9,18,0) 100%)}
+/* 物/術: light retro double-ring seals. */
 .tbtn.top{color:#ecd9b2;
-  background:radial-gradient(120% 120% at 50% 30%,rgba(44,36,50,.54),rgba(14,12,20,.26) 72%)}
+  background:radial-gradient(120% 120% at 50% 30%,rgba(44,36,50,.54),rgba(14,12,20,.26) 72%,rgba(12,9,18,0) 100%);
+  box-shadow:inset 0 0 0 1px rgba(230,197,122,.14),inset 0 0 12px rgba(236,208,138,.08),
+    0 0 12px var(--book-glow),0 2px 8px rgba(0,0,0,.26)}
+.tbtn.top .book-art{opacity:.7}
 .tbtn.ctx{color:#f3e6c4;
-  background:radial-gradient(120% 120% at 50% 32%,rgba(58,46,42,.58),rgba(18,14,20,.30) 72%);
-  box-shadow:inset 0 0 14px rgba(243,207,139,.12),0 0 16px rgba(243,207,139,.16),0 2px 10px rgba(0,0,0,.32)}
+  background:radial-gradient(120% 120% at 50% 32%,rgba(58,46,42,.58),rgba(18,14,20,.30) 72%,rgba(12,9,18,0) 100%);
+  box-shadow:inset 0 0 16px rgba(243,207,139,.12),inset 0 0 0 1px rgba(236,208,138,.10),
+    0 0 18px var(--book-glow),0 2px 10px rgba(0,0,0,.30)}
 /* Press is the only high-contrast moment: a gentle gold bloom. */
 .tbtn:active,.tbtn.pressed{opacity:1!important;color:#fff4d8;
-  background:radial-gradient(120% 120% at 50% 30%,rgba(150,112,58,.60),rgba(60,42,24,.30) 74%);
-  box-shadow:0 0 24px rgba(255,214,140,.42),inset 0 0 18px rgba(255,236,186,.25)}
+  background:radial-gradient(120% 120% at 50% 28%,rgba(158,116,62,.62),rgba(66,46,26,.32) 72%,rgba(30,22,16,0) 100%);
+  box-shadow:0 0 26px rgba(255,214,140,.44),0 0 46px var(--book-glow),
+    inset 0 0 20px rgba(255,236,186,.26),inset 0 0 0 1px rgba(255,240,200,.42);
+  filter:brightness(1.12)}
 /* v1.7 contextual slots. `.is-hidden` is the authoritative hide: the
    `.tbtn{display:grid}` rule wins over the UA `[hidden]` style, which is why
    the old 24–32px absorb/emit dots used to stay on screen. */
@@ -92,44 +106,66 @@ h2{font-size:32px;margin:12px 0}
 /* Safe-zone unloading: 挡/闪 (and the skill slot) fade out instead of
    popping, so village art gains the space without a hard cut. */
 .tbtn.combat-off{opacity:0!important;pointer-events:none!important;transform:translate(-50%,-50%) scale(.82)}
-/* One merged 吸/灌 slot: violet absorb, soft jade release. */
+/* One merged 吸/灌 slot: violet crystal star vs soft jade sapling. */
 .tbtn.phozon{font-size:18px;letter-spacing:.04em}
+.tbtn.phozon .book-art{transition:opacity .18s}
+.tbtn.phozon .art-absorb{opacity:.92}
+.tbtn.phozon .art-emit{opacity:0}
+.tbtn.phozon.emit .art-absorb{opacity:0}
+.tbtn.phozon.emit .art-emit{opacity:.92}
 .tbtn.phozon.absorb{color:#ead9ff;
-  background:radial-gradient(120% 120% at 50% 32%,rgba(84,48,124,.62),rgba(20,14,32,.32) 72%);
-  box-shadow:inset 0 0 16px rgba(196,150,255,.16),0 0 18px rgba(164,92,255,.26)}
+  background:radial-gradient(120% 120% at 50% 32%,rgba(84,48,124,.62),rgba(20,14,32,.32) 72%,rgba(12,9,18,0) 100%);
+  box-shadow:inset 0 0 18px rgba(196,150,255,.18),inset 0 0 0 1px rgba(208,160,255,.16),
+    0 0 20px rgba(164,92,255,.26)}
 .tbtn.phozon.emit{color:#eaffd6;
-  background:radial-gradient(120% 120% at 50% 32%,rgba(52,82,38,.62),rgba(16,26,14,.32) 72%);
-  box-shadow:inset 0 0 16px rgba(196,240,160,.16),0 0 18px rgba(159,224,96,.26)}
-/* Shortcut skill ball: soft sigil + name over cost, two centred rows. */
+  background:radial-gradient(120% 120% at 50% 32%,rgba(52,82,38,.62),rgba(16,26,14,.32) 72%,rgba(12,9,18,0) 100%);
+  box-shadow:inset 0 0 18px rgba(196,240,160,.18),inset 0 0 0 1px rgba(159,224,96,.18),
+    0 0 20px rgba(159,224,96,.26)}
+/* Shortcut skill ball: real Psypher crystal over name, two centred rows. */
 .tbtn.skill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
   line-height:1;color:#e8f3ff;
-  background:radial-gradient(120% 120% at 50% 32%,rgba(40,62,92,.62),rgba(14,20,32,.32) 72%);
-  box-shadow:inset 0 0 14px rgba(180,214,255,.14),0 0 18px rgba(120,170,230,.24)}
-.tbtn.skill .skill-top{display:flex;align-items:center;justify-content:center;gap:2px;font-size:.80em}
-.tbtn.skill .skill-mark{font-size:.86em;opacity:.85;color:#d6e8ff}
+  background:radial-gradient(120% 120% at 50% 32%,rgba(40,62,92,.62),rgba(14,20,32,.32) 72%,rgba(12,9,18,0) 100%);
+  box-shadow:inset 0 0 16px rgba(180,214,255,.14),inset 0 0 0 1px rgba(127,212,255,.14),
+    0 0 20px var(--book-glow)}
+.tbtn.skill .book-art{opacity:.9}
+.tbtn.skill .skill-top{display:flex;align-items:center;justify-content:center;gap:3px;font-size:.8em;max-width:100%}
+/* ppA.30.0 = [714,1122,88,76,…] in data/web/skill-ring/atlas.webp (1280×1314).
+   Frame width 88 at r=2 is 44 native px; shown at 22px, so the atlas is
+   scaled by 22/88: size 320×328.5, origin -178.5×-280.5. The URL var carries
+   the page's ?v= (set by touch-pad.js) and falls back to the same
+   runtime-relative path. */
+.tbtn.skill .skill-gem{flex:none;width:22px;height:19px;border-radius:2px;
+  background-image:var(--book-atlas,url(../data/web/skill-ring/atlas.webp));background-repeat:no-repeat;
+  background-size:320px 328.5px;background-position:-178.5px -280.5px;
+  filter:drop-shadow(0 0 5px var(--book-glow));pointer-events:none}
 .tbtn.skill .skill-abbr{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
-/* menu.css defines a global .skill-cost for the skill-tree panel; reset it so
-   the touch ball stacks the cost under the name instead of absolutely
-   positioning it over the label. */
-.tbtn.skill .skill-cost{position:static;left:auto;top:auto;width:auto;margin:0;
-  text-align:inherit;white-space:nowrap;font-size:9px;line-height:1;opacity:.82;color:#cfe4ff;letter-spacing:.02em}
+/* menu.css defines a global absolute .skill-cost for the skill-tree panel;
+   reset it (with !important) so the touch ball stacks cost under the name. */
+.tbtn.skill .skill-cost{position:static!important;left:auto!important;right:auto!important;top:auto!important;
+  width:auto!important;margin:0!important;text-align:inherit;white-space:nowrap;
+  font-size:9px;line-height:1;opacity:.82;color:#cfe4ff;letter-spacing:.02em}
 .tbtn.skill.muted{opacity:.4!important;filter:saturate(.5)}
-/* 狂: amber breathing ring, still soft rather than arcade-neon. */
-.tbtn.rage{color:#ffeebc;font-weight:600;border-color:rgba(255,213,113,.55);
-  background:radial-gradient(120% 120% at 50% 32%,rgba(132,94,26,.72),rgba(40,28,10,.40) 72%);
-  box-shadow:inset 0 0 16px rgba(255,224,140,.20),0 0 0 0 rgba(255,213,113,.70);
+/* 狂: amber breathing flame ring, still soft rather than arcade-neon. */
+.tbtn.rage{color:#ffeebc;font-weight:600;
+  background:radial-gradient(120% 120% at 50% 32%,rgba(132,94,26,.72),rgba(40,28,10,.40) 72%,rgba(20,12,8,0) 100%);
+  box-shadow:inset 0 0 18px rgba(255,224,140,.22),inset 0 0 0 1px rgba(255,213,113,.26),
+    0 0 0 0 rgba(255,213,113,.70);
   animation:ragePulse 1.5s ease-out infinite}
+/* The pulse owns box-shadow; a real press must still win the gold bloom. */
+.tbtn.rage:active,.tbtn.rage.pressed{animation:none}
 @keyframes ragePulse{
-  0%{box-shadow:inset 0 0 16px rgba(255,224,140,.20),0 0 0 0 rgba(255,213,113,.70)}
-  70%{box-shadow:inset 0 0 16px rgba(255,224,140,.20),0 0 0 12px rgba(255,213,113,0)}
-  100%{box-shadow:inset 0 0 16px rgba(255,224,140,.20),0 0 0 0 rgba(255,213,113,0)}}
+  0%{box-shadow:inset 0 0 18px rgba(255,224,140,.22),inset 0 0 0 1px rgba(255,213,113,.26),0 0 0 0 rgba(255,213,113,.70)}
+  70%{box-shadow:inset 0 0 18px rgba(255,224,140,.22),inset 0 0 0 1px rgba(255,213,113,.26),0 0 0 12px rgba(255,213,113,0)}
+  100%{box-shadow:inset 0 0 18px rgba(255,224,140,.22),inset 0 0 0 1px rgba(255,213,113,.26),0 0 0 0 rgba(255,213,113,0)}}
 .tbtn.editing{outline:2px dashed #ffd98a;outline-offset:2px;touch-action:none}
 .tbtn.dragging{z-index:30;box-shadow:0 0 18px #ffd98a88}
 /* Floating stick: hidden until the left thumb lands; soft ring + knob fade
    in at the touch point and fade out after release. Fixed mode keeps a
    visible plate with the four discrete direction keys. */
-.pad-stick{position:absolute;transform:translate(-50%,-50%);border-radius:50%;background:#0a1220a8;border:1px solid #ffffff26;pointer-events:auto;touch-action:none;transition:opacity .18s,visibility .18s}
-.pad-stick.active{border-color:#fff2cc55;box-shadow:0 0 26px #d9c79b22}
+.pad-stick{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:0;
+  background:radial-gradient(circle,rgba(10,18,32,.66),rgba(10,18,32,.28) 62%,rgba(10,18,32,0) 100%);
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);pointer-events:auto;touch-action:none;transition:opacity .18s,visibility .18s}
+.pad-stick.active{box-shadow:inset 0 0 0 1px rgba(255,242,204,.34),0 0 26px #d9c79b22}
 .pad-stick.fading{opacity:0!important}
 .pad-stick .stick-ring{position:absolute;inset:12%;border-radius:50%;border:1px dashed #ffffff2e}
 .pad-stick.active .stick-ring{border-color:#fff3cf59}
@@ -138,19 +174,29 @@ h2{font-size:32px;margin:12px 0}
 /* Suspension: dialogs, story and menus own the screen; nothing in the touch
    layer may be visible or clickable, and touch-pad.js releases every key. */
 #touch.pad-suspended,#touch.pad-suspended .tbtn,#touch.pad-suspended .pad-stick,#touch.pad-suspended .stick-knob{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-/* Contextual world-action capsules (src/js/context-actions.js). They sit
-   right-middle-upper, clear of the far-right top-bar column and of the
-   minimap that hud.js anchors above #ringKey. */
+/* Contextual world-action capsules (src/js/context-actions.js). v2.0 turns
+   them into a folded-ear bookmark ribbon: gold hairline shrunk onto the
+   clipped silhouette, deep indigo sheepskin by default, warm crimson for the
+   emergency heal pill. They sit right-middle-upper, clear of the far-right
+   top-bar column and of the minimap that hud.js anchors above #ringKey. */
 #contextActions{position:fixed;right:10%;top:18%;z-index:19;display:grid;gap:8px;justify-items:end;pointer-events:none;max-width:46vw}
 #contextActions[hidden]{display:none!important}
-.ctx-action{display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:46vw;padding:0 15px;border-radius:999px;border:1px solid #ebca8766;background:#0b1420d9;color:#fff2d5;font-size:14px;letter-spacing:.06em;pointer-events:auto;touch-action:manipulation;box-shadow:0 4px 18px #0007;backdrop-filter:blur(4px)}
-.ctx-action:hover,.ctx-action:active{border-color:var(--gold);color:#fff8e3;background:#162235e6}
+.ctx-action{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:46vw;padding:0 30px 0 22px;
+  border:0;border-radius:2px;color:#fff2d5;font-size:14px;letter-spacing:.06em;pointer-events:auto;touch-action:manipulation;
+  background:linear-gradient(96deg,rgba(19,27,48,.90),rgba(30,38,64,.76));
+  clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%,7px 50%);
+  box-shadow:inset 0 0 0 1px rgba(235,202,135,.42),inset 0 0 18px rgba(9,13,25,.5);
+  filter:drop-shadow(0 3px 10px rgba(0,0,0,.55));transition:filter .15s,transform .15s}
+.ctx-action:hover,.ctx-action:active{color:#fff8e3;filter:drop-shadow(0 3px 12px #000a) brightness(1.14)}
+.ctx-action:active{transform:scale(.97)}
 .ctx-icon{font-size:17px;line-height:1;filter:saturate(.9)}
+.ctx-icon.ctx-img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 4px #000a)}
 .ctx-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v1.7 emergency heal pill: first item of the lane, red-gold urgency accent.
    It only exists while HP < 35% in combat with a healing item in the bag. */
-.ctx-action.heal{border-color:#ff9c7aa8;background:#2a1210e6;color:#ffe3d6;box-shadow:0 0 16px #ff7a4d55,0 4px 18px #0007}
-.ctx-action.heal:active{background:#3a1a16f2;border-color:#ffc2a4}
+.ctx-action.heal{background:linear-gradient(96deg,rgba(64,22,32,.92),rgba(104,42,46,.78));
+  box-shadow:inset 0 0 0 1px rgba(248,192,134,.5),inset 0 0 20px rgba(255,120,80,.18)}
+.ctx-action.heal:active{filter:drop-shadow(0 3px 12px #000a) brightness(1.22)}
 .ctx-action.heal .ctx-icon{font-size:18px;filter:none}
 /* Full-screen, input-transparent click ripple; at most 400ms and removed. */
 #contextFx{position:fixed;inset:0;z-index:23;pointer-events:none;overflow:hidden}
@@ -158,8 +204,12 @@ h2{font-size:32px;margin:12px 0}
 .ctx-ripple[data-kind=door]{border-color:#9fd8ffaa}
 .ctx-ripple[data-kind=pickup]{border-color:#ffe08aaa}
 @keyframes ctxRipple{from{transform:scale(.6);opacity:.85}to{transform:scale(4.6);opacity:0}}
-@media (prefers-reduced-motion:reduce){.pad-stick,.pad-stick .stick-knob,.tbtn{transition:none}.ctx-ripple{display:none}}
+@media (prefers-reduced-motion:reduce){.pad-stick,.pad-stick .stick-knob,.tbtn,.tbtn .book-art,.ctx-action{transition:none}.ctx-ripple{display:none}}
 /* Web-only control settings card: controller map, rumble, touch presets. */
+/* The pause status row hides its buttons in the original layout; the renamed
+   settings entry (formerly #padSettings, which collided with the card id)
+   stays visible so 操作設定 / 畫質 is reachable on touch and desktop. */
+#overlay .display-status .row #padSettingsBtn{display:inline-block}
 #padSettings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(92vw,470px);max-height:88vh;overflow:auto;padding:16px 18px;border-radius:10px;border:1px solid var(--line);background:#0d1421f5;box-shadow:0 18px 60px #000c;color:var(--paper);font-size:14px}
 #padSettings h2{font-size:20px;margin:0 0 10px;color:var(--gold);letter-spacing:.12em}
 #padSettings .pad-map{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:13px}
@@ -173,6 +223,12 @@ h2{font-size:32px;margin:12px 0}
 #padSettings .pad-row.end{justify-content:flex-end;margin-top:10px}
 #padSettings button{padding:5px 11px;font-size:13px;border-radius:5px}
 #padSettings #padEdit[aria-pressed=true]{border-color:var(--gold);background:#31261b}
+/* v2.0 quality presets (省電/均衡/繪本極致): same selected state as 編輯,
+   allowed to wrap inside the 470px card instead of overflowing. */
+#padSettings button[data-quality]{white-space:nowrap;flex:0 1 auto;min-width:0;max-width:100%;min-height:44px}
+#padSettings button[data-quality][aria-pressed=true]{border-color:var(--gold);background:#31261b}
+#padSettings :is(.pad-row,.pad-quality){flex-wrap:wrap}
+@media (max-width:400px){#padSettings button[data-quality]{font-size:12px;padding:4px 8px}}
 #padSettings .pad-note{font-size:12px;color:#a9bacd;margin:2px 0 0}
 body.menu :is(#hud,#hint,#touch),body.reading :is(#actions,#hint,#markers),body.paused #touch{display:none}
 @media (any-pointer:coarse),(max-width:680px){#touch{display:flex}#hint,#state{display:none}#story,#actions{bottom:calc(var(--bottom) + 76px)}#hud{font-size:13px}#vitals,#objective{padding:6px 9px}#actions button{padding:5px 9px}}

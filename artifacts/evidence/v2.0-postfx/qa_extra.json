@@ -1,0 +1,327 @@
+{
+  "cmp_eco_dpr1": {
+    "label": "cmp_eco_dpr1",
+    "frame": 110,
+    "calls": 27,
+    "triangles": 23008,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 10,
+    "pf": {
+      "disposed": false,
+      "enabled": false,
+      "width": 0,
+      "height": 0,
+      "bloomWidth": 0,
+      "bloomHeight": 0,
+      "passes": 0,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": false,
+        "rcas": false,
+        "rcasStrength": 0,
+        "bloomStrength": 0,
+        "bloomThreshold": 0.5,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ]
+  },
+  "cmp_pass_dpr1": {
+    "label": "cmp_pass_dpr1",
+    "frame": 112,
+    "calls": 28,
+    "triangles": 23010,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 11,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 873,
+      "height": 393,
+      "bloomWidth": 436,
+      "bloomHeight": 196,
+      "passes": 2,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": false,
+        "rcasStrength": 0,
+        "bloomStrength": 0,
+        "bloomThreshold": 0.5,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ]
+  },
+  "cmp_rcas_dpr1": {
+    "label": "cmp_rcas_dpr1",
+    "frame": 114,
+    "calls": 28,
+    "triangles": 23010,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 11,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 873,
+      "height": 393,
+      "bloomWidth": 436,
+      "bloomHeight": 196,
+      "passes": 2,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0,
+        "bloomThreshold": 0.5,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ]
+  },
+  "cmp_bloom_dpr1": {
+    "label": "cmp_bloom_dpr1",
+    "frame": 119,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 873,
+      "height": 393,
+      "bloomWidth": 436,
+      "bloomHeight": 196,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": false,
+        "rcasStrength": 0,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ]
+  },
+  "cmp_story_novig_dpr1": {
+    "label": "cmp_story_novig_dpr1",
+    "frame": 124,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 873,
+      "height": 393,
+      "bloomWidth": 436,
+      "bloomHeight": 196,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ]
+  },
+  "eco_1920x1080": {
+    "label": "eco_1920x1080",
+    "frame": 130,
+    "calls": 27,
+    "triangles": 23008,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 10,
+    "pf": {
+      "disposed": false,
+      "enabled": false,
+      "width": 0,
+      "height": 0,
+      "bloomWidth": 0,
+      "bloomHeight": 0,
+      "passes": 0,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": false,
+        "rcas": false,
+        "rcasStrength": 0,
+        "bloomStrength": 0,
+        "bloomThreshold": 0.5,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      1920,
+      1080
+    ]
+  },
+  "storybook_1920x1080": {
+    "label": "storybook_1920x1080",
+    "frame": 135,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 1920,
+      "height": 1080,
+      "bloomWidth": 960,
+      "bloomHeight": 540,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    },
+    "canvas": [
+      1920,
+      1080
+    ]
+  },
+  "eco_873_dpr2": {
+    "label": "eco_873_dpr2",
+    "frame": 141,
+    "calls": 27,
+    "triangles": 23008,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 10,
+    "pf": {
+      "disposed": false,
+      "enabled": false,
+      "width": 0,
+      "height": 0,
+      "bloomWidth": 0,
+      "bloomHeight": 0,
+      "passes": 0,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": false,
+        "rcas": false,
+        "rcasStrength": 0,
+        "bloomStrength": 0,
+        "bloomThreshold": 0.5,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      1746,
+      786
+    ]
+  },
+  "storybook_873_dpr2": {
+    "label": "storybook_873_dpr2",
+    "frame": 146,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 1746,
+      "height": 786,
+      "bloomWidth": 873,
+      "bloomHeight": 393,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    },
+    "canvas": [
+      1746,
+      786
+    ]
+  },
+  "disposed": {
+    "frame": 146,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 29,
+    "textures": 10,
+    "pf": {
+      "disposed": true,
+      "enabled": false,
+      "width": 0,
+      "height": 0,
+      "bloomWidth": 0,
+      "bloomHeight": 0,
+      "passes": 0,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    }
+  }
+}

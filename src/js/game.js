@@ -42,7 +42,12 @@ import { boxesAt, hurtBoxes, union } from "./hitbox.js";
 import { Targets } from "./targets.js";
 import { Enemy } from "./enemy.js";
 import { canPress, contactDistance, spaceBodies } from "./bodies.js";
-import { loadScene, prepareScene, sceneStats } from "./scene-loader.js";
+import { loadScene, prepareScene, sceneStats, setTextureQuality } from "./scene-loader.js";
+import {createPostFX} from "./postfx.js";
+import {applyTo as applyQuality, getQuality, getPreset as qualityPreset, setQuality,
+  subscribe as subscribeQuality} from "./quality.js";
+import {createInterp} from "./render-interp.js";
+import {applyBookTheme} from "./book-theme.js";
 import { Prop } from "./props.js";
 import { Projectile } from "./projectile.js";
 import {heroes, guide, saveRoom, readSave, terrain, encounter} from "./campaign.js";
@@ -196,13 +201,25 @@ let MAX_HP = 3;
 
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ antialias: true });
+  // The 2D-sprite renderer never needed 4x MSAA: every quad is alpha-tested
+  // and the scene's own blend order is authored. MSAA cost the fill rate
+  // without fixing hand-drawn edges; RCAS/DPR handle sharpness instead.
+  renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: "high-performance" });
 } catch (err) {
   $("loading").textContent = "此浏览器无法启动 WebGL。请在开启硬件加速的 Safari、Edge 或 Chrome 中打开。";
   throw err;
 }
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setPixelRatio(Math.min(devicePixelRatio, qualityPreset().dprMax));
 document.body.appendChild(renderer.domElement);
+
+const postfx = createPostFX(renderer);
+applyQuality(renderer, postfx);
+setTextureQuality(getQuality(), renderer);
+subscribeQuality(() => {
+  applyQuality(renderer, postfx);
+  setTextureQuality(getQuality(), renderer);
+  resize();
+});
 
 const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
@@ -459,6 +476,7 @@ addEventListener("click", unlockAudio);
 // The touch pad owns its geometry (fan layout, drag edits, presets) and
 // feeds the same logical codes as the keyboard.
 const touchPad=mountTouchPad({
+  hero: charId,
   onBag(){ InputMode.note("touch"); openBag(); },
   onPowers(){ InputMode.note("touch"); openPowers(); },
   onKey(code,down,source,cancelled){ setControl(code,down,source,cancelled); },
@@ -472,6 +490,10 @@ const touchPad=mountTouchPad({
   onPause(){ if (!complete && !waveState?.showResult) showPause(true); },
   onWorldTap(x,y){ worldTap(x,y); },
 });
+// The atlas lives under data/web; carry the same ?v cache key as the item
+// ring and skill ring, otherwise a rebuilt atlas can be served stale.
+touchPad?.setAtlasVersion(V.replace(/^\?v=/, ""));
+applyBookTheme(charId);
 
 // v1.6 contextual capsules / world taps (src/js/context-actions.js).
 // The module owns only DOM: game.js decides which entities are interactable.
@@ -496,13 +518,16 @@ renderer.domElement.addEventListener("pointerup", e=>{
 // ---- Control settings card (docs/135) ---------------------------------
 // Web-only: a controller button map, rumble strength and the touch layout
 // presets. Everything here is browser-scoped, like the other web settings.
-let padCard=null,padCardOpen=false;
+let padCard=null,padCardOpen=false,padCardPaused=false;
 function closePadSettings() {
   if (!padCardOpen) return;
   padCardOpen=false;
   touchPad.setEdit(false);
   padCard?.remove();
   padCard=null;
+  // The gear can be tapped mid-fight; the card owns the screen, so the
+  // underlying game was paused on open and resumes only after 完成/Esc.
+  if (padCardPaused) { padCardPaused=false; showPause(false); }
 }
 function padCardKey(e) {
   if (e.code==="Escape" || e.code==="Backspace") { e.preventDefault(); closePadSettings(); }
@@ -513,6 +538,12 @@ function padCardKey(e) {
 function showPadSettings() {
   if (padCardOpen) return;
   padCardOpen=true;
+  // Opening from the touch gear happens during gameplay: pause first, or
+  // the room keeps simulating (and enemies keep hitting) behind the card.
+  if (!paused && !!campaign && !complete && !choicePanel && !story && !viewingDrama) {
+    padCardPaused=true;
+    showPause(true);
+  }
   clearInput();
   const touch=!!touchPad;
   const ui=document.createElement("div");
@@ -521,6 +552,11 @@ function showPadSettings() {
   ui.setAttribute("aria-modal","true");
   ui.innerHTML=`
     <h2>操作設定</h2>
+    <div class="pad-row"><b>畫質</b>
+      <button data-quality="eco">省電</button>
+      <button data-quality="balanced">均衡</button>
+      <button data-quality="storybook">繪本極致</button></div>
+    <p class="pad-note">畫質即時切換；繪本極致含 RCAS 銳化與暖調柔光，較耗電。</p>
     <table class="pad-map"><caption>手把按鍵（標準 Xbox 對應）</caption><tbody>
       <tr><td>A</td><td>跳躍</td><td>B</td><td>格擋</td></tr>
       <tr><td>X</td><td>攻擊</td><td>Y</td><td>互動</td></tr>
@@ -546,6 +582,14 @@ function showPadSettings() {
   document.body.append(ui);
   padCard=ui;
   ui.querySelector("#padClose").onclick=closePadSettings;
+  // 畫質 hot-switch: quality.js notifies the renderer/postfx subscription,
+  // so the button only persists the choice and repaints its pressed state.
+  const qualityButtons=[...ui.querySelectorAll("[data-quality]")];
+  const syncQualityButtons=()=>qualityButtons.forEach(b=>
+    b.setAttribute("aria-pressed",String(b.dataset.quality===getQuality())));
+  syncQualityButtons();
+  for (const b of qualityButtons)
+    b.onclick=()=>{ setQuality(b.dataset.quality); syncQualityButtons(); };
   ui.querySelector("#padVibe").onchange=e=>setPreference("vibration",e.target.checked);
   ui.querySelector("#padStrength").oninput=e=>setPreference("padStrength",Number(e.target.value));
   if (touch) {
@@ -923,7 +967,7 @@ function openBag() {
     }});
   if (pose) choicePanel.frame=n=>{
     pose.frame(n);
-    renderer.render(scene,camera);
+    paint();
   };
 }
 function askDifficulty() {
@@ -1422,7 +1466,7 @@ function dismissRotation(lock=false) {
   checkRotation();
   resize();
 }
-$("padSettings").onclick=()=>showPadSettings();
+$("padSettingsBtn").onclick=()=>showPadSettings();
 document.getElementById("rotateContinue").onclick = () => dismissRotation(false);
 document.getElementById("rotateLock").onclick = () => dismissRotation(true);
 let restaurantView,tracking;
@@ -1492,7 +1536,8 @@ function frameRestaurant(frames,departing=false) {
 function resize() {
   checkRotation();
   if (portrait || !anim) return;
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2, Math.sqrt(2304000/(innerWidth*innerHeight))));
+  // The preset owns the DPR ceiling (eco 1.25 / balanced 1.5 / storybook 2.0).
+  renderer.setPixelRatio(Math.min(devicePixelRatio, qualityPreset().dprMax));
   renderer.setSize(innerWidth, innerHeight);
   setViewport(restaurantView?.amount||0);
   if (library) positionPreview();
@@ -1502,6 +1547,7 @@ function resize() {
     state.camY = tracking?clampCamY(tracking.y):playerCameraY();
   }
   camera.position.set(state.camX,state.camY,0);
+  interp?.reset();
   frameRestaurant(0);
   drawStory();
   if (window.__ready) {
@@ -2813,6 +2859,12 @@ function projectShadows() {
   world.hideShadowsFrom(i);
 }
 
+// One paint path for the 3D canvas: postfx owns the quality switch and falls
+// back to a direct draw for eco / after dispose.
+function paint() {
+  postfx.render(scene, camera);
+}
+
 function render() {
   if (campaign && !story && !flight) positionMarkers();
   // Keep the interlude help out of the jump arc. Ordinary story cards
@@ -2820,7 +2872,7 @@ function render() {
   if (interlude) $("lesson").classList.toggle("air-hint",!state.grounded);
   const hideGates=flight || story || dining || exitsLocked();
   drawGateLights?.(hideGates ? [] : dormantLight ? [...markers,dormantLight] : markers,sceneObj?.id,window.__dbg.steps);
-  renderer.render(scene,camera);
+  paint();
   const r=currentRating();
   if (!library) drawHud({hero:charId, state,rage,body:rage?playerBodyBox:null, maxHp:MAX_HP, powers,level:levelStats()?.level,enemies, markers:flight?[]:markers,
     pose:anim?.anim?.object, poseFrame:anim?.frame,
@@ -3441,8 +3493,9 @@ function healCandidate() {
     const item = inventory.item(key);
     if (!item?.effect?.hp || item.effect.potion) continue;
     const hp = Math.floor(item.effect.hp * multiplier("CURE"));
-    if (edible(item)) return { slot: key, name: item.name, hp, kind: item.kind };
-    if (item.kind === "potion" && !potion) potion = { slot: key, name: item.name, hp, kind: item.kind };
+    const iconSrc = item.icon ? "../../data/web/" + item.icon + V : null;
+    if (edible(item)) return { slot: key, name: item.name, hp, kind: item.kind, iconSrc };
+    if (item.kind === "potion" && !potion) potion = { slot: key, name: item.name, hp, kind: item.kind, iconSrc };
   }
   return potion;
 }
@@ -3458,6 +3511,7 @@ function healPill(open) {
   return {
     label: food.name + " +" + food.hp + "HP",
     icon: food.kind === "potion" ? "🧪" : "🍎",
+    iconSrc: food.iconSrc,
     run() {
       const now = healCandidate();
       const item = now && inventory.item(now.slot);
@@ -4552,6 +4606,7 @@ async function switchRoom(step,via,trip,journey={}) {
     carryWalk=false;
     state.switching = false;
     last=performance.now();acc=0;
+    interp?.reset();
   }
   setTimeout(()=>prefetchScene(nextScene),400);
 }
@@ -4876,12 +4931,70 @@ async function init() {
 
   document.getElementById("loading")?.classList.add("hide");
   setTimeout(() => prefetchScene(nextScene), 1200);   // 预热下一关纹理
+  applyBookTheme(charId);
+  interp = createInterp({
+    sample: interpSample,
+    apply: interpApply,
+    stepHz: 60,
+    // The loop gates per-frame with the live preset (eco skips idle frames).
+    skipIdleRender: false,
+  });
+  interp.reset();
   window.__ready = true;
 }
 
 let last = performance.now(), acc = 0;
+let interp = null; // created after launch(); logic stays 60Hz, render may be 90/120Hz.
 window.__frozen = false;
 window.__dbg = { frames: 0, steps: 0 };
+
+// Snapshot only numbers/plain objects. The interpolator never owns gameplay
+// state; it lerps render transforms between two deterministic 60Hz steps.
+function interpSample() {
+  const shots = [];
+  for (const b of arrows?.live || []) shots.push({x:b.actor.group.position.x,y:b.actor.group.position.y});
+  for (const b of ice?.active || []) if (b.actor) shots.push({x:b.actor.group.position.x,y:b.actor.group.position.y});
+  for (const b of rapid?.active || []) if (b.actor) shots.push({x:b.actor.group.position.x,y:b.actor.group.position.y});
+  return {
+    cam:{x:camera.position.x,y:camera.position.y},
+    hero:anim?.group ? {x:anim.group.position.x,y:anim.group.position.y} : {x:state.x,y:0},
+    foes:enemies.map(e=>({x:e.anim.group.position.x,y:e.anim.group.position.y})),
+    shots,
+  };
+}
+
+function interpApply(prev, curr, alpha) {
+  const mix = (a,b) => a + (b - a) * alpha;
+  camera.position.x = mix(prev.cam.x,curr.cam.x);
+  camera.position.y = mix(prev.cam.y,curr.cam.y);
+  if (anim?.group) {
+    anim.group.position.x = mix(prev.hero.x,curr.hero.x);
+    anim.group.position.y = mix(prev.hero.y,curr.hero.y);
+  }
+  const n = Math.min(prev.foes.length,curr.foes.length,enemies.length);
+  for (let i=0;i<n;i++) {
+    const g = enemies[i].anim.group;
+    g.position.x = mix(prev.foes[i].x,curr.foes[i].x);
+    g.position.y = mix(prev.foes[i].y,curr.foes[i].y);
+  }
+  // Projectiles are short-lived arrays; a spawn/die between two steps changes
+  // the length. Snap that one frame instead of pairing unrelated actors.
+  if (prev.shots.length === curr.shots.length) {
+    const live = [];
+    for (const b of arrows?.live || []) live.push(b);
+    for (const b of ice?.active || []) if (b.actor) live.push(b);
+    for (const b of rapid?.active || []) if (b.actor) live.push(b);
+    if (live.length === curr.shots.length)
+      for (let i=0;i<live.length;i++) {
+        live[i].actor.group.position.x = mix(prev.shots[i].x,curr.shots[i].x);
+        live[i].actor.group.position.y = mix(prev.shots[i].y,curr.shots[i].y);
+      }
+  }
+  // Parallax is camera-driven; re-place layers at the interpolated camera
+  // without advancing their frame clocks (dt = 0).
+  if (campaign && sceneObj && !flight && !story)
+    sceneObj.update(camera.position.x,0,camera.position.y,state.viewW,state);
+}
 
 function frame() {
   requestAnimationFrame(frame);
@@ -4945,10 +5058,19 @@ function frame() {
   let n = 0;
   while (acc >= 1 / 60 && n < 15) {
     step(1 / 60);
+    interp?.capture();
     acc -= 1 / 60;
     n++;
   }
   if (n === 15) acc = 0;
+  const preset = qualityPreset();
+  if (interp && preset.interp) interp.beforeRender(acc);
+  // eco: a display refresh with no logic step would repaint an identical
+  // frame. Skip it to save battery; every real change still runs a step.
+  if (n === 0 && preset.skipIdleRender && window.__ready && !window.__frozen) {
+    last = now;
+    return;
+  }
   render();
 }
 
@@ -4983,6 +5105,7 @@ window.__test = {
     state.y = y; state.vy = state.airSpeed = 0;
     state.grounded = y <= groundSupport(state.x, y + 0.1) + 0.01;
     state.camX = clampCamX(state.x);
+    interp?.reset();
   },
   // 测试用：与 scene.json 平台同契约（top 为场景数据 y，负值在地面之上）
   setPlatforms(list) {
@@ -5017,6 +5140,13 @@ window.__test = {
       actorAt:sceneObj.motion?.actorAt, mainStart:sceneObj.motion?.mainStart, animated:sceneObj.animLayers.length};
   },
   renderInfo() { return { ...renderer.info.render, ...renderer.info.memory }; },
+  // v2.0 wiring probes: quality preset, postfx target ledger, interp alpha.
+  quality(name) {
+    if (name) setQuality(name);
+    return {name:getQuality(), preset:{...qualityPreset()}};
+  },
+  postfxInfo() { return postfx.info(); },
+  interpState() { return interp?.state() ?? null; },
   bounds() { return { ...state.bounds }; },
   sceneAnim() {
     const a = sceneObj && sceneObj.animLayers;

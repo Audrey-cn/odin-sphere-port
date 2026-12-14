@@ -1,0 +1,123 @@
+{
+ "label": "after",
+ "stamp": "20261214-040001",
+ "origin": "http://127.0.0.1:8765",
+ "cdp": "http://127.0.0.1:19328",
+ "rooms": 1,
+ "framesPerRoom": 300,
+ "extras": 8,
+ "primary": {
+  "foes": 10,
+  "spawnKind": "elfknight",
+  "frames": 300,
+  "scriptMsPerFrame": 3.265,
+  "taskMsPerFrame": 105.002,
+  "raf": {
+   "avg": 104.845,
+   "p95": 233.3,
+   "max": 449.9
+  },
+  "info": {
+   "calls": {
+    "avg": 40.007,
+    "max": 44,
+    "end": 43
+   },
+   "triangles": {
+    "avg": 48818.673,
+    "end": 48188
+   },
+   "textures": 11,
+   "geometries": 37
+  },
+  "heap": 58115314,
+  "steps": 1828,
+  "dbg": {
+   "frames": 300,
+   "steps": 1828
+  },
+  "motion": {
+   "name": "IDLE",
+   "invulnerable": false,
+   "object": "N_IDLE",
+   "frame": 35,
+   "frames": 880,
+   "material": 0,
+   "segment": 1,
+   "layers": 25,
+   "counts": [
+    0,
+    25
+   ],
+   "hidden": 0,
+   "hit": 0,
+   "bolts": 0,
+   "ice": 0,
+   "rapid": 0,
+   "runDir": 0,
+   "viewingDrama": false
+  },
+  "wave": null
+ },
+ "passes": [
+  {
+   "foes": 10,
+   "spawnKind": "elfknight",
+   "frames": 300,
+   "scriptMsPerFrame": 3.265,
+   "taskMsPerFrame": 105.002,
+   "raf": {
+    "avg": 104.845,
+    "p95": 233.3,
+    "max": 449.9
+   },
+   "info": {
+    "calls": {
+     "avg": 40.007,
+     "max": 44,
+     "end": 43
+    },
+    "triangles": {
+     "avg": 48818.673,
+     "end": 48188
+    },
+    "textures": 11,
+    "geometries": 37
+   },
+   "heap": 58115314,
+   "steps": 1828,
+   "dbg": {
+    "frames": 300,
+    "steps": 1828
+   },
+   "motion": {
+    "name": "IDLE",
+    "invulnerable": false,
+    "object": "N_IDLE",
+    "frame": 35,
+    "frames": 880,
+    "material": 0,
+    "segment": 1,
+    "layers": 25,
+    "counts": [
+     0,
+     25
+    ],
+    "hidden": 0,
+    "hit": 0,
+    "bolts": 0,
+    "ice": 0,
+    "rapid": 0,
+    "runDir": 0,
+    "viewingDrama": false
+   },
+   "wave": null
+  }
+ ],
+ "notes": [
+  "foes=full 的 2 名训练敌 + 8 追加敌 = 10，对齐基线 foes=10",
+  "追加敌 kind=elfknight（debug 模式无 extra 清单时退回 elfknight）",
+  "renderer.info.calls 为逐帧均值；triangles 末帧值",
+  "Script/TaskDuration 来自 CDP Performance.getMetrics 本窗口差值"
+ ]
+}

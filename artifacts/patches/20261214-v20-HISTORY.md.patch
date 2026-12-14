@@ -1,0 +1,27 @@
+diff --git a/HISTORY.md b/HISTORY.md
+index 30d73fa..ca8621b 100644
+--- a/HISTORY.md
++++ b/HISTORY.md
+@@ -128,3 +128,22 @@
+   「鳥喙」与「30%」横向叠字；`BERSERK` 键位提示改随 `InputMode` 显示 `狂`。
+ - 验收：`accept_mobile_native_ux` 扩展并通过；controls/playable 58/58/finale 5/5/
+   village_audio/mobile 25 房 60.1 fps/五卷并发全 PASS。
++
++## 2026-12-14 · v2.0 渲染降载与绘本画质
++
++- 性能：材质池化 + 动态 Sprite Quad 合批内联到 `anim-player.js`；同房间 10 敌
++  DrawCalls **438→171（-61%）**，Script 2.75→2.10ms，Task 3.23→2.55ms，rAF 最坏帧
++  33.3→16.8ms；子代理同环境对照 326→40（-87.7%），冻结帧像素签名 100% 一致。
++- 插值：`render-interp.js` 60Hz 逻辑 + 90/120Hz 渲染快照插值；切房/瞬移 reset；
++  eco 档空闲跳绘。判定与连招仍 60Hz。
++- 画质：`postfx.js` RCAS + 暖色 bloom + 轻暗角；`quality.js` 三档热切换
++  （`odin.quality.1`，DPR 1.25/1.5/2.0）。pass-through 与直出 99.807% 像素一致；
++  storybook 高频能量 +17.4%，暗部不被 bloom 抬亮。
++- 渲染器关闭 MSAA；场景纹理各向异性 2/4/8（WebGL2 无负 LOD bias，锐度交给 RCAS）。
++- 触控：`book-theme` 五主角魔晶色、金丝琉璃 SVG、真实技能/水果图标、书签胶囊、
++  脏标记 0 重建；右上恢复 `⚙` 入口，画质卡首行直点，打开自动暂停。
++- 推翻/修正：v1.6 移除齿轮导致 `操作設定` 无可见入口，且 `#padSettings` 按钮与卡片
++  同 id 造成布局冲突；改为按钮 `padSettingsBtn` + 卡片保留 id，恢复齿轮。
++- 验收：native UX PASS、touchpad PASS（断言按 v1.7/v2.0 契约更新）、controls PASS、
++  playable 58/58、finale 5/5、village_audio PASS、mobile 25 房 60.1fps/min 59.2、
++  五卷并发 5/5、quality switch PASS（eco/storybook canvas 1091/1746，5 passes）。

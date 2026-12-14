@@ -1,0 +1,77 @@
+diff --git a/src/js/scene-loader.js b/src/js/scene-loader.js
+index 967d2c9..d0450f6 100644
+--- a/src/js/scene-loader.js
++++ b/src/js/scene-loader.js
+@@ -14,6 +14,61 @@ const matCache = new WeakMap();   // texture → blend → material（避免每
+ // blend-6 art (including the café background) needs ordinary alpha. See docs/100.
+ const flameSheet = "1626733398374eb957079623934ee9ddecb526d7a5059a6eaac2cf49deea2c19";
+ 
++// 纹理采样质量（v2.0 画质线）：只改 sampler 参数，不改贴图字节、摘要或 UV。
++// 说明：WebGL2 不提供负 LOD bias（EXT_texture_lod_bias 仅 WebGL1 且 three r160
++// 未暴露），因此这里保持 LinearMipmapLinearFilter + generateMipmaps 不变，
++// 仅加适度各向异性以改善被拉伸/压扁的卷轴 quad；544p 放大后的锐度交给
++// postfx.js 的 RCAS。各向异性由 GPU 上限自动钳制，不会产生额外显存。
++const TEXTURE_TIERS = Object.freeze({ eco: 2, balanced: 4, storybook: 8 });
++function storedTier() {
++  try {
++    const value = globalThis.localStorage?.getItem?.("odin.quality.1");
++    return TEXTURE_TIERS[value] ? value : null;
++  } catch {
++    return null;
++  }
++}
++let textureAnisotropy = TEXTURE_TIERS[storedTier()] ?? TEXTURE_TIERS.balanced;
++
++function applyTextureSampling(tex) {
++  tex.magFilter = THREE.LinearFilter;
++  tex.minFilter = THREE.LinearMipmapLinearFilter;
++  tex.generateMipmaps = true;
++  // 只改采样，不碰 flipY / colorSpace / 图集边界；GPU 会把超过上限的值钳制。
++  tex.anisotropy = textureAnisotropy;
++}
++
++/**
++ * 可选接线：设置场景贴图的各向异性档位。
++ * level 可为 "eco" | "balanced" | "storybook"、1..16 数值，
++ * 或 {anisotropy:number}。rendererOrMax 可传 WebGLRenderer 或 GPU 上限数值；
++ * 不传时按 16 保守钳制（three 上传时仍会按真实上限再钳一次）。
++ * 已加载且仍在池中的贴图会即时更新（needsUpdate 触发 sampler 参数重设）。
++ * @returns {number} 实际生效的目标各向异性
++ */
++export function setTextureQuality(level = "balanced", rendererOrMax = null) {
++  let anisotropy = TEXTURE_TIERS.balanced;
++  if (typeof level === "number") anisotropy = level;
++  else if (typeof level === "string") anisotropy = TEXTURE_TIERS[level] ?? TEXTURE_TIERS.balanced;
++  else if (level && typeof level === "object" && Number.isFinite(level.anisotropy)) anisotropy = level.anisotropy;
++  const max = typeof rendererOrMax === "number"
++    ? rendererOrMax
++    : rendererOrMax?.capabilities?.getMaxAnisotropy?.() ?? 16;
++  textureAnisotropy = Math.max(1, Math.min(16, Math.floor(anisotropy), Math.max(1, Math.floor(max))));
++  for (const entry of pool.values()) {
++    entry.promise.then(tex => {
++      if (tex.anisotropy === textureAnisotropy) return;
++      tex.anisotropy = textureAnisotropy;
++      tex.needsUpdate = true; // sampler 参数随上传重设；纹理对象本身不新增
++    }, () => {});
++  }
++  return textureAnisotropy;
++}
++
++export function getTextureQuality() {
++  return textureAnisotropy;
++}
++
+ function materialFor(tex, blend, solid) {
+   let m = matCache.get(tex);
+   if (!m) matCache.set(tex, m = []);
+@@ -92,9 +147,7 @@ async function loadTex(base, file, V, digest) {
+   tex.userData.flameSheet = digest === flameSheet;
+   tex.flipY = false;
+   tex.colorSpace = THREE.SRGBColorSpace;
+-  tex.magFilter = THREE.LinearFilter;
+-  tex.minFilter = THREE.LinearMipMapLinearFilter;
+-  tex.generateMipmaps = true;
++  applyTextureSampling(tex);
+   return tex;
+ }
+ 

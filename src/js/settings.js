@@ -106,3 +106,8 @@ export function panelCode(code,paging,remap) {
   const key=remap?controlCode(code):code;
   return paging && (key==="KeyQ" || key==="KeyE") ? null : menuDirection(key);
 }
+
+// v2.0 quality lives in its own module (single storage key `odin.quality.1`),
+// re-exported here so pause/settings code can treat it as a browser preference
+// without splitting the state between two stores.
+export {getQuality, setQuality, subscribe as subscribeQuality} from "./quality.js";

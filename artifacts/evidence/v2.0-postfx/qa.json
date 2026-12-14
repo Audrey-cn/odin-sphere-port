@@ -1,0 +1,716 @@
+{
+  "boot": {
+    "label": "boot",
+    "frame": 97,
+    "calls": 27,
+    "triangles": 23008,
+    "points": 0,
+    "lines": 0,
+    "geometries": 29,
+    "textures": 10,
+    "pf": null,
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": null
+  },
+  "webgl": {
+    "isWebGL2": true,
+    "maxAniso": 16,
+    "maxSamples": 4,
+    "outputColorSpace": "srgb",
+    "exts": [
+      [
+        "EXT_texture_filter_anisotropic",
+        true
+      ],
+      [
+        "EXT_color_buffer_float",
+        true
+      ],
+      [
+        "EXT_sRGB",
+        false
+      ]
+    ]
+  },
+  "frozen": {
+    "label": "frozen",
+    "frame": 204,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 873,
+      "height": 393,
+      "bloomWidth": 436,
+      "bloomHeight": 196,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.45,
+        "bloomStrength": 0.1,
+        "bloomThreshold": 0.5,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "balanced",
+      "preset": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.45,
+        "bloom": true,
+        "bloomStrength": 0.1,
+        "bloomThreshold": 0.5,
+        "vignette": false,
+        "vignetteStrength": 0,
+        "dprMax": 1.5,
+        "interp": true,
+        "skipIdleRender": false
+      }
+    }
+  },
+  "eco": {
+    "label": "eco",
+    "frame": 205,
+    "calls": 27,
+    "triangles": 23008,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 10,
+    "pf": {
+      "disposed": false,
+      "enabled": false,
+      "width": 0,
+      "height": 0,
+      "bloomWidth": 0,
+      "bloomHeight": 0,
+      "passes": 0,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": false,
+        "rcas": false,
+        "rcasStrength": 0,
+        "bloomStrength": 0,
+        "bloomThreshold": 0.5,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "eco",
+      "preset": {
+        "postfx": false,
+        "rcas": false,
+        "rcasStrength": 0,
+        "bloom": false,
+        "bloomStrength": 0,
+        "bloomThreshold": 0.5,
+        "vignette": false,
+        "vignetteStrength": 0,
+        "dprMax": 1.25,
+        "interp": false,
+        "skipIdleRender": true
+      }
+    }
+  },
+  "balanced": {
+    "label": "balanced",
+    "frame": 210,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 873,
+      "height": 393,
+      "bloomWidth": 436,
+      "bloomHeight": 196,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.45,
+        "bloomStrength": 0.1,
+        "bloomThreshold": 0.5,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "balanced",
+      "preset": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.45,
+        "bloom": true,
+        "bloomStrength": 0.1,
+        "bloomThreshold": 0.5,
+        "vignette": false,
+        "vignetteStrength": 0,
+        "dprMax": 1.5,
+        "interp": true,
+        "skipIdleRender": false
+      }
+    }
+  },
+  "storybook": {
+    "label": "storybook",
+    "frame": 215,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 873,
+      "height": 393,
+      "bloomWidth": 436,
+      "bloomHeight": 196,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "storybook",
+      "preset": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloom": true,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignette": true,
+        "vignetteStrength": 0.1,
+        "dprMax": 2,
+        "interp": true,
+        "skipIdleRender": false
+      }
+    }
+  },
+  "eco_back": {
+    "label": "eco_back",
+    "frame": 216,
+    "calls": 27,
+    "triangles": 23008,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 10,
+    "pf": {
+      "disposed": false,
+      "enabled": false,
+      "width": 0,
+      "height": 0,
+      "bloomWidth": 0,
+      "bloomHeight": 0,
+      "passes": 0,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": false,
+        "rcas": false,
+        "rcasStrength": 0,
+        "bloomStrength": 0,
+        "bloomThreshold": 0.5,
+        "vignetteStrength": 0
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "eco",
+      "preset": {
+        "postfx": false,
+        "rcas": false,
+        "rcasStrength": 0,
+        "bloom": false,
+        "bloomStrength": 0,
+        "bloomThreshold": 0.5,
+        "vignette": false,
+        "vignetteStrength": 0,
+        "dprMax": 1.25,
+        "interp": false,
+        "skipIdleRender": true
+      }
+    }
+  },
+  "resize_873_1.25": {
+    "label": "resize_873_1.25",
+    "frame": 221,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 1091,
+      "height": 491,
+      "bloomWidth": 545,
+      "bloomHeight": 245,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "storybook",
+      "preset": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloom": true,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignette": true,
+        "vignetteStrength": 0.1,
+        "dprMax": 2,
+        "interp": true,
+        "skipIdleRender": false
+      }
+    }
+  },
+  "resize_873_2": {
+    "label": "resize_873_2",
+    "frame": 226,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 1746,
+      "height": 786,
+      "bloomWidth": 873,
+      "bloomHeight": 393,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "storybook",
+      "preset": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloom": true,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignette": true,
+        "vignetteStrength": 0.1,
+        "dprMax": 2,
+        "interp": true,
+        "skipIdleRender": false
+      }
+    }
+  },
+  "resize_1280_1.5": {
+    "label": "resize_1280_1.5",
+    "frame": 231,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 1920,
+      "height": 1080,
+      "bloomWidth": 960,
+      "bloomHeight": 540,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "storybook",
+      "preset": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloom": true,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignette": true,
+        "vignetteStrength": 0.1,
+        "dprMax": 2,
+        "interp": true,
+        "skipIdleRender": false
+      }
+    }
+  },
+  "resize_873_1": {
+    "label": "resize_873_1",
+    "frame": 236,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 873,
+      "height": 393,
+      "bloomWidth": 436,
+      "bloomHeight": 196,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "storybook",
+      "preset": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloom": true,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignette": true,
+        "vignetteStrength": 0.1,
+        "dprMax": 2,
+        "interp": true,
+        "skipIdleRender": false
+      }
+    }
+  },
+  "resize_auto": {
+    "label": "resize_auto",
+    "frame": 241,
+    "calls": 31,
+    "triangles": 23016,
+    "points": 0,
+    "lines": 0,
+    "geometries": 30,
+    "textures": 13,
+    "pf": {
+      "disposed": false,
+      "enabled": true,
+      "width": 873,
+      "height": 393,
+      "bloomWidth": 436,
+      "bloomHeight": 196,
+      "passes": 5,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "storybook",
+      "preset": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloom": true,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignette": true,
+        "vignetteStrength": 0.1,
+        "dprMax": 2,
+        "interp": true,
+        "skipIdleRender": false
+      }
+    }
+  },
+  "storage": {
+    "one": "storybook",
+    "two": "balanced",
+    "fired": 1,
+    "now": "balanced"
+  },
+  "disposed": {
+    "frame": 242,
+    "calls": 27,
+    "triangles": 23008,
+    "points": 0,
+    "lines": 0,
+    "geometries": 29,
+    "textures": 10,
+    "pf": {
+      "disposed": true,
+      "enabled": false,
+      "width": 0,
+      "height": 0,
+      "bloomWidth": 0,
+      "bloomHeight": 0,
+      "passes": 0,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    },
+    "targets": {
+      "main": null,
+      "bloomA": null,
+      "bloomB": null
+    }
+  },
+  "aniso": {
+    "maps": 16,
+    "before": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      4,
+      1
+    ],
+    "after": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      8,
+      1
+    ],
+    "target": 8
+  },
+  "final": {
+    "label": "final",
+    "frame": 242,
+    "calls": 27,
+    "triangles": 23008,
+    "points": 0,
+    "lines": 0,
+    "geometries": 29,
+    "textures": 10,
+    "pf": {
+      "disposed": true,
+      "enabled": false,
+      "width": 0,
+      "height": 0,
+      "bloomWidth": 0,
+      "bloomHeight": 0,
+      "passes": 0,
+      "srgbTarget": true,
+      "displaySpace": true,
+      "quality": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.6,
+        "bloomStrength": 0.2,
+        "bloomThreshold": 0.42,
+        "vignetteStrength": 0.1
+      }
+    },
+    "canvas": [
+      873,
+      393
+    ],
+    "css": [
+      873,
+      393
+    ],
+    "dpr": 1,
+    "q": {
+      "name": "balanced",
+      "preset": {
+        "postfx": true,
+        "rcas": true,
+        "rcasStrength": 0.45,
+        "bloom": true,
+        "bloomStrength": 0.1,
+        "bloomThreshold": 0.5,
+        "vignette": false,
+        "vignetteStrength": 0,
+        "dprMax": 1.5,
+        "interp": true,
+        "skipIdleRender": false
+      }
+    }
+  }
+}

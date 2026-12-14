@@ -1,0 +1,7 @@
+parallel regression 20261214044059 jobs 5 heroes gwen,cornelius,mercedes,oswald,velvet isolated browsers
+PASS gwen exit 0 log artifacts/logs/parallel-20261214044059-gwen.log
+PASS cornelius exit 0 log artifacts/logs/parallel-20261214044059-cornelius.log
+PASS mercedes exit 0 log artifacts/logs/parallel-20261214044059-mercedes.log
+PASS oswald exit 0 log artifacts/logs/parallel-20261214044059-oswald.log
+PASS velvet exit 0 log artifacts/logs/parallel-20261214044059-velvet.log
+PASS 5/5 books

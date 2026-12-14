@@ -62,10 +62,10 @@ try {
   const dist = q => Math.round(Math.hypot(q.cx - attack0.cx, q.cy - attack0.cy));
   report.layout.arc = {jump: dist(jump), guard: dist(guard), dodge: dist(dodge)};
   assert.ok(jump && guard && dodge, "arc keys missing");
-  assert.equal(await rect("absorbKey"), null, "absorb key visible without a phozon");
+  assert.equal(await rect("phozonKey"), null, "phozon key visible without a target");
   const contextual = parse(await ev(`JSON.stringify((()=>{
-    __touchPad.setContextualCombat({canAbsorb:true,canEmit:true,canRage:true});
-    const ids=["absorbKey","emitKey","rageKey"], rows=ids.map(id=>{
+    __touchPad.setContextualCombat({canAbsorb:true,canEmit:true,canRage:true,combat:true,skill:{name:"技",cost:"PP1",ready:true}});
+    const ids=["phozonKey","skillKey","rageKey"], rows=ids.map(id=>{
       const e=document.getElementById(id), r=e.getBoundingClientRect();
       return {id,hidden:e.hidden,w:Math.round(r.width),h:Math.round(r.height)};
     });
@@ -73,7 +73,7 @@ try {
   assert.ok(contextual.rows.every(q => !q.hidden && q.w > 8), "contextual powers did not appear: " + JSON.stringify(contextual));
   await ev("__touchPad.setContextualCombat({canAbsorb:false,canEmit:false,canRage:false})");
   await frames(2);
-  assert.equal(await rect("absorbKey"), null, "contextual powers did not hide");
+  assert.equal(await rect("phozonKey"), null, "contextual powers did not hide");
   // The invisible stick owns no screen box until a finger lands.
   const idleStick = parse(await ev(`JSON.stringify((()=>{const e=document.getElementById("stick");
     return {hidden:e.hidden,rects:e.getClientRects().length};})())`));
@@ -84,7 +84,7 @@ try {
   async function openPadSettings() {
     await tapId("pause");
     await wait("document.getElementById('overlay')?.hidden===false");
-    await click("padSettings");
+    await click("padSettingsBtn");
     await wait('!!document.getElementById("padSettings")');
     // Keep the card open but return to the live world so #touch geometry is
     // measurable (body.paused hides the pad, as in normal play).
@@ -112,7 +112,7 @@ try {
     report.presets[name] = {attackX: Math.round(a.cx), attackW: Math.round(a.w)};
   }
   assert.ok(report.presets.left.attackX < report.layout.viewport[0] / 2, "left preset did not mirror");
-  assert.ok(report.presets.compact.attackW < report.presets.fan.attackW, "compact preset did not shrink");
+  assert.ok(report.presets.compact.attackW <= report.presets.fan.attackW && report.presets.compact.attackW >= 58, "compact preset violates the 58px thumb floor");
   await ev(`document.querySelector('#padSettings [data-preset="reset"]').click()`);
   await frames(2);
   const afterReset = await rect("attackKey");

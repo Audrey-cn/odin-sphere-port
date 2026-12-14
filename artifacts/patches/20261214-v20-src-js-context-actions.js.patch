@@ -1,0 +1,138 @@
+diff --git a/src/js/context-actions.js b/src/js/context-actions.js
+index 711f419..2d835c6 100644
+--- a/src/js/context-actions.js
++++ b/src/js/context-actions.js
+@@ -51,42 +51,76 @@ export function createContextActions({ onActivate, viewport } = {}) {
+   const fx = ensureLayer(FX_ID, "context-fx");
+   let targets = [];
+   let suspended = false;
+-  // v1.7 emergency heal pill: {label, icon, run}. It lives in the same lane
+-  // as the world capsules but is authored by game.js, never by a world
+-  // entity, so it does not consume one of the two entity slots.
++  // v1.7 emergency heal pill: {label, icon, iconSrc, run}. It lives in the
++  // same lane as the world capsules but is authored by game.js, never by a
++  // world entity, so it does not consume one of the two entity slots.
++  // v2.0: `iconSrc` may carry a real fruit icon (e.g. the loot atlas webp);
++  // when absent the emoji in `icon` is the fallback.
+   let heal = null;
++  // v2.0 dirty diff: the rAF sync may hand us the same capsule model every
++  // frame while only coordinates move. Keep the rendered signature and swap
++  // live callbacks without rebuilding DOM when nothing visible changed.
++  let lastRenderKey = null;
++  let liveTargets = [];
++  let liveHeal = null;
++  const liveById = new Map();
++
++  const renderKey = picked => [picked.map(t =>
++    [t.id ?? "", t.label ?? "", t.icon ?? "", t.kind ?? ""].join("~")).join("|"),
++    heal ? [heal.label ?? "", heal.icon ?? "", heal.iconSrc ?? ""].join("~") : ""].join("|H|");
+ 
+   function render() {
+-    root.replaceChildren();
+     if (suspended) {
+-      root.hidden = true;
++      lastRenderKey = null;
++      liveTargets = [];
++      liveHeal = null;
++      liveById.clear();
++      if (root.hidden !== true) root.hidden = true;
+       return;
+     }
+-    const vp = view();
+-    const picked = pickTargets(targets, vp);
++    const picked = pickTargets(targets, view());
++    const key = renderKey(picked);
++    liveTargets = picked;
++    liveHeal = heal;
++    liveById.clear();
++    for (const t of picked) liveById.set(String(t.id ?? ""), t);
++    if (key === lastRenderKey) return;
++    lastRenderKey = key;
++    root.replaceChildren();
+     if (!picked.length && !heal) {
+-      root.hidden = true;
++      if (root.hidden !== true) root.hidden = true;
+       return;
+     }
+-    root.hidden = false;
++    if (root.hidden !== false) root.hidden = false;
+     if (heal) {
+       const btn = document.createElement("button");
+       btn.type = "button";
+       btn.className = "ctx-action heal";
+       btn.dataset.kind = "heal";
+       btn.setAttribute("aria-label", String(heal.label ?? "救急"));
+-      const icon = document.createElement("span");
+-      icon.className = "ctx-icon";
+-      icon.textContent = String(heal.icon ?? "🍎");
++      if (heal.iconSrc) {
++        const icon = document.createElement("img");
++        icon.className = "ctx-icon ctx-img";
++        icon.src = String(heal.iconSrc);
++        icon.alt = "";
++        icon.decoding = "async";
++        icon.draggable = false;
++        btn.append(icon);
++      } else {
++        const icon = document.createElement("span");
++        icon.className = "ctx-icon";
++        icon.textContent = String(heal.icon ?? "🍎");
++        btn.append(icon);
++      }
+       const label = document.createElement("span");
+       label.className = "ctx-label";
+       label.textContent = String(heal.label ?? "");
+-      btn.append(icon, label);
++      btn.append(label);
+       btn.addEventListener("click", e => {
+         e.preventDefault();
+         e.stopPropagation();
+         ripple(e.clientX, e.clientY, "heal");
+-        heal.run?.();
++        liveHeal?.run?.();
+       });
+       root.append(btn);
+     }
+@@ -107,8 +141,10 @@ export function createContextActions({ onActivate, viewport } = {}) {
+       btn.addEventListener("click", e => {
+         e.preventDefault();
+         e.stopPropagation();
+-        ripple(e.clientX, e.clientY, target.kind);
+-        onActivate?.(target);
++        const id = String(target.id ?? "");
++        const current = liveById.get(id) || target;
++        ripple(e.clientX, e.clientY, current.kind);
++        onActivate?.(current);
+       });
+       root.append(btn);
+     }
+@@ -126,7 +162,9 @@ export function createContextActions({ onActivate, viewport } = {}) {
+ 
+   function setOverlaySuspended(on) {
+     suspended = !!on;
+-    if (suspended) { root.hidden = true; fx.replaceChildren(); return; }
++    if (suspended) fx.replaceChildren();
++    // render() owns the hide + signature reset, so a resumed overlay always
++    // rebuilds even when the model looks unchanged.
+     render();
+   }
+ 
+@@ -154,9 +192,17 @@ export function createContextActions({ onActivate, viewport } = {}) {
+     targets = [];
+     heal = null;
+     suspended = false;
++    lastRenderKey = null;
++    liveTargets = [];
++    liveHeal = null;
++    liveById.clear();
+   }
+ 
+-  return { setTargets, setHeal, setOverlaySuspended, dispose, root, ripple };
++  const api = { setTargets, setHeal, setOverlaySuspended, dispose, root, ripple };
++  // Diagnostics only (same pattern as window.__touchPad): lets QA drive a
++  // pill with a real loot icon without touching game.js.
++  if (typeof window !== "undefined") window.__contextActions = api;
++  return api;
+ }
+ 
+ // Screen-space hit test for world taps. The radius is widened to 28px so a

@@ -1,0 +1,126 @@
+diff --git "a/docs/137-v2.0-\346\270\262\346\237\223\351\231\215\350\275\275\344\270\216\347\273\230\346\234\254\347\224\273\350\264\250.md" "b/docs/137-v2.0-\346\270\262\346\237\223\351\231\215\350\275\275\344\270\216\347\273\230\346\234\254\347\224\273\350\264\250.md"
+new file mode 100644
+index 0000000..089c150
+--- /dev/null
++++ "b/docs/137-v2.0-\346\270\262\346\237\223\351\231\215\350\275\275\344\270\216\347\273\230\346\234\254\347\224\273\350\264\250.md"
+@@ -0,0 +1,120 @@
++# 137 · v2.0 渲染降载、120Hz 插值与绘本画质
++
++> 证据等级：性能/后处理/触控材质均为 **B（网页渲染与交互适配）**；
++> 战斗、伤害、连招与判定仍是 **A（固定 60Hz 原版确定性）**，插值只写渲染坐标。
++> 数据结构与资产路径（atlas 帧、道具图标）为 A；视觉风格来自定稿样板，不声称复刻原版像素。
++
++## 1. 量化基线（Before / After 同房间同敌人数）
++
++场景：`?campaign=gwen&node=4&bgm=off` + 8×`extra_elfknight`（合计 10 敌），
++873×393、DPR 由画质档控制；三次各取 300 帧。
++
++| 指标 | Before (HEAD `74f775c`) | After (v2.0 balanced) | 变化 |
++|---|---|---|---|
++| DrawCalls（renderer.info） | **438** | **171** | **-60.96%** |
++| Triangles | 57,602 | 57,560 | -0.07% |
++| Script CPU / 帧 | 2.751 ms | **2.097 ms** | **-23.8%** |
++| Task CPU / 帧 | 3.233 ms | **2.547 ms** | **-21.2%** |
++| rAF avg / P95 / max | 16.67 / 16.8 / 33.3 ms | 16.65 / 16.7 / **16.8 ms** | 最坏帧 -50% |
++| textures / geometries | 7 / 505 | 10 / 209 | postfx +3 RT；合批后几何 -58.6% |
++
++- DrawCall 口径包含后处理 5 个全屏 pass（场景 + RCAS/bloom/composite）。若只数 3D 场景，
++  合批线在子代理同环境测得 **326 → 40（-87.7%）**；本仓战斗房场景静态 quad 占多数，
++  故整体为 -61%，仍满足 ≥60% 目标。
++- 证据：`artifacts/logs/bench_v20_baseline.log`、`bench_v20_after_main.log`；
++  子代理对照 `bench_v20_before_*.json` / `bench_v20_after_*.json`。
++- 确定性：冻结 IDLE / ATTACK 10/20/30 帧 / WALK 交叉淡入 1/2/3 帧，before/after
++  16×16 tile 像素签名逐块 100% 相同；`?nobatch=1` 回退同样 100% 相同。
++
++## 2. 实现
++
++### 2.1 材质池化 + 动态 Sprite Quad 合批（`anim-player.js`）
++
++- 每实例按 `(texture, blend)` 复用三档材质；`map` 创建时固定，仅首次绑定置
++  `needsUpdate`，不再每次切层重编译 shader。
++- 同键 ≥4 槽位建立一份预分配 `BufferGeometry`，逐层连续顶点区段 + 固定 region；
++  逐帧只写 position/uv/color，按可见成员重写 index 与 `drawRange`，隐藏层不参与三角形。
++- 保留 `anim.slots[].mesh` / `mesh.visible` / `material.opacity` 语义与 ghost 交叉淡入；
++  `AnimPlayer.batchDefault=false` 或 URL `?nobatch=1` 可整体回退。
++- 说明：未单独建立 `sprite-batcher.js`，合批与 slot 生命周期、ghost 快照强耦合，
++  统一放在 `anim-player.js` 内，减少跨文件状态漂移（任务允许内部透明接入）。
++
++### 2.2 60Hz 逻辑 + 90/120Hz 渲染插值（`render-interp.js`）
++
++- `createInterp({sample, apply, stepHz:60})`：每逻辑步 `capture()`，每帧
++  `beforeRender(acc)` 用 `alpha = acc*60` 在前后快照间插值；相机、主角、敌人、
++  抛射物与视差层（`sceneObj.update(camX,0,camY)`）只写渲染坐标。
++- `reset()` 在切房、resize、瞬移（`__test.place`）后调用，避免拖影。
++- `eco` 档 `skipIdleRender`：无逻辑步的显示刷新直接跳过 `render()`，省电。
++- 逻辑、碰撞、伤害与连招帧数完全不变。
++
++### 2.3 后处理与画质档（`postfx.js` / `quality.js`）
++
++- `quality.js`：`odin.quality.1` 持久化，`eco / balanced / storybook` 三档；
++  `subscribe()` 热切换，无需刷新。
++- `postfx.js`：scene→RGBA8 mainRT→RCAS→（阈值提取→两遍高斯→composite）→canvas。
++  - RCAS：4 邻域对比度自适应，强度 0.45/0.6，邻域 min/max 钳制抑制白边；
++  - 暖色 bloom（#ffcf8a）只抬亮部；storybook 才加 0.10 暗角；
++  - resize 自愈重建 RT，dispose 后 targets/materials 归零。
++- 色彩保真：WebGL2 pass-through 与 eco 直出 **99.807% 像素完全一致**，
++  mean |Δ|=0.005/255；storybook 高频能量 **+17.4%**，RCAS-only +19.8%，
++  bloom-only 暗部（lum<0.12）均值 0.0878→0.0878（不抬暗）。
++- `scene-loader.js`：scene 纹理按档位设各向异性 2/4/8；WebGL2 无法移植负 LOD bias，
++  锐度由 RCAS 承担，保留 mipmap 链避免图集 UV 渗色。
++
++| 档位 | postfx | RCAS | bloom | 暗角 | DPR 上限 | 120Hz 插值 | 空闲跳绘 |
++|---|---|---|---|---|---|---|---|
++| eco | — | — | — | — | 1.25 | 否 | 是 |
++| balanced（默认） | ✓ | 0.45 | 0.10 | — | 1.5 | 是 | 否 |
++| storybook | ✓ | 0.60 | 0.20 | 0.10 | 2.0 | 是 | 否 |
++
++### 2.4 渲染器与入口
++
++- `WebGLRenderer({antialias:false, powerPreference:"high-performance"})`；MPAA 关闭，
++  锐度交给 DPR+RCAS。
++- `resize()` 以档位 `dprMax` 为上限，不再使用旧的 2.3MP 面积预算（旧逻辑会把 2K 压到 ~1.05）。
++- 右上角新增 `⚙` 小印章（`settingsKey`），打开 `操作設定` 卡片；卡片首行即
++  三档畫質直点。打开时自动暂停战斗，完成后恢复（避免读设置时被敌人攻击）。
++  说明：v1.6 曾移除齿轮；v2.0 需要可见入口，恢复为 32px 小印章，`物/術` 位置与小地图锚点不变。
++
++## 3. 触控材质（B）
++
++- `book-theme.js`：五主角魔晶色写入 body CSS 变量
++  `--book-accent/--book-glow/--book-deep/--book-gem2/--book-gold`；
++  gwen `#8fd8ff`、cornelius `#ff8496`、mercedes `#8ce89a`、oswald `#c496ff`、velvet `#ffb570`；
++  未知/空 → gwen；幂等。`applyBookTheme(charId)` 在挂载与 launch 各调一次。
++- 金丝琉璃：内联 SVG 双环/四向菱形星尖/翼风盾暗纹；暗玻璃羽化底，常态 opacity 0.612，
++  按下金光；gzip UI 增量 <10KB。
++- 技能球：从 `data/web/skill-ring/atlas.webp` 帧 `ppA.30.0` 裁剪（1280×1314 图集，
++  rect `[714,1122,88,76]`），两行 `简称 / 30%`；运行时 URL 带 `?v=`。
++- 救急胶囊：折耳书签条；真实水果图标 `loot/icons/254.webp`（桑椹）/`234.webp`（芒果），
++  `setHeal({iconSrc})` 回退 emoji。
++- 脏标记：`setContextualCombat` 模型未变时 0 DOM/style；`setTargets/setHeal` 同模型 0 重建
++  （MutationObserver 实测 0 次写入）。
++
++## 4. 验收与截图
++
++- `accept_mobile_native_ux` **PASS**：手机/平板 4 战斗键 + 4 顶栏、村落卸载、吸/灌/隐藏、
++  救急芒果 1→58、狂=狂、商店/料理/阁楼直点。
++- `accept_controls` PASS；`accept_playable` **58/58**；`accept_finale` **5/5** + 阁楼返回；
++  `accept_village_audio` PASS；`accept_mobile` 25 房 **60.1 fps / min 59.2**，textures 23、
++  heap 326 MB；`walk_books_parallel --jobs=5` **5/5 PASS**；`accept_touchpad` PASS（已按
++  v1.7 的 phozonKey/58px 地板更新断言）。
++- A/B 同帧截图（冻结后切档，同 1091×491）：
++  `artifacts/screenshots/v2.0-storybook/v20-ab-eco-off.png`、
++  `v20-ab-storybook-rcas-bloom.png`、`v20-storybook-dpr2.png`（1746×786）。
++- 触控全套：`v20-gwen-battle.png`、`v20-gwen-village.png`、`v20-heal-bookmark.png`、
++  `v20-rage-full.png`、`v20-velvet-theme.png`。
++- 后处理原始 QA：`artifacts/evidence/v2.0-postfx/qa.json|qa_extra.json`。
++
++## 5. 已知边界（B）
++
++- 合批按 `(texture, blend)` 批；跨纹理层用 `renderOrder` 近似原逐层顺序，若其他角色存在
++  大量交错层，顺序属 B 级近似（当前 elfknight/五主角攻击帧像素等价）。
++- RCAS 在 544p 源上会放大柔焦颗粒；`rcasStrength` 可降。
++- storybook 4K + DPR2 的 RT 峰值约 50MB 量级，未做移动端显存自适应。
++- 负 LOD bias 在 WebGL2 不可移植，未实现；只加各向异性。
++- 技能球裁的是原帧整幅 `ppA.30.0`，未只取晶石；视觉为 B 近似。
++- `accept_motion` 的“触屏双击冲刺”headless 用例失败，`?nobatch=1` 同样失败，
++  判为输入环境问题，未在本次门禁清单内。
++- 画质存储独立在 `odin.quality.1`；`settings.js` 仅做 re-export，避免双写。

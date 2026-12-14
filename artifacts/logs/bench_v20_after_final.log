@@ -1,0 +1,53 @@
+{
+ "frames": 300,
+ "scriptMsPerFrame": "2.097",
+ "taskMsPerFrame": "2.547",
+ "rafAvg": 16.65,
+ "rafP95": 16.7,
+ "rafMax": 16.8,
+ "info": {
+  "render": {
+   "frame": 2290,
+   "calls": 171,
+   "triangles": 57560,
+   "points": 0,
+   "lines": 0,
+   "geometries": 209,
+   "textures": 10
+  },
+  "motion": {
+   "name": "IDLE",
+   "invulnerable": false,
+   "object": "N_IDLE",
+   "frame": 27,
+   "frames": 880,
+   "material": 0,
+   "segment": 0,
+   "layers": 25,
+   "counts": [
+    0,
+    25
+   ],
+   "hidden": 0,
+   "hit": 0,
+   "bolts": 0,
+   "ice": 0,
+   "rapid": 0,
+   "runDir": 0,
+   "viewingDrama": false
+  },
+  "wave": {
+   "index": 0,
+   "alive": 2,
+   "pending": 0,
+   "done": false,
+   "failed": false
+  },
+  "foes": 10,
+  "dbg": {
+   "frames": 457,
+   "steps": 473
+  }
+ }
+}
+ERRORS []
