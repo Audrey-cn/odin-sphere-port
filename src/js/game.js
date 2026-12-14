@@ -8,6 +8,7 @@ import {difficultyPanel} from "./difficulty.js";
 import {preferences as prefs, setPreference, controlCode, keySettings, actionKey, menuDirection, panelCode} from "./settings.js";
 import * as InputMode from "./input-mode.js";
 import {mountTouchPad} from "./touch-pad.js";
+import {openGrimoire} from "./grimoire-ui.js";
 import {createContextActions,hitTestWorldTargets} from "./context-actions.js";
 import {reset as resetCamera,follow as followCamera} from "./camera.js";
 import {FieldGroups,battleLocked} from "./field.js";
@@ -422,7 +423,7 @@ function browse(delta) {
 addEventListener("keydown", e => {
   if (!e.repeat && e.code && e.code!=="Unidentified" && !e.ctrlKey && !e.altKey && !e.metaKey)
     InputMode.note("keyboard");
-  if (padCardOpen) { padCardKey(e); return; }
+  if (padCardOpen) { padCard?.key(e); return; }
   if (portrait || viewingDrama || readingArchive || titleUI?.modal || e.altKey || e.ctrlKey || e.metaKey || (originalTitle && !titleUI)) return;
   unlockAudio();
   if (choicePanel) {
@@ -437,6 +438,11 @@ addEventListener("keydown", e => {
       e.preventDefault();
       return;
     }
+  }
+  if (paused && !pauseUI?.subpage && !pauseUI?.map && e.code==="F2") {
+    e.preventDefault();
+    if (!e.repeat) showPadSettings();
+    return;
   }
   const nav=menuDirection(e.code);
   if ((paused || library) && nav!==e.code && e.target.matches?.("select")) {
@@ -535,49 +541,15 @@ renderer.domElement.addEventListener("pointerup", e=>{
   worldTap(e.clientX,e.clientY);
 });
 
-// ---- Control settings card (docs/135) ---------------------------------
-// Web-only: a controller button map, rumble strength and the touch layout
-// presets. Everything here is browser-scoped, like the other web settings.
-let padCard=null,padCardOpen=false,padCardPaused=false,padFocus=null;
+// ---- Control settings · B: browser controls over the native pause ------
+let padCard=null,padCardOpen=false,padCardPaused=false;
 function closePadSettings() {
   if (!padCardOpen) return;
   padCardOpen=false;
-  touchPad?.setEdit(false);
-  padCard?.remove();
-  padFocus?.release();
-  padFocus=null;
+  padCard.dispose();
   padCard=null;
-  // The card owns the screen. When it was opened straight from gameplay it
-  // paused the room and resumes after 完成/Esc; from the pause card it simply
-  // returns to the still-paused pause screen.
   if (padCardPaused) { padCardPaused=false; showPause(false); }
   syncTouchUI();
-}
-function padCardBack() {
-  if (touchPad?.editing) $("padEdit").click();
-  else closePadSettings();
-}
-function padCardKey(e) {
-  if (e.code==="Tab") {
-    e.preventDefault();
-    padFocus.move(e.shiftKey?-1:1);
-  } else if (e.code==="Escape" || e.code==="Backspace") {
-    e.preventDefault();
-    if (!e.repeat) padCardBack();
-  }
-  // Native Enter/Space, checkbox and range behavior stays inside the dialog.
-}
-function padCardCommand(code) {
-  if (code==="Escape" || code==="KeyK") return padCardBack();
-  const current=document.activeElement;
-  if (code.startsWith("Arrow")) {
-    const dir=code==="ArrowLeft" || code==="ArrowUp"?-1:1;
-    if ((code==="ArrowLeft" || code==="ArrowRight") && padCard.contains(current) &&
-        current.matches("input[type=range]")) {
-      if (dir>0) current.stepUp(); else current.stepDown();
-      current.dispatchEvent(new Event("input"));
-    } else padFocus.move(dir);
-  } else if (code==="Space" && padCard.contains(current)) current.click();
 }
 function showPadSettings() {
   if (padCardOpen || choicePanel || readingArchive || viewingDrama || portrait || dining ||
@@ -592,92 +564,7 @@ function showPadSettings() {
   padCardOpen=true;
   clearInput();
   syncTouchUI(); // suspend before editing, even when opened in the same frame as pause
-  const touch=!!touchPad;
-  // v2.3: on a finger UI the first screen is the touch guide + quality; the
-  // Xbox table collapses below. Keyboard/gamepad keep the table expanded.
-  // Mode, not device capability: a touchscreen laptop driven by keyboard
-  // must still open on the expanded Xbox table, and vice versa.
-  const touchMode=document.body.classList.contains("input-touch");
-  const tableOpen=touchMode?"":" open";
-  const ui=document.createElement("div");
-  ui.id="padSettings";
-  ui.setAttribute("role","dialog");
-  ui.setAttribute("aria-modal","true");
-  ui.innerHTML=`
-    <h2>操作設定</h2>
-    ${touchMode?`<div class="pad-intro"><b>觸屏操作</b>
-      <p>左半屏拖動＝移動（同向雙擊並按住＝衝刺）；右下「攻／跳／閃擋」。點左上血條＝道具環，
-      點魔晶＝技能環；點右上地圖本體＝全圖；閃＝輕點，擋＝按住，鬆手收盾。</p></div>`:""}
-    <div class="pad-row"><b>畫質</b>
-      <button data-quality="eco">省電</button>
-      <button data-quality="balanced">均衡</button>
-      <button data-quality="storybook">繪本極致</button></div>
-    <p class="pad-note">畫質即時切換；繪本極致含 RCAS 銳化與暖調柔光，較耗電。</p>
-    ${touch?`<div class="pad-touch">
-      <div class="pad-row"><b>觸控鍵位</b>
-        <button data-preset="fan">扇形</button><button data-preset="compact">緊湊</button>
-        <button data-preset="left">左手</button><button data-preset="reset">重置</button>
-        <button id="padEdit">編輯位置</button></div>
-      <label class="pad-slider">大小 <input id="padSize" type="range" min="65" max="150" value="${Math.round(touchPad.state.size*100)}"></label>
-      <label class="pad-slider">透明 <input id="padAlpha" type="range" min="25" max="100" value="${Math.round(touchPad.state.opacity*100)}"></label>
-      <label class="pad-toggle"><input id="padFloat" type="checkbox" ${touchPad.state.stickMode==="float"?"checked":""}> 浮動搖桿</label>
-      <p class="pad-note">編輯位置時可拖曳任一圓鍵；設定會存在此瀏覽器。</p>
-    </div>`:""}
-    <details class="pad-map-wrap"${tableOpen}><summary>手把按鍵（標準 Xbox 對應）</summary>
-      <table class="pad-map"><tbody>
-        <tr><td>A</td><td>跳躍</td><td>B</td><td>格擋</td></tr>
-        <tr><td>X</td><td>攻擊</td><td>Y</td><td>互動</td></tr>
-        <tr><td>LB</td><td>道具環</td><td>RB</td><td>迴避</td></tr>
-        <tr><td>LT</td><td>魔晶技能列表</td><td>RT</td><td>快捷技能</td></tr>
-        <tr><td>Back</td><td>地圖</td><td>Start</td><td>暫停</td></tr>
-        <tr><td>L3</td><td>吸收魔素</td><td>R3</td><td>釋放魔素</td></tr>
-        <tr><td colspan="2">RB + Y</td><td colspan="2">狂暴化</td></tr>
-      </tbody></table>
-      <label class="pad-toggle"><input id="padVibe" type="checkbox" ${prefs.vibration?"checked":""}> 手把震動</label>
-      <label class="pad-slider">強度 <input id="padStrength" type="range" min="0" max="100" value="${prefs.padStrength}"></label>
-    </details>
-    <div class="pad-fade" aria-hidden="true"></div>
-    <div class="pad-row end"><button id="padClose" class="primary">完成</button></div>`;
-  document.body.append(ui);
-  padCard=ui;
-  padFocus=InputMode.modalScope(ui,$("touch"));
-  // v2.3 scroll affordance: the bottom hairline fade only shows while more
-  // content remains below, and disappears at the end so it never dims 完成.
-  const syncPadFade=()=>ui.classList.toggle("can-scroll",
-    ui.scrollHeight-ui.clientHeight>2 && ui.scrollTop+ui.clientHeight<ui.scrollHeight-2);
-  ui.addEventListener("scroll",syncPadFade,{passive:true});
-  requestAnimationFrame(syncPadFade);
-  ui.querySelector("#padClose").onclick=closePadSettings;
-  // 畫質 hot-switch: quality.js notifies the renderer/postfx subscription,
-  // so the button only persists the choice and repaints its pressed state.
-  const qualityButtons=[...ui.querySelectorAll("[data-quality]")];
-  const syncQualityButtons=()=>qualityButtons.forEach(b=>
-    b.setAttribute("aria-pressed",String(b.dataset.quality===getQuality())));
-  syncQualityButtons();
-  for (const b of qualityButtons)
-    b.onclick=()=>{ setQuality(b.dataset.quality); syncQualityButtons(); };
-  ui.querySelector("#padVibe").onchange=e=>setPreference("vibration",e.target.checked);
-  ui.querySelector("#padStrength").oninput=e=>setPreference("padStrength",Number(e.target.value));
-  if (touch) {
-    ui.querySelector("#padEdit").onclick=e=>{
-      const on=!touchPad.editing;
-      ui.classList.toggle("editing",on);
-      touchPad.setEdit(on);
-      e.target.focus({preventScroll:true});
-      if (on) ui.scrollTop=0;
-      else e.target.scrollIntoView({block:"nearest"});
-      e.target.setAttribute("aria-pressed",String(on));
-      e.target.textContent=on?"完成拖曳":"編輯位置";
-    };
-    for (const b of ui.querySelectorAll("[data-preset]"))
-      b.onclick=()=>{ touchPad.applyPreset(b.dataset.preset);
-        ui.querySelector("#padSize").value=Math.round(touchPad.state.size*100);
-        ui.querySelector("#padAlpha").value=Math.round(touchPad.state.opacity*100);
-        ui.querySelector("#padFloat").checked=touchPad.state.stickMode==="float"; };
-    ui.querySelector("#padSize").oninput=e=>touchPad.setSize(Number(e.target.value)/100);
-    ui.querySelector("#padAlpha").oninput=e=>touchPad.setOpacity(Number(e.target.value)/100);
-    ui.querySelector("#padFloat").onchange=e=>touchPad.setFloat(e.target.checked);
-  }
+  padCard=openGrimoire({touchPad,refreshKeyHints,close:closePadSettings});
 }
 // Menu navigation is separate from game controls. Use physical button
 // names as the latch so holding A/Start across a mode change cannot repeat.
@@ -685,6 +572,8 @@ function menuPad(code) {
   if (titleUI) return titleUI.key(code);
   if (paused) {
     const nested=pauseUI?.subpage;
+    // X opens the controls bookmark. Keep A/Y, map, and nested menus native.
+    if (!nested && !pauseUI?.map && code==="KeyJ") return showPadSettings();
     if (pauseUI?.key(code) || nested) return;
   }
   const panel = library ? $("library") : $("overlay");
@@ -762,7 +651,7 @@ function pollPad() {
     padHeld.add(code);
     if (modal || portrait || document.hidden || card!==padCard || panel!==choicePanel ||
         wasPaused!==paused || nested!==pauseUI?.subpage || drama!==viewingDrama) continue;
-    if (card) {padCardCommand(code);continue;}
+    if (card) {card.command(code);continue;}
     if (choicePanel) {
       if (choicePanel.pad) choicePanel.pad(code);
       else choicePanel.key(choicePanel.world?({KeyI:"KeyQ",KeyL:"KeyE",KeyF:"KeyJ"}[code]||code):code);
@@ -1275,7 +1164,7 @@ function showPause(v,map=false,confirmed=false) {
   };
   area.append(music);
   // v2.2 unified 選單 · 設定: the clasp opens this pause card, whose 操作設定
-  // entry (the v2.0 tag in the left roster) carries the three quality presets
+  // bookmark carries the three quality presets
   // plus the key map, rumble and touch presets. Quality is intentionally kept
   // on that page instead of duplicating a strip over the native painted pause:
   // the original screen owns its own bottom hint band.
