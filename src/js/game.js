@@ -3416,6 +3416,69 @@ function worldTap(x,y) {
   return true;
 }
 
+// ---- v1.7 contextual HUD model -------------------------------------------
+// Combat is a live-state fact, not a room-name table: an authored battle lock
+// or any living foe shows the combat arc; villages/hubs/rest rooms and
+// cleared platforming rooms unload 挡/闪/技 (docs/135 rev 1.7).
+const CONTEXT_PLANT_REACH = 260; // world px, same order as the capsule reach
+function combatLive() {
+  if (flight) return false;
+  if (battleLocked(waveState)) return true;
+  if (waveState?.groups?.length && !waveState.done) return true;
+  return enemies.some(e => e && e.hp > 0 && e.state !== "DEAD");
+}
+function gardenReach() {
+  if (!garden) return null;
+  const plant = garden.target(state.x);
+  if (!plant || plant.done) return null;
+  return Math.abs(plant.x - state.x) <= CONTEXT_PLANT_REACH ? plant : null;
+}
+function healCandidate() {
+  if (!inventory) return null;
+  let potion = null;
+  for (const key of Object.keys(inventory.carried || {})) {
+    if (!(inventory.carried[key] > 0)) continue;
+    const item = inventory.item(key);
+    if (!item?.effect?.hp || item.effect.potion) continue;
+    const hp = Math.floor(item.effect.hp * multiplier("CURE"));
+    if (edible(item)) return { slot: key, name: item.name, hp, kind: item.kind };
+    if (item.kind === "potion" && !potion) potion = { slot: key, name: item.name, hp, kind: item.kind };
+  }
+  return potion;
+}
+function healPill(open) {
+  if (open || flight || !campaign || !inventory) return null;
+  if (paused || story || viewingDrama || choicePanel || state.ko) return null;
+  if (!combatLive()) return null;
+  // 35% is the emergency threshold copied from SKILL §1.3; the pill must
+  // vanish the moment HP is restored or the fight ends.
+  if (state.hp * 100 >= MAX_HP * 35) return null;
+  const food = healCandidate();
+  if (!food) return null;
+  return {
+    label: food.name + " +" + food.hp + "HP",
+    icon: food.kind === "potion" ? "🧪" : "🍎",
+    run() {
+      const now = healCandidate();
+      const item = now && inventory.item(now.slot);
+      if (!item) return;
+      const result = useItems([item]);
+      if (typeof result === "string") announce(result);
+    },
+  };
+}
+function skillSlotModel() {
+  if (!powers?.current) return null;
+  const row = powers.cost(powers.current);
+  if (!row) return null;
+  const name = powers.skills.get(powers.current)?.name ?? "";
+  // Two short rows fit inside a 44–52px ball: "PP12" / "30%".
+  const cost = row.usesPP ? "PP" + row.pp
+    : Math.trunc(row.powRaw / (powers.g.powMax || 1) * 100) + "%";
+  const ready = row.usesPP ? powers.pp >= row.pp : Math.trunc(powers.pow) >= row.powRaw;
+  return { name: (name || "技").slice(0, 2), cost, ready };
+}
+
 // Called from render(). Cached signatures keep DOM writes out of the frame
 // loop while camera motion still updates hit-test coordinates.
 let contextSignature="";
@@ -3434,15 +3497,24 @@ function syncTouchUI() {
       else if (mini.style.pointerEvents==="none") mini.style.pointerEvents="";
     }
   }
+  const combatOn=!open && combatLive();
+  const canEmit=!open && (powers?.phozons??0)>0 && !!gardenReach();
   const combat={
+    // One merged phozon slot; emit wins over absorb when both apply.
     canAbsorb: !open && !!lights?.lights.length,
-    canEmit: !open && (powers?.phozons??0)>0,
+    canEmit,
     canRage: !open && !!rage && (rage.full || rage.active),
+    combat: combatOn,
+    skill: combatOn ? skillSlotModel() : null,
   };
-  const combatSignature=[combat.canAbsorb,combat.canEmit,combat.canRage].join("|");
+  const heal=healPill(open);
+  const combatSignature=[combat.canAbsorb,combat.canEmit,combat.canRage,combat.combat,
+    combat.skill?combat.skill.name+"|"+combat.skill.cost+"|"+combat.skill.ready:"",
+    heal?heal.label:"",Math.round(state.hp)].join("|");
   if (combatSignature!==lastCombatSignature) {
     lastCombatSignature=combatSignature;
     touchPad?.setContextualCombat(combat);
+    touchUI.setHeal(heal);
   }
   const touchMode=matchMedia("(any-pointer:coarse)").matches || navigator.maxTouchPoints>0;
   const targets=(open || !campaign || flight || !touchMode) ? [] : availableTargets();
@@ -5015,6 +5087,9 @@ window.__test = {
       ...(waveState.result||r.result(state.hp,MAX_HP))};
   },
   rage(){return rage?{ratio:rage.ratio,value:rage.value,max:rage.max,active:rage.active,phase:rage.phase,clip:rage.clip(anim.animName),grabbing:!!techniques?.victim,speed:physics.MOVE_SPD_MAX}:null;},
+  // Test-only: accumulate through the real gauge path until full, so the
+  // v1.7 `狂` slot can be checked without a 40-second boss fight.
+  fillRage(){if(!rage)return null;let n=0;while(!rage.full&&n<4000){rage.hit();n++;}return {...this.rage(),fills:n};},
   lesson(){return teaching?.status()??null;},
   wave() {
     return waveState ? { index: waveState.index, alive: waveState.alive,

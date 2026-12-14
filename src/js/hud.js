@@ -1,4 +1,7 @@
-import {preferences as prefs,actionKey} from "./settings.js";
+import {preferences as prefs} from "./settings.js";
+// v1.7: the berserk gauge hint follows the live input mode, so a finger UI
+// never shows the keyboard letter "R" under the gauge.
+import {label as inputLabel} from "./input-mode.js";
 import {appendPose} from "./boot.js";
 // Refined interface. All offsets within a sprite come from its FMBS track.
 import { GROUND_Y } from "./world.js";
@@ -213,7 +216,7 @@ function renderer(canvas,ctx,{sprites,maps,layout,tutorial,motions,rage:rig},atl
       ctx.lineWidth=3;
       ctx.strokeStyle="#000";
       ctx.fillStyle="#fff";
-      const key=actionKey("rage");
+      const key=inputLabel("rage");
       ctx.strokeText(key,0,15);
       ctx.fillText(key,0,15);
       ctx.restore();

@@ -1,0 +1,24 @@
+diff --git a/HISTORY.md b/HISTORY.md
+index 4680009..30d73fa 100644
+--- a/HISTORY.md
++++ b/HISTORY.md
+@@ -112,3 +112,19 @@
+   / 245 影片 / 25 终焉战 / 30 结局**，audit exit 0。
+ - 触屏模式去掉交互提示的键盘前缀（`F 世界地圖` → `世界地圖`），教学提示把键名
+   换成屏幕按钮名；`accept_mobile` 增加无键位断言与点击截图。
++
++## 2026-12-14 · v1.7 动态情境与隐融材质
++
++- 魔素 `吸/放` 合并为 1 颗 44–52 px 情境槽：幼苗在 260 px 内且有魔素 → `灌`，
++  否则有游离魔素 → `吸`，皆无 → 0 占位；战斗房出现双行快捷技能球，满槽出现 `狂`。
++- 安全村落/无敌人房卸载 `挡/闪/技`；HP<35% 且背包有食物时右侧救急胶囊，
++  单点走真实进食路径。
++- 键位重排：`攻` 右下内缩 26–44/22–38 px，`跳` 282° 正上方，`闪` 225°，`挡` 185°；
++  全部 ≥44 px，手机/平板零重叠。材质改为暗玻璃 + 羽化淡金边 + 0.61 常态透明度。
++- **推翻的假设**：v1.6 用 `hidden` 属性隐藏情境小圆点无效——`.tbtn{display:grid}`
++  是作者样式，压过 UA `[hidden]{display:none}`，旧的 24–32 px 吸/放点其实一直在屏上。
++  改为 `.is-hidden{display:none!important}`，同时保留属性供 `hud-map.js` 做锚点。
++- 修正 `menu.css` 全局 `.skill-cost{position:absolute}` 泄漏到触控技能球，导致
++  「鳥喙」与「30%」横向叠字；`BERSERK` 键位提示改随 `InputMode` 显示 `狂`。
++- 验收：`accept_mobile_native_ux` 扩展并通过；controls/playable 58/58/finale 5/5/
++  village_audio/mobile 25 房 60.1 fps/五卷并发全 PASS。

@@ -1,0 +1,96 @@
+diff --git a/src/game.css b/src/game.css
+index 3ea80a0..98f7067 100644
+--- a/src/game.css
++++ b/src/game.css
+@@ -57,13 +57,72 @@ h2{font-size:32px;margin:12px 0}
+    touch-pad.js so the layout editor, presets and the floating stick share
+    one model. */
+ #touch{position:fixed;inset:0;display:none;z-index:20;touch-action:none;pointer-events:none}
+-.tbtn{position:absolute;transform:translate(-50%,-50%);padding:0;border-radius:50%;font-size:20px;line-height:1;border:1px solid #fff2cc8c;background:#0e1624c4;pointer-events:auto;touch-action:none;display:grid;place-content:center;transition:opacity .16s,background .16s}
+-.tbtn.attack{background:#7a3534d9;border-width:2px;box-shadow:0 2px 12px #0006}
+-.tbtn.fan{background:#131e2dd4;border-color:#e9d9b470;font-size:17px}
+-.tbtn.dir{background:#16202ecc}
+-.tbtn.top{background:#0b1320d6;border-color:#e9d9b470;color:#f2dfb7}
+-.tbtn.ctx{background:#2a2214d9;border-color:#f3cf8b9c;color:#ffe6a8;box-shadow:0 0 10px #f3cf8b3d}
+-.tbtn:active,.tbtn.pressed{background:#b08b52}
++/* v1.7 绘本隐融 material: no black plate, no hard white/red stroke. A soft
++   frosted glass disc with a feathered pale-gold edge, resting at 0.55–0.65
++   so the hand-drawn art stays dominant; only a press brightens it. */
++.tbtn{position:absolute;transform:translate(-50%,-50%);padding:0;border-radius:50%;
++  font-family:"Songti SC","Noto Serif CJK SC",serif;font-weight:500;letter-spacing:.06em;
++  font-size:20px;line-height:1;color:#eadcc2;
++  border:1px solid rgba(246,228,196,.30);
++  background:radial-gradient(120% 120% at 50% 32%,rgba(42,32,50,.62),rgba(16,12,22,.34) 70%);
++  box-shadow:inset 0 0 14px rgba(255,236,196,.12),0 0 16px rgba(255,226,170,.14),0 3px 12px rgba(0,0,0,.38);
++  text-shadow:0 1px 2px rgba(0,0,0,.55);
++  pointer-events:auto;touch-action:none;display:grid;place-content:center;
++  transition:opacity .2s,transform .2s,background .16s,box-shadow .16s,filter .16s}
++/* 攻: warm antique-bronze glow. */
++.tbtn.attack{color:#f7e4c2;
++  background:radial-gradient(120% 120% at 50% 32%,rgba(112,70,40,.64),rgba(34,22,16,.36) 72%);
++  box-shadow:inset 0 0 20px rgba(255,220,160,.16),0 0 22px rgba(226,176,104,.30),0 3px 12px rgba(0,0,0,.36)}
++.tbtn.fan{color:#eee2cc;font-size:17px;
++  background:radial-gradient(120% 120% at 50% 32%,rgba(46,38,52,.58),rgba(16,13,22,.30) 70%)}
++.tbtn.dir{background:radial-gradient(120% 120% at 50% 32%,rgba(40,34,50,.56),rgba(14,12,20,.28) 70%)}
++.tbtn.top{color:#ecd9b2;
++  background:radial-gradient(120% 120% at 50% 30%,rgba(44,36,50,.54),rgba(14,12,20,.26) 72%)}
++.tbtn.ctx{color:#f3e6c4;
++  background:radial-gradient(120% 120% at 50% 32%,rgba(58,46,42,.58),rgba(18,14,20,.30) 72%);
++  box-shadow:inset 0 0 14px rgba(243,207,139,.12),0 0 16px rgba(243,207,139,.16),0 2px 10px rgba(0,0,0,.32)}
++/* Press is the only high-contrast moment: a gentle gold bloom. */
++.tbtn:active,.tbtn.pressed{opacity:1!important;color:#fff4d8;
++  background:radial-gradient(120% 120% at 50% 30%,rgba(150,112,58,.60),rgba(60,42,24,.30) 74%);
++  box-shadow:0 0 24px rgba(255,214,140,.42),inset 0 0 18px rgba(255,236,186,.25)}
++/* v1.7 contextual slots. `.is-hidden` is the authoritative hide: the
++   `.tbtn{display:grid}` rule wins over the UA `[hidden]` style, which is why
++   the old 24–32px absorb/emit dots used to stay on screen. */
++.tbtn.is-hidden{display:none!important;pointer-events:none!important}
++/* Safe-zone unloading: 挡/闪 (and the skill slot) fade out instead of
++   popping, so village art gains the space without a hard cut. */
++.tbtn.combat-off{opacity:0!important;pointer-events:none!important;transform:translate(-50%,-50%) scale(.82)}
++/* One merged 吸/灌 slot: violet absorb, soft jade release. */
++.tbtn.phozon{font-size:18px;letter-spacing:.04em}
++.tbtn.phozon.absorb{color:#ead9ff;
++  background:radial-gradient(120% 120% at 50% 32%,rgba(84,48,124,.62),rgba(20,14,32,.32) 72%);
++  box-shadow:inset 0 0 16px rgba(196,150,255,.16),0 0 18px rgba(164,92,255,.26)}
++.tbtn.phozon.emit{color:#eaffd6;
++  background:radial-gradient(120% 120% at 50% 32%,rgba(52,82,38,.62),rgba(16,26,14,.32) 72%);
++  box-shadow:inset 0 0 16px rgba(196,240,160,.16),0 0 18px rgba(159,224,96,.26)}
++/* Shortcut skill ball: soft sigil + name over cost, two centred rows. */
++.tbtn.skill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
++  line-height:1;color:#e8f3ff;
++  background:radial-gradient(120% 120% at 50% 32%,rgba(40,62,92,.62),rgba(14,20,32,.32) 72%);
++  box-shadow:inset 0 0 14px rgba(180,214,255,.14),0 0 18px rgba(120,170,230,.24)}
++.tbtn.skill .skill-top{display:flex;align-items:center;justify-content:center;gap:2px;font-size:.80em}
++.tbtn.skill .skill-mark{font-size:.86em;opacity:.85;color:#d6e8ff}
++.tbtn.skill .skill-abbr{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
++/* menu.css defines a global .skill-cost for the skill-tree panel; reset it so
++   the touch ball stacks the cost under the name instead of absolutely
++   positioning it over the label. */
++.tbtn.skill .skill-cost{position:static;left:auto;top:auto;width:auto;margin:0;
++  text-align:inherit;white-space:nowrap;font-size:9px;line-height:1;opacity:.82;color:#cfe4ff;letter-spacing:.02em}
++.tbtn.skill.muted{opacity:.4!important;filter:saturate(.5)}
++/* 狂: amber breathing ring, still soft rather than arcade-neon. */
++.tbtn.rage{color:#ffeebc;font-weight:600;border-color:rgba(255,213,113,.55);
++  background:radial-gradient(120% 120% at 50% 32%,rgba(132,94,26,.72),rgba(40,28,10,.40) 72%);
++  box-shadow:inset 0 0 16px rgba(255,224,140,.20),0 0 0 0 rgba(255,213,113,.70);
++  animation:ragePulse 1.5s ease-out infinite}
++@keyframes ragePulse{
++  0%{box-shadow:inset 0 0 16px rgba(255,224,140,.20),0 0 0 0 rgba(255,213,113,.70)}
++  70%{box-shadow:inset 0 0 16px rgba(255,224,140,.20),0 0 0 12px rgba(255,213,113,0)}
++  100%{box-shadow:inset 0 0 16px rgba(255,224,140,.20),0 0 0 0 rgba(255,213,113,0)}}
+ .tbtn.editing{outline:2px dashed #ffd98a;outline-offset:2px;touch-action:none}
+ .tbtn.dragging{z-index:30;box-shadow:0 0 18px #ffd98a88}
+ /* Floating stick: hidden until the left thumb lands; soft ring + knob fade
+@@ -88,6 +147,11 @@ h2{font-size:32px;margin:12px 0}
+ .ctx-action:hover,.ctx-action:active{border-color:var(--gold);color:#fff8e3;background:#162235e6}
+ .ctx-icon{font-size:17px;line-height:1;filter:saturate(.9)}
+ .ctx-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
++/* v1.7 emergency heal pill: first item of the lane, red-gold urgency accent.
++   It only exists while HP < 35% in combat with a healing item in the bag. */
++.ctx-action.heal{border-color:#ff9c7aa8;background:#2a1210e6;color:#ffe3d6;box-shadow:0 0 16px #ff7a4d55,0 4px 18px #0007}
++.ctx-action.heal:active{background:#3a1a16f2;border-color:#ffc2a4}
++.ctx-action.heal .ctx-icon{font-size:18px;filter:none}
+ /* Full-screen, input-transparent click ripple; at most 400ms and removed. */
+ #contextFx{position:fixed;inset:0;z-index:23;pointer-events:none;overflow:hidden}
+ .ctx-ripple{position:absolute;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;border:1px solid #ffefc699;box-shadow:0 0 12px #ebca8755;animation:ctxRipple .38s ease-out forwards}

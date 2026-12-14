@@ -1,0 +1,18 @@
+diff --git a/logs/STATUS.md b/logs/STATUS.md
+index f1aa60b..1a79e1d 100644
+--- a/logs/STATUS.md
++++ b/logs/STATUS.md
+@@ -1,8 +1,8 @@
+-- updated: 2026-12-14 09:35:00
+-- stage: v1.6 原生手游触控重构 + 两项红测清零；全量回归完成
++- updated: 2026-12-14 11:42:00
++- stage: v1.7 动态情境按键 + 终版键位人机工学/隐融材质；证据与回归全绿
+ - state: READY_FOR_REVIEW
+ - active_job: none
+-- retry_count: 0
+-- last_truth: 五卷并发 PASS 5/5；accept_finale 5/5；accept_village_audio PASS；accept_mobile 25 房 60.1fps(min 59.3)；accept_mobile_native_ux PASS（商店 total6/料理 recipe646→644/阁楼 free→carry）；accept_playable 58/58；controls/menu/ring/shop/village/cooking/attic/audio/hud/touchpad 全 PASS
++- retry_count: 1（地图关闭时序 → +500ms；救急改用芒果；均非运行时缺陷）
++- last_truth: native UX PASS｜playable 58/58｜finale 5/5｜village_audio PASS｜mobile 25 房 60.1/59.2fps｜五卷并发 5/5 PASS
+ - blocker: none
+-- next: 已本地 checkpoint commit `8656fb5`（禁 push）；按 7 段式收板汇报
++- next: 本地 checkpoint commit（禁 push）；按 7 段式收板

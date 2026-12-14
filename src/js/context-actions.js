@@ -51,20 +51,45 @@ export function createContextActions({ onActivate, viewport } = {}) {
   const fx = ensureLayer(FX_ID, "context-fx");
   let targets = [];
   let suspended = false;
+  // v1.7 emergency heal pill: {label, icon, run}. It lives in the same lane
+  // as the world capsules but is authored by game.js, never by a world
+  // entity, so it does not consume one of the two entity slots.
+  let heal = null;
 
   function render() {
     root.replaceChildren();
-    if (suspended || !targets.length) {
+    if (suspended) {
       root.hidden = true;
       return;
     }
     const vp = view();
     const picked = pickTargets(targets, vp);
-    if (!picked.length) {
+    if (!picked.length && !heal) {
       root.hidden = true;
       return;
     }
     root.hidden = false;
+    if (heal) {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "ctx-action heal";
+      btn.dataset.kind = "heal";
+      btn.setAttribute("aria-label", String(heal.label ?? "救急"));
+      const icon = document.createElement("span");
+      icon.className = "ctx-icon";
+      icon.textContent = String(heal.icon ?? "🍎");
+      const label = document.createElement("span");
+      label.className = "ctx-label";
+      label.textContent = String(heal.label ?? "");
+      btn.append(icon, label);
+      btn.addEventListener("click", e => {
+        e.preventDefault();
+        e.stopPropagation();
+        ripple(e.clientX, e.clientY, "heal");
+        heal.run?.();
+      });
+      root.append(btn);
+    }
     for (const target of picked) {
       const btn = document.createElement("button");
       btn.type = "button";
@@ -91,6 +116,11 @@ export function createContextActions({ onActivate, viewport } = {}) {
 
   function setTargets(list) {
     targets = Array.isArray(list) ? list.filter(t => t && isFiniteNumber(t.x) && isFiniteNumber(t.y)) : [];
+    render();
+  }
+
+  function setHeal(pill) {
+    heal = pill && typeof pill === "object" && pill.label ? pill : null;
     render();
   }
 
@@ -122,10 +152,11 @@ export function createContextActions({ onActivate, viewport } = {}) {
     root.remove();
     fx.remove();
     targets = [];
+    heal = null;
     suspended = false;
   }
 
-  return { setTargets, setOverlaySuspended, dispose, root, ripple };
+  return { setTargets, setHeal, setOverlaySuspended, dispose, root, ripple };
 }
 
 // Screen-space hit test for world taps. The radius is widened to 28px so a

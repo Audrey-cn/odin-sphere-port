@@ -1,29 +1,34 @@
 #!/usr/bin/env node
-// v1.6 native mobile UX acceptance. Real CDP touch events only: no keyboard
-// shortcuts are used for the interactions under test.
+// v1.7 native mobile UX acceptance. Real CDP touch events for the controls
+// under test; keyboard is used only to seed isolated saves (same pattern as
+// accept_potions / accept_planting).
 //
 // Covers:
 //  * three viewports (873x393 phone, 1180x820 tablet, 1280x720 desktop)
-//  * four permanent combat keys, nothing outside the viewport or overlapping
-//  * an invisible floating stick that appears on a left-half touch and moves
-//  * contextual capsules near NPC/doors, gone after leaving range
-//  * direct world taps on the marker and on the capsule both open the door
-//  * the confirmation dialog hides every combat key (v1.5 挡 covered 否)
-//  * direct taps in the item ring, skill ring, world map and attic
+//  * every visible combat/contextual button >= 44x44, zero overlap/overflow
+//  * safe village unloads 挡/闪/技; the battle room restores them
+//  * merged Phozon slot: 吸 on floating Phozons, 灌 beside a sapling, hidden
+//  * shortcut skill ball with PP cost, muted when PP is short
+//  * full-gauge `狂` burst above the arc
+//  * low-HP emergency pill appears and one tap really heals
+//  * an invisible floating stick, contextual capsules, direct world tap
+//  * confirmation dialog / item ring / skill ring hide every combat key
+//  * direct taps in the world map, shop, cooking menu and attic
 //
-// Screenshots go to artifacts/screenshots/v1.6-mobile-ux/.
+// Screenshots go to artifacts/screenshots/v1.7-dynamic-ux/.
 import assert from "node:assert/strict";
 import {mkdirSync, writeFileSync} from "node:fs";
 import {openGame} from "./playtest_browser.mjs";
 
-const out = "artifacts/screenshots/v1.6-mobile-ux";
+const out = "artifacts/screenshots/v1.7-dynamic-ux";
 const reportPath = out + "/native-ux-report.json";
 mkdirSync(out, {recursive: true});
 process.env.ODIN_OUTPUT ||= out;
 
 const b = await openGame({commandTimeout: 150000});
 const {ev, go, wait, send, shot, resize, resizeMobile} = b;
-const report = {viewports: [], layout: {}, stick: {}, context: {}, confirm: {}, ring: null, skills: null, atlas: null, attic: null};
+const report = {viewports: [], layout: {}, stick: {}, context: {}, confirm: {}, ring: null,
+  skills: null, atlas: null, attic: null, v17: {}};
 
 const delay = ms => new Promise(r => setTimeout(r, ms));
 
@@ -58,6 +63,29 @@ const visibleTouch = () => ev(`(()=>{const bs=[...document.querySelectorAll("#to
   return {n:bs.length,ids:bs.map(b=>b.id),suspended:window.__touchPad?.suspended};})()`);
 const first = async sel => (await rects(sel)).list.find(q => q.w > 0 && q.h > 0);
 const battleKeys = ["attackKey", "jumpKey", "guardKey", "dodgeKey"];
+const contextKeys = ["phozonKey", "skillKey", "rageKey"];
+const safeHidden = ["guardKey", "dodgeKey", "skillKey"];
+const visible = list => list.filter(q => q.w > 1 && q.h > 1);
+
+async function touchIds() {
+  // Visibility/opacity matter: a `visibility:hidden` combat-off key still has
+  // a layout box, so getClientRects alone would count it as present.
+  return ev(`(()=>[...document.querySelectorAll("#touch .tbtn")].filter(b=>{
+    if(!b.getClientRects().length) return false;
+    const cs=getComputedStyle(b);
+    return cs.visibility!=="hidden" && +cs.opacity>.01;
+  }).map(b=>b.id))()`);
+}
+// The merged Phozon slot, the skill ball and `狂` are contextual: their
+// footprint is zero until the game offers them, so only visible ones count.
+async function phozonState() {
+  return ev(`(()=>{const b=document.getElementById("phozonKey");
+    if(!b||!b.getClientRects().length) return {visible:false};
+    const cs=getComputedStyle(b); const r=b.getBoundingClientRect();
+    return {visible:cs.visibility!=="hidden"&&+cs.opacity>.01,label:b.textContent.trim(),
+      key:b.dataset.key,emit:b.classList.contains("emit"),absorb:b.classList.contains("absorb"),
+      w:Math.round(r.width),h:Math.round(r.height)};})()`);
+}
 
 async function layoutCheck(label, w, h, touchDevice) {
   if (touchDevice) await resizeMobile(w, h, 2, true);
@@ -75,6 +103,25 @@ async function layoutCheck(label, w, h, touchDevice) {
   }
   assert.equal(outside.length, 0, label + " controls outside viewport: " + JSON.stringify(outside));
   assert.equal(overlap.length, 0, label + " controls overlap: " + JSON.stringify(overlap));
+  // v1.7 physical floor: no combat/contextual target may be smaller than 44px.
+  for (const q of visual.filter(q => battleKeys.includes(q.id) || contextKeys.includes(q.id))) {
+    assert.ok(q.w >= 44 && q.h >= 44,
+      label + " " + q.id + " below the 44px thumb floor: " + Math.round(q.w) + "x" + Math.round(q.h));
+  }
+  // v1.7 ergonomics: 跳 must sit above 攻 (thumb flick), and 攻 keeps a corner
+  // shelf (right >=20px, bottom >=18px) instead of hugging the rounded edge.
+  const atk = visual.find(q => q.id === "attackKey");
+  const jmp = visual.find(q => q.id === "jumpKey");
+  if (atk && jmp) {
+    assert.ok(jmp.cy < atk.cy - 20, label + " 跳 is not above 攻: " + jmp.cy + " vs " + atk.cy);
+    assert.ok(Math.abs(jmp.cx - atk.cx) <= atk.w, label + " 跳 is not over the attack column");
+    const rightGap = layout.vw - (atk.x + atk.w);
+    const bottomGap = layout.vh - (atk.y + atk.h);
+    assert.ok(rightGap >= 20 && bottomGap >= 18,
+      label + " 攻 hugs the corner: right " + Math.round(rightGap) + " bottom " + Math.round(bottomGap));
+    (report.v17.ergonomics ||= []).push({label, rightGap: Math.round(rightGap),
+      bottomGap: Math.round(bottomGap), jumpDy: Math.round(atk.cy - jmp.cy)});
+  }
   if (touchDevice) {
     for (const id of battleKeys) assert.ok(visual.some(q => q.id === id), label + " missing " + id);
     assert.ok(visual.filter(q => battleKeys.includes(q.id)).length <= 4, label + " more than four combat keys");
@@ -85,7 +132,7 @@ async function layoutCheck(label, w, h, touchDevice) {
     assert.ok(stick.rects === 0 || stick.vis === "hidden" || stick.w < 2,
       label + " floating stick is visible while idle: " + JSON.stringify(stick));
   }
-  await shot("v16-layout-" + label);
+  await shot("v17-layout-" + label);
   report.viewports.push({label, w: layout.vw, h: layout.vh, touchDevice,
     combat: visual.filter(q => battleKeys.includes(q.id)).length, top: visual.filter(q => !battleKeys.includes(q.id)).map(q => q.id)});
 }
@@ -98,22 +145,130 @@ async function resumePhone({fresh = true} = {}) {
   await delay(450);
 }
 
+// An authored battle room (Area04_11_R, 3 waves). Direct node entry builds the
+// checkpoint; resume then loads that save so injected HP/items take effect.
+const gwenSave = () => ev(`JSON.parse(localStorage.getItem("odin.room.1.gwen"))`);
+async function resumeBattle({hp, carried, powers, node = 2, settle = 900} = {}) {
+  await resizeMobile(873, 393, 2.75, true);
+  await go("?campaign=gwen&node=" + node + "&bgm=off");
+  const s = await gwenSave();
+  assert.equal(s.node, node, "battle checkpoint did not open");
+  if (hp != null) s.hp = hp;
+  if (carried) s.inventory.carried = carried;
+  if (powers) s.inventory.powers = powers;
+  await ev(`localStorage.setItem("odin.room.1.gwen",${JSON.stringify(JSON.stringify(s))})`);
+  await go("?campaign=gwen&resume=1&bgm=off");
+  await wait("window.__ready && !__test.route().switching", 30000);
+  await delay(settle);
+  const wave = await ev("__test.wave()");
+  const foes = await ev("__test.advance(0,false).enemies.length");
+  assert.ok(wave || foes > 0, "battle room has neither a wave nor enemies");
+  return {wave, foes};
+}
+
 try {
-  // ---- 1. Three viewports ----------------------------------------------
-  await resumePhone();
+  // ---- 1. Three viewports in a live battle -----------------------------
+  await resumeBattle({powers: {current: 1, ranks: {1: 1}, pp: 99, pow: 10000}});
+  // Enter touch mode with a harmless left-thumb tap so every screenshot and
+  // HUD label below is judged as the finger UI (no leaked keyboard letters).
+  await touch(70, 210);
+  await delay(180);
+  assert.equal(await ev("__test.inputMode()"), "touch", "touch tap did not switch the input mode");
   await layoutCheck("phone-873x393", 873, 393, true);
   await layoutCheck("tablet-1180x820", 1180, 820, true);
   await layoutCheck("desktop-1280x720", 1280, 720, false);
   assert.equal(await ev(`(()=>{const t=document.getElementById("touch");
     return getComputedStyle(t).display==="none" || !t.getClientRects().length;})()`), true,
     "desktop must not show the touch layer");
+
+  // ---- 1b. v1.7 battle slots: skill ball, hidden rage, Phozon absorb ------
+  await resizeMobile(873, 393, 2.75, true);
+  await delay(420);
+  const battleIds = await touchIds();
+  for (const id of ["attackKey", "jumpKey", "guardKey", "dodgeKey", "skillKey"]) {
+    assert.ok(battleIds.includes(id), "battle room is missing " + id + ": " + battleIds.join(","));
+  }
+  const skill = await ev(`(()=>{const b=document.getElementById("skillKey");
+    const r=b.getBoundingClientRect();
+    return {text:b.textContent.trim(),name:b.querySelector(".skill-abbr")?.textContent,
+      cost:b.querySelector(".skill-cost")?.textContent,flex:getComputedStyle(b).flexDirection,
+      w:Math.round(r.width),h:Math.round(r.height),
+      muted:b.classList.contains("muted"),combat:window.__touchPad?.contextual?.combat};})()`);
+  assert.ok(skill.w >= 44 && skill.h >= 44, "skill ball below 44px: " + JSON.stringify(skill));
+  assert.ok(skill.name && skill.name.length > 0, "skill ball has no short name: " + JSON.stringify(skill));
+  assert.equal(skill.flex, "column", "skill ball is not a two-row column: " + JSON.stringify(skill));
+  assert.match(skill.cost || "", /^(PP\d+|\d+%)$/, "skill cost row is not compact: " + JSON.stringify(skill));
+  assert.equal(await ev(`document.getElementById("rageKey").getClientRects().length===0`), true,
+    "rage slot is visible for a hero without a berserk gauge");
+  assert.equal(await ev("__test.rage()"), null, "gwen unexpectedly carries a berserk gauge");
+  await shot("v17-02-battle-combat-arc");
+  report.v17.battle = {ids: battleIds, skill};
+
+  // Merged Phozon slot: hidden → `吸` once a real foe drops floating Phozons.
+  const phozon0 = await phozonState();
+  assert.equal(phozon0.visible, false, "phozon slot visible without Phozons: " + JSON.stringify(phozon0));
+  await ev("__test.killEnemy(0)");
+  await wait("__test.inventory().floating>0", 6000, "no floating Phozons after the kill");
+  await delay(260);
+  const absorb = await phozonState();
+  assert.ok(absorb.visible && absorb.label === "吸" && absorb.key === "KeyV" && absorb.absorb,
+    "unified phozon slot did not offer 吸: " + JSON.stringify(absorb));
+  await shot("v17-03-phozon-absorb");
+  report.v17.absorb = absorb;
+
+  // ---- 1c. Safe village unloads 挡/闪/技 -----------------------------------
   await resumePhone({fresh: false});
+  await enterTown();
+  await delay(600);
+  const townIds = await touchIds();
+  const townLeaks = townIds.filter(id => safeHidden.includes(id));
+  assert.equal(townLeaks.length, 0, "safe village still shows combat-only keys: " + townLeaks.join(","));
+  for (const id of ["attackKey", "jumpKey"]) assert.ok(townIds.includes(id), "village lost " + id);
+  assert.equal(await ev("window.__touchPad?.contextual?.combat"), false, "village combat flag is on");
+  await shot("v17-01-village-safe-zone");
+  report.v17.village = {ids: townIds, hidden: safeHidden};
+
+  // ---- 1d. v1.7 full-gauge 狂 (Oswald is the berserk hero) ----------------
+  await resizeMobile(873, 393, 2.75, true);
+  await go("?campaign=oswald&node=7&bgm=off");
+  await wait("window.__ready && !__test.route().switching", 30000);
+  await delay(900);
+  await touch(70, 210);
+  await delay(150);
+  assert.equal(await ev("__test.inputMode()"), "touch");
+  assert.ok(await ev("!!__test.rage()"), "Oswald has no berserk gauge");
+  await ev("__test.fillRage()");
+  await delay(500);
+  assert.equal(await ev("__test.inputLabel('rage')"), "狂",
+    "touch mode still paints a keyboard letter on the berserk gauge");
+  const rage = await ev(`(()=>{const b=document.getElementById("rageKey");
+    const r=b.getBoundingClientRect(); const cs=getComputedStyle(b);
+    return {text:b.textContent.trim(),vis:b.getClientRects().length>0&&cs.visibility!=="hidden"&&+cs.opacity>.01,
+      w:Math.round(r.width),h:Math.round(r.height)};})()`);
+  assert.ok(rage.vis && rage.w >= 44 && rage.h >= 44, "rage slot did not appear at 44px+: " + JSON.stringify(rage));
+  assert.equal(rage.text, "狂");
+  const rageBoxes = visible((await rects("#touch .tbtn")).list);
+  const rageOverlap = [];
+  for (let i = 0; i < rageBoxes.length; i++) for (let j = i + 1; j < rageBoxes.length; j++) {
+    const a = rageBoxes[i], c = rageBoxes[j];
+    const ix = Math.max(0, Math.min(a.x + a.w, c.x + c.w) - Math.max(a.x, c.x));
+    const iy = Math.max(0, Math.min(a.y + a.h, c.y + c.h) - Math.max(a.y, c.y));
+    if (ix > 8 && iy > 8) rageOverlap.push([a.id, c.id]);
+  }
+  assert.equal(rageOverlap.length, 0, "rage slot overlaps another key: " + JSON.stringify(rageOverlap));
+  await shot("v17-03b-rage-full");
+  report.v17.rage = rage;
+
+  // The town trip rewrote the save, so regenerate the node-9 checkpoint
+  // before re-entering the door/minimap section of the test.
+  await resumePhone();
 
   // Minimap is a direct touch target: it opens the pause map.
   const mini = await first("#minimapButton");
   assert.ok(mini, "minimap touch target missing");
   await touch(mini.cx, mini.cy);
   await wait("document.getElementById('overlay')?.hidden===false", 4000, "minimap tap did not open the map");
+  await delay(500); // let the pause card finish its open transition
   const unpause = await first("#unpause");
   if (unpause) await touch(unpause.cx, unpause.cy);
   await wait("document.getElementById('overlay')?.hidden===true", 3000, "map did not close");
@@ -130,7 +285,7 @@ try {
   await delay(120);
   const stickLive = await ev(`(()=>{const e=document.getElementById("stick");const r=e.getBoundingClientRect();
     return {w:Math.round(r.width),x:Math.round(r.x),y:Math.round(r.y),vis:getComputedStyle(e).visibility};})()`);
-  await shot("v16-04-floating-stick");
+  await shot("v17-04-floating-stick");
   await delay(520);
   await send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
   const x1 = await ev("__test.advance(0).x");
@@ -154,7 +309,7 @@ try {
   assert.ok(capsule.h > 40, "capsule is below a 44px touch target");
   report.context = {capsule: {label: await ev(`document.querySelector("#contextActions .ctx-action").textContent`),
     w: Math.round(capsule.w), h: Math.round(capsule.h)}, marker: {x: Math.round(marker.cx), y: Math.round(marker.cy)}};
-  await shot("v16-05-context-capsule");
+  await shot("v17-08-context-capsule");
 
   // Direct world tap (left half uses the floating-stick tap channel).
   await touch(marker.cx, marker.cy);
@@ -162,7 +317,7 @@ try {
   await wait("__touchPad?.suspended===true", 2000, "touch layer did not suspend behind the confirm");
   const duringConfirm = await visibleTouch();
   assert.equal(duringConfirm.n, 0, "combat keys visible behind the confirmation: " + JSON.stringify(duringConfirm));
-  await shot("v16-06-confirm-zero-occlusion");
+  await shot("v17-09-confirm-zero-occlusion");
   const no = (await rects("#travelQuestion button")).list.at(-1);
   assert.ok(no, "confirm 否 button missing");
   await touch(no.cx, no.cy);
@@ -179,7 +334,7 @@ try {
   await touch(yes.cx, yes.cy);
   await wait('!!document.getElementById("worldAtlas")', 8000, "world map did not open");
   assert.equal((await visibleTouch()).n, 0, "combat keys visible behind the world map");
-  await shot("v16-07-world-map");
+  await shot("v17-10-world-map");
   const beforeRound = await ev(`document.querySelector("#worldAtlas section")?.dataset.round`);
   const nodes = (await rects("#worldAtlas section button[data-round]")).list.filter(q => q.w > 0);
   const node = nodes.find(q => q.id !== beforeRound) || nodes[0];
@@ -204,7 +359,7 @@ try {
   await wait('!!document.getElementById("itemRing")', 5000, "item ring did not open");
   await delay(700);
   assert.equal((await visibleTouch()).n, 0, "combat keys visible behind the item ring");
-  await shot("v16-08-item-ring");
+  await shot("v17-11-item-ring");
   const slots = (await rects("#itemRing .ring-slot")).list.filter(q => q.w > 0);
   assert.ok(slots.length > 1, "item ring has fewer than two slots");
   const selected0 = await ev(`document.querySelector('#itemRing .ring-slot[aria-current="true"]')?.dataset.index`);
@@ -236,7 +391,7 @@ try {
   await wait('!!document.getElementById("skillRing")', 5000, "skill ring did not open");
   await delay(900);
   assert.equal((await visibleTouch()).n, 0, "combat keys visible behind the skill ring");
-  await shot("v16-09-skill-ring");
+  await shot("v17-12-skill-ring");
   const skillSlots = (await rects("#skillRing .skill-slot")).list.filter(q => q.w > 0);
   assert.ok(skillSlots.length > 1, "skill ring has fewer than two slots");
   const cur0 = await ev(`document.querySelector('#skillRing .skill-slot[aria-current="true"]')?.dataset.id`);
@@ -249,6 +404,71 @@ try {
   const closeSkill = await first("#skillRing .skill-close");
   if (closeSkill) await touch(closeSkill.cx, closeSkill.cy);
   await wait('!document.getElementById("skillRing")', 3000, "skill ring did not close");
+
+  // ---- 4b. v1.7 `灌`: merged slot beside a planted sapling --------------
+  async function enterGarden() {
+    await resizeMobile(873, 393, 2.75, true);
+    await go("?campaign=gwen&mode=explore&node=17&bgm=off");
+    const s = await gwenSave();
+    assert.equal(s.node, 17, "garden checkpoint did not open");
+    s.inventory.carried = {1: 1}; // one mulberry seed, the planting-test fixture
+    s.inventory.powers = {current: 1, ranks: {1: 1}, phozons: 5, pp: 0, pow: 10000};
+    await ev(`localStorage.setItem("odin.room.1.gwen",${JSON.stringify(JSON.stringify(s))})`);
+    await go("?campaign=gwen&resume=1&bgm=off");
+    await wait("window.__ready && !__test.route().switching", 30000);
+    await delay(500);
+  }
+  await enterGarden();
+  await keyTap("KeyI");
+  await wait("document.querySelector('#itemRing .ring-slot[aria-current=true]')", 5000,
+    "item ring did not open for the seed");
+  await delay(300);
+  await keyTap("KeyF");
+  await wait("__test.motion()?.name==='PLANT'", 5000, "planting did not start");
+  await wait(`(()=>{const g=__test.inventory()?.gardens;return !!g && Object.keys(g).length>0;})()`,
+    12000, "the sapling was not planted");
+  await delay(2400); // let the PLANT clip finish and restore IDLE
+  const emit = await phozonState();
+  assert.ok(emit.visible && emit.label === "灌" && emit.key === "KeyB" && emit.emit,
+    "near a sapling the merged slot did not switch to 灌: " + JSON.stringify(emit));
+  await shot("v17-06-phozon-emit");
+  report.v17.emit = emit;
+
+  // Leaving the sapling's reach while still holding Phozons: no target to
+  // release into and no floating Phozon, so the slot must vanish entirely.
+  await ev(`__test.setKey("ArrowRight", true)`);
+  await ev(`{ for(let n=0;n<240;n++) __test.advance(1,false); }`);
+  await ev(`__test.setKey("ArrowRight", false)`);
+  await delay(420);
+  const gone = await phozonState();
+  assert.equal(gone.visible, false, "phozon slot did not hide after leaving the sapling: " + JSON.stringify(gone));
+  await shot("v17-07-phozon-hidden");
+  report.v17.hidden = gone;
+
+  // ---- 4c. v1.7 low-HP emergency pill -----------------------------------
+  // One mango (+50 HP) clears the 35% threshold from a 115 HP pool, so a
+  // single tap must both heal and retire the pill; a mulberry would legitimately
+  // stay because 1+30 is still under 35%.
+  await resumeBattle({hp: 1, carried: {9: 1}, settle: 150,
+    powers: {current: 1, ranks: {1: 1}, pp: 0, pow: 10000}});
+  await ev(`__test.itemTarget("extra_elfknight", 150)`);
+  await delay(600);
+  const hp0 = await ev("__test.advance(0,false).hp");
+  const pill = await first("#contextActions .ctx-action.heal");
+  assert.ok(pill, "low-HP healing pill did not appear");
+  assert.ok(pill.w >= 44 && pill.h >= 44, "heal pill below 44px: " + Math.round(pill.w) + "x" + Math.round(pill.h));
+  const pillText = await ev(`document.querySelector("#contextActions .ctx-action.heal").textContent`);
+  assert.match(pillText, /芒果/, "heal pill does not name the carried food: " + pillText);
+  assert.match(pillText, /\+50HP/, "heal pill does not show its heal amount: " + pillText);
+  await shot("v17-04-heal-pill");
+  await touch(pill.cx, pill.cy);
+  await wait(`__test.advance(0,false).hp>${hp0}`, 7000, "heal pill did not restore HP");
+  await delay(400);
+  assert.equal(await ev(`!!document.querySelector("#contextActions .ctx-action.heal")`), false,
+    "heal pill did not disappear after healing");
+  const hp1 = await ev("__test.advance(0,false).hp");
+  await shot("v17-05-healed");
+  report.v17.heal = {hp0, hp1, text: pillText};
 
   // ---- 5. Village shop / cooking direct taps --------------------------
   async function keyTap(code) {
@@ -320,7 +540,7 @@ try {
   const total = Number(await ev(`document.getElementById("shop")?.dataset.total`));
   assert.ok(total > 0, "shop + tap did not add to the cart");
   report.shop = {mode: "buy", total};
-  await shot("v16-10-village-shop");
+  await shot("v17-13-village-shop");
 
   await resumePhone();
   await enterTown();
@@ -345,7 +565,7 @@ try {
   const recipe1 = await ev(`document.getElementById("cookMenu")?.dataset.recipe`);
   assert.notEqual(recipe1, recipe0, "cooking row tap did not change the selected dish");
   report.cooking = {before: recipe0, after: recipe1};
-  await shot("v16-11-village-cooking");
+  await shot("v17-14-village-cooking");
 
   // ---- 6. Attic direct taps -------------------------------------------
   // The debug shelf opens an attic directly; index 0 is always unlocked.
@@ -355,7 +575,7 @@ try {
   await delay(900);
   const atticTargets = (await rects(".game-stage button, #book button, #attic button, #books button")).list.filter(q => q.w > 0);
   report.attic = {page: "attic", targets: atticTargets.map(q => q.id).slice(0, 12)};
-  await shot("v16-12-attic");
+  await shot("v17-15-attic");
   assert.ok(atticTargets.length > 0, "attic has no pointer targets");
   // Tap the first real hotspot (a book or the cat) and require movement or
   // a page/phase change. These hotspots are the same DOM targets the
@@ -378,7 +598,12 @@ try {
     stick: report.stick.from + "->" + report.stick.to,
     capsule: report.context.capsule,
     atlas: report.atlas, ring: report.ring, skills: report.skills,
-    shop: report.shop, cooking: report.cooking}));
+    shop: report.shop, cooking: report.cooking,
+    v17: {village: report.v17.village && report.v17.village.ids,
+      absorb: report.v17.absorb && report.v17.absorb.label,
+      emit: report.v17.emit && report.v17.emit.label,
+      hidden: report.v17.hidden && report.v17.hidden.visible,
+      heal: report.v17.heal}}));
 } catch (e) {
   writeFileSync(reportPath, JSON.stringify(report, null, 2));
   console.error("FAIL native UX", e.message, b.errors);

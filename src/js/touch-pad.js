@@ -1,13 +1,20 @@
-// v1.6 native-mobile touch layer (docs/135 §2, rev 1.6).
+// v1.7 native-mobile touch layer (docs/135 §2, rev 1.7).
 //
 // Two thumb zones:
 //  * Left: an invisible floating stick. Press anywhere in the left 45% of the
 //    viewport (above the bottom action strip) and a soft ring + knob appear
 //    under the finger; drag emits ArrowLeft/Right/Up/Down, release fades it.
 //    `state.stickMode="fixed"` keeps the legacy visible pad + four keys.
-//  * Right: only four combat keys — a big `攻` and a compact arc of
-//    `跳`/`闪`/`挡`. `吸`/`放`/`狂` are contextual (`setContextualCombat`),
-//    hidden until the room offers them. No drop/interaction key.
+//  * Right: one big `攻` and a compact arc of `跳`/`闪`/`挡`. Three contextual
+//    slots live outside that arc and each has zero footprint when inactive:
+//      - `phozonKey` (44–52px): ONE merged slot. Floating Phozons → purple
+//        `吸` (KeyV); a sapling in reach while holding Phozons → gold-green
+//        `灌` (KeyB); neither → fully hidden.
+//      - `skillKey`: the equipped shortcut psypher skill (KeyC) with its
+//        name + PP cost; muted when PP is short. Combat rooms only.
+//      - `rageKey` (48px): pulsing `狂` above the arc only at a full gauge.
+//    Safe zones (villages, rest rooms, rooms without a live enemy) unload
+//    `挡`/`闪`/`skillKey` so the hand-drawn art stays unobstructed.
 //  * Top-right: a light column of `物` / `術` / `⏸`. The minimap is anchored
 //    above `#ringKey` by hud.js, so ring stays the lowest item of this column.
 //
@@ -57,17 +64,20 @@ function writeStore(state) {
 
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
-// Persistent combat keys, compact arc above the big attack key.
+// Persistent combat keys, ergonomic arc around the big attack key:
+// 跳 sits almost straight above (282°) for the upward thumb flick, 闪 on the
+// upper-left diagonal (225°) and 挡 on the left (185°).
 const FAN = [
-  { id: "jumpKey", code: "Space", label: "跳", angle: 195, aria: "跳跃" },
-  { id: "dodgeKey", code: "KeyL", label: "闪", angle: 235, aria: "回避" },
-  { id: "guardKey", code: "KeyK", label: "挡", angle: 272, aria: "格挡" },
+  { id: "jumpKey", code: "Space", label: "跳", angle: 282, aria: "跳跃" },
+  { id: "dodgeKey", code: "KeyL", label: "闪", angle: 225, aria: "回避" },
+  { id: "guardKey", code: "KeyK", label: "挡", angle: 185, aria: "格挡" },
 ];
-// Contextual powers: hidden by default, revealed by setContextualCombat().
+// Contextual slots (v1.7), each hidden with zero footprint until the game
+// offers it. `kind` picks the physical size and accent colour.
 const CONTEXTUAL = [
-  { id: "absorbKey", code: "KeyV", label: "吸", angle: 190, aria: "吸收魔素", flag: "canAbsorb" },
-  { id: "emitKey", code: "KeyB", label: "放", angle: 220, aria: "释放魔素", flag: "canEmit" },
-  { id: "rageKey", code: "KeyR", label: "狂", angle: 250, aria: "狂暴化", flag: "canRage" },
+  { id: "phozonKey", code: "KeyV", label: "吸", angle: 180, aria: "魔素：吸收或釋放", kind: "phozon" },
+  { id: "skillKey", code: "KeyC", label: "技", angle: 225, aria: "快捷魔晶技能", kind: "skill" },
+  { id: "rageKey", code: "KeyR", label: "狂", angle: 270, aria: "狂暴化", kind: "rage" },
 ];
 // Top-right light pair, left to right: listKey, ringKey. ringKey is the
 // minimap anchor in hud.js (the map is drawn just above its top edge), so
@@ -96,6 +106,8 @@ export function mountTouchPad({
   let drag = null;
   let suspended = false;
   let contextual = { canAbsorb: false, canEmit: false, canRage: false };
+  let skillSlot = null; // {name, pp, ready} from game.js
+  let combatOn = true; // safe zones flip this off (挡/闪/技 unloaded)
   let lastWorldTap = null;
   const keyIn = (code, down, id, cancelled) => onKey?.(code, down, id, cancelled);
 
@@ -144,13 +156,24 @@ export function mountTouchPad({
   }
   for (const def of CONTEXTUAL) {
     const b = document.createElement("button");
-    b.className = "tbtn ctx";
+    b.className = "tbtn ctx " + def.kind;
     b.id = def.id;
     b.dataset.key = def.code;
-    b.textContent = def.label;
+    b.dataset.kind = def.kind;
+    if (def.kind === "skill") {
+      // Minimal soft sigil + two stacked rows: short name above, cost below.
+      b.innerHTML = '<span class="skill-top"><span class="skill-mark">✦</span>'
+        + '<span class="skill-abbr">技</span></span><span class="skill-cost"></span>';
+    } else {
+      b.textContent = def.label;
+    }
     b.setAttribute("aria-label", def.aria);
+    // `hidden` alone loses to `.tbtn{display:grid}`, so the v1.6 contextual
+    // dots were rendered all along. `.is-hidden` is the authoritative hide;
+    // the attribute stays in sync because hud-map.js picks the minimap
+    // anchor from `#rageKey.hidden`.
     b.hidden = true;
-    b.style.pointerEvents = "none";
+    b.classList.add("is-hidden");
     root.append(b);
     nodes.set(def.id, b);
   }
@@ -171,20 +194,37 @@ export function mountTouchPad({
     const { w, h } = viewport();
     const m = Math.min(w, h);
     const scale = state.size * (state.preset === "compact" ? 0.9 : 1);
-    const primary = clamp(m * 0.135, 44, 66) * scale;
-    const small = clamp(m * 0.088, 28, 40) * scale;
-    const ctxSize = clamp(m * 0.062, 24, 32) * scale;
+    // Physical touch floor (SKILL §1.6): primary clamp(58,14.5vmin,72), the
+    // compact arc and contextual slots clamp(44,10–10.5vmin,52–54), rage 48.
+    // `state.size` may enlarge these but never shrink below the thumb floor.
+    const primary = Math.max(58, clamp(m * 0.145, 58, 72) * scale);
+    const small = Math.max(44, clamp(m * 0.105, 44, 54) * scale);
+    const ctxSize = Math.max(44, clamp(m * 0.10, 44, 52) * scale);
+    const rageSize = Math.max(44, Math.min(48, clamp(m * 0.10, 44, 48) * scale));
     const topSize = clamp(m * 0.082, 26, 36) * scale;
     const gap = clamp(m * 0.02, 6, 12);
     const inset = clamp(m * 0.018, 5, 14);
-    const attackX = w - inset - primary * 0.58;
-    const attackY = h - inset - primary * 0.58;
+    // The primary key keeps a comfortable thumb shelf from the physical
+    // corner: right clamp(26,5vw,44), bottom clamp(22,6vh,38), instead of
+    // hugging the rounded glass edge where accidental touches happen.
+    const marginR = clamp(w * 0.05, 26, 44);
+    const marginB = clamp(h * 0.06, 22, 38);
+    const attackX = w - marginR - primary / 2;
+    const attackY = h - marginB - primary / 2;
     const radius = primary * 1.55;
-    const ctxRadius = primary * 2.18;
+    const ctxRadius = primary * 2.6;
     const stickR = clamp(m * 0.17, 62, 120) * scale;
     const stickSize = stickR * 2;
+    // Top-right horizontal pair. It sits below the native #pause and below
+    // the minimap, whose bottom edge hud.js pins 4px above #ringKey's top.
+    const pairCenter = Math.max(topSize / 2 + 92, h * 0.315);
+    const topBottom = pairCenter + topSize / 2;
+    // `狂` must clear the guard key and the top icon row at every scale.
+    const rageRadius = Math.min(primary * 2.6,
+      Math.max(radius + 20, attackY - topBottom - rageSize / 2 - 10));
     const g = {
-      w, h, m, primary, small, ctxSize, topSize, gap, inset, radius, ctxRadius,
+      w, h, m, primary, small, ctxSize, rageSize, topSize, gap, inset,
+      radius, ctxRadius,
       attack: { x: attackX, y: attackY, size: primary },
       stickSize, stickR,
       stick: { x: inset + stickSize / 2, y: h - inset - stickSize / 2 },
@@ -200,18 +240,21 @@ export function mountTouchPad({
       if (mirror) x = w - x;
       g.fan.push({ id: def.id, x, y, size: small });
     }
-    // Contextual keys sit further out on the same arc, above/outside combat.
+    // Contextual slots sit outside the combat arc: `吸/灌` left, `技`
+    // between jump and dodge, `狂` above guard. Each keeps its own angle so
+    // the 44px+ circles never touch at the reference viewports.
+    const ctxRadiusFor = def => def.kind === "rage" ? rageRadius : ctxRadius;
     for (const def of CONTEXTUAL) {
       const a = def.angle * Math.PI / 180;
-      let x = g.attack.x + Math.cos(a) * ctxRadius;
-      let y = g.attack.y + Math.sin(a) * ctxRadius;
+      const r = ctxRadiusFor(def);
+      let x = g.attack.x + Math.cos(a) * r;
+      let y = g.attack.y + Math.sin(a) * r;
       if (mirror) x = w - x;
-      g.ctx.push({ id: def.id, x, y, size: ctxSize });
+      const size = def.kind === "rage" ? rageSize : ctxSize;
+      x = clamp(x, size / 2 + 6, w - size / 2 - 6);
+      y = clamp(y, size / 2 + 6, h - size / 2 - 6);
+      g.ctx.push({ id: def.id, kind: def.kind, x, y, size });
     }
-    // Top-right horizontal pair. It sits below the native #pause and below
-    // the minimap, whose bottom edge hud.js pins 4px above #ringKey's top.
-    // One shared row keeps both icons out of the map's right-side drawing.
-    const pairCenter = Math.max(topSize / 2 + 92, h * 0.315);
     const pairX = w - inset - topSize / 2;
     const pairStep = topSize + gap;
     TOPBAR.forEach((def, i) => {
@@ -225,8 +268,15 @@ export function mountTouchPad({
     el.style.top = Math.round(y) + "px";
     el.style.width = Math.round(size) + "px";
     el.style.height = Math.round(size) + "px";
-    el.style.fontSize = Math.round(size * (el.classList.contains("top") ? 0.42 : 0.34)) + "px";
-    el.style.opacity = state.opacity;
+    const ratio = el.classList.contains("top") ? 0.42
+      : el.classList.contains("skill") ? 0.26
+      : el.classList.contains("rage") ? 0.38
+      : el.classList.contains("ctx") ? 0.34 : 0.34;
+    el.style.fontSize = Math.round(size * ratio) + "px";
+    // v1.7 绘本隐融: the pad sits at 0.55–0.65 by default so it melts into the
+    // painted background; the press state (CSS !important) is the only
+    // moment it brightens. User opacity still scales the whole layer.
+    el.style.opacity = state.opacity * (el.classList.contains("top") ? 0.78 : 0.68);
   }
 
   function layout() {
@@ -281,10 +331,12 @@ export function mountTouchPad({
 
   for (const [id, btn] of nodes) {
     if (TOPBAR.some(def => def.id === id)) continue; // top bar uses callbacks
-    const code = btn.dataset.key;
     btn.onpointerdown = e => {
       e.preventDefault();
       if (editing) { startDrag(btn, e); return; }
+      // The phozon slot swaps KeyV/KeyB at runtime; read the code at press.
+      const code = btn.dataset.key;
+      if (btn.classList.contains("is-hidden") || btn.classList.contains("combat-off")) return;
       if (!pressKey(e.pointerId, code, btn)) return;
       try { btn.setPointerCapture(e.pointerId); } catch {}
     };
@@ -573,19 +625,57 @@ export function mountTouchPad({
 
   function setContextualCombat(patch) {
     if (!patch || typeof patch !== "object") return;
-    for (const def of CONTEXTUAL) {
-      if (typeof patch[def.flag] === "boolean") contextual[def.flag] = patch[def.flag];
+    if (typeof patch.canAbsorb === "boolean") contextual.canAbsorb = patch.canAbsorb;
+    if (typeof patch.canEmit === "boolean") contextual.canEmit = patch.canEmit;
+    if (typeof patch.canRage === "boolean") contextual.canRage = patch.canRage;
+    if (typeof patch.combat === "boolean") combatOn = patch.combat;
+    if (patch.skill !== undefined) skillSlot = patch.skill;
+    applyHud();
+  }
+
+  // One merged `吸/灌` slot: a sapling in reach wins while the player still
+  // holds Phozons; otherwise floating Phozons offer `吸`; neither → hidden.
+  function applyHud() {
+    const phozon = contextual.canEmit ? "emit" : contextual.canAbsorb ? "absorb" : null;
+    const phozonEl = nodes.get("phozonKey");
+    phozonEl.classList.toggle("is-hidden", !phozon);
+    phozonEl.hidden = !phozon; // hud-map.js anchors the minimap on these
+    phozonEl.classList.toggle("emit", phozon === "emit");
+    phozonEl.classList.toggle("absorb", phozon === "absorb");
+    if (phozon) {
+      phozonEl.dataset.key = phozon === "emit" ? "KeyB" : "KeyV";
+      phozonEl.textContent = phozon === "emit" ? "灌" : "吸";
+      phozonEl.setAttribute("aria-label", phozon === "emit" ? "注入魔素到幼苗" : "吸收魔素");
     }
-    for (const def of CONTEXTUAL) {
-      const el = nodes.get(def.id);
-      el.hidden = !contextual[def.flag];
-      el.style.pointerEvents = el.hidden ? "none" : "";
+
+    const rageEl = nodes.get("rageKey");
+    rageEl.classList.toggle("is-hidden", !contextual.canRage);
+    rageEl.hidden = !contextual.canRage;
+
+    // Combat-only keys: `挡`/`闪` fade out cleanly in safe zones; `攻`/`跳`
+    // always stay so the player can still break props and climb.
+    for (const id of ["guardKey", "dodgeKey"]) {
+      nodes.get(id).classList.toggle("combat-off", !combatOn);
+    }
+    const skillEl = nodes.get("skillKey");
+    const skill = combatOn && !!skillSlot ? skillSlot : null;
+    skillEl.classList.toggle("is-hidden", !skill);
+    skillEl.hidden = !skill;
+    skillEl.classList.toggle("combat-off", !skill);
+    if (skill) {
+      const abbr = skillEl.querySelector(".skill-abbr");
+      const cost = skillEl.querySelector(".skill-cost");
+      if (abbr) abbr.textContent = skill.name;
+      if (cost) cost.textContent = skill.cost;
+      skillEl.classList.toggle("muted", !skill.ready);
+      skillEl.setAttribute("aria-label", "快捷技能 " + skill.name + " " + skill.cost);
     }
     layout();
   }
 
   // 8. Boot / API --------------------------------------------------------
   syncStickVisibility();
+  applyHud();
   layout();
   addEventListener("resize", () => {
     if (floatId !== null) endFloat({ pointerId: floatId }, true);
@@ -597,7 +687,9 @@ export function mountTouchPad({
     get state() { return JSON.parse(JSON.stringify(state)); },
     get editing() { return editing; },
     get suspended() { return suspended; },
-    get contextual() { return { ...contextual }; },
+    get contextual() {
+      return { ...contextual, combat: combatOn, skill: skillSlot && { ...skillSlot } };
+    },
     get lastWorldTap() { return lastWorldTap ? { ...lastWorldTap } : null; },
     get pressed() { return [...held.values()].map(r => r.code); },
     setSize(v) { state.size = Math.max(0.65, Math.min(1.5, v)); writeStore(state); layout(); },
