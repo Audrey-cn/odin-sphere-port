@@ -80,7 +80,13 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false) {
           {dst:[[0,0],[0,1],[1,0]],uv:[[0,0],[0,1],[1,0]]},{}],[{},{}]],
           pause:{PAUSEMENU:{TAG_POS_X:78,TAG_POS_Y:-190,TAG_SIZE_Y:48},
             PLAYERINFO:new Proxy({},{get:()=>0}),names:["SKILL","EQUIPMENT","RETRY","HOME","TEXT","STORY","OPTION","SYSTEM"],help:[]}};
-        const view={rigs:new Map([["Interface",rig]]),load:async()=>{},paint:tracks=>window.paintTracks=tracks};`);
+        renderer.domElement.width=800;renderer.domElement.height=450;
+        const paint=renderer.domElement.getContext("2d");
+        const view={rigs:new Map([["Interface",rig]]),load:async()=>{},paint(tracks){
+          window.paintTracks=tracks;
+          paint.clearRect(0,0,800,450);
+          if(tracks.length===1 && tracks[0][1]==="LIST_G1") paint.fillRect(328,212,144,26);
+        }};`);
       return route.fulfill({contentType:"text/javascript",body:code});
     }
     if (native&&path==="vendor/three.module.js")
@@ -262,7 +268,31 @@ for (const [w,h] of [[844,390],[873,393],[1280,720]]) test(w+"×"+h+" · native 
       inColumn:tabs.includes(padSettingsBtn),visible:!document.querySelector(".status-fields").hidden};
   });
   assert.deepEqual(ready,{count:9,nonoverlap:true,inColumn:true,visible:true},JSON.stringify(await p.locator(".pause-item").evaluateAll(tabs=>tabs.map(b=>[b.id,b.getBoundingClientRect().y,b.offsetHeight,getComputedStyle(b).height]))));
+  const ribbon=async()=>p.evaluate(()=>{
+    const el=padSettingsBtn.querySelector(".control-ribbon-face");
+    if (!el) return null;
+    const jewel=el.querySelector(".control-ribbon-jewel"),r=el.getBoundingClientRect();
+    const fit=document.querySelector(".pause-stage").getBoundingClientRect();
+    const ratio=fit.width/800,dy=fit.height/448;
+    const nativeOffset=78-72; // OPTION fixture covers x=-72..72 before origin shift
+    const near=(a,b)=>Math.abs(a-b)<1;
+    return {size:near(r.left,nativeOffset*ratio)&&near(r.width,144*ratio)&&
+        near(r.height,26*dy*Math.min(1,((448-20)/9)/48)),
+      jewelRight:jewel.getBoundingClientRect().left>r.left+r.width*.82,
+      jewelPaint:getComputedStyle(jewel).backgroundImage,
+      darkInk:getComputedStyle(el).color==="rgb(36, 22, 28)",
+      slim:r.height<padSettingsBtn.getBoundingClientRect().height*.80};
+  });
+  const idle=await ribbon();
+  assert.ok(idle?.size&&idle.jewelRight&&idle.darkInk&&idle.slim,JSON.stringify(idle));
   await p.tap("#padSettingsBtn");
+  assert.notEqual((await ribbon()).jewelPaint,idle.jewelPaint);
+  if (w===1280) assert.ok(await p.evaluate(()=>{
+    const panel=padSettings.getBoundingClientRect();
+    const footer=document.querySelector("#grimoire>.pad-fade")?.getBoundingClientRect();
+    const style=getComputedStyle(padSettings);
+    return footer&&footer.top>=panel.bottom&&parseFloat(style.paddingInlineStart)>=17&&parseFloat(style.bottom)>=24;
+  }));
   const open=async()=>p.evaluate(()=>{
     const stage=document.querySelector(".pause-stage");
     const right=padSettings.getBoundingClientRect();

@@ -37,25 +37,43 @@
 #overlay.original .pause-item{min-height:0}
 #overlay.original .pause-item:focus-visible{outline:1px solid #e3b989;outline-offset:-2px}
 #overlay.original .pause-item:hover{box-shadow:inset 0 0 .8em #e8a57824}
-/* B · the original Interface tag clips bake their English. CONTROL uses
-   original CSS iron/jewel chrome in the very same projected ribbon column. */
+/* B · the FMBS name is baked. Reproduce the iron/ink/jewel grammar in CSS
+   inside the inclusive touch target. The runtime measures the OPTION
+   silhouette; these proportional defaults cover only unavailable art. */
 #overlay.original .pause-item#padSettingsBtn{
-  width:max(120px,20%);height:var(--pause-control-height);
-  display:grid;place-items:center;padding-left:1.3em;z-index:2;color:#e7ddd0;
-  font:700 clamp(12px,1.65cqw,24px)/1 Georgia,serif;letter-spacing:.12em;
-  border:1px solid #685d58;border-left:0;border-radius:0 5px 5px 0;
-  background:linear-gradient(#4d4142 0%,#7b6d68 6%,#302830 24%,#221b21 68%,#47373c 94%,#19131a);
-  text-shadow:0 1px 2px #000;box-shadow:inset 0 0 0 2px #150f16,0 2px 4px #000a}
-#overlay.original .pause-item#padSettingsBtn::before{
-  content:"";position:absolute;left:13%;top:50%;translate:-50% -50%;
-  width:.66em;aspect-ratio:1;border-radius:50%;border:1px solid #5b4437;
-  background:radial-gradient(circle at 35% 30%,#d39a74 0%,#a24e29 40%,#4b191e 76%);
-  box-shadow:0 0 .32em #fa854457}
-#overlay.original .pause-item#padSettingsBtn:is(:hover,:focus-visible,[aria-current=true]){
-  color:#fff0c9;border-color:#b99a78;background:linear-gradient(#695255,#956b59 8%,#4c2930 25%,#2d2028 68%,#694838 94%,#22161d)}
-#overlay.original .pause-item#padSettingsBtn:is(:hover,:focus-visible,[aria-current=true])::before{
-  background:radial-gradient(circle at 35% 30%,#fff8a7,#ffad57 40%,#a83821 75%);
-  box-shadow:0 0 .58em #ff974e}
+  height:var(--pause-control-height);z-index:2;padding:0;
+  border:0;background:none;box-shadow:none;outline:none;
+}
+.control-ribbon-face,.control-ribbon-ink,.control-ribbon-jewel{position:absolute;pointer-events:none}
+.control-ribbon-face{
+  left:var(--control-face-x,1%);width:var(--control-face-w,96%);
+  top:calc(50% + var(--control-face-y,0px));height:var(--control-face-h,57%);
+  transform:translateY(-50%);
+  color:#24161c;font:900 clamp(10px,1.48cqw,21px)/1 Georgia,serif;letter-spacing:.095em;
+  clip-path:polygon(0 0,91% 0,100% 50%,91% 100%,0 100%);
+  background:linear-gradient(#0b0b10 0%,#414044 8%,#24242a 20%,#111117 53%,#343036 81%,#0b0b10 100%);
+  box-shadow:inset 0 1px 0 #49434a,inset 0 -1px 0 #07060a;
+}
+.control-ribbon-ink{
+  display:grid;place-items:center;inset:15% 13% 15% 0;
+  background:linear-gradient(#efc19f 0%,#d39d83 22%,#c68772 65%,#dba58b 100%);
+  clip-path:polygon(0 0,96% 0,100% 50%,96% 100%,0 100%);
+  box-shadow:inset 0 1px 0 #f7d8af,inset 0 -1px 0 #9a665b;
+  text-shadow:0 1px 0 #ffdeb395;
+}
+.control-ribbon-jewel{
+  left:89.5%;top:50%;translate:-50% -50%;height:40%;aspect-ratio:1;
+  border-radius:50%;border:1px solid #08070d;
+  background:radial-gradient(circle at 36% 29%,#68666d,#37363d 45%,#191922 78%);
+  box-shadow:0 0 0 1px #615a5b;
+}
+#padSettingsBtn:is(:hover,:focus-visible,[aria-current=true],[aria-expanded=true]) .control-ribbon-ink{
+  background:linear-gradient(#ffdbac,#eeb181 32%,#d99470 68%,#ebbd8d);
+}
+#padSettingsBtn:is(:hover,:focus-visible,[aria-current=true],[aria-expanded=true]) .control-ribbon-jewel{
+  background:radial-gradient(circle at 36% 29%,#fff5c3,#ffc466 43%,#a45023 81%);
+  box-shadow:0 0 0 1px #815334,0 0 .45em #ffb260d9;
+}
 .pause-stage.with-controls>:is(.paper,.pause-label){display:none}
 .pause-stage:not(.drawn) .pause-item{background:#190e12de;border-block:1px solid #ac8f5d}
 .drawn .pause-item{color:transparent}

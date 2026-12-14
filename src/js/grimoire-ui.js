@@ -139,7 +139,7 @@ export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
       <button id="padReturn">返回</button></header>
     ${pages(mode,touchPad)}
     <div class="pad-row end"><button id="padClose">完成</button></div>
-    <div class="pad-fade" aria-hidden="true"></div></div>`;
+    </div><div class="pad-fade" aria-hidden="true"></div>`;
   (host||document.body).append(frame);
   const ui=frame.querySelector("#padSettings");
   const get=id=>ui.querySelector("#"+id);

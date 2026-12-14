@@ -437,10 +437,16 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
 #padSettings .pad-bindings button{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-inline:10px}
 #padSettings kbd{font:600 14px Georgia,serif}
 #padSettings .pad-bindings [aria-pressed=true] kbd{color:var(--ivory)}
-#padSettings .pad-fade{position:sticky;bottom:-34px;height:24px;margin:-24px 0 0;opacity:0;
-  text-align:center;color:var(--foil);pointer-events:none;background:linear-gradient(transparent,#1b101a 90%)}
-#padSettings .pad-fade::after{content:"⌄"}
-#padSettings.can-scroll .pad-fade{opacity:1}
+/* A slim footer rail sits below, not over, the scrollable text and buttons. */
+#grimoire>.pad-fade{position:absolute;bottom:0;left:0;right:0;height:13px;z-index:2;
+  display:grid;place-items:center;color:var(--foil);line-height:1;opacity:0;pointer-events:none}
+#grimoire>.pad-fade::after{content:"⌄"}
+#padSettings.can-scroll+.pad-fade{opacity:1}
+#grimoire.editing>.pad-fade{display:none}
+@media(min-height:500px) and (min-width:900px) {
+  .pause-stage>#grimoire #padSettings:not(.editing){inset:20px 24px 26px;padding-inline:19px;padding-bottom:42px}
+  .pause-stage>#grimoire>.pad-fade{bottom:4px;height:17px}
+}
 #padSettings:not(.editing) :is(#padReset,#padCancel){display:none}
 @media(max-width:660px),(max-height:395px) {
   #padSettings{inset:15px;padding-inline:10px}

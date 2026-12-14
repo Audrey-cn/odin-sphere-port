@@ -820,6 +820,35 @@ const CONTROL=8;
 // Preserve the semantic indices used by the authored pages and their public
 // hotspots. Placing Controls beside OPTION keeps the native wrap to SYSTEM.
 const ribbonOrder=[0,1,2,3,4,5,CONTROL,6,7];
+
+// B · measure the visible OPTION ribbon once from the player's loaded
+// Interface rig. Only read alpha, not its baked lettering or pixels for
+// reuse. The same 800 × 450 projection is used by the normal menu draw.
+function measurePauseRibbon(view,canvas) {
+  if (!view.rigs.get("Interface")?.clips.LIST_G1) return null;
+  try {
+    const probe=document.createElement("canvas");
+    probe.width=800;
+    probe.height=450;
+    const ctx=probe.getContext("2d",{willReadFrequently:true});
+    if (!ctx) return null;
+    view.paint([["Interface","LIST_G1",0]]);
+    ctx.drawImage(canvas,0,0,800,450);
+    const {data}=ctx.getImageData(0,0,800,450);
+    let left=800,right=0,top=450,bottom=0;
+    for (let y=0;y<450;y++) for (let x=0;x<800;x++) {
+      if (data[(y*800+x)*4+3]<64) continue;
+      left=Math.min(left,x);right=Math.max(right,x+1);
+      top=Math.min(top,y);bottom=Math.max(bottom,y+1);
+    }
+    const width=right-left,height=bottom-top;
+    // A denied/empty readback or an unexpected rig still gets CSS fallback.
+    if (width>20 && width<=240 && height>=6 && height<=64)
+      return {left:left-400,centerY:(top+bottom)/2-225,width,height};
+  } catch {} // Preview/load fallback: never prevent the native pause menu.
+  return null;
+}
+
 export function pauseScreen(version,{mountControls}={}) {
   const overlay=$("overlay"), paper=overlay.querySelector(".paper");
   overlay.classList.add("original");
@@ -884,6 +913,15 @@ export function pauseScreen(version,{mountControls}={}) {
     }
     for (const [,n] of rig.clips.MULTI_B_2_3.tracks[1].keys) {
       for (const lamp of rig.poses[n].slice(0,2)) lamp.blend=3;
+    }
+    const face=measurePauseRibbon(view,renderer.domElement);
+    if (face) {
+      const style=buttons[CONTROL].style, x=rig.pause.PAUSEMENU.TAG_POS_X;
+      const scaleY=Math.min(1,pitch/tagHeight)*100*544/(960*448);
+      style.setProperty("--control-face-x",(x+face.left)/8+"cqw");
+      style.setProperty("--control-face-w",face.width/8+"cqw");
+      style.setProperty("--control-face-y",face.centerY*scaleY+"cqw");
+      style.setProperty("--control-face-h",face.height*scaleY+"cqw");
     }
     ready=true;
     stage.classList.add("drawn");
@@ -1069,13 +1107,16 @@ export function pauseScreen(version,{mountControls}={}) {
   const buttons=[];
   for (const i of ribbonOrder) {
     const b=button(stage,i===CONTROL?"padSettingsBtn":"list-"+i,rows[i],()=>inspect(i),"hotspot pause-item");
-    b.textContent=i===CONTROL?"CONTROL":rows[i];
     if (i===CONTROL) {
+      const face=element(b,"span","control-ribbon-face");
+      face.setAttribute("aria-hidden","true");
+      element(face,"span","control-ribbon-ink","CONTROL");
+      element(face,"span","control-ribbon-jewel");
       b.setAttribute("aria-label","CONTROL · 操作設定");
       // Same native focus/confirm path as the authored tabs. Do not disable
       // adjacent tabs while this page is open.
       b.setAttribute("aria-expanded","false");
-    }
+    } else b.textContent=rows[i];
     b.onfocus=()=>{if (!controls && b.matches(":focus-visible") && i!==index && !overlay.hidden && summary) show(i);};
     b.onpointerenter=e=>{
       if (e.pointerType!=="mouse" || settings || subpage || locked(i)) return;
