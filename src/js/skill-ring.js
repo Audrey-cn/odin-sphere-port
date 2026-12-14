@@ -1,5 +1,6 @@
 import {modeKey,subscribe,modalScope} from "./input-mode.js";
 import {actionKey} from "./settings.js";
+import {syncShortcut,disposeRing} from "./ring-view.js";
 // Battle list (manual p.25). Input and inventory stay with the room owner.
 import {play} from "./sfx.js";
 
@@ -89,6 +90,8 @@ export function skillRing(powers,version,cast,close,assign) {
   function button(cls,fn,label) {
     const b=add(bar,"button","skill-"+cls);
     b.setAttribute("aria-label",label);
+    add(b,"span","skill-keycap").setAttribute("aria-hidden","true");
+    add(b,"span","skill-verb");
     b.onclick=fn;
     return b;
   }
@@ -201,11 +204,18 @@ export function skillRing(powers,version,cast,close,assign) {
   // must still receive its click when the pointer goes up.
   function syncHints() {
     const finger=document.body.classList.contains("input-touch");
-    const prefix=(action,key)=>finger?"":modeKey(action,key)+"　";
-    use.textContent=prefix("interact","F")+(sorting?"確認":"發動");
-    shortcut.textContent=prefix("attack",actionKey("attack"))+(sorting?"取消":"設定快捷操作");
-    reorder.textContent=prefix("bag",actionKey("bag"))+(sorting?"確認排序":"變更排序");
-    back.textContent=finger?"點擊返回":prefix("guard","Esc")+"返回";
+    function hint(b,action,key,verb) {
+      const cap=b.firstElementChild,label=b.lastElementChild;
+      const glyph=finger?"":modeKey(action,key);
+      cap.hidden=finger;
+      cap.textContent=glyph?glyph+"　":"";
+      if (label.textContent!==verb) label.textContent=verb;
+      syncShortcut(b,glyph);
+    }
+    hint(use,"interact","F",sorting?"確認":"發動");
+    hint(shortcut,"attack",actionKey("attack"),sorting?"取消":"設定快捷操作");
+    hint(reorder,"bag",actionKey("bag"),sorting?"確認排序":"變更排序");
+    hint(back,"guard","Esc",finger?"點擊返回":"返回");
     const bound=box.querySelector(".skill-bound");
     if (bound) {
       bound.hidden=finger;
@@ -218,7 +228,7 @@ export function skillRing(powers,version,cast,close,assign) {
     done=true;
     clearTimeout(timer);
     unsubscribe();
-    box.remove();
+    disposeRing(box);
     scope.release();
     close();
   }
