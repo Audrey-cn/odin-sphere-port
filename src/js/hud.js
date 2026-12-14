@@ -17,7 +17,7 @@ const loadImage = src => new Promise((resolve,reject)=>{
 });
 
 // A missing optional restoration pack leaves the original DOM readout in place.
-export function createHud({version="",onPortals}={}) {
+export function createHud({version="",onPortals,onOpenMap}={}) {
   const root = document.getElementById("hud");
   const base = new URL("../../data/web/hud/",import.meta.url);
   const url = path => new URL(path,base).href+version;
@@ -46,7 +46,7 @@ export function createHud({version="",onPortals}={}) {
       canvas.setAttribute("aria-hidden","true");
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
-      const paint = renderer(canvas,ctx,data,atlas,url,()=>painting?.(latest));
+      const paint = renderer(canvas,ctx,data,atlas,url,()=>painting?.(latest),onOpenMap);
       paint(latest);
       root.append(canvas);
       root.classList.add("has-gauges");
@@ -73,11 +73,11 @@ export function createHud({version="",onPortals}={}) {
   };
 }
 
-function renderer(canvas,ctx,{sprites,maps,layout,tutorial,motions,rage:rig},atlas,url,repaint) {
+function renderer(canvas,ctx,{sprites,maps,layout,tutorial,motions,rage:rig},atlas,url,repaint,onOpenMap) {
   let current, image, epoch=0;
   const cockpit=layout?.COCKPIT ?? {CLASSIC_POS_X:-300,CLASSIC_POS_Y:-165,PXP_POS_X:370,PXP_POS_Y:-180,
     RADAR_POS_X:118,RADAR_POS_Y:-170,RADAR_WIDTH:400,RADAR_HEIGHT:173,RADAR_SCALE:.095};
-  const stageMap=miniMap(url,loadImage,repaint,tutorial,layout?.STAGEMAP);
+  const stageMap=miniMap(url,loadImage,repaint,tutorial,layout?.STAGEMAP,onOpenMap);
   const coarse=matchMedia("(any-pointer:coarse)");
   const touch=matchMedia("(any-pointer:coarse), (max-width:680px)");
   const clip = (x,y,w,h)=>{

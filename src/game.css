@@ -230,6 +230,7 @@ h2{font-size:32px;margin:12px 0}
   box-shadow:inset 0 0 0 1px rgba(255,224,152,.16),0 3px 12px rgba(0,0,0,.62);
   color:#f4dfb0;font:700 11px/1 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.12em}
 /* The painted tab is compact; the invisible tab keeps a 44px thumb target. */
+#pauseClasp.fallback{left:var(--left);top:max(8px,env(safe-area-inset-top));min-width:44px;min-height:44px}
 #pauseClasp::after{content:"";position:absolute;inset:-9px -7px;-webkit-tap-highlight-color:transparent}
 #pauseClasp:hover,#pauseClasp:focus-visible{color:#fff6dc;filter:brightness(1.12)}
 #pauseClasp:active{filter:brightness(1.22)}
@@ -255,16 +256,17 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
 #touch.editing .tbtn{outline:2px dashed #ffd98a;outline-offset:2px}
 /* Suspension: dialogs, story and menus own the screen; nothing in the touch
    layer may be visible or clickable, and touch-pad.js releases every key. */
-#touch.pad-suspended,#touch.pad-suspended .tbtn,#touch.pad-suspended .pad-stick,#touch.pad-suspended .stick-knob{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#touch.pad-suspended:not(.editing),#touch.pad-suspended:not(.editing) .tbtn,#touch.pad-suspended:not(.editing) .pad-stick,#touch.pad-suspended:not(.editing) .stick-knob{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
 /* Contextual world-action capsules (src/js/context-actions.js). v2.0 turns
    them into a folded-ear bookmark ribbon: gold hairline shrunk onto the
    clipped silhouette, deep indigo sheepskin by default, warm crimson for the
-   emergency heal pill. v2.2: the stage map now owns the top-right corner
-   (native 800×448 slot, ~51% height), so the lane starts below it at 66vh
-   instead of 18vh — otherwise the 世界地圖 capsule covered the map. 66% also
-   clears the contextual skill ball (top ~54–65%) and the shield seal (from
-   ~79%), which the 56% trial collided with. */
-#contextActions{position:fixed;right:10%;top:66%;z-index:19;display:grid;gap:8px;justify-items:end;pointer-events:none;max-width:46vw}
+   emergency heal pill. B: reserve a lane between the thumb zones. The
+   two world actions and the emergency heal always fit, even at 320px. */
+#contextActions{position:fixed;right:var(--pad-lane-edge,10%);bottom:var(--bottom);
+  z-index:19;display:grid;gap:8px;justify-items:end;pointer-events:none;
+  max-width:min(46vw,var(--pad-lane-width,46vw))}
+#touch.left-handed ~ #contextActions{left:var(--pad-lane-edge);right:auto;justify-items:start}
+#contextActions .ctx-action{max-width:min(46vw,var(--pad-lane-width,46vw))}
 #contextActions[hidden]{display:none!important}
 /* v2.3: warm dark sheepskin with a hairlined gold frame and single-tone
    etched icons, matching the LV clasp and the seal medallions. No system
@@ -384,3 +386,13 @@ body.reading #touch{visibility:hidden}
 #shop canvas{width:min(100vw,177.77778vh);height:auto;cursor:pointer}
 .shopping :is(#markers,#actions,#touch,#hint,#objective,#pause,#lesson,#notice){visibility:hidden}
 .shopping #hud:has(~ #shop[data-mode="box"]){visibility:hidden}
+
+/* B: the simulation stays paused; only editor drags are accepted. */
+body.paused #touch.editing{display:flex;z-index:69}
+body:has(#touch.editing) #overlay{visibility:hidden}
+#padSettings.editing{top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);
+  width:auto;padding:4px 8px;overflow:visible}
+#padSettings.editing > :not(.pad-touch),#padSettings.editing .pad-touch > :not(.pad-row),
+#padSettings.editing .pad-row > :not(#padEdit){display:none}
+#padSettings.editing .pad-touch{margin:0;padding:0;border:0}
+#padSettings.editing #padEdit{min-height:44px}

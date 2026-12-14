@@ -25,7 +25,7 @@ function neighbourhood({route,node,visited,won,checkpoints,revealed}) {
   return {visible,edges};
 }
 
-export function miniMap(url,loadImage,repaint,tutorial,layout) {
+export function miniMap(url,loadImage,repaint,tutorial,layout,onOpenMap) {
   let assets,loading,cache;
   const sheets=new Map();
   const path=name=>url("../battle-map/"+name);
@@ -39,7 +39,6 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
     mapButton.id="minimapButton";
     mapButton.type="button";
     mapButton.setAttribute("aria-label","打開地圖");
-    mapButton.setAttribute("aria-keyshortcuts","M");
     mapButton.tabIndex=-1;
     mapButton.hidden=true;
     Object.assign(mapButton.style,{position:"fixed",zIndex:"4",margin:"0",padding:"0",
@@ -48,7 +47,7 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
       e.stopPropagation();
       mapButton.hidden=true;
       mapButton.blur();
-      dispatchEvent(new KeyboardEvent("keydown",{code:"KeyM",key:"m",bubbles:true,cancelable:true}));
+      onOpenMap?.();
     };
     document.body.append(mapButton);
   }

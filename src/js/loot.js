@@ -1,6 +1,6 @@
 import {earnedExperience} from "./growth.js";
 import {actionKey} from "./settings.js";
-import {modeKey} from "./input-mode.js";
+import {modeKey,subscribe,modalScope,isPad} from "./input-mode.js";
 // One inventory per route save. Save the rolled contents with each opened
 // object, so leaving before crouching cannot destroy or duplicate a drop.
 import {AnimPlayer} from "./anim-player.js";
@@ -37,6 +37,7 @@ export const packedSize=items=>Object.entries(items).reduce((sum,[k,n])=>sum+(de
 const slotKey=({id,grade,points})=>positive(points)?id+"@"+grade+"+"+points:positive(grade)?id+"@"+grade:String(id);
 export class Inventory {
   constructor(source,save={}) {
+    if (!save || typeof save!=="object" || Array.isArray(save)) save={};
     this.source=source;
     this.extra=save.extra===3?3:0;
     this.keyRing={};
@@ -94,8 +95,11 @@ export class Inventory {
     this.chests={};
     for (const [oeb,r] of Object.entries(save.chests||{})) {
       const pay=source.battlePay;
-      if (pay?.byOeb[oeb]==null || pay.directOnly.includes(oeb) || !r || !pay.ranks.includes(r.rank) ||
-          !Number.isFinite(r.x) || !Number.isFinite(r.y) || !Array.isArray(r.drops)) continue;
+      if (pay?.byOeb[oeb]==null || pay.directOnly.includes(oeb) || !r) continue;
+      // Payment outlives the chest's visual/drop rows. A damaged opened
+      // chest must not become a second first-clear, even if rewards was lost.
+      if (r.opened===true) this.rewards[oeb]=true;
+      if (!pay.ranks.includes(r.rank) || !Number.isFinite(r.x) || !Number.isFinite(r.y) || !Array.isArray(r.drops)) continue;
       const drops=r.drops.filter(d=>positive(d?.count) && !pay.directItems.includes(+d.id) && this.item(slotKey(d)));
       if (drops.length) this.chests[oeb]={rank:r.rank,x:r.x,y:r.y,opened:r.opened===true,drops};
     }
@@ -111,7 +115,7 @@ export class Inventory {
       if (status && String(status.id)===key && positive(v.frames))
         this.effectsLeft[key]={...status,slot:v.slot,frames:Math.min(status.frames,v.frames)};
     }
-    for (const id of save.bags||[]) if (source.items[id]?.kind==="bag" && !this.bags.includes(+id)) this.bags.push(+id);
+    for (const id of Array.isArray(save.bags)?save.bags:[]) if ((typeof id==="number" || typeof id==="string") && source.items[id]?.kind==="bag" && !this.bags.includes(+id)) this.bags.push(+id);
     for (const [id,n] of Object.entries(save.archive||{}))
       if (positive(n) && n<=4 && Number(id)>=0 && Number(id)<163) this.archive[id]=n;
     for (const [id,n] of Object.entries(save.prisms||{}))
@@ -130,10 +134,24 @@ export class Inventory {
     if (Array.isArray(save.pending)) this.pending.push(...save.pending.filter(row=>positive(row?.count)&&this.item(slotKey(row))));
     this.xp=positive(save.xp)?save.xp:0;
     this.foodHP=positive(save.foodHP)?save.foodHP:0;
-    this.opened={...save.opened};
+    // Preserve count===0: gate migration uses it as evidence of pickup.
+    // Empty arrays are deliberate tombstones, including for the mandrake.
+    this.opened=Object.fromEntries(Object.entries(save.opened||{}).map(([key,rows])=>{
+      const valid=[];
+      if (Array.isArray(rows)) for (const row of rows) {
+        if (!Number.isSafeInteger(row?.count) || row.count<0 ||
+            !Number.isSafeInteger(row.id) || !this.item(slotKey(row))) continue;
+        const drop={...row};
+        if (!Array.isArray(drop.where) || drop.where.length!==2 || !drop.where.every(Number.isFinite))
+          delete drop.where;
+        valid.push(drop);
+      }
+      return [key,valid];
+    }));
     this.fieldKills=new Set(Array.isArray(save.fieldKills)?save.fieldKills.filter(k=>typeof k==="string" && /#\d+$/.test(k)):[]);
     this.fieldChests={};
     for (const [key,r] of Object.entries(save.fieldChests||{})) {
+      if (r?.opened===true && /#\d+$/.test(key)) this.fieldKills.add(key);
       if (!this.fieldKills.has(key) || !Number.isFinite(r?.x) || !Number.isFinite(r.y) || !Array.isArray(r.drops)) continue;
       const drops=r.drops.filter(d=>positive(d?.count) && this.item(slotKey(d)));
       if (drops.length) this.fieldChests[key]={x:r.x,y:r.y,opened:r.opened===true,drops};
@@ -433,7 +451,7 @@ export class LootRoom {
       const key=room.oeb+"#"+lesson.mandrakeIndex;
       const y=this.support(unit.x,-unit.y);
       if (this.bag.opened[key]) {
-        const [x1,y1]=this.bag.opened[key][0].where||[unit.x,y];
+        const [x1,y1]=this.bag.opened[key][0]?.where||[unit.x,y];
         await this.scatter({key,x:x1,y:y1});
       } else {
         const plant=await this.spawn(spec.dir,spec.actions.buried,unit.x,y,340);
@@ -775,7 +793,6 @@ export function itemRing(bag,version,use,close,options) {
   // v2.3 three-mode isolation: a finger tap opens the ring through the HUD
   // (HP bar / chest cameo), so keycaps are gone and the close action reads as
   // a touch button instead of "取消".
-  const fingerTouch=document.body.classList.contains("input-touch");
   const labels=pallet?.categoryIds||[712,713,714,716,715,717,718];
   const categoryName=group=>msg[labels[group]]||["食物","魔藥","原質溶液","食材‧其他","裝備","曼陀羅草","種子"][group];
   // Older local builds only baked the seed strings. Retain usable buttons
@@ -784,12 +801,10 @@ export function itemRing(bag,version,use,close,options) {
     834:"裝備",835:"卸除",839:"食用",840:"一併食用"};
   // v2.3: the keycap follows the live input mode (F→Y on pad, R3 for the
   // backpack view); touch hides the keycap entirely via CSS.
-  const miniKeys={823:modeKey("interact","F"),824:modeKey("attack",actionKey("attack")),
-    825:modeKey("absorb",actionKey("absorb"))};
+  const miniKeys={823:"interact",824:"attack",825:"absorb"};
   const command=(cls,id,handler,suffix="")=>{
     const b=add("button",cls,(msg[id]||fallback[id])+suffix);
-    b.dataset.key=miniKeys[pallet?.controls?.[id]]||
-      (cls==="ring-combine"?modeKey("attack",actionKey("attack")):modeKey("interact","F"));
+    b.dataset.ringAction=miniKeys[pallet?.controls?.[id]]||(cls==="ring-combine"?"attack":"interact");
     b.onclick=handler;
   };
   const box=document.createElement("section");
@@ -870,7 +885,7 @@ export function itemRing(bag,version,use,close,options) {
     if (result!==true) return notice(result);
     play("confirm");leave();
   }
-  function leave(){box.remove();close();}
+  function leave(){unsubscribe();box.remove();scope.release();close();}
   function combine() {
     if (!mix || !items.length) return;
     const index=mix.add(items[current],items);
@@ -998,15 +1013,13 @@ export function itemRing(bag,version,use,close,options) {
         control.onclick=()=>selectCategory(i);
       }
       if (!seeds.length && equipSlot===null && (packed?grid.sheets>1:pages.filter(g=>g.indices.length).length>1)) {
-        // v1.6 touch mode shows direction words, never keyboard letters.
-        const finger=document.body.classList.contains("input-touch");
-        add("button","ring-prev",finger?"左":"‹ "+actionKey("pageLeft")).onclick=()=>changeCategory(-1);
-        add("button","ring-next",finger?"右":actionKey("pageRight")+" ›").onclick=()=>changeCategory(1);
+        add("button","ring-prev","").onclick=()=>changeCategory(-1);
+        add("button","ring-next","").onclick=()=>changeCategory(1);
       }
       if (views && !seeds.length && !foods.length && equipSlot===null) {
         const label=mix?.active?msg[stats?796:795]:msg[packed?773:772];
         const button=add("button","ring-view",label.split("@#(23)")[1]);
-        button.dataset.key=modeKey("emit",actionKey("emit"));button.onclick=switchView;
+        button.dataset.ringAction="emit";button.onclick=switchView;
       }
     }
     if (item) {
@@ -1062,7 +1075,7 @@ export function itemRing(bag,version,use,close,options) {
         if (sow && item.id===212) command("ring-use",827,()=>plant(item));
         if (sow && !seeds.length && equipSlot===null && options.garden.canDrop(item)) {
           const discard=add("button","ring-discard",msg[770]?.split("@#(34)")[1]?.split(" @#")[0]||"丟棄在腳邊");
-          discard.dataset.key=modeKey("dodge",actionKey("dodge"));
+          discard.dataset.ringAction="dodge";
           discard.onclick=()=>plant(item,true);
         }
         if (edible(item)) {
@@ -1072,14 +1085,33 @@ export function itemRing(bag,version,use,close,options) {
         if (item.kind==="potion" && item.effect) command("ring-use",827,()=>useAt(current));
       }
     }
-    const back=add("button","ring-close",fingerTouch?"點擊返回":(msg[769]?.split("@#(1)")[1]||"取消"));
-    back.dataset.key=modeKey("guard",actionKey("guard"));
+    const back=add("button","ring-close","");
+    back.dataset.ringAction="guard";
     back.onclick=cancel;
+    syncHints();
     box.classList.toggle("batch",!!(seeds.length || foods.length || mix?.active));
     if (seeds.length) drawPallet(box,version,bag.source.pallet,seeds,options.hero,options.stored);
     drawItemRing(box,version,items,current,turn,{pallet,foods,grid:packed?grid:null,
       sheet,size:bag.size,capacity:bag.capacity,stats,preview:mix?.active?mix.preview(item):null});
   }
+  function syncHints() {
+    const finger=document.body.classList.contains("input-touch");
+    const back=box.querySelector(".ring-close");
+    if (back) back.textContent=finger?"點擊返回":(msg[769]?.split("@#(1)")[1]||"取消");
+    const prev=box.querySelector(".ring-prev"),next=box.querySelector(".ring-next");
+    // Panel navigation uses LT / RT and Back in itemRing.pad(), not the
+    // shoulder pair and R3 used by ordinary combat actions.
+    if (prev) prev.textContent=finger?"左":"‹ "+(isPad()?"LT":actionKey("pageLeft"));
+    if (next) next.textContent=finger?"右":(isPad()?"RT":actionKey("pageRight"))+" ›";
+    for (const b of box.querySelectorAll("[data-ring-action]")) {
+      const action=b.dataset.ringAction;
+      b.dataset.key=isPad() && action==="emit"?"Back":
+        isPad() && action==="absorb" && mix?.active?"Y":
+        modeKey(action,action==="interact"?"F":actionKey(action));
+    }
+  }
+  const scope=modalScope(box);
+  const unsubscribe=subscribe(syncHints);
   const start=gate?items.findIndex(item=>item.id===gate.id):preferred(items);
   choose(start>=0?start:mix?.preferred(items)??0);
   function key(code) {

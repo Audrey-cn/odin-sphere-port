@@ -88,10 +88,8 @@ try {
     await wait("document.getElementById('overlay')?.hidden===false");
     await click("padSettingsBtn");
     await wait('!!document.getElementById("padSettings")');
-    // Keep the card open but return to the live world so #touch geometry is
-    // measurable (body.paused hides the pad, as in normal play).
-    await ev('document.getElementById("unpause")?.click()');
-    await wait("document.getElementById('overlay')?.hidden===true");
+    assert.equal(await ev("__test.route().paused"), true, "settings must keep the world paused");
+    assert.ok(await ev("document.getElementById('overlay').inert"), "pause controls still active behind settings");
   }
 
   // ---- 2. Settings card ------------------------------------------------
@@ -109,13 +107,16 @@ try {
   // ---- 3. Presets ------------------------------------------------------
   for (const name of ["left", "compact", "fan"]) {
     await ev(`document.querySelector('#padSettings [data-preset="${name}"]').click()`);
+    await click("padEdit");
     await frames(2);
     const a = await rect("attackKey");
+    await click("padEdit");
     report.presets[name] = {attackX: Math.round(a.cx), attackW: Math.round(a.w)};
   }
   assert.ok(report.presets.left.attackX < report.layout.viewport[0] / 2, "left preset did not mirror");
   assert.ok(report.presets.compact.attackW <= report.presets.fan.attackW && report.presets.compact.attackW >= 58, "compact preset violates the 58px thumb floor");
   await ev(`document.querySelector('#padSettings [data-preset="reset"]').click()`);
+  await click("padEdit");
   await frames(2);
   const afterReset = await rect("attackKey");
   assert.ok(Math.abs(afterReset.cx - attack0.cx) < 2, "reset did not restore the fan");
@@ -123,7 +124,7 @@ try {
 
   // ---- 4. Drag editor + persistence ------------------------------------
   const moving = await ev("__test.motion().name");
-  await click("padEdit");
+  assert.equal(await ev("__test.route().paused"), true);
   await wait("window.__touchPad?.editing===true");
   const a = await rect("attackKey");
   const target = {x: a.cx - 80, y: a.cy - 40};
@@ -141,6 +142,8 @@ try {
   assert.equal(await ev("__test.motion().name"), moving, "edit mode fired a combat action");
   await click("padEdit");
   await click("padClose");
+  assert.equal(await ev("__test.route().paused"), true, "editor escaped to gameplay");
+  await click("unpause");
   await shootAndReload();
 
   async function shootAndReload() {
@@ -158,6 +161,7 @@ try {
     await openPadSettings();
     await ev(`document.querySelector('#padSettings [data-preset="reset"]').click()`);
     await click("padClose");
+    await click("unpause");
     await frames(2);
   }
   console.log("PASS drag + persistence", JSON.stringify(report.persist));
@@ -194,6 +198,14 @@ try {
   await ev("window.__btn=-1");
   await frames(2);
   await shot("touchpad-05-gamepad-hints");
+  await openPadSettings();
+  await ev("window.__btn=9"); // Start may dismiss the top card only
+  await frames(3);
+  assert.equal(await ev("!!document.getElementById('padSettings')"),false);
+  assert.equal(await ev("__test.route().paused"),true,"held Start reached lower pause screen");
+  await ev("window.__btn=-1");
+  await frames(2);
+  await click("unpause");
 
   // ---- 6. Rumble -------------------------------------------------------
   const vibeOn = await ev("__test.rumble('hit')");

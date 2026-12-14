@@ -111,9 +111,9 @@ const FAN = [
 // Contextual slots (v1.7), each hidden with zero footprint until the game
 // offers it. `kind` picks the physical size and accent colour.
 const CONTEXTUAL = [
-  { id: "phozonKey", code: "KeyV", label: "吸", angle: 180, aria: "魔素：吸收或釋放", kind: "phozon" },
-  { id: "skillKey", code: "KeyC", label: "技", angle: 225, aria: "快捷魔晶技能", kind: "skill" },
-  { id: "rageKey", code: "KeyR", label: "狂", angle: 270, aria: "狂暴化", kind: "rage" },
+  { id: "phozonKey", code: "KeyV", label: "吸", aria: "魔素：吸收或釋放", kind: "phozon" },
+  { id: "skillKey", code: "KeyC", label: "技", aria: "快捷魔晶技能", kind: "skill" },
+  { id: "rageKey", code: "KeyR", label: "狂", aria: "狂暴化", kind: "rage" },
 ];
 // v2.2 bottom-edge micro cameos (chest = item ring, open grimoire = skill
 // ring). They keep the v1.6 ids so existing callers, saves and probes still
@@ -330,7 +330,9 @@ export function mountTouchPad({
   function geometry() {
     const { w, h } = viewport();
     const m = Math.min(w, h);
-    const scale = state.size * (state.preset === "compact" ? 0.9 : 1);
+    // B: leave two thumb rows below the map even on a short landscape.
+    // This fits the viewport without rewriting the saved size preference.
+    const scale = Math.min(state.size * (state.preset === "compact" ? 0.9 : 1), Math.max(1, m/320));
     // Physical touch floor (SKILL §1.6): primary clamp(58,14.5vmin,72), the
     // compact arc and contextual slots clamp(44,10–10.5vmin,52–54), rage 48.
     // `state.size` may enlarge these but never shrink below the thumb floor.
@@ -349,58 +351,43 @@ export function mountTouchPad({
     const marginB = clamp(h * 0.06, 22, 38);
     const attackX = w - marginR - primary / 2;
     const attackY = h - marginB - primary / 2;
-    const radius = primary * 1.55;
-    const ctxRadius = primary * 2.6;
+    const radius = primary * 1.35;
     const stickR = clamp(m * 0.17, 62, 120) * scale;
     const stickSize = stickR * 2;
-    // v2.2 removed the top-right icon column (the minimap now owns that
-    // corner). `狂` keeps a wide berth above the combat arc instead.
-    const rageRadius = Math.min(primary * 2.6, Math.max(radius + 66, h * 0.36));
+    // Solve once in right-handed coordinates. Mirroring an already mirrored
+    // attack anchor used to put the shield outside the left preset viewport.
     const g = {
-      w, h, m, primary, small, ctxSize, rageSize, badgeSize, gap, inset,
-      radius, ctxRadius,
+      w, h, primary, small, ctxSize, rageSize, badgeSize, gap, inset,
       attack: { x: attackX, y: attackY, size: primary },
       stickSize, stickR,
       stick: { x: inset + stickSize / 2, y: h - inset - stickSize / 2 },
       fan: [], ctx: [], badge: [],
     };
-    const mirror = state.preset === "left";
-    if (mirror) g.attack.x = w - attackX;
-    // Compact arc: jump at 282°, the merged evade/guard seal at 185°.
+    const upperY=Math.max(h*.54+Math.max(ctxSize,small,rageSize)/2,
+      attackY-radius);
     for (const def of FAN) {
       const a = def.angle * Math.PI / 180;
-      let x = g.attack.x + Math.cos(a) * radius;
-      let y = g.attack.y + Math.sin(a) * radius;
-      if (mirror) x = w - x;
+      const x = attackX + Math.cos(a) * radius;
+      const y = def.id==="jumpKey"?upperY:attackY + Math.sin(a) * radius;
       g.fan.push({ id: def.id, x, y, size: small });
     }
-    // Bottom edge, left of the shield: book cameo nearest the guard, chest
-    // cameo one step further. Both sit on the attack key's bottom line so the
-    // row reads as one HUD shelf rather than a floating pair.
-    const evade = g.fan.find(item => item.id === "evadeKey");
-    if (evade) {
-      const badgeY = g.attack.y + g.attack.size / 2 - badgeSize / 2;
-      const guardLeft = evade.x - evade.size / 2;
-      const bookX = guardLeft - gap * 1.4 - badgeSize / 2;
-      const chestX = bookX - badgeSize - gap;
-      g.badge.push({ id: "listKey", x: bookX, y: badgeY, size: badgeSize });
-      g.badge.push({ id: "ringKey", x: chestX, y: badgeY, size: badgeSize });
-    }
-    // Contextual slots sit outside the combat arc: `吸/灌` left, `技`
-    // between jump and dodge, `狂` above guard. Each keeps its own angle so
-    // the 44px+ circles never touch at the reference viewports.
-    const ctxRadiusFor = def => def.kind === "rage" ? rageRadius : ctxRadius;
+    // The dynamic row aligns with the three stationary lower seals. No
+    // phozon or rage slot steals a badge centre, even with all slots on.
+    const pitch=Math.max(small,ctxSize,rageSize,badgeSize)+gap;
+    const guardX=g.fan.find(item=>item.id==="evadeKey").x;
+    const bookX=guardX-pitch, chestX=bookX-pitch;
+    const badgeY=attackY+primary/2-badgeSize/2;
+    g.badge.push({id:"listKey",x:bookX,y:badgeY,size:badgeSize},
+      {id:"ringKey",x:chestX,y:badgeY,size:badgeSize});
+    const columns={phozon:chestX,skill:bookX,rage:guardX};
     for (const def of CONTEXTUAL) {
-      const a = def.angle * Math.PI / 180;
-      const r = ctxRadiusFor(def);
-      let x = g.attack.x + Math.cos(a) * r;
-      let y = g.attack.y + Math.sin(a) * r;
-      if (mirror) x = w - x;
-      const size = def.kind === "rage" ? rageSize : ctxSize;
-      x = clamp(x, size / 2 + 6, w - size / 2 - 6);
-      y = clamp(y, size / 2 + 6, h - size / 2 - 6);
-      g.ctx.push({ id: def.id, kind: def.kind, x, y, size });
+      const size=def.kind==="rage"?rageSize:ctxSize;
+      g.ctx.push({id:def.id,x:columns[def.kind],y:upperY,size});
     }
+    g.lane=w-chestX+Math.max(ctxSize,badgeSize)/2+gap;
+    g.laneWidth=chestX-Math.max(ctxSize,badgeSize)/2-stickSize-inset-gap*2;
+    if (state.preset==="left")
+      for (const point of [g.attack,g.stick,...g.fan,...g.ctx,...g.badge]) point.x=w-point.x;
     return g;
   }
 
@@ -424,6 +411,10 @@ export function mountTouchPad({
 
   function layout() {
     const g = geometry();
+    root.classList.toggle("left-handed",state.preset==="left");
+    // The sibling context lane occupies the gap between both thumb zones.
+    document.body.style.setProperty("--pad-lane-edge", Math.round(g.lane)+"px");
+    document.body.style.setProperty("--pad-lane-width", Math.round(Math.max(96,g.laneWidth))+"px");
     // Fixed pad only: a visible floating pad is positioned by the touch itself.
     if (!stickActive) {
       const dirSize = Math.round(g.stickSize * 0.30);
@@ -443,7 +434,7 @@ export function mountTouchPad({
     const put = (id, el, x, y, size) => {
       const c = state.custom[id];
       if (c) { x = c.x * g.w; y = c.y * g.h; }
-      place(el, x, y, size);
+      place(el, clamp(x,size/2+1,g.w-size/2-1), clamp(y,size/2+1,g.h-size/2-1), size);
     };
     put("attackKey", attack, g.attack.x, g.attack.y, g.attack.size);
     for (const item of g.fan) put(item.id, nodes.get(item.id), item.x, item.y, item.size);
@@ -505,13 +496,13 @@ export function mountTouchPad({
     if (evadeState) return;
     if (!accept?.("KeyL")) return;
     evadeBtn.classList.add("pressed");
-    const st = {pointerId: e.pointerId, guard: false, timer: 0};
+    const st = {pointerId: e.pointerId, at:e.timeStamp, guard: false, timer: 0};
     evadeState = st;
     st.timer = setTimeout(() => {
       if (evadeState !== st) return;
       // The hold has to pass the same routing gate as a real key press; a
       // modal that appeared during those 180 ms must not leave the shield up.
-      if (suspended || !accept?.("KeyK")) {
+      if (suspended || !accept?.("KeyK",true)) {
         evadeState = null;
         evadeBtn.classList.remove("pressed");
         return;
@@ -519,7 +510,7 @@ export function mountTouchPad({
       st.guard = true;
       evadeBtn.classList.add("guarding");
       keyIn("KeyK", true, evGuardSource(st.pointerId));
-    }, EVADE_TAP_MS);
+    }, Math.max(0,EVADE_TAP_MS-Math.max(0,performance.now()-st.at)));
     try { evadeBtn.setPointerCapture(e.pointerId); } catch {}
   }
   function evadeRelease(e, cancelled) {
@@ -529,15 +520,23 @@ export function mountTouchPad({
     clearTimeout(st.timer);
     evadeBtn.classList.remove("pressed", "guarding");
     const source = evGuardSource(st.pointerId);
-    if (st.guard) {
-      keyIn("KeyK", false, source, cancelled);
-    } else {
-      // A tap still latches its leading edge in commands.js even when both
-      // edges land between two 60 Hz samples, so no frame is lost.
-      keyIn("KeyL", true, source);
-      keyIn("KeyL", false, source, cancelled);
-    }
+    // Pointer timestamps, not task queue order, determine the gesture.
+    // Even if a throttled timer never ran, a complete guard press/release
+    // is latched for one sample by Commands. A cancellation never dodges.
+    const long=e.timeStamp-st.at>=EVADE_TAP_MS;
+    if (st.guard) keyIn("KeyK",false,source,cancelled || !long);
+    if (cancelled || suspended) return;
+    if (long && st.guard) return;
+    const key=long?"KeyK":"KeyL";
+    if (!accept?.(key,true)) return;
+    keyIn(key,true,source);
+    keyIn(key,false,source,false);
   }
+  function cancelEvade() {
+    if (evadeState) evadeRelease(evadeState,true);
+  }
+  addEventListener("blur",cancelEvade);
+  document.addEventListener("visibilitychange",cancelEvade);
   evadeBtn.onpointerdown = evadePress;
   evadeBtn.onpointerup = e => evadeRelease(e, false);
   evadeBtn.onpointercancel = e => evadeRelease(e, true);
@@ -546,8 +545,11 @@ export function mountTouchPad({
   };
 
   // 4. Bottom-edge cameo callbacks --------------------------------------
-  nodes.get("ringKey").onclick = e => { e.preventDefault(); onBag?.(); };
-  nodes.get("listKey").onclick = e => { e.preventDefault(); onPowers?.(); };
+  for (const [id,open] of [["ringKey",onBag],["listKey",onPowers]]) {
+    const badge=nodes.get(id);
+    badge.onpointerdown=e=>{ if (editing) startDrag(badge,e); };
+    badge.onclick=e=>{ e.preventDefault(); if (!editing && !suspended) open?.(); };
+  }
   // v2.2: the 物/術 corner row and its ⚙ gear are gone. Pause + settings share
   // the LV bookmark clasp owned by game.js; `onSettings`/`onPause` stay in the
   // public options for callers that still route through the pause overlay.
@@ -604,7 +606,7 @@ export function mountTouchPad({
     if (isControlTarget(e.target)) return false;
     const { w, h } = viewport();
     // Left 45%, below the top icon strip, above the bottom action strip.
-    if (e.clientX > w * 0.45) return false;
+    if ((state.preset==="left"?w-e.clientX:e.clientX) > w * 0.45) return false;
     if (e.clientY < Math.max(48, h * 0.11)) return false;
     if (e.clientY > h - Math.max(96, h * 0.16)) return false;
     if (!rootVisible() || editing || floatId !== null || drag) return false;
@@ -737,21 +739,22 @@ export function mountTouchPad({
     e.preventDefault();
     const r = el.getBoundingClientRect();
     const rect = root.getBoundingClientRect();
-    drag = { el, id: el.id, dx: e.clientX - (r.x + r.width / 2), dy: e.clientY - (r.y + r.height / 2), rect };
+    drag = { el, pointerId:e.pointerId, size:r.width, id: el.id, dx: e.clientX - (r.x + r.width / 2), dy: e.clientY - (r.y + r.height / 2), rect };
     try { el.setPointerCapture(e.pointerId); } catch {}
     el.classList.add("dragging");
   }
   addEventListener("pointermove", e => {
-    if (!drag || !editing) return;
+    if (!drag || !editing || e.pointerId!==drag.pointerId) return;
     const { w, h } = viewport();
-    const x = clamp((e.clientX - drag.rect.left - drag.dx) / w, 0.02, 0.98);
-    const y = clamp((e.clientY - drag.rect.top - drag.dy) / h, 0.02, 0.98);
+    const edge=drag.size/2+1;
+    const x = clamp(e.clientX - drag.rect.left - drag.dx,edge,w-edge)/w;
+    const y = clamp(e.clientY - drag.rect.top - drag.dy,edge,h-edge)/h;
     state.custom[drag.id] = { x, y };
     drag.el.style.left = Math.round(x * w) + "px";
     drag.el.style.top = Math.round(y * h) + "px";
   });
-  function endDrag() {
-    if (!drag) return;
+  function endDrag(e) {
+    if (!drag || e && e.pointerId!==drag.pointerId) return;
     drag.el.classList.remove("dragging");
     drag = null;
     writeStore(state);
@@ -775,6 +778,9 @@ export function mountTouchPad({
   function setEdit(on) {
     editing = !!on;
     root.classList.toggle("editing", editing);
+    root.setAttribute("aria-hidden",String(suspended && !editing));
+    if (editing) releaseAll();
+    applyHud();
     if (!editing) endDrag();
     for (const el of root.querySelectorAll(".tbtn")) el.classList.toggle("editable", editing);
   }
@@ -795,12 +801,7 @@ export function mountTouchPad({
 
   function releaseAll() {
     for (const pointerId of [...held.keys()]) releaseKey(pointerId, true);
-    if (evadeState) {
-      clearTimeout(evadeState.timer);
-      if (evadeState.guard) keyIn("KeyK", false, evGuardSource(evadeState.pointerId), true);
-      evadeState = null;
-    }
-    evadeBtn.classList.remove("pressed", "guarding");
+    cancelEvade();
     for (const pointerId of [...origin.keys()]) releaseDirs(pointerId);
     for (const pointerId of [...activeDirs.keys()]) releaseDirs(pointerId);
     origin.clear();
@@ -844,7 +845,10 @@ export function mountTouchPad({
     if (typeof patch.canAbsorb === "boolean") contextual.canAbsorb = patch.canAbsorb;
     if (typeof patch.canEmit === "boolean") contextual.canEmit = patch.canEmit;
     if (typeof patch.canRage === "boolean") contextual.canRage = patch.canRage;
-    if (typeof patch.combat === "boolean") combatOn = patch.combat;
+    if (typeof patch.combat === "boolean") {
+      if (!patch.combat) cancelEvade();
+      combatOn = patch.combat;
+    }
     if (patch.skill !== undefined) skillSlot = patch.skill;
     const sign = [contextual.canAbsorb, contextual.canEmit, contextual.canRage,
       combatOn, skillKeyOf(skillSlot)].join("|");
@@ -856,12 +860,13 @@ export function mountTouchPad({
   // One merged `吸/灌` slot: a sapling in reach wins while the player still
   // holds Phozons; otherwise floating Phozons offer `吸`; neither → hidden.
   function applyHud() {
-    const phozon = contextual.canEmit ? "emit" : contextual.canAbsorb ? "absorb" : null;
-    const skill = combatOn && !!skillSlot ? skillSlot : null;
+    const phozon = editing ? "absorb" : contextual.canEmit ? "emit" : contextual.canAbsorb ? "absorb" : null;
+    const skill = editing ? {name:"技",cost:"",ready:true} : combatOn && !!skillSlot ? skillSlot : null;
+    const showRage=editing || contextual.canRage;
     // Only visibility / label / readiness drive the DOM here; geometry was
     // positioned once by layout() at boot and only moves on resize/preset.
     // So a stable model performs zero writes and never triggers layout.
-    const sign = [phozon || "", contextual.canRage, combatOn, skillKeyOf(skill)].join("|");
+    const sign = [editing,phozon || "", showRage, combatOn, skillKeyOf(skill)].join("|");
     if (sign === lastHudKey) return;
     lastHudKey = sign;
 
@@ -877,13 +882,13 @@ export function mountTouchPad({
     }
 
     const rageEl = nodes.get("rageKey");
-    setClass(rageEl, "is-hidden", !contextual.canRage);
-    setHidden(rageEl, !contextual.canRage);
+    setClass(rageEl, "is-hidden", !showRage);
+    setHidden(rageEl, !showRage);
 
     // Combat-only keys: the merged 閃/擋 seal fades out cleanly in safe
     // zones; `攻`/`跳` always stay so the player can still break props and climb.
     for (const id of ["evadeKey"]) {
-      setClass(nodes.get(id), "combat-off", !combatOn);
+      setClass(nodes.get(id), "combat-off", !combatOn && !editing);
     }
     const skillEl = nodes.get("skillKey");
     setClass(skillEl, "is-hidden", !skill);
@@ -907,7 +912,7 @@ export function mountTouchPad({
   });
 
   const api = {
-    layout, setEdit, applyPreset,
+    layout, setEdit, applyPreset, cancelEvade,
     get state() { return JSON.parse(JSON.stringify(state)); },
     get editing() { return editing; },
     get suspended() { return suspended; },
