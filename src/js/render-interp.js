@@ -1,137 +1,91 @@
-// 60Hz 确定性逻辑 + 90/120Hz 渲染插值（纯模块，不 import 游戏状态）
-// -----------------------------------------------------------------------------
-// 主会话接线说明（本文件只提供模块，不修改 game.js）：
-//
-//   1) 在相机、主角、敌人、抛射物、视差层都已创建之后：
-//
-//        import { createInterp } from "./render-interp.js";
-//
-//        const interp = createInterp({
-//          // 只返回可复制的数字/数组/普通对象；建议扁平结构，避免每步深拷贝大对象。
-//          sample: () => ({
-//            cam: { x: camera.position.x, y: camera.position.y },
-//            hero: { x: anim.group.position.x, y: anim.group.position.y, flip: anim.group.scale.x },
-//            foes: enemies.map(e => ({ x: e.anim.group.position.x, y: e.anim.group.position.y })),
-//            shots: arrows ? arrows.live.map(b => ({ x: b.actor.group.position.x, y: b.actor.group.position.y })) : [],
-//            parallax: parallaxLayers.map(f => f.group.position.x),
-//          }),
-//          // prev/curr 是前后两个逻辑步的快照；alpha ∈ [0,1)。这里只写渲染坐标。
-//          apply: (prev, curr, alpha) => {
-//            const mix = (a, b) => a + (b - a) * alpha;
-//            camera.position.x = mix(prev.cam.x, curr.cam.x);
-//            ...
-//          },
-//          stepHz: 60,
-//          skipIdleRender: true,   // 至少 1 个逻辑步或 reset() 后才重绘本帧
-//        });
-//
-//   2) 固定步循环（逻辑、判定、连招帧率仍是 60Hz）：
-//
-//        acc += Math.min(dt, 0.1);
-//        while (acc >= 1 / 60) {
-//          step(1 / 60);      // 现有 step 不变
-//          interp.capture();  // 每逻辑步一次，快照 world
-//          acc -= 1 / 60;
-//        }
-//
-//   3) 渲染（90/120Hz 下每帧只插值，不推进逻辑）：
-//
-//        if (interp.beforeRender(acc)) render();
-//
-//      beforeRender 内部：alpha = clamp(acc*60, 0, 1) → apply(prev, curr, alpha)。
-//      未发生逻辑步时 skipIdleRender 返回 false，避免空转重绘；不想跳过就传 false。
-//
-//   4) 传送 / 切房 / 动作瞬移（位置突变量子化）：
-//
-//        anim.group.position.set(...); camera.position.set(...);
-//        interp.reset();      // prev = curr = 当前采样，下一帧不拖影
-//
-//      reset() 也可传显式快照：interp.reset(customSnapshot)。
-//
-//   5) 只影响渲染坐标：不要用 alpha 参与碰撞、伤害、连招帧计数或音频触发。
-//
-// 说明：插值器不持有 Three.js 对象，也不做 DOM 操作；sample 的返回值必须可深拷贝。
-// -----------------------------------------------------------------------------
-
+// B / 网页适配: present two 60 Hz samples, never integrate display values.
+// Only numbers survive in the snapshots. Three.Object3D.id identifies the
+// drawable, not the spell/type id. A new owner of a recycled drawable gets a
+// fresh birth number. Weak maps never keep dead actors or old rooms alive.
 export const DEFAULT_STEP_HZ = 60;
 
-function cloneSnapshot(value) {
-  if (Array.isArray(value)) return value.map(cloneSnapshot);
-  if (value && typeof value === "object") {
-    const out = {};
-    for (const key of Object.keys(value)) out[key] = cloneSnapshot(value[key]);
-    return out;
+const ID=0, BIRTH=1, X=2, Y=3, FROM=4, STRIDE=5;
+
+export function createInterp({sample,stepHz=DEFAULT_STEP_HZ}={}) {
+  if (typeof sample!=="function") throw TypeError("createInterp requires sample(track)");
+  const births=new WeakMap(), slots=new WeakMap(), positions=[];
+  let generation=0, count=0, previousCount=0, steps=0, lastAlpha=null;
+  let prev=new Float64Array(STRIDE*16),curr=new Float64Array(prev.length);
+  let changed=new Uint32Array(curr.length/STRIDE);
+  let drawing=false;
+
+  function track(owner,node) {
+    if (count*STRIDE===curr.length) {
+      const larger=new Float64Array(curr.length*2);
+      larger.set(curr);
+      curr=larger;
+      if (changed.length<count*2) changed=new Uint32Array(count*2);
+    }
+    let birth=births.get(owner);
+    if (birth===undefined) births.set(owner,birth=++generation);
+    const i=count*STRIDE, old=slots.get(node);
+    const pos=positions[count++]=node.position;
+    curr[i+ID]=node.id;
+    curr[i+BIRTH]=birth;
+    curr[i+X]=pos.x;
+    curr[i+Y]=pos.y;
+    // Index is only a hint: survivors may move, arrays can swap members
+    // without changing length, and a slot can already belong to a new birth.
+    curr[i+FROM]=old!==undefined && old<previousCount*STRIDE &&
+      prev[old+ID]===node.id && prev[old+BIRTH]===birth ? old : -1;
+    slots.set(node,i);
   }
-  return value;   // number / string / boolean / null
-}
 
-/**
- * createInterp({ sample, apply, stepHz = 60, skipIdleRender = false })
- *
- * 返回：
- *   capture()              每逻辑步调用，滚动 prev←curr、curr←sample()
- *   alpha(acc)             clamp(acc*stepHz, 0, 1)
- *   apply(alpha)           调用注入的 apply(prev, curr, alpha)
- *   beforeRender(acc)      计算 alpha + apply；skipIdleRender 决定是否重绘，返回 bool
- *   reset(snapshot?)       清空历史快照（传送/切房/动作瞬移后调用），避免拖影
- *   state()                只读诊断（steps / alpha / alphaReady）
- */
-export function createInterp({
-  sample,
-  apply,
-  stepHz = DEFAULT_STEP_HZ,
-  skipIdleRender = false,
-} = {}) {
-  if (typeof sample !== "function" || typeof apply !== "function")
-    throw Error("createInterp requires sample() and apply(prev, curr, alpha)");
+  function capture() {
+    if (drawing) throw Error("cannot sample a display pose");
+    const swap=prev; prev=curr; curr=swap;
+    previousCount=count;
+    count=0;
+    sample(track);
+    positions.length=count;
+    steps++;
+  }
 
-  let prev = cloneSnapshot(sample());
-  let curr = cloneSnapshot(prev);
-  let steps = 0;          // 自上次渲染以来的逻辑步数
-  let lastAlpha = null;   // 上次渲染用的 alpha，仅用于诊断
-  let dirty = true;       // reset 后强推一帧
+  function reset() {
+    if (drawing) throw Error("cannot reset during presentation");
+    // Room changes and warps may precede the next assignment to the actor's
+    // model. Do not sample that stale model; snap the first new capture.
+    positions.length=count=steps=0;
+    lastAlpha=null;
+  }
 
-  const alphaOf = acc => {
-    const value = acc * stepHz;
-    return value <= 0 ? 0 : value >= 1 ? 1 : value;
-  };
+  function render(acc,draw) {
+    if (drawing) throw Error("nested interpolation");
+    const alpha=Math.max(0,Math.min(1,acc*stepHz));
+    lastAlpha=alpha;
+    steps=0;
+    let n=0;
+    drawing=true;
+    try {
+      for (let j=0;j<count;j++) {
+        const i=j*STRIDE,old=curr[i+FROM];
+        if (old<0) continue;
+        const pos=positions[j];
+        // A resize/teleport between capture and presentation wins.
+        if (pos.x!==curr[i+X] || pos.y!==curr[i+Y]) continue;
+        changed[n++]=j;
+        pos.x=prev[old+X]+(curr[i+X]-prev[old+X])*alpha;
+        pos.y=prev[old+Y]+(curr[i+Y]-prev[old+Y])*alpha;
+      }
+      draw();
+    } finally {
+      // Synchronous transaction: restore exact doubles even when drawing
+      // or parallax throws, before the next fixed step or input callback.
+      while (n) {
+        const j=changed[--n],i=j*STRIDE,pos=positions[j];
+        pos.x=curr[i+X];
+        pos.y=curr[i+Y];
+      }
+      drawing=false;
+    }
+  }
 
-  return {
-    capture() {
-      prev = curr;
-      curr = cloneSnapshot(sample());
-      steps++;
-    },
-
-    alpha: alphaOf,
-
-    apply(alpha) {
-      apply(prev, curr, alpha >= 1 ? 1 : alpha <= 0 ? 0 : alpha);
-      lastAlpha = alpha;
-    },
-
-    beforeRender(acc = 1 / stepHz) {
-      const alpha = alphaOf(acc);
-      if (skipIdleRender && steps === 0 && !dirty) return false;
-      apply(prev, curr, alpha);
-      lastAlpha = alpha;
-      steps = 0;
-      dirty = false;
-      return true;
-    },
-
-    // 传送 / 切房：把前后快照都对齐到当前世界，避免上一帧位置残留造成拖影。
-    reset(snapshot) {
-      const now = cloneSnapshot(snapshot === undefined ? sample() : snapshot);
-      prev = now;
-      curr = cloneSnapshot(now);
-      steps = 0;
-      lastAlpha = null;
-      dirty = true;
-    },
-
-    state() {
-      return { steps, alpha: lastAlpha, alphaReady: lastAlpha !== null, stepHz };
-    },
-  };
+  return {capture,reset,render,state() {
+    return {steps,alpha:lastAlpha,alphaReady:lastAlpha!==null,stepHz};
+  }};
 }

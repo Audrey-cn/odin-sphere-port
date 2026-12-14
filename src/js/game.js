@@ -2030,6 +2030,7 @@ function startKO() {
 }
 
 function respawnPlayer() {
+  interp?.reset();
   playSfx("wake");
   state.hp = MAX_HP;
   state.x = clampPlayerX(state.spawn?.x ?? -600);
@@ -3066,29 +3067,30 @@ function paint() {
 // 只收集当前场景真实存在、且位置能从运行时对象取到的发光源：
 // phozon 晶体、技能 burst、Mercedes 箭/冰/连射。火把与场景静态灯在 2D OSB
 // 里没有独立对象，明确不伪造（docs/137 v2.1）。
+// Scratch rows live until the next synchronous paint. They hold numbers,
+// never entity references. Only the explicit debug probe copies them out.
+const sourceRows=[],sourcePool=[];
+function collectSources(list,kind,count) {
+  if (!list) return count;
+  for (let i=0;i<list.length;i++) {
+    const actor=kind==="skill" ? list[i] : list[i]?.actor;
+    const p=actor?.group?.position;
+    if (!p) continue;
+    const row=sourcePool[count]??={kind,x:0,y:0};
+    row.kind=kind;
+    row.x=p.x;
+    row.y=p.y;
+    sourceRows[count++]=row;
+  }
+  return count;
+}
 function atmosphereSources() {
-  const out = [];
-  for (const f of lights?.fx ?? []) {
-    const p = f?.group?.position;
-    if (p) out.push({kind: "skill", x: p.x, y: p.y});
-  }
-  for (const b of arrows?.live ?? []) {
-    const p = b?.actor?.group?.position;
-    if (p) out.push({kind: "shot", x: p.x, y: p.y});
-  }
-  for (const b of ice?.active ?? []) {
-    const p = b?.actor?.group?.position;
-    if (p) out.push({kind: "shot", x: p.x, y: p.y});
-  }
-  for (const b of rapid?.active ?? []) {
-    const p = b?.actor?.group?.position;
-    if (p) out.push({kind: "shot", x: p.x, y: p.y});
-  }
-  for (const l of lights?.lights ?? []) {
-    const p = l?.actor?.group?.position;
-    if (p) out.push({kind: "phozon", x: p.x, y: p.y});
-  }
-  return out;
+  let n=collectSources(lights?.fx,"skill",0);
+  n=collectSources(arrows?.live,"shot",n);
+  n=collectSources(ice?.active,"shot",n);
+  n=collectSources(rapid?.active,"shot",n);
+  sourceRows.length=collectSources(lights?.lights,"phozon",n);
+  return sourceRows;
 }
 
 function render() {
@@ -5186,14 +5188,8 @@ async function init() {
   document.getElementById("loading")?.classList.add("hide");
   setTimeout(() => prefetchScene(nextScene), 1200);   // 预热下一关纹理
   applyBookTheme(charId);
-  interp = createInterp({
-    sample: interpSample,
-    apply: interpApply,
-    stepHz: 60,
-    // The loop gates per-frame with the live preset (eco skips idle frames).
-    skipIdleRender: false,
-  });
-  interp.reset();
+  interp = createInterp({sample:interpSample,stepHz:60});
+  interp.capture();
   window.__ready = true;
 }
 
@@ -5202,52 +5198,31 @@ let interp = null; // created after launch(); logic stays 60Hz, render may be 90
 window.__frozen = false;
 window.__dbg = { frames: 0, steps: 0 };
 
-// Snapshot only numbers/plain objects. The interpolator never owns gameplay
-// state; it lerps render transforms between two deterministic 60Hz steps.
-function interpSample() {
-  const shots = [];
-  for (const b of arrows?.live || []) shots.push({x:b.actor.group.position.x,y:b.actor.group.position.y});
-  for (const b of ice?.active || []) if (b.actor) shots.push({x:b.actor.group.position.x,y:b.actor.group.position.y});
-  for (const b of rapid?.active || []) if (b.actor) shots.push({x:b.actor.group.position.x,y:b.actor.group.position.y});
-  return {
-    cam:{x:camera.position.x,y:camera.position.y},
-    hero:anim?.group ? {x:anim.group.position.x,y:anim.group.position.y} : {x:state.x,y:0},
-    foes:enemies.map(e=>({x:e.anim.group.position.x,y:e.anim.group.position.y})),
-    shots,
-  };
+// B / 网页适配. The owners are stable throughout each lifetime. In
+// particular a projectile type id is NOT a unique instance identifier.
+function trackShots(track,list) {
+  if (!list) return;
+  for (let i=0;i<list.length;i++) {
+    const b=list[i];
+    if (b.actor) track(b,b.actor.group);
+  }
+}
+function interpSample(track) {
+  track(camera,camera);
+  if (anim?.group) track(anim,anim.group);
+  for (let i=0;i<enemies.length;i++) track(enemies[i],enemies[i].anim.group);
+  for (let i=0;i<projectiles.length;i++) track(projectiles[i],projectiles[i].anim.group);
+  trackShots(track,arrows?.live);
+  trackShots(track,ice?.active);
+  trackShots(track,rapid?.active);
 }
 
-function interpApply(prev, curr, alpha) {
-  const mix = (a,b) => a + (b - a) * alpha;
-  camera.position.x = mix(prev.cam.x,curr.cam.x);
-  camera.position.y = mix(prev.cam.y,curr.cam.y);
-  if (anim?.group) {
-    anim.group.position.x = mix(prev.hero.x,curr.hero.x);
-    anim.group.position.y = mix(prev.hero.y,curr.hero.y);
-  }
-  const n = Math.min(prev.foes.length,curr.foes.length,enemies.length);
-  for (let i=0;i<n;i++) {
-    const g = enemies[i].anim.group;
-    g.position.x = mix(prev.foes[i].x,curr.foes[i].x);
-    g.position.y = mix(prev.foes[i].y,curr.foes[i].y);
-  }
-  // Projectiles are short-lived arrays; a spawn/die between two steps changes
-  // the length. Snap that one frame instead of pairing unrelated actors.
-  if (prev.shots.length === curr.shots.length) {
-    const live = [];
-    for (const b of arrows?.live || []) live.push(b);
-    for (const b of ice?.active || []) if (b.actor) live.push(b);
-    for (const b of rapid?.active || []) if (b.actor) live.push(b);
-    if (live.length === curr.shots.length)
-      for (let i=0;i<live.length;i++) {
-        live[i].actor.group.position.x = mix(prev.shots[i].x,curr.shots[i].x);
-        live[i].actor.group.position.y = mix(prev.shots[i].y,curr.shots[i].y);
-      }
-  }
-  // Parallax is camera-driven; re-place layers at the interpolated camera
-  // without advancing their frame clocks (dt = 0).
+// This callback runs entirely inside the display transaction. Parallax
+// layers are display-only; dt=0 must not advance their animation clocks.
+function drawInterpolated() {
   if (campaign && sceneObj && !flight && !story)
     sceneObj.update(camera.position.x,0,camera.position.y,state.viewW,state);
+  render();
 }
 
 function frame() {
@@ -5318,14 +5293,14 @@ function frame() {
   }
   if (n === 15) acc = 0;
   const preset = qualityPreset();
-  if (interp && preset.interp) interp.beforeRender(acc);
   // eco: a display refresh with no logic step would repaint an identical
   // frame. Skip it to save battery; every real change still runs a step.
   if (n === 0 && preset.skipIdleRender && window.__ready && !window.__frozen) {
     last = now;
     return;
   }
-  render();
+  if (interp && preset.interp) interp.render(acc,drawInterpolated);
+  else render();
 }
 
 // 确定性测试钩子（CDP / 自动化）
@@ -5346,7 +5321,7 @@ window.__test = {
   },
   audio: audioStatus,
   stream: sceneStats,
-  freeze(v) { window.__frozen = v; acc = 0; },
+  freeze(v) { window.__frozen = v; acc = 0; interp?.reset(); },
   // Test-only: cycle scene geometry/textures in one page for leak checks.
   switchStep(step) { return campaign && chapterRoute ? switchRoom(step, arrival) : false; },
   memory() {
@@ -5403,7 +5378,7 @@ window.__test = {
   // v2.1 atmosphere probes: counts + toggle for same-location A/B.
   atmosphereInfo() { return atmosphere.info(); },
   atmosphere(on) { atmosphere.setEnabled(on !== false); return atmosphere.info(); },
-  atmosphereSources() { return atmosphereSources(); },
+  atmosphereSources() { return atmosphereSources().map(row=>({...row})); },
   interpState() { return interp?.state() ?? null; },
   bounds() { return { ...state.bounds }; },
   sceneAnim() {
@@ -5539,7 +5514,7 @@ window.__test = {
   },
   shots() {
     return {charge:arrowClock,live:arrows?.live.map(b=>({id:b.id,clip:b.actor.animName,age:b.age,
-      angle:b.angle,speed:b.speed,rate:b.rate,x:b.actor.group.position.x,y:b.actor.group.position.y}))??[],
+      angle:b.angle,speed:b.speed,rate:b.rate,x:b.pos.x,y:b.pos.y}))??[],
       effects:arrows?.effects.map(a=>a.animName)??[]};
   },
   advance(n, draw = true) {
@@ -5585,6 +5560,7 @@ window.__test = {
     return max;
   },
   reset() {
+    interp?.reset();
     rage?.reset();
     techniques?.reset();
     state.groundVX=state.airVX=state.runTime=0;

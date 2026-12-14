@@ -6,8 +6,10 @@ const rad=Math.PI/180;
 const angleDiff=a=>Math.atan2(Math.sin(a),Math.cos(a));
 // Rotate the active transformed FMBS rectangle around the emitter, including
 // scale for the ground crawler and the four small homing bolts.
-function shotBoxes(sheet,actor,angle,scale=1) {
-  const pos=actor.group.position,cos=Math.cos(angle),sin=Math.sin(angle);
+// B / 网页适配: flying records own their 60 Hz coordinates. Never read a
+// temporary render transform to integrate, home, build hitboxes or sweep.
+function shotBoxes(sheet,actor,pos,angle,scale=1) {
+  const cos=Math.cos(angle),sin=Math.sin(angle);
   return boxesAt(sheet.hitbox,actor.animName,actor.segIndex,
     actor.anim.segs[actor.segIndex],"hit",0,0,1,scale).map(r=>{
     const cx=(r.x1+r.x2)/2,cy=(r.y1+r.y2)/2,w=(r.x2-r.x1)/2,h=(r.y2-r.y1)/2;
@@ -37,7 +39,7 @@ export class SkillShots {
     this.sound?.(325,"out");
     const muzzle={actor:spawn("OUT"),stationary:true};
     muzzle.actor.onEnd=()=>muzzle.finished=true;
-    this.active.push(muzzle,{actor:spawn("FLY"),angle,age:0,speed:p.speed,p,source:x,suffix:""});
+    this.active.push(muzzle,{actor:spawn("FLY"),pos:{x,y},angle,age:0,speed:p.speed,p,source:x,suffix:""});
   }
   shoot(p,i,count,x,y,facing,enemies) {
     const a=-(p.angle+(i-(count-1)/2)*p.spread)*rad;
@@ -48,14 +50,15 @@ export class SkillShots {
     this.scene.add(actor.group);
     const suffix=Math.random()<.5?"":"2";
     actor.play("OUT"+suffix,{loop:false});
-    actor.group.position.set(x+p.distance*Math.cos(angle),y+p.distance*Math.sin(angle),0);
+    const pos={x:x+p.distance*Math.cos(angle),y:y+p.distance*Math.sin(angle)};
+    actor.group.position.set(pos.x,pos.y,0);
     actor.group.rotation.z=angle;
     actor.onEnd=()=>actor.play("FLY"+suffix);
-    this.active.push({actor,suffix,target,angle,age:0,speed:p.speed??20,p,source:x});
+    this.active.push({actor,pos,suffix,target,angle,age:0,speed:p.speed??20,p,source:x});
   }
   update(strike) {
     for (let i=this.active.length-1;i>=0;i--) {
-      const b=this.active[i],{actor,p,target}=b;
+      const b=this.active[i],{actor,p,target,pos}=b;
       actor.update(1);
       if (b.finished) {
         actor.dispose();
@@ -63,7 +66,6 @@ export class SkillShots {
         continue;
       }
       if (b.hit || b.stationary) continue;
-      const pos=actor.group.position;
       b.age++;
       if (b.age<=p.delay) b.speed*=p.damping??.9;
       else if (p.upperTime) {
@@ -76,8 +78,9 @@ export class SkillShots {
       }
       pos.x+=Math.cos(b.angle)*b.speed;
       pos.y+=Math.sin(b.angle)*b.speed;
+      actor.group.position.set(pos.x,pos.y,0);
       actor.group.rotation.z=b.angle;
-      for (const box of shotBoxes(this.sheet,actor,b.angle)) {
+      for (const box of shotBoxes(this.sheet,actor,pos,b.angle)) {
         if (strike(box,b.source)) {b.hit=true;break;}
       }
       if (b.age>=(p.life??72) || b.hit) {
@@ -129,7 +132,7 @@ export class MercedesShots {
       const angle=facing===1?a:Math.PI-a;
       if (p.out) this.spawn(p.out,x,y,angle,size,false);
       const actor=this.spawn(p.fly,x,y,angle,size,true);
-      this.live.push({actor,id,angle,source,p,size,rate,age:0,speed:p.speed,
+      this.live.push({actor,pos:{x,y},id,angle,source,p,size,rate,age:0,speed:p.speed,
         target:candidates.length?candidates[Math.floor(Math.random()*candidates.length)]:null,
         delay:physics.CHARGESHOT_MOVEWAIT,turn:physics.CHARGESHOT_HOMINGANGLIMIT*rad});
       this.sound?.(id,"out");
@@ -143,8 +146,7 @@ export class MercedesShots {
       if (obj.finished) {obj.dispose();this.effects.splice(i,1);}
     }
     for (let i=this.live.length-1;i>=0;i--) {
-      const b=this.live[i],{actor,p,size,target,id}=b;
-      const pos=actor.group.position;
+      const b=this.live[i],{actor,p,size,target,id,pos}=b;
       const prevX=pos.x+scroll,prevY=pos.y;
       if (target?.hp>0 && b.age>=b.delay) {
         const hb=target.hitbox();
@@ -154,12 +156,13 @@ export class MercedesShots {
       pos.x=prevX+Math.cos(b.angle)*b.speed;
       pos.y+=Math.sin(b.angle)*b.speed;
       if (id===305) pos.y+=floor(pos.x)-floor(prevX);
+      actor.group.position.set(pos.x,pos.y,0);
       actor.group.rotation.z=b.angle;
       actor.update(1);
       b.speed=Math.min(p.cap,b.speed+p.accel);
       b.age++;
       let contact=false;
-      for (const box of shotBoxes(this.sheet,actor,b.angle,size)) {
+      for (const box of shotBoxes(this.sheet,actor,pos,b.angle,size)) {
         // The projectile starts at the tip of the bow. Cover the gap between
         // the player and that tip once, then sweep one step at a time.
         const dx=(b.age===1 && id!==269?b.source:prevX)-pos.x,dy=prevY-pos.y;
