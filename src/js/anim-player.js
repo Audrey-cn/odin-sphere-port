@@ -5,6 +5,7 @@
 // - flip：外层 group.scale.x
 
 import * as THREE from "../vendor/three.module.js";
+import {posePlayers,reducedMotion} from "./render-interp.js";
 
 // A bilinear patch has a mixed term D*p*q. On each grid triangle the
 // deviation from the patch is bounded by |D|/(4*grid²). Limit it to 0.25
@@ -16,59 +17,76 @@ function curvature([a,b,c,d]) {
 }
 function slotGrids(data) {
   if (grids.has(data)) return grids.get(data);
-  const sizes = [];
+  const sizes = [], palette = new Map();
   for (const clip of Object.values(data.anims)) {
     for (const seg of clip.segs) seg.layers.forEach((layer,i)=>{
+      // Parse the immutable FMBS palette once per source pack, never per draw.
+      channels(layer.tint,palette);
+      if (Array.isArray(layer.color)) for (const c of layer.color) channels(c,palette);
+      else channels(layer.color,palette);
       const d = Math.max(curvature(layer.dst),curvature(layer.uv));
       const min = Array.isArray(layer.color) ? 16 : 3;
       sizes[i] = Math.min(24,Math.max(sizes[i] || min,min,Math.ceil(Math.sqrt(d))));
     });
   }
-  grids.set(data,sizes);
-  return sizes;
+  const rig={sizes,palette};
+  grids.set(data,rig);
+  return rig;
 }
 const FADE_FRAMES = 4;      // 动作切换交叉淡入时长（60fps ≈ 0.067s）
 const MORPH_MAX = 220;      // 逐层形变匹配的最大质心位移（px），超出只淡出
 
-function bilinear(c0, c1, c2, c3, p, q) {
-  return [
-    (1 - p) * (1 - q) * c0[0] + p * (1 - q) * c1[0] + p * q * c2[0] + (1 - p) * q * c3[0],
-    (1 - p) * (1 - q) * c0[1] + p * (1 - q) * c1[1] + p * q * c2[1] + (1 - p) * q * c3[1],
-  ];
-}
-
-function centroid(c) {
-  return [(c[0][0] + c[1][0] + c[2][0] + c[3][0]) / 4,
-          (c[0][1] + c[1][1] + c[2][1] + c[3][1]) / 4];
-}
-
-// A single atlas contains faces, limbs and effects. Never interpolate across regions.
-function sameRegion(a, b) {
-  return a === b || !!a && !!b && a.every(([u,v], i) => b[i][0] === u && b[i][1] === v);
-}
 const locomotion = new Set(["IDLE","WALK","RUN"]);
-
-function lerpCorners(a, b, t) {
-  return b.map((c, k) => [a[k][0] + (c[0] - a[k][0]) * t,
-                          a[k][1] + (c[1] - a[k][1]) * t]);
+const quad = () => [[0,0],[0,0],[0,0],[0,0]];
+function sameRegion(a,b) {
+  if (a===b) return true;
+  if (!a || !b) return false;
+  for(let i=0;i<4;i++)
+    if (a[i][0]!==b[i][0] || a[i][1]!==b[i][1]) return false;
+  return true;
 }
 
-// 把四角的 dst/uv 写入双线性网格。
-// vStart/vCount 让合批几何的一段连续顶点只写自己那层切片，网格边长由本段长度推出。
-function writeGrid(pos, uv, corners, u0, tw, th, vStart = 0, vCount = pos.length / 3) {
-  const n = Math.round(Math.sqrt(vCount)), grid = n-1;
-  for (let j = 0; j < n; j++)
-    for (let i = 0; i < n; i++) {
-      const p = i / grid, q = j / grid;
-      const u = bilinear(u0[0],u0[1],u0[2],u0[3], p, q);
-      const k = vStart + j * n + i;
-      uv[k * 2] = u[0] / tw;
-      uv[k * 2 + 1] = u[1] / th;
-      const x = (1 - p) * (1 - q) * corners[0][0] + p * (1 - q) * corners[1][0] + p * q * corners[2][0] + (1 - p) * q * corners[3][0];
-      const y = (1 - p) * (1 - q) * corners[0][1] + p * (1 - q) * corners[1][1] + p * q * corners[2][1] + (1 - p) * q * corners[3][1];
-      pos[k * 3] = x;
-      pos[k * 3 + 1] = -y;
+function mix(out,a,b,f) {
+  let dirty=false;
+  for(let k=0;k<4;k++) {
+    const x=a[k][0]+(b[k][0]-a[k][0])*f;
+    const y=a[k][1]+(b[k][1]-a[k][1])*f;
+    if (out[k][0]!==x || out[k][1]!==y) dirty=true;
+    out[k][0]=x; out[k][1]=y;
+  }
+  return dirty;
+}
+function turn(c,i) {
+  const a=c[i],b=c[(i+1)&3],d=c[(i+3)&3];
+  return (b[0]-a[0])*(d[1]-a[1])-(b[1]-a[1])*(d[0]-a[0]);
+}
+function compatible(a,b) {
+  if (!a || textureId(a)!==textureId(b) || a.blend!==b.blend ||
+      a.flags!==b.flags || !sameRegion(a.uv,b.uv)) return false;
+  for(let i=0;i<4;i++) {
+    const A=a.dst[i], B=b.dst[i];
+    if (turn(a.dst,i)*turn(b.dst,i)<=0 ||
+        (A[0]-B[0])**2+(A[1]-B[1])**2>MORPH_MAX*MORPH_MAX) return false;
+  }
+  return true;
+}
+
+// Nullable outputs: motion alone must never rewrite UVs or colours.
+// The scalar bilinear form avoids a temporary pair per grid vertex.
+function writeGrid(pos,uv,d,u,tw,th,vStart=0,vCount=pos ? pos.length/3 : uv.length/2) {
+  const n=Math.round(Math.sqrt(vCount)),grid=n-1;
+  for(let j=0;j<n;j++) for(let i=0;i<n;i++) {
+    const p=i/grid,q=j/grid,k=vStart+j*n+i;
+    const a=(1-p)*(1-q), b=p*(1-q), c=p*q, e=(1-p)*q;
+    if (pos) {
+      pos[k*3]=a*d[0][0]+b*d[1][0]+c*d[2][0]+e*d[3][0];
+      pos[k*3+1]=-(a*d[0][1]+b*d[1][1]+c*d[2][1]+e*d[3][1]);
     }
+    if (uv) {
+      uv[k*2]=(a*u[0][0]+b*u[1][0]+c*u[2][0]+e*u[3][0])/tw;
+      uv[k*2+1]=(a*u[0][1]+b*u[1][1]+c*u[2][1]+e*u[3][1])/th;
+    }
+  }
 }
 
 // RE multi-track bundles preserve per-quad colours and the track multiplier.
@@ -79,25 +97,34 @@ const white=[1,1,1,1];
 const solid = new THREE.DataTexture(new Uint8Array([255,255,255,255]),1,1);
 solid.needsUpdate = true;
 const textureId = layer => layer.flags&4 ? -2 : layer.tex;
-function channels(value) {
-  return value ? [1,3,5,7].map(i=>parseInt(value.slice(i,i+2),16)/255) : white;
+function channels(value,palettes) {
+  if (!value) return white;
+  let rgba=palettes.get(value);
+  if (!rgba) {
+    rgba=[1,3,5,7].map(i=>parseInt(value.slice(i,i+2),16)/255);
+    palettes.set(value,rgba);
+  }
+  return rgba;
 }
 // 颜色属性在构造时就分配为纯白；合批材质默认 vertexColors=true。
 // 这里只在层颜色/倍率变化时重写 RGBA 缓冲，返回是否变化。
-function applyColor(slot,layer) {
+function applyColor(slot,layer,palettes) {
   const {color,tint}=layer;
   const grid=slot.grid;
-  if (slot.color===color && slot.tint===tint) return false;
+  if (slot.tint===tint && (slot.color===color ||
+      Array.isArray(color) && Array.isArray(slot.color) &&
+      color[0]===slot.color[0] && color[1]===slot.color[1] &&
+      color[2]===slot.color[2] && color[3]===slot.color[3])) return false;
   slot.color=color;
   slot.tint=tint;
-  const multiplier=channels(tint);
-  const corners=Array.isArray(color) ? color.map(channels) : null;
-  const single=corners ? null : channels(color);
+  const multiplier=channels(tint,palettes);
   const out=slot.geo.getAttribute("color").array;
-  if (single) {
-    const v=single.map((c,i)=>c*multiplier[i]);
-    for (let k=0;k<out.length;k+=4) out.set(v,k);
+  if (!Array.isArray(color)) {
+    const v=channels(color,palettes);
+    for(let k=0;k<out.length;k+=4) for(let j=0;j<4;j++) out[k+j]=v[j]*multiplier[j];
   } else {
+    const corners=slot.colours;
+    for (let j=0;j<4;j++) corners[j]=channels(color[j],palettes);
     let k=0;
     for (let y=0;y<=grid;y++) for (let x=0;x<=grid;x++) {
       const p=x/grid, q=y/grid;
@@ -140,6 +167,36 @@ function textureKey(texture) {
 const blendIndex = b => b === 0 || b === 6 ? 0 : b === 1 ? 1 : 2;
 const BATCH_MIN_SLOTS = 4;   // 同键至少 4 个潜在槽位才值得合批（保留少量纯色特效层的原始顺序）
 
+// B / 网页适配. One five-sample tapered strip, not one mesh per afterimage.
+// Samples are world-space points from the forward edge of the active FMBS
+// strike box (the runtime does not export a named blade bone). Only the
+// drawing vertices are transformed to unmirrored actor-local coordinates.
+const TIPS=5;
+function makeTrail(actor) {
+  const geo=new THREE.BufferGeometry();
+  const pos=new THREE.BufferAttribute(new Float32Array(TIPS*2*3),3);
+  const color=new THREE.BufferAttribute(new Float32Array(TIPS*2*4),4);
+  const indices=[];
+  for (let i=0;i<TIPS;i++) {
+    const k=i*2,a=.48*(1-i/(TIPS-1));
+    color.setXYZW(k,1,.85,.5,a);
+    color.setXYZW(k+1,.6,.9,1,0);
+    if (i) indices.push(k-2,k-1,k,k,k-1,k+1);
+  }
+  geo.setAttribute("position",pos);
+  geo.setAttribute("color",color);
+  geo.setIndex(indices);
+  const mat=new THREE.MeshBasicMaterial({
+    vertexColors:true,transparent:true,side:THREE.DoubleSide,forceSinglePass:true,
+    depthTest:false,depthWrite:false,blending:THREE.AdditiveBlending
+  });
+  const mesh=new THREE.Mesh(geo,mat);
+  mesh.renderOrder=actor.baseOrder-.1;
+  mesh.visible=mesh.frustumCulled=false;
+  actor.group.add(mesh);
+  return {mesh,pos,x:new Float64Array(TIPS),y:new Float64Array(TIPS),count:0};
+}
+
 export class AnimPlayer {
   // batchDefault 可整体回退：主会话或测试在构造前设 AnimPlayer.batchDefault = false。
   static batchDefault = true;
@@ -158,10 +215,10 @@ export class AnimPlayer {
     this.ghostGroup = new THREE.Group();
     this.ghostGroup.name = "crossfade";
     this.flipGroup.add(this.ghostGroup);
-    this.ghostMoveFrom = null;
-    this.ghostMoveTo = null;
-    this.ghostScaleFrom = null;
-    this.ghostScaleTo = null;
+    this.ghostMoveFrom = new THREE.Vector3();
+    this.ghostMoveTo = new THREE.Vector3();
+    this.ghostScaleFrom = new THREE.Vector3();
+    this.ghostScaleTo = new THREE.Vector3();
     this.fade = 1;
     this.opacity = 1;
     this.fadeFrame = 0;
@@ -169,14 +226,23 @@ export class AnimPlayer {
 
     // 材质池：本实例内每个 texture 只建三档 blend 材质，槽位共享（替代原先每槽 3 份）。
     this._materials = new Map();
+    this._materialList = [];
     // 回退：AnimPlayer.batchDefault = false；浏览器亦可用 ?nobatch=1 全局关闭合批。
     const queryNoBatch = /(?:\?|&)nobatch=1(?:&|$)/.test(globalThis.location?.search || "");
     this.batching = options.batch !== false && AnimPlayer.batchDefault !== false && !queryNoBatch;
     this.batches = new Map();
     this.batchSeq = 0;
+    this.batchList = [];
+    this.cut = 0;
+    this.hold = 0;
+    this.pose = {cut:-1};
+    this.older = {cut:-1};
+    this.presenting = false;
+    posePlayers.set(this.group,this);
 
     this.slots = [];
-    const sizes = slotGrids(data);
+    const {sizes,palette}=slotGrids(data);
+    this.palette=palette;
     for (let i = 0; i < sizes.length; i++) {
       const grid = sizes[i];
       const n = grid + 1;
@@ -205,7 +271,8 @@ export class AnimPlayer {
       if (!this.batching) this.moveGroup.add(mesh);
       this.slots.push({ index: i, grid, mesh, geo, pos, uv, tex: -1, blend: 0,
                         corners: null, uvs: null, texId: -1,
-                        batchKey: null, batchVisible: false });
+                        scratch:quad(), sampled:quad(), history:quad(), previous:quad(),
+                        colours:[null,null,null,null], ghost:null, batch:null });
     }
 
     if (this.batching) this._buildBatches(sizes);
@@ -229,7 +296,7 @@ export class AnimPlayer {
           const tex = L.flags & 4 ? solid : this.textures[L.tex];
           if (!tex) continue;
           const bi = blendIndex(L.blend);
-          const key = textureKey(tex) + ":" + bi;
+          const key = textureKey(tex)*3+bi;
           let g = usage.get(key);
           if (!g) usage.set(key, g = { tex, bi, slots: new Set() });
           g.slots.add(i);
@@ -267,9 +334,11 @@ export class AnimPlayer {
       // 同一角色内合批层先于零散层（如纯色特效）绘制；0.4 保留 slot0 之前/之后的近似顺序。
       mesh.renderOrder = this.baseOrder + 0.4 + this.batchSeq++ * 0.001;
       this.moveGroup.add(mesh);
-      this.batches.set(key, { key, tex: g.tex, bi: g.bi, geo, mesh, pos, uv, color,
-                              regions, index: ind, members: new Set(), visibleNow: new Set(),
-                              dirtyPos: false, dirtyUV: false, dirtyColor: false });
+      const batch={key,tex:g.tex,bi:g.bi,geo,mesh,pos,uv,color,regions,index:ind,
+        members:new Int32Array(list.length),memberCount:0,used:0,
+        dirtyMembers:false,dirtyPos:false,dirtyUV:false,dirtyColor:false};
+      this.batches.set(key,batch);
+      this.batchList.push(batch);
     }
   }
 
@@ -279,6 +348,7 @@ export class AnimPlayer {
     if (!mats) {
       mats = [makeMaterial(0, texture), makeMaterial(1, texture), makeMaterial(2, texture)];
       this._materials.set(key, mats);
+      this._materialList.push(mats);
     }
     return mats;
   }
@@ -288,24 +358,41 @@ export class AnimPlayer {
   }
 
   dispose() {
+    posePlayers.delete(this.group);
     this.group.removeFromParent();
+    for (const slot of this.slots) if (slot.ghost) {
+      slot.ghost.geometry.dispose();
+      slot.ghost.material.dispose();
+      slot.ghost=null;
+    }
+    if (this.trail) {
+      this.trail.mesh.removeFromParent();
+      this.trail.mesh.geometry.dispose();
+      this.trail.mesh.material.dispose();
+      this.trail=null;
+    }
     this._clearGhost();
     for (const {geo} of this.slots) geo.dispose();
     for (const b of this.batches.values()) b.geo.dispose();
     // 材质池按实例持有，池内每份只 dispose 一次；纹理属于共享资产缓存。
-    for (const mats of this._materials.values())
+    for (const mats of this._materialList)
       for (const material of mats) material.dispose();
     this._materials.clear();
+    this._materialList.length=0;
   }
 
   setFlip(facing) {
+    if (Math.sign(this.flipGroup.scale.x)!==Math.sign(facing)) this.breakMotion();
     this.flipGroup.scale.x = facing * this.flipGroup.scale.y; // 1 右 / -1 左
   }
 
   play(name, { loop = true, frame = 0, restart = false } = {}) {
     if (!restart && this.animName === name && this.loop === loop) return;
     if (!this.anims[name]) throw Error("Unknown animation " + name);
-    if (locomotion.has(this.animName) && locomotion.has(name) && this.fade === 1) this._snapshotGhost();
+    this._cutPose();
+    this.melee=/^(?:AIR_)?ATTACK[2345]?(?:_B)?$/.test(name);
+    this.heavy=this.melee && /[345]/.test(name);
+    if (!reducedMotion() && locomotion.has(this.animName) && locomotion.has(name) && this.fade === 1) this._snapshotGhost();
     else this._clearGhost();
     this.segAppliedEnd = null;
     this.animName = name;
@@ -322,93 +409,87 @@ export class AnimPlayer {
     this._render();
   }
 
-  // 快照当前姿态到 ghostGroup（几何/材质克隆，继承 s7 move/scale 与 flip）
+  // One lazily allocated mesh per slot. A texture belongs to the shared atlas,
+  // never to a ghost. Recycle on fade-out, free on actor disposal only.
   _snapshotGhost() {
     this._clearGhost();
     this.ghostGroup.position.copy(this.moveGroup.position);
     this.ghostGroup.scale.copy(this.moveGroup.scale);
     for (const slot of this.slots) {
-      const mesh = slot.mesh;
-      if (!mesh.visible || !mesh.material?.map || !slot.corners || !slot.uvs) continue;
-      const g = mesh.geometry.clone();
-      // 合批槽位的槽几何不逐帧更新，快照时按记住的 corners/uv 重写整段。
-      writeGrid(g.attributes.position.array, g.attributes.uv.array,
-                slot.corners, slot.uvs,
-                mesh.material.map.image.width, mesh.material.map.image.height);
-      g.attributes.position.needsUpdate = true;
-      g.attributes.uv.needsUpdate = true;
-      const m = mesh.material.clone();
-      m.transparent = true;
-      const ghost = new THREE.Mesh(g, m);
-      ghost.renderOrder = mesh.renderOrder + 1;
-      ghost.frustumCulled = false;
-      ghost.userData.baseOpacity = mesh.material.opacity;
-      ghost.userData.tex = slot.texId;
-      ghost.userData.blend = slot.blend;
-      ghost.userData.from = slot.corners ? slot.corners.map(c => c.slice()) : null;
-      ghost.userData.fromUv = slot.uvs ? slot.uvs.map(c => c.slice()) : null;
-      ghost.userData.texW = m.map.image.width;
-      ghost.userData.texH = m.map.image.height;
-      this.ghostGroup.add(ghost);
+      const m=slot.mesh.material;
+      if (!slot.mesh.visible || !m?.map || !slot.corners || !slot.uvs) continue;
+      let g=slot.ghost;
+      if (!g) {
+        g=slot.ghost=new THREE.Mesh(slot.geo.clone(),m.clone());
+        g.renderOrder=slot.mesh.renderOrder+1;
+        g.frustumCulled=false;
+        g.userData.from=quad();
+        g.userData.scratch=quad();
+      }
+      const gd=g.userData,attrs=g.geometry.attributes;
+      g.material.map=m.map;
+      g.material.blending=m.blending;
+      g.material.opacity=gd.baseOpacity=m.opacity;
+      gd.tex=slot.texId;
+      gd.blend=slot.blend;
+      gd.fromUv=slot.uvs;
+      gd.to=null;
+      mix(gd.from,slot.corners,slot.corners,0);
+      writeGrid(attrs.position.array,attrs.uv.array,gd.from,gd.fromUv,m.map.image.width,m.map.image.height);
+      attrs.color.array.set(slot.geo.attributes.color.array);
+      attrs.position.needsUpdate=attrs.uv.needsUpdate=attrs.color.needsUpdate=true;
+      this.ghostGroup.add(g);
     }
   }
 
   _clearGhost() {
-    for (const g of this.ghostGroup.children) {
-      g.geometry.dispose();
-      g.material.dispose();
-    }
-    this.ghostGroup.clear();
-    this.ghostMoveFrom = null;
-    this.ghostMoveTo = null;
-    this.ghostScaleFrom = null;
-    this.ghostScaleTo = null;
+    if (this.ghostGroup.children.length) this.ghostGroup.clear();
   }
 
-  // 逐层形变匹配：旧姿态层按纹理 + 质心距离配对到新姿态层，淡入期间同步位移
   _matchGhosts() {
-    const ghosts = this.ghostGroup.children;
+    const ghosts=this.ghostGroup.children;
     if (!ghosts.length) return;
-    const seg = this.anim.segs[this.segIndex];
-    this.ghostMoveFrom = this.ghostGroup.position.clone();
-    this.ghostScaleFrom = this.ghostGroup.scale.clone();
-    this.ghostMoveTo = new THREE.Vector3(seg.move[0], -seg.move[1], 0);
-    this.ghostScaleTo = new THREE.Vector2(seg.scale[0], seg.scale[1]);
-    const pairs = [];
+    const seg=this.anim.segs[this.segIndex];
+    this.ghostMoveFrom.copy(this.ghostGroup.position);
+    this.ghostScaleFrom.copy(this.ghostGroup.scale);
+    this.ghostMoveTo.set(seg.move[0],-seg.move[1],0);
+    this.ghostScaleTo.set(seg.scale[0],seg.scale[1],1);
+    // Cold transition only. Resolve eligible one-to-one matches by closest
+    // centroid, using slot flags instead of allocating/sorting a pair list.
+    for (const slot of this.slots) slot.claimed=false;
+    let matched=false;
     for (const g of ghosts) {
-      const from = g.userData.from;
-      if (!from) continue;
-      const c0 = centroid(from);
-      for (let i = 0; i < seg.layers.length; i++) {
-        const L = seg.layers[i];
-        if (textureId(L) !== g.userData.tex || L.blend !== g.userData.blend ||
-            !sameRegion(g.userData.fromUv, L.uv)) continue;
-        const c1 = centroid(L.dst);
-        const d = Math.hypot(c0[0] - c1[0], c0[1] - c1[1]);
-        if (d <= MORPH_MAX) pairs.push({ g, i, d });
+      const gd=g.userData;
+      let best=-1,distance=Infinity;
+      for (let i=0;i<seg.layers.length;i++) {
+        const L=seg.layers[i];
+        if (this.slots[i].claimed || textureId(L)!==gd.tex || L.blend!==gd.blend ||
+            !sameRegion(gd.fromUv,L.uv)) continue;
+        let dx=0,dy=0;
+        for(let j=0;j<4;j++) {
+          dx+=gd.from[j][0]-L.dst[j][0];dy+=gd.from[j][1]-L.dst[j][1];
+        }
+        const d=(dx*dx+dy*dy)/16;
+        if (d<=MORPH_MAX*MORPH_MAX && d<distance) { distance=d; best=i; }
       }
+      // Locomotion clips can replace or omit individual layers. Leave those
+      // snapshots at their old corners to fade out; never morph across UVs.
+      if (best<0) continue;
+      this.slots[best].claimed=true;
+      gd.to=seg.layers[best].dst;
+      matched=true;
     }
-    pairs.sort((a, b) => a.d - b.d);
-    const usedG = new Set(), usedL = new Set();
-    for (const p of pairs) {
-      if (usedG.has(p.g) || usedL.has(p.i)) continue;
-      usedG.add(p.g);
-      usedL.add(p.i);
-      const L = seg.layers[p.i];
-      p.g.userData.to = L.dst.map(c => c.slice());
-    }
+    // A completely unrelated pose (e.g. a full atlas swap) still hard-cuts.
+    if (!matched) this._clearGhost();
   }
 
-  _writeGhost(g, f) {
-    const gd = g.userData;
-    if (!gd.to || !gd.from || !gd.fromUv) return;
-    const corners = lerpCorners(gd.from, gd.to, f);
-    const uvs = gd.fromUv;
-    const geo = g.geometry;
-    writeGrid(geo.attributes.position.array, geo.attributes.uv.array,
-              corners, uvs, gd.texW, gd.texH);
-    geo.attributes.position.needsUpdate = true;
-    geo.attributes.uv.needsUpdate = true;
+  _writeGhost(g,f) {
+    const gd=g.userData;
+    if (!gd.to) return;
+    mix(gd.scratch,gd.from,gd.to,f);
+    const pos=g.geometry.attributes.position;
+    writeGrid(pos.array,null,gd.scratch);
+    pos.needsUpdate=true;
   }
 
   morphCount() {
@@ -424,14 +505,14 @@ export class AnimPlayer {
   _applyFade() {
     const f = this.fade;
     // 材质按 (texture, blend) 池化，同一档共享淡入淡出值；逐槽重复写没有意义。
-    for (const mats of this._materials.values())
+    for (const mats of this._materialList)
       for (let bi = 0; bi < mats.length; bi++)
         mats[bi].opacity = (bi === 1 ? 0.25 : 1) * f * this.opacity;
     for (const g of this.ghostGroup.children) {
       if (g.userData.to) this._writeGhost(g, f);
       g.material.opacity = g.userData.baseOpacity * (1 - f);
     }
-    if (this.ghostMoveTo) {
+    if (this.ghostGroup.children.length) {
       this.ghostGroup.position.lerpVectors(this.ghostMoveFrom, this.ghostMoveTo, f);
       this.ghostGroup.scale.set(
         this.ghostScaleFrom.x + (this.ghostScaleTo.x - this.ghostScaleFrom.x) * f,
@@ -462,7 +543,7 @@ export class AnimPlayer {
   }
 
   setFrame(f) {
-    this._clearGhost();
+    this.breakMotion();
     this.fade = 1;
     this.segAppliedEnd = null;
     this.frame = Math.max(0, Math.min(this.anim.frames - 1, f));
@@ -477,43 +558,28 @@ export class AnimPlayer {
     return this.frame / a.frames;
   }
 
-  // 把一层的数据写进合批区段；区段起点/顶点数来自构造期预扫描。
-  _writeBatchRegion(slot, batch, corners, u0, tex, forcePos, forceColor) {
-    const region = batch.regions.get(slot.index);
-    if (!region) return;
-    const tw = tex.image.width, th = tex.image.height;
-    if (forcePos) {
-      writeGrid(batch.pos, batch.uv, corners, u0, tw, th, region.vStart, region.vCount);
-      batch.dirtyPos = batch.dirtyUV = true;
-    }
-    if (forceColor || forcePos) {
-      const out = slot.geo.getAttribute("color").array;
-      batch.color.set(out, region.vStart * 4);
-      batch.dirtyColor = true;
+  // Slot membership is already visited in ascending order; no per-frame
+  // Set, no stale indices and no upload for unchanged attributes.
+  _applyGeometry(slot,corners,tex,dPos,dUV,dColour) {
+    const b=slot.batch;
+    if (b) {
+      const r=b.regions.get(slot.index);
+      if (dPos || dUV) writeGrid(dPos?b.pos:null,dUV?b.uv:null,corners,slot.uvs,
+        tex.image.width,tex.image.height,r.vStart,r.vCount);
+      if (dColour) b.color.set(slot.geo.attributes.color.array,r.vStart*4);
+      b.dirtyPos ||= dPos; b.dirtyUV ||= dUV; b.dirtyColor ||= dColour;
+    } else if (dPos || dUV) {
+      writeGrid(dPos?slot.pos:null,dUV?slot.uv:null,corners,slot.uvs,tex.image.width,tex.image.height);
+      if (dPos) slot.geo.attributes.position.needsUpdate=true;
+      if (dUV) slot.geo.attributes.uv.needsUpdate=true;
     }
   }
 
-  // 收起合批区段：零面积 + 全透明，避免留下原点三角形或旧图。
-  _clearBatchRegion(slot) {
-    if (!slot.batchKey) return;
-    const batch = this.batches.get(slot.batchKey);
-    slot.batchKey = null;
-    if (!batch) return;
-    const region = batch.regions.get(slot.index);
-    if (!region) return;
-    const pos = batch.pos, color = batch.color;
-    for (let k = region.vStart; k < region.vStart + region.vCount; k++) {
-      pos[k * 3] = 0; pos[k * 3 + 1] = 0;
-      color[k * 4 + 3] = 0;
-    }
-    batch.dirtyPos = batch.dirtyColor = true;
-  }
-
-  _applySlot(slot, layer, corners) {
-    const { mesh, geo, pos, uv } = slot;
+  _applySlot(slot, layer, corners, moved) {
+    const mesh=slot.mesh;
     const tex = layer.flags & 4 ? solid : this.textures[layer.tex];
     const bi = blendIndex(layer.blend);
-    const changedColor = applyColor(slot, layer);
+    const changedColor = applyColor(slot, layer, this.palette);
     // 材质来自本实例池；map 在创建时固定，切纹理不再 needsUpdate。
     const mats = this._materialsFor(tex);
     if (mesh.userData.mats !== mats) mesh.userData.mats = mats;
@@ -528,44 +594,40 @@ export class AnimPlayer {
     slot.texId = textureId(layer);
     mesh.visible = true;
 
-    const key = textureKey(tex) + ":" + bi;
-    const batch = this.batching ? this.batches.get(key) : null;
+    const batch=this.batching?this.batches.get(textureKey(tex)*3+bi):null;
+    const force=batch!==slot.batch || slot.lastTex!==tex;
+    slot.batch=batch;
     if (batch) {
-      if (mesh.parent) mesh.removeFromParent();   // 合批槽位不再单独成 draw call
-      if (slot.batchKey !== key) this._clearBatchRegion(slot);
-      const force = slot.batchKey !== key || slot.lastTex !== tex || !slot.batchVisible;
-      slot.batchKey = key;
-      slot.batchVisible = true;
-      batch.visibleNow.add(slot.index);
-      if (force || slot.lastPose !== corners || slot.lastUV !== u0 || changedColor)
-        this._writeBatchRegion(slot, batch, corners, u0, tex,
-                               force || slot.lastPose !== corners || slot.lastUV !== u0,
-                               force || changedColor);
-    } else {
-      if (slot.batchKey) this._clearBatchRegion(slot);
-      slot.batchVisible = false;
-      if (mesh.parent !== this.moveGroup) this.moveGroup.add(mesh);
-      if (slot.lastPose !== corners || slot.lastUV !== u0 || slot.lastTex !== tex) {
-        writeGrid(pos, uv, corners, u0, tex.image.width, tex.image.height);
-        geo.attributes.position.needsUpdate = true;
-        geo.attributes.uv.needsUpdate = true;
+      if (mesh.parent) mesh.removeFromParent();
+      if (batch.members[batch.used]!==slot.index) {
+        batch.members[batch.used]=slot.index;
+        batch.dirtyMembers=true;
       }
-    }
+      batch.used++;
+    } else if (mesh.parent!==this.moveGroup) this.moveGroup.add(mesh);
+    this._applyGeometry(slot,corners,tex,force || (slot.lastPose===corners?moved:!sameRegion(slot.lastPose,corners)),
+      force || !sameRegion(slot.lastUV,u0),force || changedColor);
     slot.lastPose = corners;
     slot.lastUV = u0;
     slot.lastTex = tex;
   }
 
   _hide(slot) {
-    if (slot.batchKey) this._clearBatchRegion(slot);
+    slot.batch=null;
     slot.mesh.visible = false;
-    slot.batchVisible = false;
+
     if (slot.mesh.parent) slot.mesh.removeFromParent();
     slot.lastPose = slot.lastUV = slot.lastTex = null;
   }
 
+  // Only fixed-step updates advance the timeline, sound and completion hooks.
+  // presentPose/restorePose below never change a frame number or dispatch events.
   update(framesDelta) {
     if (!this.anim) return;
+    if (this.hold>0) {
+      this.hold=Math.max(0,this.hold-framesDelta);
+      if (!this.hold || reducedMotion()) { this.hold=0; this.cut++; }
+    }
     if (this.soundTrack && framesDelta>0) {
       const {frames,loopStart}=this.anim;
       const start=loopStart>=0 && loopStart<frames?loopStart:0;
@@ -584,6 +646,7 @@ export class AnimPlayer {
       if (this.loop) {
         const loop = this.anim.loopStart;
         const start = loop >= 0 && loop < total ? loop : 0;
+        this._cutPose();
         this.frame = start + (this.frame - total) % (total - start);
         this._render();
       } else {
@@ -614,6 +677,10 @@ export class AnimPlayer {
       acc += segs[idx].f;
       idx++;
     }
+    // At most one additional 60 Hz interval after the actual impact frame.
+    // Never pin across a segment, including the single-frame damage windows.
+    if (this.hold>0 && idx===this.segIndex && segs[idx].f>1) return;
+    if (this.hold>0) { this.hold=0; this.cut++; }
     if (idx !== this.segIndex) {
       this.segIndex = idx;
       this.segStart = acc;
@@ -622,7 +689,9 @@ export class AnimPlayer {
     const prev = segs[(idx - 1 + segs.length) % segs.length];
     const local = this.frame - acc;
     let a;
-    if (seg.inKey === 0 || seg.f <= 1) {
+    if (seg.inKey===0 || seg.f<=1 || (this.melee && prev.f<=1) ||
+        seg.scale[0]*prev.scale[0]<=0 || seg.scale[1]*prev.scale[1]<=0 ||
+        this.isWarp(seg.move[0]-prev.move[0],seg.move[1]-prev.move[1])) {
       a = 1;
     } else {
       const t = Math.min(1, Math.max(0, local / seg.f));
@@ -635,43 +704,148 @@ export class AnimPlayer {
 
     const cur = seg.layers, prv = prev.layers;
     const n = Math.max(cur.length, prv.length);
-    for (const b of this.batches.values()) b.used = 0;
+    for (const b of this.batchList) b.used=0;
     for (let i = 0; i < n; i++) {
       const slot = this.slots[i];
       if (!slot) break;
       const L = cur[i];
       if (!L) { this._hide(slot); continue; }
       let corners = L.dst;
-      if (a < 1 && prv[i] && textureId(prv[i]) === textureId(L) && prv[i].blend === L.blend &&
-          sameRegion(prv[i].uv, L.uv)) {
-        const A = prv[i].dst, B = L.dst;
-        corners = B.map((c, k) => [A[k][0] + (c[0] - A[k][0]) * a,
-                                  A[k][1] + (c[1] - A[k][1]) * a]);
+      let moved=false;
+      if (a<1 && compatible(prv[i],L)) {
+        corners=slot.scratch;
+        moved=mix(corners,prv[i].dst,L.dst,a);
       }
-      this._applySlot(slot, L, corners);
+      this._applySlot(slot,L,corners,moved);
     }
     for (let i = n; i < this.slots.length; i++) this._hide(this.slots[i]);
-    for (const b of this.batches.values()) {
+    for (const b of this.batchList) {
       this._syncBatchMembers(b);
-      if (b.dirtyPos && b.members.size) b.geo.attributes.position.needsUpdate = true;
-      if (b.dirtyUV && b.members.size) b.geo.attributes.uv.needsUpdate = true;
-      if (b.dirtyColor && b.members.size) b.geo.attributes.color.needsUpdate = true;
+      if (b.dirtyPos && b.used) b.geo.attributes.position.needsUpdate = true;
+      if (b.dirtyUV && b.used) b.geo.attributes.uv.needsUpdate = true;
+      if (b.dirtyColor && b.used) b.geo.attributes.color.needsUpdate = true;
       b.dirtyPos = b.dirtyUV = b.dirtyColor = false;
     }
   }
 
-  // 只把本帧可见槽位的索引写进 drawRange，隐藏层不再浪费顶点/三角形。
-  // 成员集合在切动作或段边界才会变化；逐帧比较 Set 是廉价操作。
+  _cutPose() {
+    this.cut++;
+    this.hold=0;
+    this.canSample=false;
+    if (this.trail) {
+      this.trail.count=0;
+      this.trail.mesh.visible=false;
+    }
+  }
+
+  breakMotion() {
+    this._cutPose();
+    if (this.ghostGroup.children.length) {
+      this._clearGhost();
+      this.fade=1;
+      this._applyFade();
+    }
+  }
+
+  isWarp(dx,dy) { return dx*dx+dy*dy>MORPH_MAX*MORPH_MAX; }
+
+  prepareTrail() { this.trail??=makeTrail(this); }
+
+  // Called once by Targets.update, after strike resolution, never on render.
+  // Null marks the end of the active window. Modulate the pose only: the
+  // movement root, FMBS frame, hit boxes, audio and callbacks stay live.
+  strikeTip(x,y,landed) {
+    if (!this.melee || !Number.isFinite(x) || !Number.isFinite(y) || reducedMotion()) {
+      if (this.trail) { this.trail.count=0; this.trail.mesh.visible=false; }
+      return;
+    }
+    if (this.heavy && landed && !this.hold && this.anim.segs[this.segIndex].f>1) {
+      this.hold=2;
+      this.cut++;
+    }
+    const t=this.trail;
+    const {position:p,scale:s}=this.group;
+    if (!t || !s.x || !s.y) return;
+    if (t.count && this.isWarp(x-t.x[0],y-t.y[0])) t.count=0;
+    const n=t.count=Math.min(TIPS,t.count+1);
+    for(let i=n-1;i>0;i--) { t.x[i]=t.x[i-1];t.y[i]=t.y[i-1]; }
+    t.x[0]=x;t.y[0]=y;
+    for(let i=0;i<n;i++) {
+      const j=i===0?1:i-1,dx=t.x[j]-t.x[i],dy=t.y[j]-t.y[i];
+      const width=(i===0?-1:1)*7*(1-i/TIPS)/Math.max(1,Math.hypot(dx,dy));
+      t.pos.setXYZ(2*i,(t.x[i]-p.x)/s.x,(t.y[i]-p.y)/s.y,0);
+      t.pos.setXYZ(2*i+1,(t.x[i]-p.x-dy*width)/s.x,(t.y[i]-p.y+dx*width)/s.y,0);
+    }
+    t.pos.needsUpdate=true;
+    t.mesh.geometry.setDrawRange(0,(n-1)*6);
+    t.mesh.visible=n>=2;
+  }
+
+  // Snapshot four corners, not the subdivided vertex arrays. Keep current
+  // slot.corners authoritative even inside a throwing render callback.
+  capturePose(continuous) {
+    if (!this.anim || this.segIndex<0) { this.canSample=false; return; }
+    const old=this.pose,now=this.pose=this.older;
+    this.older=old;
+    const seg=this.anim.segs[this.segIndex],m=this.moveGroup;
+    now.cut=this.cut;now.idx=this.segIndex;now.seg=seg;
+    now.x=m.position.x;now.y=m.position.y;
+    now.sx=m.scale.x;now.sy=m.scale.y;
+    let valid=continuous && this.cut===old.cut && !this.hold &&
+      (now.idx===old.idx || now.idx===old.idx+1) && seg.f>1 && old.seg.f>1 &&
+      seg.inKey!==0 && seg.layers.length===old.seg.layers.length &&
+      now.sx*old.sx>0 && now.sy*old.sy>0 && !this.isWarp(now.x-old.x,now.y-old.y);
+    for(let i=0;i<seg.layers.length;i++) {
+      const slot=this.slots[i],scratch=slot.previous;
+      slot.previous=slot.history;
+      slot.history=scratch;
+      mix(scratch,slot.corners,slot.corners,0);
+      slot.moves=!sameRegion(slot.previous,scratch);
+      if (valid && old.seg!==seg && !compatible(old.seg.layers[i],seg.layers[i])) valid=false;
+    }
+    this.canSample=valid;
+  }
+
+  _presentCorners(alpha) {
+    for(let i=0;i<this.pose.seg.layers.length;i++) {
+      const slot=this.slots[i];
+      if (!slot.moves) continue;
+      if (alpha!==1) mix(slot.sampled,slot.previous,slot.history,alpha);
+      this._applyGeometry(slot,alpha===1?slot.corners:slot.sampled,slot.lastTex,true,false,false);
+    }
+    for(const b of this.batchList) if (b.dirtyPos) {
+      b.geo.attributes.position.needsUpdate=true;
+      b.dirtyPos=false;
+    }
+  }
+
+  presentPose(alpha) {
+    if (!this.canSample || this.pose.cut!==this.cut || alpha===1) return;
+    const a=this.older,b=this.pose,m=this.moveGroup;
+    this.presenting=true;
+    m.position.x=a.x+(b.x-a.x)*alpha;
+    m.position.y=a.y+(b.y-a.y)*alpha;
+    m.scale.x=a.sx+(b.sx-a.sx)*alpha;
+    m.scale.y=a.sy+(b.sy-a.sy)*alpha;
+    this._presentCorners(alpha);
+  }
+
+  restorePose() {
+    if (!this.presenting) return;
+    const p=this.pose,m=this.moveGroup;
+    m.position.x=p.x;m.position.y=p.y;
+    m.scale.x=p.sx;m.scale.y=p.sy;
+    this._presentCorners(1);
+    this.presenting=false;
+  }
+
   _syncBatchMembers(b) {
-    const now = b.visibleNow, was = b.members;
-    b.visibleNow = new Set();
-    b.mesh.visible = now.size > 0;
-    let same = now.size === was.size;
-    if (same) for (const i of now) if (!was.has(i)) { same = false; break; }
-    if (same) return;
-    const arr = b.index.array, regions = b.regions;
-    let k = 0;
-    for (const i of [...now].sort((a, z) => a - z)) {
+    b.mesh.visible=b.used>0;
+    if (!b.dirtyMembers && b.used===b.memberCount) return;
+    const arr=b.index.array,regions=b.regions;
+    let k=0;
+    for(let m=0;m<b.used;m++) {
+      const i=b.members[m];
       const reg = regions.get(i);
       if (!reg) continue;
       const grid = reg.grid, n = grid + 1;
@@ -682,7 +856,8 @@ export class AnimPlayer {
           arr[k++] = a + 1; arr[k++] = c; arr[k++] = d;
         }
     }
-    b.members = now;
+    b.memberCount=b.used;
+    b.dirtyMembers=false;
     b.index.needsUpdate = true;
     b.geo.setDrawRange(0, k);
   }
