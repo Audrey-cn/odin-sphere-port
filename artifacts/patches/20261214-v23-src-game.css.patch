@@ -1,0 +1,81 @@
+diff --git a/src/game.css b/src/game.css
+index f748932..999f463 100644
+--- a/src/game.css
++++ b/src/game.css
+@@ -266,21 +266,34 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
+    ~79%), which the 56% trial collided with. */
+ #contextActions{position:fixed;right:10%;top:66%;z-index:19;display:grid;gap:8px;justify-items:end;pointer-events:none;max-width:46vw}
+ #contextActions[hidden]{display:none!important}
+-.ctx-action{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:46vw;padding:0 30px 0 22px;
+-  border:0;border-radius:2px;color:#fff2d5;font-size:14px;letter-spacing:.06em;pointer-events:auto;touch-action:manipulation;
+-  background:linear-gradient(96deg,rgba(19,27,48,.90),rgba(30,38,64,.76));
+-  clip-path:polygon(0 0,calc(100% - 11px) 0,100% 50%,calc(100% - 11px) 100%,0 100%,7px 50%);
+-  box-shadow:inset 0 0 0 1px rgba(235,202,135,.42),inset 0 0 18px rgba(9,13,25,.5);
++/* v2.3: warm dark sheepskin with a hairlined gold frame and single-tone
++   etched icons, matching the LV clasp and the seal medallions. No system
++   colour emoji and no flat blue chip. */
++.ctx-action{display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:46vw;
++  padding:0 26px 0 18px;border:0;border-radius:4px;color:#ffeecb;
++  font:600 14px/1.2 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.09em;
++  pointer-events:auto;touch-action:manipulation;
++  background:linear-gradient(96deg,rgba(42,23,27,.94),rgba(23,12,18,.90) 72%,rgba(19,10,16,.86));
++  clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,5px 50%);
++  box-shadow:inset 0 0 0 1px rgba(235,202,135,.55),inset 0 0 0 3px rgba(40,22,20,.55),
++    inset 0 0 20px rgba(255,206,130,.10),0 5px 16px rgba(0,0,0,.62);
+   filter:drop-shadow(0 3px 10px rgba(0,0,0,.55));transition:filter .15s,transform .15s}
+-.ctx-action:hover,.ctx-action:active{color:#fff8e3;filter:drop-shadow(0 3px 12px #000a) brightness(1.14)}
++.ctx-action::before{content:"";position:absolute;left:9px;top:50%;width:5px;height:5px;
++  transform:translateY(-50%) rotate(45deg);background:#ffe0a0;
++  box-shadow:0 0 7px rgba(255,214,140,.75);pointer-events:none}
++.ctx-action:hover,.ctx-action:active{color:#fff8e3;filter:drop-shadow(0 3px 12px #000a) brightness(1.12)}
+ .ctx-action:active{transform:scale(.97)}
+-.ctx-icon{font-size:17px;line-height:1;filter:saturate(.9)}
++.ctx-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;
++  width:20px;height:20px;font-size:17px;line-height:1;color:#f6d894}
++.ctx-icon .ctx-glyph{width:20px;height:20px;display:block;opacity:.95}
++.ctx-icon.ctx-img{width:22px;height:22px;object-fit:contain;filter:sepia(.55) saturate(.75) brightness(1.05) drop-shadow(0 1px 4px #000a)}
+ .ctx-icon.ctx-img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 4px #000a)}
+ .ctx-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ /* v1.7 emergency heal pill: first item of the lane, red-gold urgency accent.
+    It only exists while HP < 35% in combat with a healing item in the bag. */
+-.ctx-action.heal{background:linear-gradient(96deg,rgba(64,22,32,.92),rgba(104,42,46,.78));
+-  box-shadow:inset 0 0 0 1px rgba(248,192,134,.5),inset 0 0 20px rgba(255,120,80,.18)}
++.ctx-action.heal{background:linear-gradient(96deg,rgba(78,26,30,.95),rgba(46,16,22,.92) 74%,rgba(28,10,16,.9));
++  box-shadow:inset 0 0 0 1px rgba(248,192,134,.62),inset 0 0 0 3px rgba(60,26,24,.55),
++    inset 0 0 22px rgba(255,120,80,.16),0 5px 16px rgba(0,0,0,.62)}
+ .ctx-action.heal:active{filter:drop-shadow(0 3px 12px #000a) brightness(1.22)}
+ .ctx-action.heal .ctx-icon{font-size:18px;filter:none}
+ /* Full-screen, input-transparent click ripple; at most 400ms and removed. */
+@@ -299,8 +312,31 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
+   position:absolute;left:0;top:46%;min-height:44px;min-width:132px;padding:0 14px;
+   border:1px solid rgba(235,202,135,.6);border-radius:4px;
+   background:linear-gradient(180deg,#1a1016ee,#0c070efa);color:#f4dfb0;font-size:14px;z-index:3}
+-#padSettings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(92vw,470px);max-height:88vh;overflow:auto;padding:16px 18px;border-radius:10px;border:1px solid var(--line);background:#0d1421f5;box-shadow:0 18px 60px #000c;color:var(--paper);font-size:14px}
++#padSettings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;
++  width:min(92vw,470px);max-height:88vh;overflow:auto;padding:18px 20px 34px;border-radius:10px;
++  border:1px solid rgba(235,202,135,.5);background:rgba(8,13,22,.985);
++  -webkit-backdrop-filter:blur(14px) saturate(1.08);backdrop-filter:blur(14px) saturate(1.08);
++  box-shadow:0 18px 60px #000d,inset 0 0 0 1px rgba(255,224,152,.08);
++  color:var(--paper);font-size:14px;scrollbar-width:thin}
+ #padSettings h2{font-size:20px;margin:0 0 10px;color:var(--gold);letter-spacing:.12em}
++#padSettings .pad-intro{border-left:2px solid rgba(235,202,135,.55);padding:2px 0 2px 10px;margin:0 0 12px}
++#padSettings .pad-intro b{color:#ffe3a8;font-size:13px;letter-spacing:.1em}
++#padSettings .pad-intro p{margin:4px 0 0;font-size:13px;line-height:1.6;color:#e6d9bd}
++#padSettings .pad-map-wrap{margin:10px 0 4px;border-top:1px solid rgba(235,202,135,.22)}
++#padSettings .pad-map-wrap summary{display:flex;align-items:center;gap:8px;min-height:44px;
++  padding:8px 2px;color:#e8d3a4;font-size:13px;letter-spacing:.06em;cursor:pointer;
++  list-style:none;-webkit-tap-highlight-color:transparent}
++#padSettings .pad-map-wrap summary::-webkit-details-marker{display:none}
++#padSettings .pad-map-wrap summary::after{content:"▾";margin-left:auto;color:var(--gold);
++  transition:transform .16s;font-size:14px}
++#padSettings .pad-map-wrap[open] summary::after{transform:rotate(180deg)}
++#padSettings .pad-map-wrap[open] summary{border-bottom:1px solid rgba(235,202,135,.18);margin-bottom:8px}
++#padSettings .pad-fade{position:sticky;bottom:-34px;height:64px;margin:-64px -20px 0;opacity:0;
++  background:linear-gradient(to top,rgba(8,13,22,1) 42%,rgba(8,13,22,.8) 68%,rgba(8,13,22,0));
++  transition:opacity .18s;pointer-events:none;z-index:5}
++#padSettings .pad-fade::after{content:"▾";position:absolute;left:50%;bottom:36px;
++  transform:translateX(-50%);color:rgba(236,203,137,.66);font-size:12px;line-height:1}
++#padSettings.can-scroll .pad-fade{opacity:1}
+ #padSettings .pad-map{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:13px}
+ #padSettings .pad-map caption{caption-side:top;text-align:left;color:#a9bacd;font-size:12px;padding-bottom:4px}
+ #padSettings .pad-map td{padding:3px 6px;border-bottom:1px solid #ffffff14;color:#d6e2ef}

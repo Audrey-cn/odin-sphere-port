@@ -1,0 +1,25 @@
+diff --git a/HISTORY.md b/HISTORY.md
+index 994b4af..4e7cbab 100644
+--- a/HISTORY.md
++++ b/HISTORY.md
+@@ -39,6 +39,20 @@
+ - 测试工具修复 11 处：进食收招、盾/血量下限、野外波穿越、回避门槛与周期、旧滑翔越过巡逻、落穴进度与容差、近战突刺 reach、封门战预算、低弹上限、KO 进度复位。
+ - 逐次失败、根因与复测见 [`logs/2026-12-13-continuous-run.md`](logs/2026-12-13-continuous-run.md)；原始输出在 `artifacts/logs/`。
+ 
++## 阶段 6.5 · 移动端零瑕疵封板（2026-12-14，v2.3）
++
++总工程师目视抽查 v2.2 截图后抓出 4 处自动化不报错但玩家一眼可见的残留瑕疵，已全部收干净：
++
++- **三端隔离清零键帽泄露**：HUD 直点 / 书签扣 / 小地图触摸时补 `InputMode.note("touch")`；
++  道具环/技能轮/暂停关闭按 mode 分派（touch=點擊返回、keyboard=Esc 返回、gamepad=手柄图标）。
++  根因：v2.2 的 HUD 直点不经过 `touch-pad.js`，body 保持 `input-keys`，PC 键帽 B/F/J/L/K/Esc
++  泄露到手机端。补自动化断言防回流。
++- **操作设定弹窗**：底缘 padding 34px + 动态滚动渐隐（到顶/到底自动隐藏）；backdrop blur 14px
++  消除背板透字；触屏模式首屏触屏说明 + 畫質 + 触控键位，Xbox 键表收折叠 `<details>`。
++- **胶囊绘本化**：暖黑羊皮纸 + 金丝描边 + 单色描金 SVG 线描图标（`ctxGlyph`），去 emoji。
++- **五卷并发走 SV1 远程**（`ODIN_REMOTE_HOST=sv1-win`），本机资源释放。
++- 证据：`docs/139` §7、`artifacts/screenshots/v2.3-mobile-polish/`（10 张）。
++
+ ## 阶段 6 · 原版魔素星环与零遮挡 HUD（2026-12-14，v2.2）
+ 
+ 触控战斗章从“素圆汉字”升级为原版美术复用，并修掉两处长期被测试掩盖的布局/可达性问题。

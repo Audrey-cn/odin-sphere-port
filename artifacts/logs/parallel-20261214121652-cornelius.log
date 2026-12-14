@@ -1,0 +1,153 @@
+(node:27178) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading cornelius new book
+card cornelius 0 1 43 B0_2
+film B0_2_2 149 / 7680
+film B0_2_4 1 / 5430
+film B0_6_1 1 / 7530
+card cornelius 0 2 01_b B0_5
+tutorial 0 CORNELIUS {
+  steps: 2526,
+  battle: true,
+  lift: false,
+  hp: 97,
+  score: 25,
+  training: [ 'IDLE' ]
+}
+card cornelius 0 3 06 B0_6
+film B0_2_3 1 / 1890
+card cornelius 1 1 01 B1_1_H1
+departure cornelius 1_Endelphia 20 Area01_c_00 PORTAL01 { steps: 392, battle: false, lift: false, hp: 120, score: 0 }
+atlas cornelius 1 7
+card cornelius 1 2 01_b B1_2
+film B1_2_1 1 / 5730
+card cornelius 1 3 01_b B1_3
+key route cornelius 132
+room cornelius 1_Endelphia 0 Area01_c_03 PORTAL00 { steps: 190, battle: false, lift: false, hp: 120, score: 0 }
+room cornelius 1_Endelphia 1 Area01_c_04_R PORTAL00 {
+  steps: 928,
+  battle: true,
+  lift: false,
+  hp: 109,
+  score: 14,
+  flight: undefined
+}
+eat cornelius 桑椹 30 2
+room cornelius 1_Endelphia 2 Area51_08 PORTAL01 { steps: 243, battle: false, lift: false, hp: 127, score: 14 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE03.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE03.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: 6,
+  xp: 60,
+  level: 3
+}
+room cornelius 1_Endelphia 3 Area01_04_R PORTAL01 {
+  steps: 1646,
+  battle: true,
+  lift: false,
+  hp: 138,
+  score: 53,
+  flight: undefined
+}
+room cornelius 1_Endelphia 5 Area01_08 PORTAL01 { steps: 535, battle: false, lift: false, hp: 138, score: 53 }
+room cornelius 1_Endelphia 6 Area51_a_01 PORTAL01 { steps: 731, battle: false, lift: false, hp: 138, score: 53 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE09.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE09.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: 6,
+  xp: 60,
+  level: 4
+}
+room cornelius 1_Endelphia 7 Area51_a_07_R PORTAL02 {
+  steps: 1989,
+  battle: true,
+  lift: false,
+  hp: 134,
+  score: 80,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE10.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE10.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: 6,
+  xp: 60,
+  level: 4
+}
+room cornelius 1_Endelphia 8 Area51_15_R PORTAL01 {
+  steps: 1535,
+  battle: true,
+  lift: false,
+  hp: 152,
+  score: 104,
+  flight: undefined
+}
+room cornelius 1_Endelphia 12 Area51_16 PORTAL02 { steps: 470, battle: false, lift: false, hp: 152, score: 104 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE16.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room cornelius 1_Endelphia 14 Area51_a_01_R PORTAL02 {
+  steps: 2453,
+  battle: true,
+  lift: false,
+  hp: 13,
+  score: 175,
+  flight: undefined
+}
+room cornelius 1_Endelphia 19 Area01_08 PORTAL01 { steps: 1084, battle: false, lift: false, hp: 13, score: 175 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE17.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE17.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: -6,
+  xp: 60,
+  level: 5
+}
+room cornelius 1_Endelphia 15 Area01_03_R PORTAL01 {
+  steps: 3468,
+  battle: true,
+  lift: false,
+  hp: 148,
+  score: 229,
+  flight: undefined
+}
+enhance cornelius 1 2 20
+room cornelius 1_Endelphia 17 Area51_26 PORTAL01 { steps: 720, battle: false, lift: false, hp: 148, score: 229 }
+card cornelius 1 4 10 B1_4
+film B1_4_1 63 / 4410
+card cornelius 1 5 57 B1_4_B
+room cornelius 1_Endelphia 18 Area10_00_R finish { steps: 1642, battle: true, lift: false, hp: 13, score: 271 }
+card cornelius 1 6 10 B1_6
+film B1_6_1 2 / 6000
+film G0_2_1 51 / 712
+card cornelius 2 1 12 B2_1_H1
+departure cornelius 2_Nebulapolis 25 Area12_00 PORTAL04 { steps: 401, battle: false, lift: false, hp: 169, score: 271 }

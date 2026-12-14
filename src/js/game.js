@@ -505,6 +505,16 @@ applyBookTheme(charId);
 // The module owns only DOM: game.js decides which entities are interactable.
 const touchUI=createContextActions({onActivate(target){ target.run?.(); }});
 
+// v2.3 三端隔离：the diegetic HUD entries open the item ring / skill wheel /
+// pause far from the touch pad, so the pad's own InputMode.note("touch") never
+// fires. Without this, a finger tap left the body in input-keys and the ring
+// showed PC keycaps (B / F / J / L / K, Esc). A real touch pointer on those
+// entries (and on the minimap) is a touch-mode input like any other.
+addEventListener("pointerdown", e => {
+  if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
+  if (e.target?.closest?.("#minimapButton,.hud-tap,#pauseClasp")) InputMode.note("touch");
+}, {capture: true, passive: true});
+
 // A short, still tap on the world canvas is an entity click. Drags and long
 // presses stay with the camera/selection code; only a <10px, <500ms tap is
 // promoted, so accidental swipes never open a menu.
@@ -554,28 +564,26 @@ function showPadSettings() {
   }
   clearInput();
   const touch=!!touchPad;
+  // v2.3: on a finger UI the first screen is the touch guide + quality; the
+  // Xbox table collapses below. Keyboard/gamepad keep the table expanded.
+  // Mode, not device capability: a touchscreen laptop driven by keyboard
+  // must still open on the expanded Xbox table, and vice versa.
+  const touchMode=document.body.classList.contains("input-touch");
+  const tableOpen=touchMode?"":" open";
   const ui=document.createElement("div");
   ui.id="padSettings";
   ui.setAttribute("role","dialog");
   ui.setAttribute("aria-modal","true");
   ui.innerHTML=`
     <h2>操作設定</h2>
+    ${touchMode?`<div class="pad-intro"><b>觸屏操作</b>
+      <p>左半屏拖動＝移動（同向雙擊並按住＝衝刺）；右下「攻／跳／閃擋」。點左上血條＝道具環，
+      點魔晶＝技能環；點右上地圖本體＝全圖；閃＝輕點，擋＝按住，鬆手收盾。</p></div>`:""}
     <div class="pad-row"><b>畫質</b>
       <button data-quality="eco">省電</button>
       <button data-quality="balanced">均衡</button>
       <button data-quality="storybook">繪本極致</button></div>
     <p class="pad-note">畫質即時切換；繪本極致含 RCAS 銳化與暖調柔光，較耗電。</p>
-    <table class="pad-map"><caption>手把按鍵（標準 Xbox 對應）</caption><tbody>
-      <tr><td>A</td><td>跳躍</td><td>B</td><td>格擋</td></tr>
-      <tr><td>X</td><td>攻擊</td><td>Y</td><td>互動</td></tr>
-      <tr><td>LB</td><td>道具環</td><td>RB</td><td>迴避</td></tr>
-      <tr><td>LT</td><td>魔晶技能列表</td><td>RT</td><td>快捷技能</td></tr>
-      <tr><td>Back</td><td>地圖</td><td>Start</td><td>暫停</td></tr>
-      <tr><td>L3</td><td>吸收魔素</td><td>R3</td><td>釋放魔素</td></tr>
-      <tr><td colspan="2">RB + Y</td><td colspan="2">狂暴化</td></tr>
-    </tbody></table>
-    <label class="pad-toggle"><input id="padVibe" type="checkbox" ${prefs.vibration?"checked":""}> 手把震動</label>
-    <label class="pad-slider">強度 <input id="padStrength" type="range" min="0" max="100" value="${prefs.padStrength}"></label>
     ${touch?`<div class="pad-touch">
       <div class="pad-row"><b>觸控鍵位</b>
         <button data-preset="fan">扇形</button><button data-preset="compact">緊湊</button>
@@ -586,9 +594,29 @@ function showPadSettings() {
       <label class="pad-toggle"><input id="padFloat" type="checkbox" ${touchPad.state.stickMode==="float"?"checked":""}> 浮動搖桿</label>
       <p class="pad-note">編輯位置時可拖曳任一圓鍵；設定會存在此瀏覽器。</p>
     </div>`:""}
+    <details class="pad-map-wrap"${tableOpen}><summary>手把按鍵（標準 Xbox 對應）</summary>
+      <table class="pad-map"><tbody>
+        <tr><td>A</td><td>跳躍</td><td>B</td><td>格擋</td></tr>
+        <tr><td>X</td><td>攻擊</td><td>Y</td><td>互動</td></tr>
+        <tr><td>LB</td><td>道具環</td><td>RB</td><td>迴避</td></tr>
+        <tr><td>LT</td><td>魔晶技能列表</td><td>RT</td><td>快捷技能</td></tr>
+        <tr><td>Back</td><td>地圖</td><td>Start</td><td>暫停</td></tr>
+        <tr><td>L3</td><td>吸收魔素</td><td>R3</td><td>釋放魔素</td></tr>
+        <tr><td colspan="2">RB + Y</td><td colspan="2">狂暴化</td></tr>
+      </tbody></table>
+      <label class="pad-toggle"><input id="padVibe" type="checkbox" ${prefs.vibration?"checked":""}> 手把震動</label>
+      <label class="pad-slider">強度 <input id="padStrength" type="range" min="0" max="100" value="${prefs.padStrength}"></label>
+    </details>
+    <div class="pad-fade" aria-hidden="true"></div>
     <div class="pad-row end"><button id="padClose" class="primary">完成</button></div>`;
   document.body.append(ui);
   padCard=ui;
+  // v2.3 scroll affordance: the bottom hairline fade only shows while more
+  // content remains below, and disappears at the end so it never dims 完成.
+  const syncPadFade=()=>ui.classList.toggle("can-scroll",
+    ui.scrollHeight-ui.clientHeight>2 && ui.scrollTop+ui.clientHeight<ui.scrollHeight-2);
+  ui.addEventListener("scroll",syncPadFade,{passive:true});
+  requestAnimationFrame(syncPadFade);
   ui.querySelector("#padClose").onclick=closePadSettings;
   // 畫質 hot-switch: quality.js notifies the renderer/postfx subscription,
   // so the button only persists the choice and repaints its pressed state.
@@ -3538,7 +3566,24 @@ function uiOverlayOpen() {
     transit || state.switching || state.ko || waveState?.showResult);
 }
 
-const CONTEXT_ICON={talk:"💬",pickup:"✨",door:"🚪",map:"🗺️",dine:"🍽️",shop:"🛒",chest:"📦",checkpoint:"✨",target:"◆"};
+// v2.3: single-colour gold line icons instead of colourful system emoji, so
+// the capsule lane shares the clasp/medallion's etched-gold language. The
+// strings are static markup rendered through innerHTML by context-actions.js;
+// no user text ever goes through that path.
+const ctxGlyph=body=>'<svg class="ctx-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+  +'stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">'+body+'</svg>';
+const CONTEXT_ICON=Object.freeze({
+  talk: ctxGlyph('<path d="M3.5 5.5h17V17H9.2L4.5 21V5.5z"/><path d="M7 9.5h10M7 13h6.5"/>'),
+  pickup: ctxGlyph('<path d="M11 3l1.5 5L18 9.5 13 11l-2 5-2-5-5-1.5L9.5 8z"/><path d="M18 15.5l.7 2.3 2.3.7-2.3.7-.7 2.3-.7-2.3-2.3-.7 2.3-.7z"/>'),
+  door: ctxGlyph('<path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/><path d="M4 21h16"/><circle cx="15" cy="12" r=".9"/>'),
+  map: ctxGlyph('<path d="M3.5 5.5l5.5-2 6 2 5.5-2v15l-5.5 2-6-2-5.5 2z"/><path d="M9 3.5v15M15 5.5v15"/>'),
+  dine: ctxGlyph('<path d="M8 3v6.5a2 2 0 0 0 4 0V3"/><path d="M10 9.5V21"/><path d="M16.5 3v18"/><path d="M16.5 3c-2.2 1.2-2.2 5.3 0 6.5"/>'),
+  shop: ctxGlyph('<path d="M5.5 8.5h13L20 21H4z"/><path d="M9 8.5V6.5a3 3 0 0 1 6 0v2"/>'),
+  chest: ctxGlyph('<path d="M3.5 10h17v10.5h-17z"/><path d="M3.5 10l2-4.5h13l2 4.5"/><path d="M12 10v4.5"/><path d="M9.5 14.5h5"/>'),
+  checkpoint: ctxGlyph('<path d="M12 2.5l3 9.5-3 9.5-3-9.5z"/><circle cx="12" cy="12" r="1.4"/>'),
+  target: ctxGlyph('<path d="M12 3.5l8.5 8.5-8.5 8.5L3.5 12z"/><path d="M12 7.5v9M7.5 12h9"/>'),
+  heal: ctxGlyph('<path d="M12 20.5S4.5 16 4.5 10.7A4.2 4.2 0 0 1 12 7.9a4.2 4.2 0 0 1 7.5 2.8C19.5 16 12 20.5 12 20.5z"/><path d="M12 11v5M9.5 13.5h5"/>'),
+});
 
 function markerKind(m) {
   if (m.checkpoint) return "checkpoint";
@@ -3646,7 +3691,7 @@ function healPill(open) {
   if (!food) return null;
   return {
     label: food.name + " +" + food.hp + "HP",
-    icon: food.kind === "potion" ? "🧪" : "🍎",
+    icon: CONTEXT_ICON.heal,
     iconSrc: food.iconSrc,
     run() {
       const now = healCandidate();

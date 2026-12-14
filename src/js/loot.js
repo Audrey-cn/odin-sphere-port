@@ -1,5 +1,6 @@
 import {earnedExperience} from "./growth.js";
 import {actionKey} from "./settings.js";
+import {modeKey} from "./input-mode.js";
 // One inventory per route save. Save the rolled contents with each opened
 // object, so leaving before crouching cannot destroy or duplicate a drop.
 import {AnimPlayer} from "./anim-player.js";
@@ -771,16 +772,24 @@ export function itemRing(bag,version,use,close,options) {
   };
   const mix=options?.table?.rules?mixing(bag,{...options,preferred}):null;
   const pallet=bag.source.pallet,msg=pallet?.messages||{};
+  // v2.3 three-mode isolation: a finger tap opens the ring through the HUD
+  // (HP bar / chest cameo), so keycaps are gone and the close action reads as
+  // a touch button instead of "取消".
+  const fingerTouch=document.body.classList.contains("input-touch");
   const labels=pallet?.categoryIds||[712,713,714,716,715,717,718];
   const categoryName=group=>msg[labels[group]]||["食物","魔藥","原質溶液","食材‧其他","裝備","曼陀羅草","種子"][group];
   // Older local builds only baked the seed strings. Retain usable buttons
   // when loading an older manifest or a fixture without a pallet.
   const fallback={827:"使用",828:"調合",829:"執行",830:"添加",831:"搜尋調合",832:"種植",833:"一併種植",
     834:"裝備",835:"卸除",839:"食用",840:"一併食用"};
-  const miniKeys={823:"F",824:actionKey("attack"),825:actionKey("absorb")};
+  // v2.3: the keycap follows the live input mode (F→Y on pad, R3 for the
+  // backpack view); touch hides the keycap entirely via CSS.
+  const miniKeys={823:modeKey("interact","F"),824:modeKey("attack",actionKey("attack")),
+    825:modeKey("absorb",actionKey("absorb"))};
   const command=(cls,id,handler,suffix="")=>{
     const b=add("button",cls,(msg[id]||fallback[id])+suffix);
-    b.dataset.key=miniKeys[pallet?.controls?.[id]]||(cls==="ring-combine"?miniKeys[824]:"F");
+    b.dataset.key=miniKeys[pallet?.controls?.[id]]||
+      (cls==="ring-combine"?modeKey("attack",actionKey("attack")):modeKey("interact","F"));
     b.onclick=handler;
   };
   const box=document.createElement("section");
@@ -997,7 +1006,7 @@ export function itemRing(bag,version,use,close,options) {
       if (views && !seeds.length && !foods.length && equipSlot===null) {
         const label=mix?.active?msg[stats?796:795]:msg[packed?773:772];
         const button=add("button","ring-view",label.split("@#(23)")[1]);
-        button.dataset.key=actionKey("emit");button.onclick=switchView;
+        button.dataset.key=modeKey("emit",actionKey("emit"));button.onclick=switchView;
       }
     }
     if (item) {
@@ -1053,7 +1062,7 @@ export function itemRing(bag,version,use,close,options) {
         if (sow && item.id===212) command("ring-use",827,()=>plant(item));
         if (sow && !seeds.length && equipSlot===null && options.garden.canDrop(item)) {
           const discard=add("button","ring-discard",msg[770]?.split("@#(34)")[1]?.split(" @#")[0]||"丟棄在腳邊");
-          discard.dataset.key=actionKey("dodge");
+          discard.dataset.key=modeKey("dodge",actionKey("dodge"));
           discard.onclick=()=>plant(item,true);
         }
         if (edible(item)) {
@@ -1063,8 +1072,8 @@ export function itemRing(bag,version,use,close,options) {
         if (item.kind==="potion" && item.effect) command("ring-use",827,()=>useAt(current));
       }
     }
-    const back=add("button","ring-close",msg[769]?.split("@#(1)")[1]||"取消");
-    back.dataset.key=actionKey("guard");
+    const back=add("button","ring-close",fingerTouch?"點擊返回":(msg[769]?.split("@#(1)")[1]||"取消"));
+    back.dataset.key=modeKey("guard",actionKey("guard"));
     back.onclick=cancel;
     box.classList.toggle("batch",!!(seeds.length || foods.length || mix?.active));
     if (seeds.length) drawPallet(box,version,bag.source.pallet,seeds,options.hero,options.stored);

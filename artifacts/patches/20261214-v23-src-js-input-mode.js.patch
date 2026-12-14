@@ -1,0 +1,23 @@
+diff --git a/src/js/input-mode.js b/src/js/input-mode.js
+index 56b13fb..017fc9e 100644
+--- a/src/js/input-mode.js
++++ b/src/js/input-mode.js
+@@ -67,6 +67,18 @@ export function note(source) {
+   return true;
+ }
+ 
++/**
++ * v2.3: one glyph for a hint that must follow the live input mode — keycap
++ * letter on keyboard, gamepad button on controller, Chinese touch label on a
++ * finger UI (the caller may hide it entirely). `keyboard` is the authored
++ * keycap letter, e.g. "F" or actionKey("dodge").
++ */
++export function modeKey(action, keyboard) {
++  if (mode === "gamepad") return padButtons[action]?.glyph ?? keyboard;
++  if (mode === "touch") return touchLabels[action] ?? keyboard;
++  return keyboard;
++}
++
+ export function label(action, limit = mode) {
+   if (limit === "touch") return touchLabels[action] ?? action;
+   if (limit === "gamepad") return padButtons[action]?.glyph ?? actionActionFallback(action);

@@ -1,0 +1,25 @@
+diff --git a/src/js/recipe-view.js b/src/js/recipe-view.js
+index f7d4a73..5c164c1 100644
+--- a/src/js/recipe-view.js
++++ b/src/js/recipe-view.js
+@@ -1,3 +1,4 @@
++import {modeKey} from "./input-mode.js";
+ // Inventory subpanels share the local MM_* atlas. Keep it out of the initial
+ // download for the normal ring and retain controls if an image fails.
+ const atlas=new URL("../../data/web/seed-pallet/panels.webp",import.meta.url);
+@@ -122,13 +123,13 @@ export function drawRecipeList(box,table,choices,version,api) {
+     make("p","ring-result-info",prompt,728,224,334,90,20);
+     if (valid) {
+       const choose=make("button","ring-use",stage==="confirm"?m[829]:m[797].split("@#(0)")[1],728,332,215,60);
+-      choose.dataset.key="F";choose.onclick=confirm;
++      choose.dataset.key=modeKey("interact","F");choose.onclick=confirm;
+     } else make("p","ring-result-info",m[answers?1054:1052],728,332,290,55);
+     const desc=answers?title:[recipe()?.source,...(recipe()?.display||[])].map(it=>it?.name||m[1055]).join(" ＋ ")+
+       "　→　"+title+(valid?" "+(recipe().product.grade+1):"");
+     make("p","ring-info",desc,439,482,640,68);
+     const back=make("button","ring-close",m[769].split("@#(1)")[1],855,482,136,65);
+-    back.onclick=cancel;back.dataset.key=api.back;
++    back.onclick=cancel;back.dataset.key=modeKey("guard",api.back);
+   }
+   render();
+   return {key(code) {

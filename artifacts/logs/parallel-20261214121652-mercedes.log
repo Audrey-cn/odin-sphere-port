@@ -1,0 +1,111 @@
+(node:27180) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading mercedes new book
+card mercedes 0 1 16 C0_2
+film C0_2_2 91 / 10556
+card mercedes 0 2 07 C0_5
+tutorial 0 MERCEDES {
+  steps: 1121,
+  battle: false,
+  lift: false,
+  hp: 105,
+  score: 0,
+  climb: {
+    steps: 154,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: 0,
+    endY: 800,
+    gap: 0,
+    grounded: true
+  }
+}
+tutorial 1 MERCEDES2 {
+  steps: 5602,
+  battle: true,
+  lift: false,
+  hp: 86,
+  score: 38,
+  training: [
+    'IDLE',         'WALK',
+    'RUN_START',    'HURT',
+    'CHARGE_START', 'SLIDE',
+    'TURN',         'RUN',
+    'KO',           'LOW_SHOT_L',
+    'ATTACK'
+  ]
+}
+card mercedes 0 3 13_2 C0_6
+film C0_6_1 1 / 6353
+film C0_6_2 63 / 8040
+card mercedes 1 1 44 C1_1_H1
+departure mercedes 1_Elrit 19 Area44 PORTAL02 { steps: 360, battle: false, lift: false, hp: 105, score: 0 }
+atlas mercedes 1 2
+card mercedes 1 2 44 C1_2
+film C1_2_1 1 / 7015
+card mercedes 1 3 06 C1_3
+key route mercedes 99
+room mercedes 1_Elrit 3 Area06_a_12 PORTAL02 { steps: 246, battle: false, lift: false, hp: 105, score: 0 }
+room mercedes 1_Elrit 4 Area06_a_03_R PORTAL08 {
+  steps: 3034,
+  battle: true,
+  lift: false,
+  hp: 72,
+  score: 34,
+  flight: undefined
+}
+eat mercedes 桑椹 30 2
+eat mercedes 桑椹 30 2
+room mercedes 1_Elrit 5 Area06_a_23 PORTAL01 { steps: 495, battle: false, lift: false, hp: 113, score: 34 }
+farm start mercedes EnemyArrange/MER/1_Elrit_ARRANGE24.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/1_Elrit_ARRANGE24.oeb { hero: 'mercedes', seed: 1, harvested: 2, spent: 6, xp: 60, level: 3 }
+room mercedes 1_Elrit 6 Area06_a_08_R PORTAL08 {
+  steps: 1650,
+  battle: true,
+  lift: false,
+  hp: 123,
+  score: 50,
+  flight: undefined
+}
+farm start mercedes EnemyArrange/MER/1_Elrit_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/1_Elrit_ARRANGE31.oeb { hero: 'mercedes', seed: 1, harvested: 2, spent: 6, xp: 60, level: 4 }
+room mercedes 1_Elrit 12 Area56_a_07_R PORTAL00 {
+  steps: 2486,
+  battle: true,
+  lift: false,
+  hp: 133,
+  score: 113,
+  flight: undefined
+}
+room mercedes 1_Elrit 16 Area56_09_R PORTAL00 {
+  steps: 5782,
+  battle: true,
+  lift: false,
+  hp: 89,
+  score: 237,
+  flight: undefined
+}
+enhance mercedes 1 2 20
+room mercedes 1_Elrit 17 Area06_a_05 PORTAL01 { steps: 453, battle: false, lift: false, hp: 89, score: 237 }
+room mercedes 1_Elrit 1 Area06_a_13 PORTAL02 { steps: 360, battle: false, lift: false, hp: 89, score: 237 }
+card mercedes 1 4 15 C1_4
+film C1_4_1 1 / 8248
+card mercedes 1 5 52 C1_4_B
+room mercedes 1_Elrit 2 Area15_00_R finish { steps: 3617, battle: true, lift: false, hp: 98, score: 289 }
+card mercedes 1 6 15 C1_6
+film C1_6_1 2 / 6751
+card mercedes 2 1 06 C2_1_H1
+departure mercedes 2_Ringford 44 Area06_a_00 PORTAL02 { steps: 613, battle: false, lift: false, hp: 137, score: 289 }
+atlas mercedes 2 6
+card mercedes 2 2 06 C2_2

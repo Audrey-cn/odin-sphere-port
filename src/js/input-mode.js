@@ -67,6 +67,18 @@ export function note(source) {
   return true;
 }
 
+/**
+ * v2.3: one glyph for a hint that must follow the live input mode — keycap
+ * letter on keyboard, gamepad button on controller, Chinese touch label on a
+ * finger UI (the caller may hide it entirely). `keyboard` is the authored
+ * keycap letter, e.g. "F" or actionKey("dodge").
+ */
+export function modeKey(action, keyboard) {
+  if (mode === "gamepad") return padButtons[action]?.glyph ?? keyboard;
+  if (mode === "touch") return touchLabels[action] ?? keyboard;
+  return keyboard;
+}
+
 export function label(action, limit = mode) {
   if (limit === "touch") return touchLabels[action] ?? action;
   if (limit === "gamepad") return padButtons[action]?.glyph ?? actionActionFallback(action);

@@ -1,0 +1,104 @@
+(node:27184) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading velvet new book
+card velvet 0 1 06 E0_2
+film E0_2_2 255 / 12252
+card velvet 0 2 06 E0_5
+tutorial 0 VELBET {
+  steps: 3840,
+  battle: true,
+  lift: false,
+  hp: 99,
+  score: 47,
+  training: [ 'IDLE' ]
+}
+card velvet 0 3 11 E0_6
+film E0_6_1 100 / 10888
+card velvet 1 1 40 E1_1_H1
+departure velvet 1_Endelphia 19 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 110, score: 0 }
+departure velvet 1_Endelphia 22 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 110, score: 0 }
+atlas velvet 1 7
+card velvet 1 2 04 E1_2
+film E1_2_1 2 / 12774
+card velvet 1 3 01 E1_3
+key route velvet 90
+room velvet 1_Endelphia 0 Area51_a_10 PORTAL02 { steps: 211, battle: false, lift: false, hp: 110, score: 0 }
+room velvet 1_Endelphia 1 Area51_a_04_R PORTAL00 {
+  steps: 1264,
+  battle: true,
+  lift: false,
+  hp: 80,
+  score: 28,
+  flight: undefined
+}
+eat velvet 桑椹 30 2
+room velvet 1_Endelphia 2 Area51_a_11 PORTAL00 { steps: 496, battle: false, lift: false, hp: 116, score: 28 }
+farm start velvet EnemyArrange/VEL/1_Endelphia_ARRANGE03.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/1_Endelphia_ARRANGE03.oeb { hero: 'velvet', seed: 1, harvested: 2, spent: 6, xp: 60, level: 3 }
+room velvet 1_Endelphia 3 Area51_a_04_R PORTAL00 {
+  steps: 2436,
+  battle: true,
+  lift: false,
+  hp: 126,
+  score: 104,
+  flight: undefined
+}
+room velvet 1_Endelphia 4 Area01_14 PORTAL00 { steps: 403, battle: false, lift: false, hp: 126, score: 104 }
+farm start velvet EnemyArrange/VEL/1_Endelphia_ARRANGE06.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/1_Endelphia_ARRANGE06.oeb { hero: 'velvet', seed: 1, harvested: 2, spent: 6, xp: 60, level: 4 }
+room velvet 1_Endelphia 6 Area01_02_R PORTAL01 {
+  steps: 1077,
+  battle: true,
+  lift: false,
+  hp: 136,
+  score: 120,
+  flight: undefined
+}
+room velvet 1_Endelphia 7 Area51_a_05 PORTAL00 { steps: 930, battle: false, lift: false, hp: 136, score: 120 }
+room velvet 1_Endelphia 8 Area51_a_13_R PORTAL02 {
+  steps: 1916,
+  battle: true,
+  lift: false,
+  hp: 90,
+  score: 167,
+  flight: undefined
+}
+farm start velvet EnemyArrange/VEL/1_Endelphia_ARRANGE12.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/VEL/1_Endelphia_ARRANGE12.oeb { hero: 'velvet', seed: 1, harvested: 2, spent: 6, xp: 60, level: 5 }
+room velvet 1_Endelphia 12 Area51_a_12_R PORTAL01 {
+  steps: 2756,
+  battle: true,
+  lift: false,
+  hp: 93,
+  score: 289,
+  flight: undefined
+}
+enhance velvet 1 2 20
+room velvet 1_Endelphia 16 Area51_27 PORTAL00 { steps: 373, battle: false, lift: false, hp: 93, score: 289 }
+room velvet 1_Endelphia 17 Area01_c_05 PORTAL00 { steps: 686, battle: false, lift: false, hp: 93, score: 289 }
+card velvet 1 4 01_b E1_4
+film E1_4_1 2 / 10038
+card velvet 1 5 57 E1_4_B
+room velvet 1_Endelphia 18 Area10_00_R finish { steps: 2245, battle: true, lift: false, hp: 53, score: 350 }
+card velvet 1 6 10 E1_6
+film E1_6_1 43 / 8797
+card velvet 2 1 40 E2_1_H1
+departure velvet 2_Ringford 28 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 145, score: 350 }
+departure velvet 2_Ringford 53 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 145, score: 350 }
+atlas velvet 2 6
+card velvet 2 2 04 E2_2

@@ -2,6 +2,14 @@
 
 更新于 2026-12-14，适用于这台 Mac 的本地工作区。接手先读本页，再读 [开发约定](AGENTS.md)、[README](README.md) 和 [讨论日志](docs/00-讨论日志.md)。
 
+**v2.3（2026-12-14）**：移动端零瑕疵封板（`docs/139` §7）。修 4 处 v2.2 目视抽查残留：
+① 三端隔离——HUD 直点 / 书签扣 / 小地图触摸时 `InputMode.note("touch")`，道具环/技能轮/
+暂停关闭按 mode 分派（touch=點擊返回、keyboard=Esc 返回、gamepad=手柄图标），PC 键帽不再
+泄露到手机端（补自动化断言防回流）；② 操作设定弹窗——底缘 padding 34px + 动态滚动渐隐、
+backdrop blur 14px 消除背板透字、触屏模式首屏触屏说明 + 畫質 + 触控键位、Xbox 键表收
+折叠 `<details>`；③ 胶囊绘本化——暖黑羊皮纸 + 金丝描边 + 单色描金 SVG 线描图标，去 emoji。
+五卷并发走 SV1 远程（`ODIN_REMOTE_HOST=sv1-win`）。截图 `artifacts/screenshots/v2.3-mobile-polish/`。
+
 **v2.2（2026-12-14）**：香草社原版魔素星環印章与零遮挡 HUD（`docs/139`）。触控战斗章
 不再用素圆汉字：运行时从 `data/web/menu/SKILL_COMMON/0.webp` 一次性预裁切（Canvas，
 blob URL，**0 新增入库图片**）出 360° 雕花 PSYPHER 环、四色原版魔环（格温青/科尼利厄斯金/

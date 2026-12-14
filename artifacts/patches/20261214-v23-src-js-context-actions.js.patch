@@ -1,0 +1,42 @@
+diff --git a/src/js/context-actions.js b/src/js/context-actions.js
+index 2d835c6..0d8b791 100644
+--- a/src/js/context-actions.js
++++ b/src/js/context-actions.js
+@@ -30,6 +30,19 @@ function ensureLayer(id, className) {
+   return el;
+ }
+ 
++// v2.3: icons may be static inline SVG line art (gold, single colour) or a
++// plain glyph. Only the caller-authored static markup path uses innerHTML;
++// labels remain textContent and are never parsed as markup.
++function paintIcon(el, value) {
++  const svg = String(value ?? "\u25c6");
++  if (svg.startsWith("<svg")) {
++    el.innerHTML = svg;
++    el.classList.add("ctx-svg");
++  } else {
++    el.textContent = svg;
++  }
++}
++
+ function reducedMotion() {
+   try { return matchMedia("(prefers-reduced-motion: reduce)").matches; } catch { return false; }
+ }
+@@ -109,7 +122,7 @@ export function createContextActions({ onActivate, viewport } = {}) {
+       } else {
+         const icon = document.createElement("span");
+         icon.className = "ctx-icon";
+-        icon.textContent = String(heal.icon ?? "🍎");
++        paintIcon(icon, heal.icon);
+         btn.append(icon);
+       }
+       const label = document.createElement("span");
+@@ -133,7 +146,7 @@ export function createContextActions({ onActivate, viewport } = {}) {
+       btn.setAttribute("aria-label", String(target.label ?? target.kind ?? "互动"));
+       const icon = document.createElement("span");
+       icon.className = "ctx-icon";
+-      icon.textContent = String(target.icon ?? "◆");
++      paintIcon(icon, target.icon);
+       const label = document.createElement("span");
+       label.className = "ctx-label";
+       label.textContent = String(target.label ?? "");

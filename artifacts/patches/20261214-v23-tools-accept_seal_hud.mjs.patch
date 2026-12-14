@@ -1,0 +1,202 @@
+diff --git a/tools/accept_seal_hud.mjs b/tools/accept_seal_hud.mjs
+index f9bec78..d4a42bb 100644
+--- a/tools/accept_seal_hud.mjs
++++ b/tools/accept_seal_hud.mjs
+@@ -119,12 +119,12 @@ try {
+   assert.equal(overlaps.covered.length, 0, "minimap covered by: " + JSON.stringify(overlaps.covered));
+   assert.equal(await ev('getComputedStyle(document.getElementById("pause")).display'), "none",
+     "legacy #pause block still visible");
+-  await shot("v22-01-swamp-minimap");
++  await shot("v23-01-swamp-minimap");
+   await touch(mini.cx, Math.min(mini.cy, mini.y + 60));
+   await wait("document.getElementById('overlay')?.hidden===false", 4000, "minimap tap did not open the map");
+   assert.ok(await ev("!!document.querySelector('#map svg')"), "map atlas did not render");
+   await delay(400);
+-  await shot("v22-02-full-map");
++  await shot("v23-02-full-map");
+ 
+   // ---- 4. Unified pause card: quality presets ----
+   await ev("document.getElementById('unpause').click()");
+@@ -157,7 +157,46 @@ try {
+   for (const q of quality.buttons) assert.ok(q.vis && q.h >= 44, "quality button below 44px: " + JSON.stringify(q));
+   assert.ok(quality.keys, "key map (键位自定义) missing from the settings page");
+   assert.ok(quality.attic, "return-to-attic link missing from the pause DOM");
+-  await shot("v22-03-pause-settings");
++  // v2.3: finger UI opens with the touch guide + quality; the Xbox table is
++  // collapsed, the card is opaque enough to hide the pause text, and the
++  // bottom padding/scroll fade stop the last row being clipped.
++  const card = JSON.parse(await ev(`(()=>{const c=document.getElementById("padSettings");
++    const d=c.querySelector(".pad-map-wrap");
++    return JSON.stringify({intro:!!c.querySelector(".pad-intro"),detailsOpen:d?.open||false,
++      padBottom:parseFloat(getComputedStyle(c).paddingBottom)||0,
++      opaque:getComputedStyle(c).backgroundColor,
++      blur:getComputedStyle(c).backdropFilter||getComputedStyle(c).webkitBackdropFilter,
++      scrollable:c.scrollHeight>c.clientHeight+2,canScroll:c.classList.contains("can-scroll"),
++      rows:c.querySelectorAll(".pad-map tr").length});})()`));
++  report.hud.card = card;
++  assert.ok(card.intro, "touch guide missing on the settings page");
++  assert.equal(card.detailsOpen, false, "Xbox table should be collapsed on touch");
++  assert.ok(card.padBottom >= 30, "settings card bottom padding too small: " + card.padBottom);
++  assert.match(card.opaque, /0\.9[4-9]|1$/, "settings card is too transparent: " + card.opaque);
++  assert.equal(card.rows, 7, "Xbox key table rows");
++  await shot("v23-03-pause-settings");
++  if (card.scrollable) {
++    assert.equal(card.canScroll, true, "scroll fade missing while content remains");
++    await ev(`{const c=document.getElementById("padSettings");c.scrollTop=c.scrollHeight;
++      c.dispatchEvent(new Event("scroll"));}`);
++    await delay(350);
++    const atEnd = await ev(`(()=>{const c=document.getElementById("padSettings");
++      return Math.abs(c.scrollTop+c.clientHeight-c.scrollHeight)<=2 &&
++        !c.classList.contains("can-scroll");})()`);
++    assert.equal(atEnd, true, "scroll fade did not clear at the end");
++    const closing = JSON.parse(await ev(`(()=>{const b=document.getElementById("padClose").getBoundingClientRect();
++      const c=document.getElementById("padSettings").getBoundingClientRect();
++      return JSON.stringify({h:Math.round(b.height),bottom:Math.round(b.bottom),cardBottom:Math.round(c.bottom)});})()`));
++    report.hud.cardClose = closing;
++    assert.ok(closing.h >= 26 && closing.bottom <= closing.cardBottom + 1,
++      "完成 row is clipped at the end: " + JSON.stringify(closing));
++    await shot("v23-03b-pause-settings-scroll");
++  }
++  // Back to the top before the quality taps (the scroll probe above ended at
++  // the bottom of the card).
++  await ev(`{const c=document.getElementById("padSettings");c.scrollTop=0;
++    c.dispatchEvent(new Event("scroll"));}`);
++  await delay(200);
+   const qstory = await rect('#padSettings [data-quality="storybook"]');
+   await touch(qstory.cx, qstory.cy);
+   await delay(500);
+@@ -183,15 +222,47 @@ try {
+     await touch(tap.cx, tap.cy);
+     await wait(probe, 3000, id + " did not open the " + name);
+     report.hud[id] = {box: [Math.round(tap.x), Math.round(tap.y), Math.round(tap.w), Math.round(tap.h)], opened: name};
+-    await shot("v22-04-" + (id === "hpTap" ? "item-ring" : "skill-wheel"));
++    // v2.3 three-mode isolation: a finger tap on the painted HUD must switch
++    // the body to input-touch, so no PC keycap (B/F/J/L/K, Esc) may render.
++    const uiMode = JSON.parse(await ev(`JSON.stringify((()=>{const root=document.querySelector("#itemRing,#skillRing");
++      const keys=[...root.querySelectorAll("[data-key]")].map(e=>getComputedStyle(e,"::before").content)
++        .filter(c=>c&&c!=="none"&&c!=="normal");
++      const close=root.querySelector(".ring-close,.skill-close");
++      return {mode:__test.inputMode(),body:document.body.className,close:close?.textContent||"",keycaps:keys};})())`));
++    report.hud[id].mode = uiMode;
++    assert.equal(uiMode.mode, "touch", id + " did not switch to touch input mode");
++    assert.match(uiMode.body, /input-touch/, id + " body class: " + uiMode.body);
++    assert.equal(uiMode.keycaps.length, 0, id + " leaked PC keycaps: " + JSON.stringify(uiMode.keycaps));
++    assert.match(uiMode.close, /返回/, id + " close action is not a Chinese touch button: " + uiMode.close);
++    await shot("v23-04-" + (id === "hpTap" ? "item-ring-touch" : "skill-wheel-touch"));
+     // Rings close on the authored cancel key (K); the drawn close hotspot is
+     // a canvas target and not the contract under test here.
+     await send("Input.dispatchKeyEvent", {type: "keyDown", code: "KeyK", key: "k"});
+     await send("Input.dispatchKeyEvent", {type: "keyUp", code: "KeyK", key: "k"});
+     await wait("!document.querySelector('#itemRing,#skillRing')", 3000, name + " did not close");
+-    await delay(250);
++    await wait("!__uxDebug().choice", 3000, name + " choice state did not clear");
++    await delay(350);
+   }
+ 
++  // ---- 5b. Keyboard isolation: same ring, keycap hints must return ----
++  await send("Input.dispatchKeyEvent", {type: "keyDown", code: "KeyI", key: "i"});
++  await send("Input.dispatchKeyEvent", {type: "keyUp", code: "KeyI", key: "i"});
++  await wait("!!document.querySelector('#itemRing')", 3000, "keyboard I did not open the ring");
++  await delay(350);
++  const keyMode = JSON.parse(await ev(`JSON.stringify((()=>{const root=document.querySelector("#itemRing");
++    const keys=[...root.querySelectorAll("[data-key]")].map(e=>getComputedStyle(e,"::before").content)
++      .filter(c=>c&&c!=="none"&&c!=="normal");
++    return {mode:__test.inputMode(),body:document.body.className,keycaps:keys.length,
++      close:root.querySelector(".ring-close")?.textContent||""};})())`));
++  report.hud.keys = keyMode;
++  assert.equal(keyMode.mode, "keyboard", "I did not restore keyboard input mode");
++  assert.match(keyMode.body, /input-keys/, "body class after keyboard: " + keyMode.body);
++  assert.ok(keyMode.keycaps >= 3, "keyboard mode lost its keycaps: " + keyMode.keycaps);
++  await ev("document.querySelector('#itemRing .ring-close').click()");
++  await wait("!document.querySelector('#itemRing')", 3000);
++  await wait("!__uxDebug().choice", 3000, "keyboard ring choice state did not clear");
++  await delay(350);
++
+   // ---- 6. Fused 閃/擋 seal: tap = evade, hold = guard, release = drop ----
+   await ev("__test.place(-1350)");
+   await delay(200);
+@@ -220,7 +291,7 @@ try {
+   const released = await motion();
+   report.evade = {...report.evade, hold: guarded, released};
+   assert.match(released.name, /^(GUARD_END|IDLE)$/, "release did not drop the guard: " + JSON.stringify(released));
+-  await shot("v22-05-guard");
++  await shot("v23-05-guard");
+ 
+   // ---- 7. Frame rate in the combat room ----
+   await ev("__test.place(0)");
+@@ -230,7 +301,7 @@ try {
+       else res(Math.round(n/((performance.now()-t0)/1000)*10)/10);};requestAnimationFrame(f);})`);
+   report.fps = fps;
+   assert.ok(fps >= 50, "combat room fps below 50: " + fps);
+-  await shot("v22-06-combat-seals");
++  await shot("v23-06-combat-seals");
+ 
+   // ---- 8. Village safe zone unloads the sealed combat arc ----
+   await go("?campaign=velvet&chapter=1");
+@@ -239,12 +310,25 @@ try {
+   report.hud.village = await ev("JSON.stringify(window.__touchPad?.contextual)");
+   const villageCombat = JSON.parse(report.hud.village || "{}");
+   if (villageCombat.combat === false) {
++    // v2.3 capsule look: single-tone gold line icon, warm parchment chip, no
++    // colourful system emoji.
++    const capsule = JSON.parse(await ev(`JSON.stringify((()=>{const e=document.querySelector("#contextActions .ctx-action");
++      if(!e) return {missing:true}; const i=e.querySelector(".ctx-icon");
++      return {missing:false,text:e.textContent.trim(),svg:!!i?.querySelector("svg"),
++        emoji:/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(e.textContent),
++        bg:getComputedStyle(e).backgroundImage.slice(0,60)};})())`));
++    report.hud.capsule = capsule;
++    if (!capsule.missing) {
++      assert.equal(capsule.svg, true, "capsule icon is not gold line art: " + JSON.stringify(capsule));
++      assert.equal(capsule.emoji, false, "capsule still shows a colour emoji: " + capsule.text);
++      assert.match(capsule.bg, /42, 23, 27/, "capsule is not the warm parchment chip: " + capsule.bg);
++    }
+     const ids = await ev(`(()=>[...document.querySelectorAll("#touch .tbtn")].filter(b=>{
+       const cs=getComputedStyle(b);return b.getClientRects().length&&cs.visibility!=="hidden"&&+cs.opacity>.01;}).map(b=>b.id))()`);
+     report.hud.villageIds = ids;
+     assert.ok(!ids.includes("evadeKey"), "safe village still shows the combat seal: " + ids.join(","));
+     for (const id of ["attackKey", "jumpKey", "ringKey", "listKey"]) assert.ok(ids.includes(id), "village lost " + id);
+-    await shot("v22-07-village-safe");
++    await shot("v23-07-village-safe");
+   }
+ 
+   // ---- 9. Gwen battlefield on a phone (second hero, same seals) ----
+@@ -252,7 +336,7 @@ try {
+   await go("?campaign=gwen&node=9&bgm=off");
+   await wait("window.__ready", 30000);
+   await delay(1000);
+-  await shot("v22-07b-gwen-mobile");
++  await shot("v23-07b-gwen-mobile");
+ 
+   // ---- 10. Desktop pass (zero occlusion is not touch-only) ----
+   await go("?campaign=gwen&node=9&bgm=off");
+@@ -269,7 +353,29 @@ try {
+       covered:seals.filter(s=>hit(m,s.r)).map(s=>s.id)};})())`));
+   report.hud.desktop = desk;
+   assert.ok(desk.inView && desk.covered.length === 0, "desktop minimap covered: " + JSON.stringify(desk));
+-  await shot("v22-08-desktop-gwen");
++  await shot("v23-08-desktop-gwen");
++  // v2.3: keyboard/mouse keeps the Xbox table expanded on the settings page.
++  // The earlier mobile steps left the body in input-touch; a real key event
++  // restores keyboard mode exactly as a desk player would.
++  await send("Input.dispatchKeyEvent", {type: "keyDown", code: "ArrowRight", key: "ArrowRight"});
++  await send("Input.dispatchKeyEvent", {type: "keyUp", code: "ArrowRight", key: "ArrowRight"});
++  await delay(300);
++  await ev("document.getElementById('pauseClasp').click()");
++  await wait("document.getElementById('overlay')?.hidden===false", 3000);
++  await delay(500);
++  await ev("document.getElementById('padSettingsBtn').click()");
++  await wait("!!document.getElementById('padSettings')", 3000);
++  await delay(500);
++  const deskCard = JSON.parse(await ev(`JSON.stringify((()=>{const c=document.getElementById("padSettings");
++    return {detailsOpen:c.querySelector(".pad-map-wrap")?.open||false,intro:!!c.querySelector(".pad-intro")};})())`));
++  report.hud.desktopCard = deskCard;
++  assert.equal(deskCard.detailsOpen, true, "desktop lost the expanded Xbox table");
++  assert.equal(deskCard.intro, false, "desktop settings showed the touch guide");
++  await shot("v23-09-desktop-settings");
++  await ev("document.getElementById('padClose').click()");
++  await wait("!document.getElementById('padSettings')", 3000);
++  await ev("document.getElementById('unpause').click()");
++  await wait("document.getElementById('overlay')?.hidden===true", 3000);
+ 
+   assert.deepEqual(b.errors, []);
+   writeFileSync(`${out}/seal-hud-report.json`, JSON.stringify(report, null, 2));

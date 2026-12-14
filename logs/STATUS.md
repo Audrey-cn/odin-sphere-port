@@ -1,8 +1,8 @@
-- updated: 2026-12-14 18:12:00
-- stage: v2.2 方向 B 魔素星環印章 + 右上零遮挡 + HUD 实体直点；门禁与五卷并发已收口（5/5 PASS）
+- updated: 2026-12-14 20:55:00
+- stage: v2.3 移动端零瑕疵封板精修：键帽清零 / 操作设定弹窗 / 胶囊绘本化 / 三端隔离
 - state: READY_FOR_REVIEW
 - active_job: none
-- retry_count: 1（暂停「操作設定」标签被 pointer-events/hotspot 覆盖；已修并复测）
-- last_truth: 五卷并发 **5/5 PASS**（97/132/99/118/90 房，全部 complete+attic）；accept_seal_hud 60.1fps（地图 0 覆盖含胶囊、四色 aura、DODGE/GUARD_START/GUARD_END）；native_ux/touchpad/mobile 60.1fps/hud/quality green；playable 58/58；finale 5/5；village_audio PASS
+- retry_count: 0
+- last_truth: 五卷并发 **5/5 PASS**（SV1 远程，97/132/99/118/90 房，全部 complete + attic）；accept_seal_hud 60.2fps（touch 键帽 0 / keyboard 键帽恢复、详情折叠/展开、滚动渐隐、胶囊 svg）；native_ux/touchpad/mobile/hud/quality/controls/village_audio green；playable 58/58；finale 5/5
 - blocker: none
-- next: 本地 checkpoint commit（不 push）；等用户复核；截图在 artifacts/screenshots/v2.2-grimoire-hud（10 张，不入库）
+- next: 本地封板 commit（不 push）；等用户复核截图 artifacts/screenshots/v2.3-mobile-polish/

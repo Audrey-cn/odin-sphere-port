@@ -201,7 +201,7 @@ export function skillRing(powers,version,cast,close,assign) {
     use.textContent=(finger?"":"F　")+(sorting?"確認":"發動");
     shortcut.textContent=(finger?"":actionKey("attack")+"　")+(sorting?"取消":"設定快捷操作");
     reorder.textContent=(finger?"":actionKey("bag")+"　")+(sorting?"確認排序":"變更排序");
-    back.textContent=(finger?"":"Esc　")+"返回";
+    back.textContent=finger?"點擊返回":"Esc　返回";
   }
   function leave() {
     if (done) return;
