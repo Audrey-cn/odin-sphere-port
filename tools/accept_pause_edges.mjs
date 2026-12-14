@@ -29,7 +29,7 @@ async function checkEdge(w,h,options=false) {
   const near=(a,b)=>assert(Math.abs(a-b)<.55,w+"x"+h+" expected "+b+" got "+a);
   const [x,y,width,height,left,rowWidth,rowY,hit,helpX,helpW,helpH]=layout;
   near(x,0);near(y,0);near(width,w);near(height,h);near(left,0);
-  near(rowWidth,192*scale);near(rowY,top+34*544/448*scale);
+  near(rowWidth,192*scale);near(rowY,top+(10+(448-20)/18)*544/448*scale);
   if (!options) {
     assert.equal(hit,"list-0");
     near(helpX,0);near(helpW,w);near(helpH,h);

@@ -128,22 +128,54 @@ function pages(mode,touch) {
   return (mode==="gamepad"?padPage+quality+keys:keys+quality+padPage)+touchPage;
 }
 
-export function openGrimoire({touchPad,refreshKeyHints,close}) {
+// Original inline ornament: no atlas copy, requests, or lifecycle hooks.
+const pauseOrnaments=`<div class="pad-ornaments" aria-hidden="true">
+  <span class="pad-clasp"></span><span class="pad-clasp"></span>
+  <span class="pad-clasp"></span><span class="pad-clasp"></span>
+  <svg class="pad-watermark" viewBox="0 0 144 18" fill="none" stroke="currentColor" focusable="false">
+    <path d="M2 9c18 0 21-5 37-5 10 0 17 2 24 5-7 3-14 5-24 5C23 14 20 9 2 9zm140 0c-18 0-21-5-37-5-10 0-17 2-24 5 7 3 14 5 24 5 16 0 19-5 37-5zM72 1l8 8-8 8-8-8z"/>
+    <path d="M72 5l4 4-4 4-4-4zM45 9h15m24 0h15"/>
+  </svg>
+</div>`;
+const pauseCredit=`<footer class="pad-credit">
+  <span class="pad-credit-mark" aria-hidden="true">A</span>
+  <span>Audrey-cn · BYOG Research Port</span>
+  <span class="pad-credit-repo">github.com/Audrey-cn/odin-sphere-port</span>
+</footer>`;
+
+export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
   const mode=current();
   const frame=document.createElement("div");
   frame.id="grimoire";
-  frame.setAttribute("role","dialog");frame.setAttribute("aria-modal","true");
+  if (host) frame.classList.add("grimoire-native-pause");
+  frame.setAttribute("role",host?"region":"dialog");
   frame.setAttribute("aria-labelledby","padHeading");
-  frame.innerHTML=`<div id="padSettings">
-    <header><span>${chapters[mode]}之章</span><h2 id="padHeading">操作設定</h2>
-      <button id="padReturn">返回</button></header>
+  frame.innerHTML=`${host?pauseOrnaments:""}<div id="padSettings">
+    <header><span>${chapters[mode]}之章</span><h2 id="padHeading">操作設定</h2></header>
     ${pages(mode,touchPad)}
     <div class="pad-row end"><button id="padClose">完成</button></div>
-    <div class="pad-fade" aria-hidden="true"></div></div>`;
-  document.body.append(frame);
+    ${host?pauseCredit:""}</div><div class="pad-fade" aria-hidden="true"></div>`;
+  (host||document.body).append(frame);
   const ui=frame.querySelector("#padSettings");
   const get=id=>ui.querySelector("#"+id);
-  const focus=modalScope(frame,document.getElementById("touch"));
+  // Keep the live game out of the page's tab order without trapping focus
+  // inside the page or taking the sibling pause ribbons out of circulation.
+  const touch=document.getElementById("touch");
+  const lower=host?[...document.body.children].filter(el=>!el.contains(host)&&el!==touch&&!el.inert):[];
+  for (const el of lower) el.inert=true;
+  let focus;
+  const scope=()=>{
+    frame.setAttribute("role","dialog");
+    frame.setAttribute("aria-modal","true");
+    focus=modalScope(frame,touch);
+  };
+  if (!host) scope();
+  function move(delta) {
+    if (focus) return focus.move(delta);
+    const controls=[...ui.querySelectorAll("button,summary,input")].filter(el=>!el.disabled&&el.getClientRects().length);
+    const i=controls.indexOf(document.activeElement);
+    controls[i<0?0:(i+delta+controls.length)%controls.length]?.focus();
+  }
   let scroll=0,capture=null;
   const note=ui.querySelector(".pad-note");
   const rebinds=[...ui.querySelectorAll("[data-rebind]")];
@@ -168,7 +200,7 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
     fade();
   };
   function draw() {
-    if (!touchPad?.editing) {decorate(frame);fade();}
+    if (!touchPad?.editing) {if (!host) decorate(frame);fade();}
   }
   const quality=[...ui.querySelectorAll("[data-quality]")];
   function syncQuality() {
@@ -176,10 +208,15 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
     draw();
   }
   for (const b of quality) b.onclick=()=>{setQuality(b.dataset.quality);syncQuality();};
+  function sliderInk(input) {
+    const value=input.valueAsNumber,min=Number(input.min),max=Number(input.max);
+    input.nextElementSibling.textContent=input.value+"%";
+    input.style.setProperty("--gauge-fill",100*(value-min)/(max-min)+"%");
+  }
   const slider=(id,update)=>{
-    const input=get(id),out=input.nextElementSibling;
-    input.oninput=()=>{out.textContent=input.value+"%";update(Number(input.value));};
-    out.textContent=input.value+"%";
+    const input=get(id);
+    input.oninput=()=>{sliderInk(input);update(input.valueAsNumber);};
+    sliderInk(input);
   };
   get("padVibe").onchange=e=>setPreference("vibration",e.target.checked);
   slider("padStrength",n=>setPreference("padStrength",n));
@@ -188,7 +225,7 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
     for (const [id,n] of [["padSize",state.size],["padAlpha",state.opacity]]) {
       const input=get(id);
       input.value=Math.round(n*100);
-      input.nextElementSibling.textContent=input.value+"%";
+      sliderInk(input);
     }
     get("padFloat").checked=state.stickMode==="float";
     for(const b of ui.querySelectorAll("[data-preset]"))
@@ -201,6 +238,21 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
     const button=get("padEdit");
     button.setAttribute("aria-pressed",String(on));
     button.textContent=on?"完成":"編輯位置";
+    if (host) {
+      // Editing alone leaves the page: the pause canvas and tabs are hidden
+      // while the narrow edit toolbar and the live touch layout stay usable.
+      if (on) {
+        document.body.append(frame);
+        scope();
+      } else {
+        focus?.release();
+        focus=null;
+        frame.removeAttribute("aria-modal");
+        frame.setAttribute("role","region");
+        host.append(frame);
+        host.dispatchEvent(new Event("controls-layout"));
+      }
+    }
     if (!on) {syncTouch();draw();}
     button.focus({preventScroll:true});
     ui.scrollTop=on?0:scroll;
@@ -226,7 +278,8 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
     if (e.code==="Escape"||e.code==="Backspace") {
       e.preventDefault();if (!e.repeat) back();
     } else if (e.code==="Tab") {
-      e.preventDefault();syncKeys();focus.move(e.shiftKey?-1:1);
+      syncKeys();
+      if (focus) {e.preventDefault();move(e.shiftKey?-1:1);}
     } else if (capture&&!e.ctrlKey&&!e.altKey&&!e.metaKey) {
       e.preventDefault();
       if (e.repeat) return;
@@ -243,10 +296,10 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
       if ((code==="ArrowLeft"||code==="ArrowRight")&&ui.contains(el)&&el.matches("input[type=range]")) {
         if (dir>0) el.stepUp();else el.stepDown();
         el.dispatchEvent(new Event("input"));
-      } else focus.move(dir);
+      } else move(dir);
     } else if (code==="Space"&&ui.contains(el)) el.click();
   }
-  get("padReturn").onclick=get("padClose").onclick=close;
+  get("padClose").onclick=close;
   const first=mode==="touch"?get("padEdit"):mode==="gamepad"?get("padVibe"):rebinds[0];
   first?.focus({preventScroll:true});ui.scrollTop=0;
   syncQuality();
@@ -254,7 +307,8 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
   return {key,command,dispose(){
     window.removeEventListener("resize",draw);
     if (touchPad?.editing) touchPad.setEdit(false,{cancel:true});
-    sheet?.remove();
-    frame.remove();focus.release();
+    if (!host) sheet?.remove();
+    frame.remove();focus?.release();
+    for (const el of lower) el.inert=false;
   }};
 }

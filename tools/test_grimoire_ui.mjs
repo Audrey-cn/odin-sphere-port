@@ -13,7 +13,35 @@ after(async()=>{await browser?.close();});
 const file=path=>new URL("../src/"+path,import.meta.url);
 const src=path=>readFileSync(file(path),"utf8");
 
-async function fixture(t,w=844,h=390,mode="touch",fallback=false) {
+// Synthetic geometry/atlas IDs only: no BYOG material. Chrome, lettering
+// and the active lamp intentionally live in distinct parts of the rig.
+function interfaceFixture(missing=false) {
+  const quad=(tex,x,w=9,y=-8,h=16)=>({tex,uv:[[0,0],[2,0],[2,3],[0,3]],
+    color:"#b4c0dbff",blend:0,dst:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]});
+  const chrome=()=>[quad("bar",-85,170,-13,26),quad("top",-85,170,-13,2),
+    quad("bottom",-85,170,11,2),quad("cap",74,11,-13,26)];
+  const track=(...poses)=>({length:99,loop:-1,keys:poses.map((p,i)=>[i*10,p,0])});
+  const poses=[[quad("status",0),quad("fill",0),quad("edge",0)],[quad("status",0),quad("fill",0)]];
+  const add=q=>poses.push(q)-1;
+  const clips=new Proxy({}, {get:(o,k)=>missing&&k==="LIST_G1"?undefined:
+    o[k]??=({tracks:[track(0,1),track(0,1)]})});
+  for(let i=0;i<=12;i++) {
+    if(missing&&i===1) continue;
+    const body=chrome(), letters=[..."OPTION"].map((c,j)=>quad(c,-34+12*j,c==="I"?4:9));
+    const p=add([...body,...letters]), q=add([...chrome(),...letters].map(
+      z=>({...z,dst:z.dst.map(([x,y])=>[x+7,y])})));
+    const lamp=add([quad("jewel",76,6)]);
+    clips["LIST_G"+i]={tracks:[track(p,q),...(i===3||i===4?[track(lamp)]:[])]};
+  }
+  clips.LIST_B1={tracks:[track(add([...chrome(),...[..."EQUIPMENT"].map((c,j)=>quad(c,-45+11*j))]))]};
+  clips.LIST_F1={tracks:[track(add([...chrome(),...[..."STORY"].map((c,j)=>quad(c,-29+12*j))]))]};
+  clips.MULTI_F_7_2={tracks:[track(add([quad("panel",-205,410,-153,306)]))]};
+  return {clips,poses,pause:{PAUSEMENU:{TAG_POS_X:-340,TAG_POS_Y:-190,TAG_SIZE_Y:48,MENUBASE_ITEM_SIZE_Y:38},
+    KEYCONFIG:{KEYCONFIG_LIST_POS_X:0},options:new Proxy({},{get:(_o,i)=>"Option "+i}),
+    PLAYERINFO:new Proxy({},{get:()=>0}),names:["SKILL","EQUIPMENT","RETRY","HOME","TEXT","STORY","OPTION","SYSTEM"],help:[]}};
+}
+
+async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false,origin="https://offline.test") {
   const page=await browser.newPage({viewport:{width:w,height:h},hasTouch:true});
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
@@ -24,16 +52,17 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false) {
   assert.match(bridge,/function showPadSettings/);
   await page.route("**/*",route=>{
     const url=new URL(route.request().url()),path=url.pathname.slice(1);
-    if (url.origin!=="https://offline.test") return route.abort();
+    if (url.origin!==origin) return route.abort();
     if (!path) return route.fulfill({contentType:"text/html",body:src("index.html").replace(/<script.*?<\/script>/g,"")});
     if (path==="bridge.js") return route.fulfill({contentType:"text/javascript",body:`
       import {mountTouchPad} from "./js/touch-pad.js";
       import * as InputMode from "./js/input-mode.js";
       import {openGrimoire} from "./js/grimoire-ui.js";
-      const $=id=>document.getElementById(id),clearInput=()=>{},refreshKeyHints=()=>window.refreshed++;
+      ${native?'import {pauseScreen} from "./js/menu.js";':""}
+      const $=id=>document.getElementById(id),clearInput=()=>{},refreshKeyHints=()=>window.refreshed++,menuDirection=code=>code;
       const campaign=true,choicePanel=false,readingArchive=false,viewingDrama=false,portrait=false,
         dining=false,story=false,state={},waveState=null,complete=false;
-      let paused=false;
+      let paused=false,pauseUI;
       const touchPad=window.pad=mountTouchPad({onKey:()=>{throw Error("combat action in settings");}});
       const syncTouchUI=()=>touchPad.setOverlaySuspended(paused||padCardOpen);
       const showPause=v=>{
@@ -44,25 +73,67 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false) {
       window.controller=code=>padCard?.command(code);
       $("loading").hidden=true;
       $("overlay").classList.add("original");
+      ${native?`
+        pauseUI=pauseScreen("",{mountControls:showPadSettings});
+        showPause(true);
+        pauseUI.open({id:"gwen",hero:"Gwen",hp:10,maxHp:10,score:0,playFrames:10,totalFrames:20});
+        window.usingNative=true;
+      `:`
       const stage=document.createElement("div");
       stage.className="game-stage pause-stage drawn";
       const paper=$("overlay").querySelector(".paper");
       paper.classList.add("display-status");stage.append(paper);$("overlay").append(stage);
-      $("padSettingsBtn").onclick=showPadSettings;
-      addEventListener("keydown",e=>{if (padCardOpen) padCard.key(e);});
+      const legacy=document.createElement("button");
+      legacy.id="padSettingsBtn";
+      legacy.textContent="操作設定";
+      Object.assign(legacy.style,{position:"absolute",top:"7px",right:"10px",display:"block",pointerEvents:"auto",
+        minWidth:"132px",minHeight:"44px"});
+      paper.querySelector(".row").append(legacy);
+      legacy.onclick=()=>{const dispose=showPadSettings(null,()=>dispose());};
+      `}
+      addEventListener("keydown",e=>{
+        if (padCardOpen) return padSettingsKey(e);
+        if(pauseUI&&(pauseUI.subpage||e.code.startsWith("Arrow"))) {e.preventDefault();pauseUI.key(e.code);}
+      });
       InputMode.note("${mode}");showPause(true);
     `});
+    if (native&&path==="js/menu.js") {
+      // Run real pauseScreen code with a synthetic Interface rig and record
+      // renderer commands. No game files, textures, WebGL or network needed.
+      const code=src(path).replace(/(export function pauseScreen[\s\S]*?)const renderer=new THREE.WebGLRenderer\([^;]+;\s*const view=rigView\(renderer,version\);/, `$1
+        const renderer={domElement:document.createElement("canvas")};
+        const rig=window.syntheticInterface=(${interfaceFixture.toString()})(${native==="missing"});
+        renderer.domElement.width=800;renderer.domElement.height=450;
+        const paint=renderer.domElement.getContext("2d");
+        const view={rigs:new Map([["Interface",rig]]),load:async()=>{},paint(tracks){
+          window.paintTracks=tracks;
+          paint.clearRect(0,0,800,450);
+          for (const [,clip,,x,y,sx,sy,,tint] of tracks) if (clip==="MULTI_F_7_2") {
+            paint.fillStyle="rgba(3,7,13,"+((tint?parseInt(tint.slice(-2),16)/255:1)*.96)+")";
+            paint.fillRect(400+x-205*sx,225+y-153*sy,410*sx,306*sy);
+          }
+        }};`);
+      return route.fulfill({contentType:"text/javascript",body:code});
+    }
+    if (native&&path==="vendor/three.module.js")
+      return route.fulfill({contentType:"text/javascript",body:src(path)});
     if (/^(?:js\/[\w.-]+\.js|[\w-]+\.css)$/.test(path)&&existsSync(file(path)))
       return route.fulfill({contentType:path.endsWith(".js")?"text/javascript":"text/css",body:src(path)});
     return route.fulfill({status:404,body:"offline"});
   });
-  await page.goto("https://offline.test/");
-  await page.evaluate(async fallback=>{
+  await page.goto(origin+"/");
+  await page.evaluate(async ({fallback,native})=>{
     await import("/bridge.js");
     window.counts={listeners:0,blobs:0,slices:0,canvases:[]};
     for (const node of [window,document]) for (const name of ["addEventListener","removeEventListener"]) {
       const original=node[name];
-      node[name]=function(...args){counts.listeners+=name==="addEventListener"?1:-1;return original.apply(this,args);};
+      node[name]=function(...args){
+        // Native pointer input can lazily initialize Chromium's DOM harness;
+        // only count page lifecycle handlers in this integration fixture.
+        if (!native||(args[0]==="resize"&&args[1]?.name==="draw"))
+          counts.listeners+=name==="addEventListener"?1:-1;
+        return original.apply(this,args);
+      };
     }
     const create=document.createElement.bind(document);
     document.createElement=(name,...rest)=>{
@@ -83,7 +154,8 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false) {
         el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     };
     window.readPad=()=>localStorage.getItem("odin.touchpad.1");
-  },fallback);
+  },{fallback,native});
+  if (native) await page.waitForFunction(()=>window.paintTracks);
   return page;
 }
 
@@ -205,9 +277,255 @@ for (const [mode,selector,text] of [
       return (Math.max(fg,backing)+.05)/(Math.min(fg,backing)+.05);
     };
     const action=document.querySelector(selector);
-    const controls=[padSettings,padHeading,action,padReturn,padClose,...padSettings.querySelectorAll("button,summary,kbd,td,label,output")];
-    return {label:action.innerText,visible:hit(action)&&hit(padReturn),min:Math.min(...controls.map(contrast))};
+    const controls=[padSettings,padHeading,action,padClose,...padSettings.querySelectorAll("button,summary,kbd,td,label,output")];
+    return {label:action.innerText,visible:hit(action)&&!document.querySelector("#padReturn"),min:Math.min(...controls.map(contrast))};
   },selector);
   assert.ok(result.visible&&result.label.includes(text),JSON.stringify(result));
   assert.ok(result.min>=4.5,"lowest contrast "+result.min);
+});
+
+for (const [w,h] of [[844,390],[873,393],[1280,720]]) test(w+"×"+h+" · native pause ribbons and in-page Controls",async t=>{
+  const p=await fixture(t,w,h,"touch",false,true);
+  const ready=await p.evaluate(()=>{
+    const tabs=[...document.querySelectorAll(".pause-stage .pause-item")];
+    const boxes=tabs.map(tab=>tab.getBoundingClientRect());
+    return {count:tabs.length,nonoverlap:boxes.every((r,i)=>r.top>=0&&r.bottom<=innerHeight&&(!i||boxes[i-1].bottom<=r.top)&&
+        tabs[i].contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))),
+      inColumn:tabs.includes(padSettingsBtn),visible:!document.querySelector(".status-fields").hidden};
+  });
+  assert.deepEqual(ready,{count:9,nonoverlap:true,inColumn:true,visible:true},JSON.stringify(await p.locator(".pause-item").evaluateAll(tabs=>tabs.map(b=>[b.id,b.getBoundingClientRect().y,b.offsetHeight,getComputedStyle(b).height]))));
+  const ribbon=async()=>p.evaluate(()=>{
+    const i=window.paintTracks.find(([,clip])=>/^LIST_I[134]$/.test(clip));
+    const g=window.paintTracks.find(([,clip])=>/^LIST_G[134]$/.test(clip));
+    return {clip:i?.[1],sameProjection:!!i&&!!g&&i[3]===g[3]&&i[5]===g[5]&&i[6]===g[6],
+      plain:padSettingsBtn.children.length===0&&getComputedStyle(padSettingsBtn).color==="rgba(0, 0, 0, 0)",
+      label:padSettingsBtn.getAttribute("aria-label")};
+  });
+  assert.deepEqual(await ribbon(),{clip:"LIST_I1",sameProjection:true,plain:true,label:"INPUT · 操作設定"});
+  await p.tap("#padSettingsBtn");
+  assert.match((await ribbon()).clip,/^LIST_I[34]$/);
+  assert.ok(await p.evaluate(()=>{
+    const stage=document.querySelector(".pause-stage");
+    const rect=stage.querySelector("#grimoire").getBoundingClientRect(),canvas=stage.querySelector("canvas");
+    const screen=canvas.getBoundingClientRect();
+    const plate=window.paintTracks.find(([,clip])=>clip==="MULTI_F_7_2");
+    if (!plate) return false;
+    const [,,,x,y,sx,sy]=plate;
+    const projected=[screen.left+(400+x-205*sx)*screen.width/800,
+      screen.top+(225+y-153*sy)*screen.height/450,
+      410*sx*screen.width/800,306*sy*screen.height/450];
+    const tabs=[...stage.querySelectorAll(".pause-item")];
+    return stage.classList.contains("controls-native-frame")&&!stage.querySelector("#grimoire canvas")&&
+      tabs.every(el=>el.getBoundingClientRect().right<projected[0])&&
+      projected.every((value,j)=>Math.abs(value-[rect.left,rect.top,rect.width,rect.height][j])<1);
+  }));
+  if (w===1280) assert.ok(await p.evaluate(()=>{
+    const panel=padSettings.getBoundingClientRect();
+    const footer=document.querySelector("#grimoire>.pad-fade")?.getBoundingClientRect();
+    const style=getComputedStyle(padSettings);
+    return footer&&footer.top>=panel.bottom&&parseFloat(style.paddingInlineStart)>=17&&parseFloat(style.bottom)>=24;
+  }));
+  const open=async()=>p.evaluate(()=>{
+    const stage=document.querySelector(".pause-stage");
+    const right=padSettings.getBoundingClientRect();
+    const tabs=[...stage.querySelectorAll(".pause-item")];
+    return [stage.contains(padSettings),stage.querySelector(".status-fields").hidden,
+      !stage.querySelector(".paper").classList.contains("display-status"),
+      tabs.every(tab=>tab.getBoundingClientRect().right<right.left),!overlay.inert,
+      window.paintTracks.every(([,clip])=>!/^S_(STATUS|ITEMS|DATA)_/.test(clip))];
+  });
+  assert.deepEqual(await open(),[true,true,true,true,true,true]);
+  assert.ok(await p.evaluate(()=>!overlay.inert && document.querySelector("#library").inert));
+  assert.equal(await p.locator("#grimoire header button").count(),0);
+  await p.focus("#padEdit");await p.keyboard.press("Shift+Tab");
+  assert.ok(await p.evaluate(()=>document.activeElement.classList.contains("pause-item")));
+  await p.tap("#padEdit");
+  assert.ok(await p.evaluate(()=>pad.editing&&getComputedStyle(overlay).visibility==="hidden"&&hit(padCancel)));
+  await p.tap("#padCancel");
+  assert.deepEqual(await open(),[true,true,true,true,true,true]);
+  // A click on the surface is not a backdrop click.
+  await p.locator("#padHeading").click();
+  assert.deepEqual(await open(),[true,true,true,true,true,true]);
+  const heading=await p.locator("#padHeading").boundingBox();
+  await p.mouse.move(heading.x+heading.width/2,heading.y+heading.height/2);
+  await p.mouse.down();await p.mouse.move(w-2,Math.round(h/2));await p.mouse.up();
+  assert.deepEqual(await open(),[true,true,true,true,true,true]);
+  await p.mouse.click(w-2,Math.round(h/2));
+  const restored=async()=>p.evaluate(()=>!document.querySelector("#padSettings")&&
+    !document.querySelector(".status-fields").hidden&&!overlay.inert&&
+    overlay.querySelector(".paper").classList.contains("display-status")&&
+    window.paintTracks.some(([,clip])=>clip.startsWith("S_STATUS_")));
+  assert.equal(await restored(),true);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),"padSettingsBtn");
+  await p.click("#padSettingsBtn");await p.click("#list-4");
+  assert.ok(await p.evaluate(()=>!document.querySelector("#grimoire")&&!help.hidden&&
+    document.querySelector("#list-4").getAttribute("aria-current")==="true"));
+  await p.click("#padSettingsBtn");await p.click("#list-6");
+  assert.ok(await p.evaluate(()=>!document.querySelector("#grimoire")&&
+    document.querySelector("#gameOptions")?.dataset.page==="menu"));
+  await p.keyboard.press("Escape");
+  assert.equal(await restored(),true);
+  await p.click("#padSettingsBtn");await p.evaluate(()=>controller("KeyK"));
+  assert.equal(await restored(),true);
+  await p.click("#padSettingsBtn");await p.keyboard.press("Escape");
+  assert.equal(await restored(),true);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),"padSettingsBtn");
+  assert.equal(await p.evaluate(()=>document.querySelector("#library").inert),false);
+  await p.keyboard.press("ArrowDown");
+  assert.equal(await p.getAttribute("#list-6","aria-current"),"true");
+  assert.deepEqual(await p.evaluate(()=>[counts.listeners,counts.blobs]),[0,0]);
+});
+
+
+test("INPUT synthesizes all 13 states without altering OPTION letters, ribbon chrome or jewel tracks",async()=>{
+  const {synthesizeInputRibbons}=await import("../src/js/pause-interface.js");
+  const rig=interfaceFixture(),before=JSON.stringify(rig.poses);
+  assert.equal(synthesizeInputRibbons(rig),true);
+  assert.equal(JSON.stringify(rig.poses.slice(0,JSON.parse(before).length)),before);
+  for(let i=0;i<=12;i++) {
+    const input=rig.clips["LIST_I"+i],option=rig.clips["LIST_G"+i];
+    assert.ok(input);
+    assert.deepEqual(input.tracks.slice(1),option.tracks.slice(1));
+    input.tracks[0].keys.forEach(([t,k,ink],j)=>{
+      const [ot,ok,oi]=option.tracks[0].keys[j],q=rig.poses[k];
+      assert.deepEqual([t,ink],[ot,oi]);
+      assert.deepEqual(q.slice(0,4),rig.poses[ok].slice(0,4));
+      assert.deepEqual(q.slice(4).map(x=>x.tex),[..."INPUT"]);
+      for (const [k,n] of q.slice(4).entries()) {
+        const src=rig.poses[rig.clips.LIST_G1.tracks[0].keys[0][1]];
+        const source=k===3?rig.poses[rig.clips.LIST_B1.tracks[0].keys[0][1]][6]:src[[7,9,5,0,6][k]];
+        assert.deepEqual(n.uv,source.uv);
+        assert.equal(n.color,source.color);
+        assert.deepEqual(n.dst.map(([x,y])=>[x-n.dst[0][0],y]),source.dst.map(([x,y])=>[x-source.dst[0][0],y]));
+      }
+    });
+  }
+  const absent=interfaceFixture(true),count=absent.poses.length;
+  assert.equal(synthesizeInputRibbons(absent),false);
+  assert.equal(absent.poses.length,count);
+  assert.equal(Object.hasOwn(absent.clips,"LIST_I1"),false);
+});
+
+test("partial native rig: missing OPTION sample degrades to an accessible INPUT hotspot",async t=>{
+  const p=await fixture(t,844,390,"touch",false,"missing");
+  assert.ok(await p.evaluate(()=>getComputedStyle(padSettingsBtn).color!=="rgba(0, 0, 0, 0)"&&padSettingsBtn.textContent==="INPUT"));
+  await p.click("#padSettingsBtn");
+  assert.ok(await p.evaluate(()=>getComputedStyle(padSettings).visibility==="visible"&&
+    document.querySelector(".status-fields").hidden));
+});
+
+test("native settings palette is legible and releases its 20 repeated pages/listeners",async t=>{
+  const p=await fixture(t,1280,720,"touch",false,true);
+  const result=await p.evaluate(()=>{
+    const color=s=>s.match(/[\d.]+/g).map(Number);
+    const lum=rgb=>rgb.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+      .reduce((x,v,i)=>x+v*[.2126,.7152,.0722][i],0);
+    const blend=(fore,back)=>back.map((v,i)=>v*(1-(fore[3]??1))+fore[i]*(fore[3]??1));
+    const art=()=>document.querySelector(".pause-stage>canvas").getContext("2d");
+    const values=[];
+    for(let i=0;i<20;i++) {
+      padSettingsBtn.click();
+      const px=[...art().getImageData(525,225,1,1).data];
+      const bg=blend(px.slice(0,3).concat(px[3]/255),[255,255,255]);
+      for(const el of padSettings.querySelectorAll("header>*,button,summary,label,b,td,output,kbd")) {
+        const ink=lum(color(getComputedStyle(el).color));
+        const ancestors=[];
+        for(let node=el;node!==grimoire;node=node.parentElement) ancestors.unshift(node);
+        // Include the lightest sapphire and highlight stops over both the
+        // synthetic plate and the worst case: a clear patch over white.
+        for(let result of [bg,[255,255,255]]) {
+          for(const node of [grimoire,...ancestors]) {
+            const cs=getComputedStyle(node);
+            result=blend(color(cs.backgroundColor),result);
+            const stops=[...cs.backgroundImage.matchAll(/rgba?\([^)]*\)/g)].map(([v])=>blend(color(v),result));
+            if(stops.length) result=stops.sort((a,b)=>lum(b)-lum(a))[0];
+          }
+          const base=lum(result);
+          values.push((Math.max(ink,base)+.05)/(Math.min(ink,base)+.05));
+        }
+      }
+      if (i%2===0) {padEdit.click();padCancel.click();}
+      padClose.click();
+      if (overlay.inert||document.querySelector("#grimoire")||!document.querySelector(".paper").classList.contains("display-status"))
+        throw Error("leaked page or hidden data");
+    }
+    return {min:Math.min(...values),listeners:counts.listeners,canvases:counts.canvases.length,blobs:counts.blobs};
+  });
+  assert.ok(result.min>=4.5,JSON.stringify(result));
+  assert.deepEqual([result.listeners,result.canvases,result.blobs],[0,0,0]);
+});
+
+
+test("unselected native console rows are unboxed; focused rows wash and gauges stay operable",async t=>{
+  const p=await fixture(t,1280,720,"keyboard",false,true);
+  await p.click("#padSettingsBtn");
+  await p.keyboard.press("Tab");
+  const appearance=await p.evaluate(()=>{
+    const row=document.querySelector("[data-rebind=attack]"),cs=getComputedStyle(row);
+    const header=getComputedStyle(document.querySelector(".pad-keys summary"));
+    const frame=grimoire.getBoundingClientRect(),stage=document.querySelector(".pause-stage").getBoundingClientRect();
+    const plate=window.paintTracks.find(([,clip])=>clip==="MULTI_F_7_2");
+    return {quiet:cs.backgroundImage==="none"&&cs.backgroundColor==="rgba(0, 0, 0, 0)"&&cs.borderTopWidth==="0px"&&
+      cs.borderInlineStartWidth==="0px"&&cs.borderRadius==="0px"&&header.backgroundColor==="rgba(0, 0, 0, 0)",
+      breathing:frame.top>stage.top+14&&stage.right-frame.right>18,
+      midtone:getComputedStyle(grimoire).backgroundImage.includes("gradient")&&
+        parseInt(plate[8]?.slice(-2),16)<95};
+  });
+  assert.deepEqual(appearance,{quiet:true,breathing:true,midtone:true});
+  await p.locator("[data-rebind=attack]").focus();
+  assert.ok(await p.evaluate(()=>{
+    const row=document.activeElement;
+    return getComputedStyle(row).backgroundImage.includes("gradient")&&getComputedStyle(row,"::before").content.includes("◆");
+  }));
+  const gauge=await p.evaluate(()=>{
+    document.querySelector(".pad-map-wrap").open=true;
+    padStrength.focus();
+    const h=padStrength.getBoundingClientRect().height;
+    const start=Number(padStrength.value);
+    controller("ArrowLeft");
+    return [h,Number(padStrength.value)===start-1,
+      padStrength.style.getPropertyValue("--gauge-fill")===padStrength.value+"%"];
+  });
+  assert.ok(gauge[0]>=44);
+  assert.deepEqual(gauge.slice(1),[true,true]);
+  assert.match(src("game.css"),/slider-runnable-track[^{]*\{[^}]*height:5px/);
+});
+
+
+test("sapphire accents sit behind the page; the signed footer is local-only on loopback",async t=>{
+  const origin="http://127.0.0.1:8765";
+  const p=await fixture(t,844,390,"touch",false,true,origin);
+  const external=[];
+  p.on("request",r=>{if(new URL(r.url()).origin!==origin)external.push(r.url());});
+  await p.click("#padSettingsBtn");
+  const art=await p.evaluate(()=>{
+    const deco=grimoire.querySelector(".pad-ornaments");
+    if (!deco) return null;
+    const css=getComputedStyle(deco);
+    const mark=getComputedStyle(deco.querySelector(".pad-watermark"));
+    const head=[getComputedStyle(padHeading,"::before"),getComputedStyle(padHeading,"::after")];
+    return [deco.getAttribute("aria-hidden"),css.pointerEvents,deco.querySelectorAll(".pad-clasp").length,
+      Number(mark.opacity),head.every(style=>style.display!=="none"&&style.clipPath!=="none"),
+      getComputedStyle(grimoire).backgroundImage.includes("rgba(12, 28, 58, 0.72)"),hit(padEdit)];
+  });
+  assert.ok(art, "ornament layer absent");
+  assert.deepEqual(art,["true","none",4,.075,true,true,true]);
+  const signed=p.locator("#padSettings>footer.pad-credit");
+  await signed.scrollIntoViewIfNeeded();
+  const credit=await signed.evaluate(el=>{
+    const emblem=el.querySelector(".pad-credit-mark"),r=emblem.getBoundingClientRect();
+    const view=padSettings.getBoundingClientRect(),footer=el.getBoundingClientRect();
+    return {mark:emblem.textContent.trim(),size:[r.width,r.height],text:el.textContent.replace(/\s+/g," ").trim(),
+      last:padSettings.lastElementChild===el,visible:footer.top>=view.top&&footer.bottom<=view.bottom,
+      live:el.querySelectorAll("a,button,img,[src],[href],[tabindex]").length};
+  });
+  assert.deepEqual(credit,{mark:"A",size:[16,16],
+    text:"A Audrey-cn · BYOG Research Port github.com/Audrey-cn/odin-sphere-port",
+    last:true,visible:true,live:0});
+  await p.click("#padEdit");
+  assert.ok(await p.evaluate(()=>pad.editing&&getComputedStyle(document.querySelector(".pad-credit")).display==="none"&&
+    getComputedStyle(document.querySelector(".pad-ornaments")).display==="none"));
+  await p.click("#padCancel");await p.keyboard.press("Escape");
+  assert.equal(await p.locator(".pad-credit,.pad-ornaments").count(),0);
+  assert.deepEqual(external,[]);
 });

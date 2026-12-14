@@ -81,15 +81,30 @@ try {
   assert.ok(idleStick.hidden || idleStick.rects === 0, "floating stick visible while idle");
   console.log("PASS compact layout", layout.viewport, layout.count, "buttons", JSON.stringify(report.layout.arc));
 
-  // v2.2: pause is the LV bookmark clasp (the old #pause block is gone);
-  // the 操作設定 card is still reached from the pause card's bottom row.
+  // Open the native pause roster from the LV clasp, then its CONTROL ribbon.
+  // Unlike the detached touch editor, this right page is not a modal.
   async function openPadSettings() {
     await tapId("pauseClasp");
     await wait("document.getElementById('overlay')?.hidden===false");
     await click("padSettingsBtn");
     await wait('!!document.getElementById("padSettings")');
     assert.equal(await ev("__test.route().paused"), true, "settings must keep the world paused");
-    assert.ok(await ev("document.getElementById('overlay').inert"), "pause controls still active behind settings");
+    const controls = parse(await ev(`JSON.stringify((()=>{
+      const overlay=document.getElementById("overlay");
+      const stage=overlay.querySelector(".pause-stage");
+      const stats=stage?.querySelector(".status-fields");
+      const panel=stage?.querySelector("#padSettings");
+      const ribbon=stage?.querySelector("#padSettingsBtn");
+      return {
+        pauseVisible:!overlay.hidden&&!overlay.inert,
+        statsHidden:stats?.hidden===true&&!stage.querySelector(".paper").classList.contains("display-status"),
+        visible:!!panel?.getClientRects().length&&getComputedStyle(panel).visibility==="visible",
+        focused:!!panel?.contains(document.activeElement),
+        ribbonActive:ribbon?.getAttribute("aria-expanded")==="true"
+      };
+    })())`));
+    assert.deepEqual(controls,{pauseVisible:true,statsHidden:true,visible:true,focused:true,ribbonActive:true},
+      "CONTROL must own the visible right page while the pause roster stays available");
   }
 
   // ---- 2. Settings card ------------------------------------------------
