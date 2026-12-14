@@ -53,6 +53,11 @@ const ATLAS = new URL("../../data/web/menu/SKILL_COMMON/0.webp", import.meta.url
 
 let cacheKey = null;
 let cachePromise = null;
+let activeUrls = [];
+function release(urls) {
+  for (const url of urls) URL.revokeObjectURL(url);
+  urls.length = 0;
+}
 
 function loadImage(src) {
   return new Promise((resolve, reject) => {
@@ -96,7 +101,8 @@ function urlOf(canvas) {
   return new Promise((resolve, reject) => {
     canvas.toBlob(blob => {
       if (!blob) { reject(Error("skin crop encode")); return; }
-      resolve(URL.createObjectURL(blob));
+      try { resolve(URL.createObjectURL(blob)); }
+      catch (e) { reject(e); }
     }, "image/png");
   });
 }
@@ -123,24 +129,39 @@ export async function loadSealSkin(version = null) {
   const src = ATLAS.href + (version ? "?v=" + encodeURIComponent(version) : "");
   if (cachePromise && cacheKey === src) return cachePromise;
   cacheKey = src;
-  cachePromise = loadImage(src).then(async atlas => {
-    const parts = {};
-    for (const [name, rect] of Object.entries(PARTS)) parts[name] = await crop(atlas, rect);
-    const aura = {};
-    for (const [name, rect] of Object.entries(AURAS)) aura[name] = await crop(atlas, rect, true);
+  const urls = [];
+  // A slow, superseded crop must neither publish its URLs nor invalidate
+  // the new promise. Keep the last usable set until a replacement is ready.
+  const request = loadImage(src).then(async atlas => {
+    const parts = {}, aura = {};
+    for (const [rects, target, glow] of [[PARTS,parts,false],[AURAS,aura,true]]) {
+      for (const [name,rect] of Object.entries(rects)) {
+        if (cachePromise !== request) { release(urls); return null; }
+        target[name] = await crop(atlas,rect,glow);
+        urls.push(target[name]);
+      }
+    }
+    if (cachePromise !== request) { release(urls); return null; }
+    release(activeUrls);
+    activeUrls = urls;
     return Object.freeze({...parts, aura: Object.freeze(aura), source: src});
   }).catch(error => {
-    // Keep the pad usable: callers fall back to the CSS-only ring.
-    cachePromise = null;
-    console.warn("皮膚圖集未載入", error);
+    release(urls);
+    if (cachePromise === request) {
+      cachePromise = null;
+      cacheKey = null;
+      console.warn("皮膚圖集未載入", error);
+    }
     return null;
   });
-  return cachePromise;
+  cachePromise = request;
+  return request;
 }
 
 export function clearSealSkin() {
   cachePromise = null;
   cacheKey = null;
+  release(activeUrls);
 }
 
 /** Attach the crop URLs as CSS custom properties on a root element. */

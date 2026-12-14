@@ -124,6 +124,14 @@ function buildTextureArray(textures) {
 }
 
 const arrayMatCache = new WeakMap();
+function disposeTextureArray(textures) {
+  const array = arrayCache.get(textures);
+  if (!array) return;
+  for (const material of Object.values(arrayMatCache.get(array.tex) || {})) material.dispose();
+  arrayMatCache.delete(array.tex);
+  arrayCache.delete(textures);
+  array.tex.dispose();
+}
 function arrayMaterial(array, blend, flame) {
   let cache = arrayMatCache.get(array.tex);
   if (!cache) arrayMatCache.set(array.tex, cache = {});
@@ -447,6 +455,151 @@ function makeAnimLayer(layer, texs, order, tint) {
   return anim;
 }
 
+// v2.4 网页适配, opt in with ?animbatch=1. One strip per contiguous
+// animated span, bounded by the actor split, static, wrap and stone layers.
+// Keep the authored clocks/keys intact. At draw time only the selected keys
+// participate: A,A,B,A => AA/B/A, never AAA/B (transparent painter's order).
+// 16 mat4s use 64 vertex uniform vectors; leave room for the Three built-ins.
+const STRIP_SIZE = 16;
+function stripMaterial(source, poses) {
+  const m = source.clone();
+  m.customProgramCacheKey = () => "stage-pose-v1:" + source.customProgramCacheKey();
+  m.onBeforeCompile = (shader, renderer) => {
+    source.onBeforeCompile(shader, renderer);
+    shader.uniforms.stageModelView = {value:poses};
+    // Use the exact Three r160 projection arithmetic, not CPU-baked Float32
+    // positions followed by a second float32 camera transform.
+    shader.vertexShader = "attribute float stagePose; uniform mat4 stageModelView[" + STRIP_SIZE + "];\n" +
+      shader.vertexShader.replace("#include <project_vertex>",
+        THREE.ShaderChunk.project_vertex.replace("modelViewMatrix","stageModelView[int(stagePose)]"));
+  };
+  return m;
+}
+
+function animationStrip(rows) {
+  const poses = Array.from({length:STRIP_SIZE},()=>new THREE.Matrix4());
+  const sources = new Map();
+  let vertices=0, indices=0, order=Infinity, common=false;
+  const slots = rows.map((row, pose) => {
+    let vMax=0, iMax=0;
+    const keys = row.anim.keys.map(key => {
+      let v=0, i=0;
+      const parts = key.children.map(mesh => {
+        const g = mesh.geometry;
+        v += g.attributes.position.count;
+        i += g.index.count;
+        order = Math.min(order, mesh.renderOrder);
+        const source = mesh.material;
+        let entry = sources.get(source);
+        if (!entry) {
+          entry = {index:sources.size,pose};
+          sources.set(source,entry);
+        } else if (entry.pose!==pose) common=true;
+        return {mesh, material:entry.index, colorVersion:-1};
+      });
+      vMax=Math.max(vMax,v);
+      iMax=Math.max(iMax,i);
+      return parts;
+    });
+    vertices+=vMax;
+    indices+=iMax;
+    return {row,keys,pose,active:null};
+  });
+  if (!common) return null; // No material in common even across key changes.
+  const geo = new THREE.BufferGeometry();
+  for (const [name,width] of [["position",3],["uv",2],["stageFog",4],["color",4],["stagePose",1]]) {
+    geo.setAttribute(name,new THREE.BufferAttribute(new Float32Array(vertices*width),width)
+      .setUsage(THREE.DynamicDrawUsage));
+  }
+  geo.setIndex(new THREE.BufferAttribute(new Uint32Array(indices),1).setUsage(THREE.DynamicDrawUsage));
+  const materials = Array.from(sources.keys(),source=>stripMaterial(source,poses));
+  const strip = new THREE.Mesh(geo, materials);
+  strip.name="scene:animation-strip";
+  strip.renderOrder=order;
+  // Keep the originals in the hierarchy so their matrixWorld includes both
+  // parallax and all parent transforms, but never upload their source buffers.
+  for (const slot of slots) for (const parts of slot.keys)
+    for (const part of parts) part.mesh.visible=false;
+
+  const local = new THREE.Matrix4(), sphere = new THREE.Sphere();
+  geo.boundingSphere = new THREE.Sphere();
+  strip.updateMatrixWorld = function(force) {
+    THREE.Mesh.prototype.updateMatrixWorld.call(this,force);
+    let layout=false;
+    for (const slot of slots) {
+      const {row,keys} = slot, a = row.anim;
+      const active = row.group.visible && !row.hideForFlight && a.root.visible ?
+        keys[a.times[a.idx][0]] : null;
+      if (slot.active!==active) { layout=true; slot.active=active; }
+    }
+    // Visibility may change without a tick (flight groups, animReset).
+    // Repack only on key change; ordinary motion updates uniforms, fog only colour.
+    if (layout) geo.clearGroups();
+    geo.boundingSphere.makeEmpty();
+    let vo=0, io=0, previous=null, calls=0, recolor=false;
+    for (const slot of slots) {
+      if (!slot.active) continue;
+      local.multiplyMatrices(slot.row.group.matrix,slot.row.anim.root.matrix);
+      for (const part of slot.active) {
+        const {attributes:attrs,index,boundingSphere} = part.mesh.geometry;
+        geo.boundingSphere.union(sphere.copy(boundingSphere).applyMatrix4(local));
+        if (layout) {
+          for (const name of ["position","uv","stageFog"])
+            geo.attributes[name].array.set(attrs[name].array,vo*attrs[name].itemSize);
+          geo.attributes.stagePose.array.fill(slot.pose,vo,vo+attrs.position.count);
+          for (let i=0;i<index.count;i++) geo.index.array[io+i]=index.array[i]+vo;
+          if (previous?.materialIndex===part.material) previous.count+=index.count;
+          else {
+            geo.addGroup(io,index.count,part.material);
+            previous=geo.groups.at(-1);
+          }
+        }
+        if (layout || part.colorVersion!==attrs.color.version) {
+          geo.attributes.color.array.set(attrs.color.array,vo*4);
+          part.colorVersion=attrs.color.version;
+          recolor=true;
+        }
+        vo+=attrs.position.count;
+        io+=index.count;
+        calls++;
+      }
+    }
+    if (layout) {
+      geo.setDrawRange(0,io);
+      geo.index.needsUpdate=true;
+      for (const name of ["position","uv","stageFog","stagePose"]) geo.attributes[name].needsUpdate=true;
+    }
+    if (recolor) geo.attributes.color.needsUpdate=true;
+    this.visible=io>0;
+    this.userData.sourceRuns=calls;
+  };
+  strip.onBeforeRender = function(renderer,scene,camera,geometry,material,group) {
+    // Three calls this once per group; groups of the same transparent mesh
+    // compare equal and are stably ordered in r160.
+    if (group && group!==geo.groups[0]) return;
+    for (const {pose,row} of slots)
+      poses[pose].multiplyMatrices(camera.matrixWorldInverse,row.anim.root.matrixWorld);
+  };
+  return strip;
+}
+
+function installAnimationStrips(root, layers) {
+  const strips=[];
+  let span=[];
+  function flush() {
+    const strip=span.length>1 && animationStrip(span);
+    if (strip) { root.add(strip); strips.push(strip); }
+    span=[];
+  }
+  for (const row of layers) {
+    if (!row.anim || !row.batchSide) { flush(); continue; }
+    if (span.length===STRIP_SIZE || (span.length && span[0].batchSide!==row.batchSide)) flush();
+    span.push(row);
+  }
+  flush();
+  return strips;
+}
+
 // base 形如 "../../data/web/scenes/<id>/"；目录名统一小写（兼容 macOS 大小写不敏感）
 // 本地服务/浏览器偶发连接重置：取数重试（最终仍失败才抛出，由调用方决定兜底）
 async function fetchJSON(url, tries = 3) {
@@ -556,7 +709,7 @@ export async function loadScene(sceneId,V) {
   } else forget();
   const room=await (pending || readRoom(dir,V));
   try { return assemble(sceneId,room); }
-  catch (e) { release(room.slots); throw e; }
+  catch (e) { disposeTextureArray(room.textures); release(room.slots); throw e; }
 }
 function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framing}) {
   const x0 = motion ? data.stage.rect[0] : 0;
@@ -636,6 +789,11 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
   // increasing renderOrder, so translucent layering is unchanged.
   const noQuads = !/(?:\?|&)quads=1(?:&|$)/.test(globalThis.location?.search || "");
   const noArray = !/(?:\?|&)array=1(?:&|$)/.test(globalThis.location?.search || "");
+  const flags = new URLSearchParams(globalThis.location?.search);
+  const animBatch = flags.get("animbatch")==="1";
+  const debug = flags.get("quaddbg")==="1";
+  // Atmosphere weights depend on authored layers, not the number of draws.
+  if (!noQuads) layers.logicalBands=[];
   const array = noQuads || noArray ? null : buildTextureArray(textures);
   const solidTex = textures.find(Boolean) || null;
   let pending = null;
@@ -645,7 +803,9 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
     const material = pending.array ? arrayMaterial(pending.array, blend, flame)
       : materialFor(tex, blend, solid);
     const mesh = new THREE.Mesh(mergeGeometries(geos), material);
-    mesh.renderOrder = order++;    const g = new THREE.Group();
+    mesh.renderOrder = order++;
+    if (debug) mesh.userData.staticRuns=geos.length;
+    const g = new THREE.Group();
     g.name = "scene:" + (row.name || "layer");
     g.add(mesh);
     if (row.period) {
@@ -676,9 +836,13 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
       }
     }
     if (affine?.[index]) placeAffine(layer,affine[index],reflection);
-    if (order<0 && index>=motion?.actorAt) order=100000;
+    if (order<0 && index>=motion?.actorAt) {
+      flushBatch(); // Commit the pending background with its original negative order.
+      order=100000;
+    }
 
     const row = computeRow(layer);
+    layers.logicalBands?.push(row.k);
     const stone = adaptStone && index>=motion?.actorAt &&
       stonework.has((layer.name || "").replace(/(?:_track\d+)?_\d+$/,""));
     // Wrap (period) layers derive their group centre/radius from all quads in
@@ -745,6 +909,7 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
     const g = new THREE.Group();
     g.name = "scene:" + (layer.name || "layer");
     if (layer.anim) {
+      if (animBatch && !row.period && !stone) row.batchSide=order<0?-1:1;
       const anim = makeAnimLayer(layer, textures, order, tint);
       order = anim.nextOrder;
       g.add(anim.root);
@@ -773,6 +938,7 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
   }
   flushBatch();
 
+  const strips = animBatch ? installAnimationStrips(root,layers) : null;
   const scene = {
     id: data.id || sceneId,
     root,
@@ -791,7 +957,9 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
         if (o.geometry) resources.add(o.geometry);
       });
       for (const r of resources) r.dispose();
-      if (array) array.tex.dispose();
+      if (array) disposeTextureArray(textures);
+      if (strips) for (const strip of strips) for (const m of strip.material) m.dispose();
+      if (debug && globalThis.__sceneDebug===this) delete globalThis.__sceneDebug;
       if (stoneMaterials) for (const m of stoneMaterials.values()) m.dispose();
       release(slots);
     },
@@ -870,7 +1038,35 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
   };
   // Read-only probe for the v2.1 static-quad batching benchmark. Off by default;
   // only a ?quaddbg=1 page exposes the assembled scene graph.
-  if (/(?:\?|&)quaddbg=1(?:&|$)/.test(globalThis.location?.search || "")) {
+  if (debug) {
+    // Record actual submissions, not just query flags or constructed meshes.
+    let canvas;
+    const probe = scene.batchProbe = {
+      getCanvas() { return canvas; },
+      staticEnabled:!noQuads, animatedEnabled:animBatch,
+      reset() {
+        canvas=null;
+        Object.assign(this,{camera:null,legacy:0,staticDraws:0,staticRuns:0,
+          animatedDraws:0,animatedRuns:0});
+      },
+    };
+    probe.reset();
+    root.traverse(mesh=>{
+      if (!mesh.isMesh) return;
+      const before=mesh.onBeforeRender;
+      mesh.onBeforeRender=function(renderer,world,camera,geometry,material,group) {
+        before.call(this,renderer,world,camera,geometry,material,group);
+        canvas=renderer.domElement;
+        probe.camera ??= [camera.position.x,camera.position.y,camera.zoom,camera.left,camera.right,camera.top,camera.bottom];
+        if (this.userData.staticRuns) {
+          probe.staticDraws++;
+          probe.staticRuns+=this.userData.staticRuns;
+        } else if (strips?.includes(this)) {
+          probe.animatedDraws++;
+          if (group===geometry.groups[0]) probe.animatedRuns+=this.userData.sourceRuns;
+        } else probe.legacy++;
+      };
+    });
     globalThis.__sceneDebug = scene;
   }
   return scene;
