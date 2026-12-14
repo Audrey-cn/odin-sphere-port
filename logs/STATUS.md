@@ -1,8 +1,8 @@
-- updated: 2026-12-14 22:10:00
-- stage: v2.4 Dot 纯云端 3 路 PR（PR #1/#2/#3）合入与本机真实 BYOG 验收封板
-- state: READY_FOR_REVIEW
+- updated: 2026-12-14 23:48:00
+- stage: v2.5 PS4 质感画质/动作手感与原生魔导书 UI（PR #4/#5/#6/#7/#8）全量合入与真机封板
+- state: DONE
 - active_job: none
 - retry_count: 0
-- last_truth: 39 项新增单测全绿（play.py 6/6、offline_tools 5/5、scene_batch 8/8、save_recovery 6/6、touch_layout 14/14）；本机真实 BYOG 门禁全绿——accept_touchpad（补 showPause/closePadSettings 同步 syncTouchUI 后全通）、accept_seal_hud 60.1fps、accept_hud、accept_saves、accept_mobile_native_ux、accept_playable 58/58、accept_finale 5/5、check_scene_memory 10 步 A→B→A 零泄漏；accept_scene_batch 7 帧逐像素 diff=0（动画合批默认关闭待 R2 推进）
+- last_truth: 全量离线单测 81/81 PASS（test_play_http 6/6、test_offline_tools 5/5、test_scene_batch 8/8、test_save_recovery 6/6、test_interp_determinism 5/5、test_visual_clarity 9/9、test_motion_feel 13/13、test_touch_layout 14/14、test_grimoire_ui 8/8、test_grimoire_u2u3 7/7）；本机真实 BYOG Metal Headless Edge 9/9 全绿（accept_seal_hud 60.3fps、accept_touchpad、accept_hud、accept_saves、accept_mobile_native_ux、accept_v20_quality、accept_playable 58/58 含动作交叉淡入、accept_finale 5/5、check_scene_memory 30 步零泄漏）；实机截图视觉审查通过（U1 魔导书暂停/设定/编辑、U2 盾缘微光/深金摇杆刻度/道具环与技能轮原位键帽热切/红蜡急救章与青铜皮革短签、U3 商店/读档/阁楼/装备/地图/资料馆统一装帧）
 - blocker: none
-- next: 待用户拍板启动下一波 Dot 6.3 设计落地：渲染 R1（隔离显示插值对弹道判定写回）+ UI U1（原生魔导书「暂停→操作设定→编辑→返回」一整页）
+- next: v2.5 已完整收版推送私有仓 main；可随时切回巡检月之民 M6 与 dqb-port
