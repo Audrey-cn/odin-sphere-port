@@ -83,7 +83,7 @@ try {
   await open("?campaign=gwen&tutorial=1&reading=1");
   await wait(`(()=>{
     const c=document.querySelector("#battleHud").getContext("2d");
-    return c.getImageData(842,409,117,57).data.some((v,i)=>i%4===3 && v>100);
+    return c.getImageData(760,90,150,150).data.some((v,i)=>i%4===3 && v>100);
   })()`);
   await tick(2);
   await checkIcon("gwen","IDLE");
@@ -93,8 +93,9 @@ try {
   assert.ok((await sample(883,42,42,23)).solid>280,"PXP");
   assert.ok((await sample(570,38,6,54)).solid>35,"radar frame");
   assert.ok((await sample(781,53,21,32)).bright>120,"gold door");
-  assert.ok((await sample(849,412,53,50)).solid>650,"current room on minimap");
-  assert.ok((await sample(928,412,32,50)).solid>260,"next room on minimap");
+  // v2.2: the clipped map occupies the top-right corner now (its native slot
+  // begins at the plane top), so the room glyphs are no longer at y≈412.
+  assert.ok((await sample(760,90,150,150)).solid>1500,"minimap room outlines not painted");
   await shot("hud-first-ready");
   await key("ArrowRight",true);
   await tick(225);
@@ -136,25 +137,36 @@ try {
   await open("?campaign=gwen");
   await tick(1);
   assert.ok((await sample(14,8,160,84)).bright>200,"landscape HP missing");
-  await wait(`(()=>{
-    const c=document.querySelector("#battleHud").getContext("2d");
-    const top=document.querySelector("#ringKey").getBoundingClientRect().top;
-    // v1.6: the compact 物/術 pair sits at y≈108 and the clipped map remains
-    // in the right corner above it. Assert map pixels above the pair and that
-    // the pair does not overlap the native #pause.
-    const d=c.getImageData(755,0,86,Math.max(1,Math.floor(top-8))).data;
-    const pause=document.querySelector("#pause").getBoundingClientRect();
-    const ring=document.querySelector("#ringKey").getBoundingClientRect();
-    return top>60 && top<140 && d.some((v,i)=>i%4===3 && v>100) &&
-      !(ring.left<pause.right && ring.right>pause.left && ring.top<pause.bottom && ring.bottom>pause.top);
-  })()`);
-  assert.ok((await sample(760,260,72,75)).solid<20,"map behind touch buttons");
+  // v2.2: the top-right minimap must own that corner. The old debug #pause
+  // block is gone, the two 物/術 cameos moved to the bottom edge, and the map
+  // is clamped fully on screen — assert placement and zero overlap with any
+  // touch control instead of the old ring-anchor geometry.
+  const mapCheck = await ev(`JSON.stringify((()=>{
+    const m=document.querySelector("#minimapButton");
+    const r=m.getBoundingClientRect();
+    const touch=[...document.querySelectorAll("#touch .tbtn")].filter(b=>b.getClientRects().length)
+      .map(b=>b.getBoundingClientRect());
+    const hits=[...document.querySelectorAll("#hud .hud-tap,#pauseClasp")]
+      .filter(b=>b.getClientRects().length).map(b=>b.getBoundingClientRect());
+    const overlaps=(a,c)=>!(a.right<=c.left||a.left>=c.right||a.bottom<=c.top||a.top>=c.bottom);
+    return {box:[Math.round(r.x),Math.round(r.y),Math.round(r.width),Math.round(r.height)],
+      visible:!m.hidden && r.width>40 && r.height>40,
+      inView:r.left>=0 && r.top>=0 && r.right<=innerWidth+1 && r.bottom<=innerHeight+1,
+      pauseHidden:getComputedStyle(document.querySelector("#pause")).display==="none",
+      touchOverlap:touch.filter(t=>overlaps(r,t)).length,
+      hudOverlap:hits.filter(t=>overlaps(r,t)).length};
+  })())`);
+  const mapState = JSON.parse(mapCheck);
+  assert.ok(mapState.visible && mapState.inView, "minimap not fully on screen: " + mapCheck);
+  assert.ok(mapState.pauseHidden, "legacy #pause block is still visible");
+  assert.equal(mapState.touchOverlap, 0, "touch controls cover the minimap: " + mapCheck);
+  assert.equal(mapState.hudOverlap, 0, "HUD taps cover the minimap: " + mapCheck);
   const point = await ev(`(()=>{
-    const p=document.querySelector("#pause"),r=p.getBoundingClientRect();
+    const p=document.querySelector("#pauseClasp"),r=p.getBoundingClientRect();
     const x=Math.floor(r.x+r.width/2),y=Math.floor(r.y+r.height/2);
     return p.contains(document.elementFromPoint(x,y)) ? {x,y}:null;
   })()`);
-  assert.ok(point,"pause button blocked by HUD");
+  assert.ok(point,"LV settings clasp blocked by HUD");
   await shot("hud-landscape");
   await send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[point]});
   await send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});

@@ -62,9 +62,9 @@ const visibleTouch = () => ev(`(()=>{const bs=[...document.querySelectorAll("#to
     +getComputedStyle(b).opacity>.01);
   return {n:bs.length,ids:bs.map(b=>b.id),suspended:window.__touchPad?.suspended};})()`);
 const first = async sel => (await rects(sel)).list.find(q => q.w > 0 && q.h > 0);
-const battleKeys = ["attackKey", "jumpKey", "guardKey", "dodgeKey"];
+const battleKeys = ["attackKey", "jumpKey", "evadeKey"];
 const contextKeys = ["phozonKey", "skillKey", "rageKey"];
-const safeHidden = ["guardKey", "dodgeKey", "skillKey"];
+const safeHidden = ["evadeKey", "skillKey"];
 const visible = list => list.filter(q => q.w > 1 && q.h > 1);
 
 async function touchIds() {
@@ -124,7 +124,7 @@ async function layoutCheck(label, w, h, touchDevice) {
   }
   if (touchDevice) {
     for (const id of battleKeys) assert.ok(visual.some(q => q.id === id), label + " missing " + id);
-    assert.ok(visual.filter(q => battleKeys.includes(q.id)).length <= 4, label + " more than four combat keys");
+    assert.ok(visual.filter(q => battleKeys.includes(q.id)).length <= 3, label + " more than three combat keys");
     // The hidden stick must not occupy the screen while idle.
     const stick = await ev(`(()=>{const e=document.getElementById("stick");const r=e.getBoundingClientRect();
       return {w:r.width,h:r.height,vis:getComputedStyle(e).visibility,
@@ -185,7 +185,7 @@ try {
   await resizeMobile(873, 393, 2.75, true);
   await delay(420);
   const battleIds = await touchIds();
-  for (const id of ["attackKey", "jumpKey", "guardKey", "dodgeKey", "skillKey"]) {
+  for (const id of ["attackKey", "jumpKey", "evadeKey", "skillKey"]) {
     assert.ok(battleIds.includes(id), "battle room is missing " + id + ": " + battleIds.join(","));
   }
   const skill = await ev(`(()=>{const b=document.getElementById("skillKey");
@@ -216,7 +216,7 @@ try {
   await shot("v17-03-phozon-absorb");
   report.v17.absorb = absorb;
 
-  // ---- 1c. Safe village unloads 挡/闪/技 -----------------------------------
+  // ---- 1c. Safe village unloads the fused 閃/擋 seal and the skill ball ---
   await resumePhone({fresh: false});
   await enterTown();
   await delay(600);

@@ -49,3 +49,6 @@
 | D43 | v2.1 音频**不转码**，只做 JSON 无损 brotli 化；放弃总盘 ≤230 MiB 目标 | afinfo 全量实测 11.44h/315.84 MiB（event 6.76h@63k、bgm 2.22h@80k）。95 MiB 折合全域平均 ~19kbps，连 Opus 也会明显失真；WebP q92 按用户要求不动。用户拍板「只做 JSON 无损 ~409 MiB」 | 已执行（用户拍板） |
 | D44 | v1.5 的 gzip_static 在提交的 `tools/play.py` 中**丢失**（运行中的旧进程仍带该逻辑，新进程 1769 个 gz-only JSON 全 404）；v2.1 修复并升级为 br→gz 优先 | 实测新端口 `velvet.json` 404、旧进程 200；`git show 71b7ba7:tools/play.py` 无映射。`open_static()` 现支持 `.json.br`/`.json.gz`，selftest 覆盖 gz-only | 已修复（B） |
 | D45 | 长程动画 JSON 改用 **brotli q11 lgwin24**（磁盘保留 `.br`） | 实测 `boss_leavanthan` 7.57 MiB(gzip) → 0.115 MiB(brotli)，roundtrip 字节全等；gzip 的 32KiB 窗口看不到长程重复，brotli 16MiB 窗口可 | 执行中（B） |
+| D46 | v2.2 右上角只留原版小地图：隐藏 `#pause`、移除 `⚙` 与 `物/術` 素圆；地图按 800×448 面 `POS_X=341/POS_Y=148` 复原，右缘内缩 8px | 旧锚点 `h-224sy` 把 336×329 裁切推到屏幕上缘；`accept_hud` 采样同步改到右上；交互胶囊从 18% 下移到 66%，避开地图/技能球/盾章 | 已执行（B/A−，docs/139） |
+| D47 | HUD 实体直点 + 书签扣：点 HP=道具环、点 PP=技能环；LV 正下方 `◆ 選單 · 設定` 开统一暂停（画质/键位在操作設定页） | 命中框由 `hud.js` 实测绘制矩形（`__hudHits`）而非猜偏移；修正 v2.0 操作設定标签 `pointer-events:none` 被 hotspot 覆盖、真实触摸不可达 | 已执行（B，docs/139） |
+| D48 | `閃/擋` 合一：<180ms 无敌闪避、≥180ms 持盾、松手收盾 | 网页触控适配（B）；键盘 L/K、手柄 RB/B 保持分离；180ms 是可用性阈值，未与原机时序对齐 | 已执行（B，docs/139） |

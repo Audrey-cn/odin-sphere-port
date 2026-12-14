@@ -1,0 +1,808 @@
+(node:82279) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading mercedes new book
+card mercedes 0 1 16 C0_2
+film C0_2_2 3 / 10556
+card mercedes 0 2 07 C0_5
+tutorial 0 MERCEDES {
+  steps: 1121,
+  battle: false,
+  lift: false,
+  hp: 105,
+  score: 0,
+  climb: {
+    steps: 154,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: 0,
+    endY: 800,
+    gap: 0,
+    grounded: true
+  }
+}
+tutorial 1 MERCEDES2 {
+  steps: 5665,
+  battle: true,
+  lift: false,
+  hp: 87,
+  score: 42,
+  training: [
+    'IDLE',         'WALK',
+    'RUN_START',    'HURT',
+    'CHARGE_START', 'SLIDE',
+    'TURN',         'RUN',
+    'KO',           'LOW_SHOT_L',
+    'ATTACK'
+  ]
+}
+card mercedes 0 3 13_2 C0_6
+film C0_6_1 2 / 6353
+film C0_6_2 1 / 8040
+card mercedes 1 1 44 C1_1_H1
+departure mercedes 1_Elrit 19 Area44 PORTAL02 { steps: 360, battle: false, lift: false, hp: 105, score: 0 }
+atlas mercedes 1 2
+card mercedes 1 2 44 C1_2
+film C1_2_1 1 / 7015
+card mercedes 1 3 06 C1_3
+key route mercedes 99
+room mercedes 1_Elrit 3 Area06_a_12 PORTAL02 { steps: 246, battle: false, lift: false, hp: 105, score: 0 }
+room mercedes 1_Elrit 4 Area06_a_03_R PORTAL08 {
+  steps: 2974,
+  battle: true,
+  lift: false,
+  hp: 83,
+  score: 32,
+  flight: undefined
+}
+eat mercedes 桑椹 30 2
+eat mercedes 桑椹 30 2
+room mercedes 1_Elrit 5 Area06_a_23 PORTAL01 { steps: 495, battle: false, lift: false, hp: 113, score: 32 }
+farm start mercedes EnemyArrange/MER/1_Elrit_ARRANGE24.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/1_Elrit_ARRANGE24.oeb { hero: 'mercedes', seed: 1, harvested: 2, spent: 6, xp: 60, level: 3 }
+room mercedes 1_Elrit 6 Area06_a_08_R PORTAL08 {
+  steps: 1650,
+  battle: true,
+  lift: false,
+  hp: 123,
+  score: 48,
+  flight: undefined
+}
+farm start mercedes EnemyArrange/MER/1_Elrit_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/1_Elrit_ARRANGE31.oeb { hero: 'mercedes', seed: 1, harvested: 2, spent: 6, xp: 60, level: 4 }
+room mercedes 1_Elrit 12 Area56_a_07_R PORTAL00 {
+  steps: 2550,
+  battle: true,
+  lift: false,
+  hp: 133,
+  score: 112,
+  flight: undefined
+}
+room mercedes 1_Elrit 16 Area56_09_R PORTAL00 {
+  steps: 5752,
+  battle: true,
+  lift: false,
+  hp: 88,
+  score: 233,
+  flight: undefined
+}
+enhance mercedes 1 2 20
+room mercedes 1_Elrit 17 Area06_a_05 PORTAL01 { steps: 453, battle: false, lift: false, hp: 88, score: 233 }
+room mercedes 1_Elrit 1 Area06_a_13 PORTAL02 { steps: 360, battle: false, lift: false, hp: 88, score: 233 }
+card mercedes 1 4 15 C1_4
+film C1_4_1 1 / 8248
+card mercedes 1 5 52 C1_4_B
+room mercedes 1_Elrit 2 Area15_00_R finish { steps: 3617, battle: true, lift: false, hp: 98, score: 285 }
+card mercedes 1 6 15 C1_6
+film C1_6_1 1 / 6751
+card mercedes 2 1 06 C2_1_H1
+departure mercedes 2_Ringford 44 Area06_a_00 PORTAL02 { steps: 613, battle: false, lift: false, hp: 137, score: 285 }
+atlas mercedes 2 6
+card mercedes 2 2 06 C2_2
+film C2_2_1 2 / 4159
+card mercedes 2 3 07 C2_3
+room mercedes 2_Ringford 21 Area07_03 PORTAL00 { steps: 245, battle: false, lift: false, hp: 137, score: 285 }
+farm start mercedes EnemyArrange/MER/2_Ringford_ARRANGE01.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room mercedes 2_Ringford 25 Area07_04_R-M253 PORTAL00 {
+  steps: 4117,
+  battle: true,
+  lift: false,
+  hp: 105,
+  score: 324,
+  flight: undefined
+}
+room mercedes 2_Ringford 26 Area57_09 PORTAL01 {
+  steps: 615,
+  battle: false,
+  lift: false,
+  hp: 64,
+  score: 324,
+  climb: {
+    steps: 251,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: 402,
+    endY: 1669,
+    gap: -4.746822004403839,
+    grounded: true
+  }
+}
+farm start mercedes EnemyArrange/MER/2_Ringford_ARRANGE19.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room mercedes 2_Ringford 27 Area07_07_R-M253 PORTAL02 {
+  steps: 4408,
+  battle: true,
+  lift: false,
+  hp: 119,
+  score: 369,
+  flight: undefined
+}
+room mercedes 2_Ringford 24 Area57_10-M254 PORTAL00 {
+  steps: 2557,
+  battle: false,
+  lift: false,
+  hp: 119,
+  score: 369,
+  wallJumps: 6
+}
+room mercedes 2_Ringford 30 Area57_12 PORTAL01 {
+  steps: 1030,
+  battle: false,
+  lift: false,
+  hp: 23,
+  score: 369,
+  climb: {
+    steps: 401,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: -68,
+    endY: 2206,
+    gap: -7.880418413966254,
+    grounded: true
+  }
+}
+farm start mercedes EnemyArrange/MER/2_Ringford_ARRANGE25.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/2_Ringford_ARRANGE25.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 6
+}
+room mercedes 2_Ringford 31 Area07_04_R-M253 PORTAL01 {
+  steps: 24747,
+  battle: true,
+  lift: false,
+  hp: 148,
+  score: 658,
+  flight: undefined
+}
+room mercedes 2_Ringford 36 Area57_13 PORTAL01 {
+  steps: 637,
+  battle: false,
+  lift: false,
+  hp: 131,
+  score: 658,
+  climb: {
+    steps: 561,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: 143,
+    falls: 1,
+    endY: 3038,
+    gap: -7.918304090897436,
+    grounded: true
+  }
+}
+farm start mercedes EnemyArrange/MER/2_Ringford_ARRANGE30.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/2_Ringford_ARRANGE30.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: -3,
+  xp: 140,
+  level: 7
+}
+room mercedes 2_Ringford 35 Area07_01_R-M253 PORTAL02 {
+  steps: 12876,
+  battle: true,
+  lift: false,
+  hp: 125,
+  score: 856,
+  flight: undefined
+}
+farm start mercedes EnemyArrange/MER/2_Ringford_ARRANGE32.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/2_Ringford_ARRANGE32.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 8
+}
+room mercedes 2_Ringford 37 Area07_07_R-M251 PORTAL02 {
+  steps: 14940,
+  battle: true,
+  lift: false,
+  hp: 135,
+  score: 1041,
+  flight: undefined
+}
+room mercedes 2_Ringford 39 Area57_01 PORTAL00 {
+  steps: 768,
+  battle: false,
+  lift: false,
+  hp: 115,
+  score: 1041,
+  wallJumps: 2
+}
+card mercedes 2 4 16 C2_4
+film C2_4_1 2 / 5754
+card mercedes 2 5 58 C2_4_B
+room mercedes 2_Ringford 22 Area16_01_R finish { steps: 6175, battle: true, lift: false, hp: 145, score: 1120 }
+card mercedes 2 6 44 C2_6
+film C2_6_1 1 / 6954
+card mercedes 3 1 44 C3_1_H1
+departure mercedes 3_Winterhorn 49 Area44 PORTAL02 { steps: 360, battle: false, lift: false, hp: 179, score: 1120 }
+atlas mercedes 3 3
+card mercedes 3 2 16 C3_2
+film C3_2_1 2 / 12120
+card mercedes 3 3 02 C3_3
+enhance mercedes 2 3 55
+room mercedes 3_Winterhorn 46 Area02_a_09 PORTAL04 { steps: 210, battle: false, lift: false, hp: 179, score: 1120 }
+farm start mercedes EnemyArrange/MER/3_Winterhorn_ARRANGE23.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room mercedes 3_Winterhorn 51 Area02_a_14_R PORTAL00 {
+  steps: 3275,
+  battle: true,
+  lift: false,
+  hp: 120,
+  score: 1176,
+  flight: undefined
+}
+room mercedes 3_Winterhorn 52 Area02_a_02-M254 PORTAL00 { steps: 890, battle: false, lift: false, hp: 120, score: 1176 }
+farm start mercedes EnemyArrange/MER/3_Winterhorn_ARRANGE28.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/3_Winterhorn_ARRANGE28.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 9
+}
+room mercedes 3_Winterhorn 54 Area02_a_06_R PORTAL02 {
+  steps: 7239,
+  battle: true,
+  lift: false,
+  hp: 183,
+  score: 1409,
+  flight: undefined
+}
+eat mercedes 復活節麵包 200 10
+room mercedes 3_Winterhorn 58 Area02_a_02-M254 PORTAL04 { steps: 2047, battle: false, lift: false, hp: 197, score: 1409 }
+eat mercedes 復活節麵包 200 10
+room mercedes 3_Winterhorn 48 Area02_a_07-M254 PORTAL01 { steps: 593, battle: false, lift: false, hp: 199, score: 1409 }
+room mercedes 3_Winterhorn 59 Area02_a_08 PORTAL00 { steps: 887, battle: false, lift: false, hp: 199, score: 1409 }
+farm start mercedes EnemyArrange/MER/3_Winterhorn_ARRANGE34.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/3_Winterhorn_ARRANGE34.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 11
+}
+room mercedes 3_Winterhorn 60 Area02_a_06_R PORTAL01 {
+  steps: 8243,
+  battle: true,
+  lift: false,
+  hp: 213,
+  score: 1512,
+  flight: undefined
+}
+room mercedes 3_Winterhorn 64 Area52_b_10-M253 PORTAL01 {
+  steps: 594,
+  battle: false,
+  lift: false,
+  hp: 213,
+  score: 1512,
+  climb: {
+    steps: 489,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: 50,
+    endY: 2819,
+    gap: 25.641717391303246,
+    grounded: true
+  }
+}
+farm start mercedes EnemyArrange/MER/3_Winterhorn_ARRANGE40.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/3_Winterhorn_ARRANGE40.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 11
+}
+room mercedes 3_Winterhorn 65 Area52_a_06_R PORTAL01 {
+  steps: 7732,
+  battle: true,
+  lift: false,
+  hp: 217,
+  score: 1838,
+  flight: undefined
+}
+room mercedes 3_Winterhorn 66 Area02_a_13 PORTAL00 { steps: 598, battle: false, lift: false, hp: 217, score: 1838 }
+farm start mercedes EnemyArrange/MER/3_Winterhorn_ARRANGE43.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/3_Winterhorn_ARRANGE43.oeb {
+  hero: 'mercedes',
+  seed: 3,
+  harvested: 0,
+  spent: 14,
+  xp: 0,
+  level: 11
+}
+room mercedes 3_Winterhorn 67 Area02_a_06_R PORTAL00 {
+  steps: 39848,
+  battle: true,
+  lift: false,
+  hp: 156,
+  score: 2269,
+  flight: undefined
+}
+eat mercedes 復活節麵包 200 12
+room mercedes 3_Winterhorn 69 Area02_a_01 PORTAL00 { steps: 902, battle: false, lift: false, hp: 233, score: 2269 }
+card mercedes 3 4 11 C3_4
+film C3_4_1 1 / 3901
+card mercedes 3 5 51 C3_4_B
+eat mercedes 復活節麵包 200 12
+room mercedes 3_Winterhorn 50 Area11_a_00 finish { steps: 8613, battle: true, lift: false, hp: 131, score: 2420 }
+card mercedes 3 6 11 C3_6
+film C3_6_1 1 / 6520
+film C3_6_2 1 / 7532
+card mercedes 4 1 05 C4_1_H1
+departure mercedes 4_Titania 74 Area05_a_05 PORTAL02 { steps: 535, battle: false, lift: false, hp: 248, score: 2420 }
+atlas mercedes 4 8
+card mercedes 4 2 05 C4_2
+film C4_2_1 2 / 5497
+card mercedes 4 3 05 C4_3
+farm start mercedes EnemyArrange/MER/4_Titania_ARRANGE27.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/4_Titania_ARRANGE27.oeb {
+  hero: 'mercedes',
+  seed: 3,
+  harvested: 1,
+  spent: 2,
+  xp: 500,
+  level: 14
+}
+room mercedes 4_Titania 75 Area05_a_00_R PORTAL00 {
+  steps: 5580,
+  battle: true,
+  lift: false,
+  hp: 272,
+  score: 2521,
+  flight: undefined
+}
+room mercedes 4_Titania 71 Area55_13 PORTAL03 { steps: 174, battle: false, lift: false, hp: 272, score: 2521 }
+farm start mercedes EnemyArrange/MER/4_Titania_ARRANGE31.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/4_Titania_ARRANGE31.oeb {
+  hero: 'mercedes',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 14
+}
+room mercedes 4_Titania 78 Area14_05_R-M253 PORTAL00 {
+  steps: 6865,
+  battle: true,
+  lift: false,
+  hp: 280,
+  score: 2715,
+  flight: undefined
+}
+room mercedes 4_Titania 80 Area14_02-M250 PORTAL01 { steps: 720, battle: false, lift: false, hp: 280, score: 2715 }
+farm start mercedes EnemyArrange/MER/4_Titania_ARRANGE34.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/4_Titania_ARRANGE34.oeb {
+  hero: 'mercedes',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 15
+}
+room mercedes 4_Titania 81 Area14_05_R-M253 PORTAL01 {
+  steps: 7121,
+  battle: true,
+  lift: false,
+  hp: 304,
+  score: 2816,
+  flight: undefined
+}
+farm start mercedes EnemyArrange/MER/4_Titania_ARRANGE36.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/4_Titania_ARRANGE36.oeb {
+  hero: 'mercedes',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 16
+}
+room mercedes 4_Titania 82 Area05_a_03_R PORTAL01 {
+  steps: 2916,
+  battle: true,
+  lift: false,
+  hp: 331,
+  score: 2876,
+  flight: undefined
+}
+room mercedes 4_Titania 73 Area55_07-M254 PORTAL03 { steps: 466, battle: false, lift: false, hp: 331, score: 2876 }
+farm start mercedes EnemyArrange/MER/4_Titania_ARRANGE43.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/4_Titania_ARRANGE43.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 16
+}
+room mercedes 4_Titania 88 Area14_05_R-M253 PORTAL02 {
+  steps: 6724,
+  battle: true,
+  lift: false,
+  hp: 332,
+  score: 2992,
+  flight: undefined
+}
+room mercedes 4_Titania 90 Area14_02-M249 PORTAL01 { steps: 720, battle: false, lift: false, hp: 332, score: 2992 }
+card mercedes 4 4 14 C4_4
+film C4_4_1 1 / 11981
+card mercedes 4 5 60 C4_4_B
+room mercedes 4_Titania 72 Area14_00_R-M252 finish { steps: 21925, battle: true, lift: false, hp: 201, score: 3525 }
+card mercedes 4 6 14 C4_6
+film C4_6_1 1 / 9995
+card mercedes 5 1 16 C5_1_H1
+departure mercedes 5_Endelphia 115 Area16_00 PORTAL04 { steps: 628, battle: false, lift: false, hp: 353, score: 3525 }
+atlas mercedes 5 7
+card mercedes 5 2 01 C5_2
+film C5_2_1 1 / 7234
+card mercedes 5 3 01 C5_3
+room mercedes 5_Endelphia 92 Area01_15 PORTAL01 { steps: 174, battle: false, lift: false, hp: 353, score: 3525 }
+farm start mercedes EnemyArrange/MER/5_Endelphia_ARRANGE01.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/5_Endelphia_ARRANGE01.oeb {
+  hero: 'mercedes',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 19
+}
+room mercedes 5_Endelphia 93 Area01_11_R PORTAL00 {
+  steps: 10721,
+  battle: true,
+  lift: false,
+  hp: 406,
+  score: 3683,
+  flight: undefined
+}
+room mercedes 5_Endelphia 94 Area01_10 PORTAL00 { steps: 1092, battle: false, lift: false, hp: 406, score: 3683 }
+farm start mercedes EnemyArrange/MER/5_Endelphia_ARRANGE05.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/5_Endelphia_ARRANGE05.oeb {
+  hero: 'mercedes',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 20
+}
+room mercedes 5_Endelphia 95 Area01_03_R PORTAL00 {
+  steps: 26428,
+  battle: true,
+  lift: false,
+  hp: 438,
+  score: 3925,
+  flight: undefined
+}
+room mercedes 5_Endelphia 99 Area51_12_R PORTAL00 {
+  steps: 25063,
+  battle: true,
+  lift: false,
+  hp: 174,
+  score: 4066,
+  flight: undefined
+}
+room mercedes 5_Endelphia 111 Area51_a_01 PORTAL00 { steps: 930, battle: false, lift: false, hp: 174, score: 4066 }
+room mercedes 5_Endelphia 108 Area01_03_R PORTAL00 {
+  steps: 2305,
+  battle: true,
+  lift: false,
+  hp: 332,
+  score: 4084,
+  flight: undefined
+}
+room mercedes 5_Endelphia 105 Area51_19 PORTAL02 { steps: 390, battle: false, lift: false, hp: 332, score: 4084 }
+room mercedes 5_Endelphia 104 Area51_15_R PORTAL00 {
+  steps: 13224,
+  battle: true,
+  lift: false,
+  hp: 372,
+  score: 4360,
+  flight: undefined
+}
+room mercedes 5_Endelphia 103 Area01_10 PORTAL00 { steps: 1092, battle: false, lift: false, hp: 372, score: 4360 }
+farm start mercedes EnemyArrange/MER/5_Endelphia_ARRANGE13.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/5_Endelphia_ARRANGE13.oeb {
+  hero: 'mercedes',
+  seed: 4,
+  harvested: 2,
+  spent: 18,
+  xp: 3000,
+  level: 22
+}
+room mercedes 5_Endelphia 102 Area01_11_R PORTAL00 {
+  steps: 9177,
+  battle: true,
+  lift: false,
+  hp: 495,
+  score: 4475,
+  flight: undefined
+}
+room mercedes 5_Endelphia 100 Area51_19 PORTAL01 { steps: 417, battle: false, lift: false, hp: 495, score: 4475 }
+room mercedes 5_Endelphia 99 Area51_12_R PORTAL02 {
+  steps: 255,
+  battle: false,
+  lift: false,
+  unlocked: 133,
+  hp: 495,
+  score: 4475
+}
+room mercedes 5_Endelphia 112 Area51_21 PORTAL01 { steps: 720, battle: false, lift: false, hp: 495, score: 4475 }
+card mercedes 5 4 10 C5_4
+film C5_4_1 77 / 6873
+card mercedes 5 5 57 C5_4_B
+room mercedes 5_Endelphia 98 Area10_00_R finish { steps: 18455, battle: true, lift: false, hp: 196, score: 4723 }
+card mercedes 5 6 10 C5_6
+film C5_6_1 1 / 3255
+film C5_6_2 2 / 3729
+card mercedes 6 1 44 C6_1_H1
+departure mercedes 6_Volkenon 142 Area44 PORTAL02 { steps: 360, battle: false, lift: false, hp: 524, score: 4723 }
+atlas mercedes 6 5
+card mercedes 6 2 44 C6_2
+film C6_2_1 188 / 5901
+card mercedes 6 3 08 C6_3
+room mercedes 6_Volkenon 120 Area08_06 PORTAL02 { steps: 456, battle: false, lift: false, hp: 524, score: 4723 }
+room mercedes 6_Volkenon 122 Area08_09 PORTAL01 { steps: 360, battle: false, lift: false, hp: 524, score: 4723 }
+room mercedes 6_Volkenon 123 Area58_18 PORTAL01 {
+  steps: 995,
+  battle: false,
+  lift: false,
+  hp: 524,
+  score: 4723,
+  climb: {
+    steps: 729,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: 71,
+    endY: 3296,
+    gap: 0,
+    grounded: true
+  },
+  wallJumps: 4
+}
+farm start mercedes EnemyArrange/MER/6_Volkenon_ARRANGE07.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/6_Volkenon_ARRANGE07.oeb {
+  hero: 'mercedes',
+  seed: 4,
+  harvested: 2,
+  spent: 30,
+  xp: 3000,
+  level: 24
+}
+room mercedes 6_Volkenon 124 Area08_01_R PORTAL01 {
+  steps: 54734,
+  battle: true,
+  lift: false,
+  hp: 565,
+  score: 5142,
+  flight: undefined
+}
+room mercedes 6_Volkenon 126 Area58_a_18 PORTAL01 { steps: 360, battle: false, lift: false, hp: 565, score: 5142 }
+farm start mercedes EnemyArrange/MER/6_Volkenon_ARRANGE11.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/6_Volkenon_ARRANGE11.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 24
+}
+room mercedes 6_Volkenon 127 Area58_a_02_R PORTAL02 {
+  steps: 3147,
+  battle: true,
+  lift: false,
+  hp: 569,
+  score: 5244,
+  flight: undefined
+}
+room mercedes 6_Volkenon 131 Area58_20 PORTAL01 {
+  steps: 1098,
+  battle: false,
+  lift: false,
+  hp: 569,
+  score: 5244,
+  climb: {
+    steps: 737,
+    jumps: 0,
+    drops: 0,
+    flights: 1,
+    startY: 25,
+    endY: 3296,
+    gap: 0,
+    grounded: true
+  },
+  wallJumps: 2
+}
+farm start mercedes EnemyArrange/MER/6_Volkenon_ARRANGE04.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/MER/6_Volkenon_ARRANGE04.oeb {
+  hero: 'mercedes',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 25
+}
+room mercedes 6_Volkenon 117 Area58_a_10_R PORTAL01 {
+  steps: 22322,
+  battle: true,
+  lift: false,
+  hp: 236,
+  score: 5576,
+  flight: undefined
+}
+room mercedes 6_Volkenon 131 Area58_20 PORTAL00 {
+  steps: 472,
+  battle: false,
+  lift: false,
+  hp: 601,
+  score: 5576,
+  climb: {
+    steps: 6,
+    jumps: 0,
+    drops: 0,
+    flights: 0,
+    startY: 305,
+    falls: 1,
+    endY: 0,
+    gap: 0,
+    grounded: true
+  }
+}
+room mercedes 6_Volkenon 127 Area58_a_02_R PORTAL00 { steps: 467, battle: false, lift: false, hp: 601, score: 5576 }
+room mercedes 6_Volkenon 126 Area58_a_18 PORTAL02 {
+  steps: 396,
+  battle: false,
+  lift: false,
+  unlocked: 139,
+  hp: 601,
+  score: 5576
+}

@@ -43,13 +43,25 @@ try {
   await delay(200);
   assert.equal(await ev("__test.inputMode()"), "touch");
 
-  const gear = await rect("#settingsKey");
-  assert.ok(gear && gear.w >= 26, "settings seal missing: " + JSON.stringify(gear));
-  await touch(gear.cx, gear.cy);
+  // v2.2: the ⚙ gear is gone; the unified pause card (LV bookmark clasp)
+  // carries the three quality presets directly.
+  const clasp = await rect("#pauseClasp");
+  assert.ok(clasp && clasp.w >= 44, "LV settings clasp missing: " + JSON.stringify(clasp));
+  await touch(clasp.cx, clasp.cy);
+  await wait("document.getElementById('overlay')?.hidden===false", 3000,
+    "unified pause card did not open");
+  await delay(600); // let the native pause ribbon finish its open transition
+  // The settings page lives inside that card (the 操作設定 roster entry).
+  // The diegetic 操作設定 entry is a real touch target; accept_seal_hud owns
+  // the touch-hit proof, this page test may fall back to a click when the
+  // native pause paints a different row layout at this viewport.
+  const entry = await rect("#padSettingsBtn");
+  if (entry) await touch(entry.cx, entry.cy);
+  else await ev(`document.getElementById("padSettingsBtn").click()`);
   await wait('!!document.getElementById("padSettings")?.querySelector("h2")', 3000,
-    "settings card did not open");
+    "settings page did not open");
   await delay(450);
-  assert.equal(await ev("__test.route()?.paused"), true, "settings card did not pause the room");
+  assert.equal(await ev("__test.route()?.paused"), true, "pause card did not pause the room");
 
   const quality = await ev(`(()=>{
     const out=[];
@@ -94,16 +106,21 @@ try {
   assert.equal(balanced.q, "balanced");
   assert.equal(balanced.pfx.enabled, true);
 
-  // The card is taller than a 393px phone; the 完成 row is at the bottom of
-  // the scroll area, exactly like a user scrolling before closing.
+  // v2.2: the settings page is a sub-page of the unified pause, so closing it
+  // returns to the pause card; 继续 then resumes the room.
   await ev(`document.getElementById("padClose").scrollIntoView({block:"center"})`);
   await delay(250);
   const close = await rect("#padClose");
   assert.ok(close, "完成 button missing");
   await touch(close.cx, close.cy);
-  await wait('!document.getElementById("padSettings")', 3000, "settings card did not close");
+  await wait('!document.getElementById("padSettings")', 3000, "settings page did not close");
   await delay(300);
-  assert.equal(await ev("__test.route()?.paused"), false, "closing the card did not resume");
+  assert.equal(await ev("document.getElementById('overlay')?.hidden"), false,
+    "settings page closed the whole pause card");
+  await ev("document.getElementById('unpause').click()");
+  await wait("document.getElementById('overlay')?.hidden===true", 3000, "继续 did not resume");
+  await delay(250);
+  assert.equal(await ev("__test.route()?.paused"), false, "继续 did not resume");
 
   assert.deepEqual(b.errors, []);
   const report = {quality, storybook: story, eco, balanced,

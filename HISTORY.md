@@ -39,6 +39,23 @@
 - 测试工具修复 11 处：进食收招、盾/血量下限、野外波穿越、回避门槛与周期、旧滑翔越过巡逻、落穴进度与容差、近战突刺 reach、封门战预算、低弹上限、KO 进度复位。
 - 逐次失败、根因与复测见 [`logs/2026-12-13-continuous-run.md`](logs/2026-12-13-continuous-run.md)；原始输出在 `artifacts/logs/`。
 
+## 阶段 6 · 原版魔素星环与零遮挡 HUD（2026-12-14，v2.2）
+
+触控战斗章从“素圆汉字”升级为原版美术复用，并修掉两处长期被测试掩盖的布局/可达性问题。
+
+- 美术：`data/web/menu/SKILL_COMMON/0.webp` 运行时 Canvas 预裁切（blob URL，0 新增入库图片）：
+  360° 雕花 PSYPHER 环 100×100、四色原版魔环、双剑/羽翼/盾/宝箱/魔导书；黑底魔环按亮度
+  转 alpha + 圆形羽化，环四边 alpha 实测 0（`docs/139`）。
+- HUD：`#pause` 黑块隐藏、`⚙` 与右上 `物/術` 素圆移除；小地图按 800×448 原面（`POS_Y=148`）
+  完整可见并直点开全图；`ringKey/listKey` 保留 id 改为底缘 42–44px 龟箱/魔导书微章；
+  LV 正下方 `◆ 選單 · 設定` 书签扣统一暂停；HP/PP 血条与魔晶区改为 HUD 实体直点；
+  `閃/擋` 合一（tap<180ms=无敌闪避、hold=格挡、松手收盾，B）。
+- 被测试掩盖的问题：v2.0 的「操作設定」标签是 `pointer-events:none` 且被原生 hotspot 覆盖，
+  真触摸从未可达（旧测试用 `.click()`）；小地图旧锚点 `h-224sy` 把它推到屏幕上方被裁。
+- 回归：`accept_seal_hud` PASS（60.2 fps）；native UX/touchpad/mobile/hud/quality；
+  playable 58/58、finale 5/5、village_audio；五卷并发见 `logs/STATUS.md`。
+- 证据：[文档 139](docs/139-v2.2-魔素星环印章与零遮挡HUD.md)、`artifacts/screenshots/v2.2-grimoire-hud/`。
+
 ## 阶段 5 · 原生手游触控与两项红测清零（2026-12-14，v1.6）
 
 目视审查 v1.5 触控截图后，总工拍板放弃“模拟器按键铺满屏”，改为现代 ARPG 手游交互。
@@ -86,6 +103,9 @@
 | `kind5` 四个 float 是 `x,y,w,h`，接缝对齐 stage rect 右界 | **错**；是 `CamLimitMin/Max`，`CameraWallOff=0`，右界证据作废 | logs/agents/2026-12-13-seam-osb |
 | `enemy.js` 的 105/720/1.5s/52 是原版 AI 参数 | **错**；原值在 PATCH1 `DbReg.drg` 物种段（RANGE/IDLETIME/MOVE_SPEED）；105/720/52 均非对应键 | logs/agents/2026-12-13-enemy-ai-static |
 | 野外波在原版必然追上并打死跑动玩家 | **错（数据倾向）**；原版 MOVE_SPEED 1.5–3/帧、哥布林 30，玩家 9.2/帧；动态证明仍待 Vita3K | logs/decisions.md D29 |
+| 小地图必须锚在 `#ringKey.top-4` 之上、移动端再整体上移 | **错**；旧锚点 `h-224sy` 把地图推出屏幕上缘。改按 800×448 面 `POS_Y=148` 复原，实测 0 覆盖 | docs/139、accept_seal_hud |
+| 暂停「操作設定」标签可直接触摸 | **错**；`pointer-events:none` 且 `#list-4` hotspot 在其上，旧断言用 `.click()` 掩盖 | docs/139 |
+| v1.7 的 `闪`/`挡` 必须各占一枚触控钮 | **web 适配改动**；v2.2 合一（180ms 阈值），键盘/手柄保持原两键 | docs/139 |
 
 ## 考古入口
 

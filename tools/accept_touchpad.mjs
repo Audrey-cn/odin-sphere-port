@@ -52,16 +52,17 @@ try {
   report.layout = layout;
   assert.equal(layout.outside.length, 0, "controls outside viewport: " + JSON.stringify(layout.outside));
   assert.equal(layout.overlap.length, 0, "controls overlap: " + JSON.stringify(layout.overlap));
-  const combat = ["attackKey", "jumpKey", "guardKey", "dodgeKey"];
-  assert.equal(combat.filter(id => layout.ids.includes(id)).length, 4, "four combat keys expected");
+  const combat = ["attackKey", "jumpKey", "evadeKey"];
+  assert.equal(combat.filter(id => layout.ids.includes(id)).length, 3, "v2.2 merges 閃/擋 into one seal");
   const attack0 = await rect("attackKey");
   assert.ok(attack0, "attack button missing");
   assert.ok(attack0.cx > layout.viewport[0] * 0.6, "attack is not on the right thumb: " + attack0.cx);
-  // Jump / dodge / guard sit on a compact arc; absorb/emit/rage stay hidden.
-  const jump = await rect("jumpKey"), guard = await rect("guardKey"), dodge = await rect("dodgeKey");
+  // Jump + the fused evade/guard seal sit on the compact arc; absorb/emit/rage
+  // stay hidden, and the two bottom cameos keep the item / skill entries.
+  const jump = await rect("jumpKey"), evade = await rect("evadeKey");
   const dist = q => Math.round(Math.hypot(q.cx - attack0.cx, q.cy - attack0.cy));
-  report.layout.arc = {jump: dist(jump), guard: dist(guard), dodge: dist(dodge)};
-  assert.ok(jump && guard && dodge, "arc keys missing");
+  report.layout.arc = {jump: dist(jump), evade: dist(evade)};
+  assert.ok(jump && evade, "arc keys missing");
   assert.equal(await rect("phozonKey"), null, "phozon key visible without a target");
   const contextual = parse(await ev(`JSON.stringify((()=>{
     __touchPad.setContextualCombat({canAbsorb:true,canEmit:true,canRage:true,combat:true,skill:{name:"技",cost:"PP1",ready:true}});
@@ -80,9 +81,10 @@ try {
   assert.ok(idleStick.hidden || idleStick.rects === 0, "floating stick visible while idle");
   console.log("PASS compact layout", layout.viewport, layout.count, "buttons", JSON.stringify(report.layout.arc));
 
-  // The settings card is reached from the pause menu (no gear in v1.6).
+  // v2.2: pause is the LV bookmark clasp (the old #pause block is gone);
+  // the 操作設定 card is still reached from the pause card's bottom row.
   async function openPadSettings() {
-    await tapId("pause");
+    await tapId("pauseClasp");
     await wait("document.getElementById('overlay')?.hidden===false");
     await click("padSettingsBtn");
     await wait('!!document.getElementById("padSettings")');

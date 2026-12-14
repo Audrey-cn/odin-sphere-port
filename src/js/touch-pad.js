@@ -1,31 +1,39 @@
-// v2.0 grimoire touch layer (docs/136 §5, direction A "Grimoire Filigree").
+// v2.2 grimoire touch layer — 香草社原版魔素星環印章 (docs/139, direction B).
 //
-// v2.0 keeps every v1.7 id/dataset/geometry contract and swaps the plain
-// v1.7 glass discs for inline-SVG filigree: an antique-bronze double ring,
-// four cardinal diamond tips, wing/wind/crest relics and a real Psypher
-// crystal cut from the skill-ring atlas. No image files are added; the only
-// external art is the existing `data/web/skill-ring/atlas.webp` frame and
-// (optionally) a loot icon the heal capsule may receive from game.js.
-// Five hero palettes live in book-theme.js and tint the same art through
-// --book-accent / --book-glow / --book-deep.
+// v2.2 replaces the v2.0 plain glass discs with the game's own art: a 360°
+// engraved PSYPHER seal ring, one of the four original glowing auras (chosen
+// per hero), a dark crystal core and hand-painted motifs (crossed swords,
+// gothic wing, knight shield, chest, open grimoire). Every piece is cropped
+// once at runtime from the shipped `data/web/menu/SKILL_COMMON/0.webp` by
+// skin.js and served as page-scoped blob URLs — no image is added to the repo.
+// The aura's opaque black cell is keyed to real alpha with a circular mask.
 //
 // Two thumb zones:
 //  * Left: an invisible floating stick. Press anywhere in the left 45% of the
 //    viewport (above the bottom action strip) and a soft ring + knob appear
 //    under the finger; drag emits ArrowLeft/Right/Up/Down, release fades it.
 //    `state.stickMode="fixed"` keeps the legacy visible pad + four keys.
-//  * Right: one big `攻` and a compact arc of `跳`/`闪`/`挡`. Three contextual
-//    slots live outside that arc and each has zero footprint when inactive:
+//    Diegetic HUD entries (LV clasp, HP bar, PP crystal) are excluded so a
+//    press on them is a click, not a stick grab.
+//  * Right: one big crossed-swords seal and a compact arc of `跳` (wing) plus
+//    the merged `閃/擋` shield seal. Three contextual slots live outside that
+//    arc and each has zero footprint when inactive:
 //      - `phozonKey` (44–52px): ONE merged slot. Floating Phozons → purple
 //        `吸` (KeyV); a sapling in reach while holding Phozons → gold-green
 //        `灌` (KeyB); neither → fully hidden.
 //      - `skillKey`: the equipped shortcut psypher skill (KeyC) with its
 //        name + PP cost; muted when PP is short. Combat rooms only.
 //      - `rageKey` (48px): pulsing `狂` above the arc only at a full gauge.
-//    Safe zones (villages, rest rooms, rooms without a live enemy) unload
-//    `挡`/`闪`/`skillKey` so the hand-drawn art stays unobstructed.
-//  * Top-right: a light column of `物` / `術` / `⏸`. The minimap is anchored
-//    above `#ringKey` by hud.js, so ring stays the lowest item of this column.
+//    Safe zones (villages, rest rooms, rooms without a live enemy) unload the
+//    merged seal and `skillKey` so the hand-drawn art stays unobstructed.
+//  * Bottom edge: the chest (#ringKey) and open-grimoire (#listKey) cameos,
+//    42–44 px, left of the shield. The top-right corner is now free for the
+//    original minimap; the ⚙ gear and the 物/術 circles are gone.
+//
+// The merged seal is the only v2.2 input fusion: a release before 180 ms is
+// the invulnerable evade (KeyL), holding past 180 ms raises the guard (KeyK)
+// until release. The threshold is a web touch affordance (B); keyboard and
+// gamepad keep the two original buttons.
 //
 // Every keyed control still carries `.tbtn[data-key]` with the same logical
 // codes as the keyboard, so gameplay, lessons and menus need no second path.
@@ -36,6 +44,7 @@
 // stays fixed so existing users keep their visible pad.
 
 import {applyBookTheme} from "./book-theme.js";
+import {applySealSkin, applySealAura, loadSealSkin} from "./skin.js";
 
 const STORE = "odin.touchpad.1";
 const DIRS = ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"];
@@ -91,12 +100,13 @@ const setAria = (el, label) => {
 const skillKeyOf = slot => slot ? slot.name + "|" + slot.cost + "|" + slot.ready : "-";
 
 // Persistent combat keys, ergonomic arc around the big attack key:
-// 跳 sits almost straight above (282°) for the upward thumb flick, 闪 on the
-// upper-left diagonal (225°) and 挡 on the left (185°).
+// 跳 sits almost straight above (282°) for the upward thumb flick and the
+// merged 閃/擋 seal sits on the left (185°). v2.2 fuses the two defensive
+// keys: a tap under 180 ms is the invulnerable evade, a longer hold raises
+// the shield and releasing it drops the guard (brief §一.4).
 const FAN = [
-  { id: "jumpKey", code: "Space", label: "跳", angle: 282, aria: "跳跃" },
-  { id: "dodgeKey", code: "KeyL", label: "闪", angle: 225, aria: "回避" },
-  { id: "guardKey", code: "KeyK", label: "挡", angle: 185, aria: "格挡" },
+  { id: "jumpKey", code: "Space", label: "跳", angle: 282, aria: "跳跃", seal: "wing" },
+  { id: "evadeKey", code: null, label: "閃/擋", angle: 185, aria: "轻点回避，长按格挡", seal: "shield" },
 ];
 // Contextual slots (v1.7), each hidden with zero footprint until the game
 // offers it. `kind` picks the physical size and accent colour.
@@ -105,36 +115,21 @@ const CONTEXTUAL = [
   { id: "skillKey", code: "KeyC", label: "技", angle: 225, aria: "快捷魔晶技能", kind: "skill" },
   { id: "rageKey", code: "KeyR", label: "狂", angle: 270, aria: "狂暴化", kind: "rage" },
 ];
-// Top-right light row: listKey, ringKey, then the settings seal. ringKey is
-// the minimap anchor in hud.js (the map is drawn just above its top edge),
-// so the row stays below the minimap and below the native #pause. v2.0
-// restores the gear because the 操作設定 card (and its 畫質 switch) needs a
-// visible entry; v1.6 had removed it.
-const TOPBAR = [
-  { id: "listKey", label: "術", aria: "魔晶技能列表", kind: "list" },
-  { id: "ringKey", label: "物", aria: "道具环", kind: "ring" },
-  { id: "settingsKey", label: "⚙", aria: "畫質與按鍵設定", kind: "settings" },
+// v2.2 bottom-edge micro cameos (chest = item ring, open grimoire = skill
+// ring). They keep the v1.6 ids so existing callers, saves and probes still
+// resolve; only the anchor moved from the top-right column to the bottom
+// edge, clear of the original minimap and of the right thumb arc.
+const BADGES = [
+  { id: "listKey", aria: "魔晶技能列表", kind: "list", seal: "book" },
+  { id: "ringKey", aria: "道具环", kind: "ring", seal: "chest" },
 ];
 
 // Inline filigree art. Every path uses a 0..100 square and is stretched to
-// the button box; all strokes are hairline so the disc still feathers into
-// the painted background. Colours stay antique bronze except the skill ring,
-// which takes the active hero crystal accent from --book-accent.
+// Inline filigree art for the contextual slots. Every path uses a 0..100
+// square and is stretched to the button box. The combat medallions no longer
+// use SVG: their rings and motifs are the shipped Vanillaware crops, so only
+// the skill / Phozon / rage slots keep vector chrome.
 const ART = Object.freeze({
-  attack: `<circle cx="50" cy="50" r="47.5" fill="none" stroke="rgba(240,212,146,.74)" stroke-width="1.2"/>
-    <circle cx="50" cy="50" r="42.5" fill="none" stroke="rgba(232,199,126,.4)" stroke-width=".7"/>
-    <polygon points="50,1 53.2,6 50,10 46.8,6" fill="rgba(252,232,180,.92)"/>
-    <polygon points="50,99 53.2,94 50,90 46.8,94" fill="rgba(252,232,180,.86)"/>
-    <polygon points="1,50 6,46.8 10,50 6,53.2" fill="rgba(252,232,180,.8)"/>
-    <polygon points="99,50 94,46.8 90,50 94,53.2" fill="rgba(252,232,180,.8)"/>
-    <path d="M33 74 L72 35 M62 31 L75 31 L75 44" fill="none" stroke="rgba(255,230,180,.3)" stroke-width="1.6" stroke-linecap="round"/>`,
-  jumpKey: `<circle cx="50" cy="50" r="46" fill="none" stroke="rgba(238,208,150,.62)" stroke-width="1.1"/>
-    <path d="M28 57 Q40 38 50 33 Q60 38 72 57 M36 63 Q50 47 64 63 M44 69 Q50 59 56 69" fill="none" stroke="rgba(252,236,204,.38)" stroke-width="1.3" stroke-linecap="round"/>`,
-  dodgeKey: `<circle cx="50" cy="50" r="46" fill="none" stroke="rgba(238,208,150,.56)" stroke-width="1.1"/>
-    <path d="M27 43 Q50 39 73 43 M31 53 Q52 49 75 53 M37 63 Q54 59 69 63" fill="none" stroke="rgba(186,230,255,.36)" stroke-width="1.3" stroke-linecap="round"/>`,
-  guardKey: `<circle cx="50" cy="50" r="46" fill="none" stroke="rgba(238,208,150,.56)" stroke-width="1.1"/>
-    <path d="M50 27 L66 33 V51 Q66 63 50 71 Q34 63 34 51 V33 Z" fill="none" stroke="rgba(246,220,172,.4)" stroke-width="1.4"/>
-    <path d="M50 36 V62" fill="none" stroke="rgba(246,220,172,.26)" stroke-width="1"/>`,
   skill: `<circle cx="50" cy="50" r="46" fill="none" stroke="var(--book-accent,#8fd8ff)" stroke-opacity=".62" stroke-width="1.2"/>
     <circle cx="50" cy="50" r="40.5" fill="none" stroke="var(--book-accent,#8fd8ff)" stroke-opacity=".24" stroke-width=".8" stroke-dasharray="3.5 3"/>`,
   rage: `<circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,212,118,.8)" stroke-width="1.4"/>
@@ -143,8 +138,6 @@ const ART = Object.freeze({
     <polygon points="50,8 55,45 92,50 55,55 50,92 45,55 8,50 45,45" fill="rgba(200,156,255,.22)" stroke="rgba(226,198,255,.62)" stroke-width=".8"/>`,
   phozonEmit: `<circle cx="50" cy="50" r="45" fill="none" stroke="rgba(166,228,128,.62)" stroke-width="1.2"/>
     <path d="M50 78 V46 M50 58 Q37 51 32 62 M50 53 Q63 45 69 56 M50 64 Q39 65 34 74 M50 69 Q61 70 66 79" fill="none" stroke="rgba(218,248,180,.46)" stroke-width="1.4" stroke-linecap="round"/>`,
-  top: `<circle cx="50" cy="50" r="44" fill="none" stroke="rgba(234,202,130,.56)" stroke-width="1"/>
-    <circle cx="50" cy="50" r="38.5" fill="none" stroke="rgba(234,202,130,.28)" stroke-width=".8" stroke-dasharray="2.6 3.4"/>`,
 });
 
 function art(body, cls = "") {
@@ -192,6 +185,45 @@ export function mountTouchPad({
     ? new URLSearchParams(location.search).get("v") : null);
   root.classList.toggle("float-stick", state.stickMode === "float");
 
+  // v2.2 魔素星環印章: decode the shipped SKILL_COMMON atlas once and crop
+  // every medallion on a canvas (skin.js). No new image is committed; the
+  // blob URLs live only for this page load. The aura follows the hero the
+  // brief names (Gwen cyan / Cornelius gold / Mercedes emerald / Velvet and
+  // Oswald crimson).
+  let sealSkin = null, sealHero = hero;
+  const pageVersion = typeof location !== "undefined"
+    ? new URLSearchParams(location.search).get("v") : null;
+  function paintSealArt() {
+    if (!sealSkin) return;
+    applySealSkin(root, sealSkin, sealHero);
+    applySealAura(root, sealSkin, sealHero);
+    for (const img of root.querySelectorAll("img.seal-motif")) {
+      const url = sealSkin[img.dataset.motif];
+      if (url && img.src !== url) img.src = url;
+      img.hidden = !url;
+    }
+    for (const img of root.querySelectorAll("img.seal-ring")) {
+      if (img.src !== sealSkin.ring) img.src = sealSkin.ring;
+      img.hidden = false;
+    }
+    paintAura();
+    root.classList.add("has-seals");
+  }
+  function paintAura() {
+    if (!sealSkin) return;
+    applySealAura(root, sealSkin, sealHero);
+    const aura = root.style.getPropertyValue("--skin-aura");
+    for (const el of root.querySelectorAll(".seal-aura")) {
+      if (aura) el.style.backgroundImage = aura;
+      el.hidden = !aura;
+    }
+  }
+  loadSealSkin(pageVersion).then(skin => {
+    sealSkin = skin;
+    paintSealArt();
+    layout();
+  });
+
   const stick = document.createElement("div");
   stick.className = "pad-stick";
   stick.id = "stick";
@@ -212,21 +244,37 @@ export function mountTouchPad({
     dirs.set(code, b);
   }
 
+  // `seal` buttons carry the v2.2 Vanillaware medallion layers: a glowing
+  // magic aura behind a 360° engraved PSYPHER ring, a dark crystal core and a
+  // hand-painted motif. Art URLs are filled asynchronously from skin.js; until
+  // they arrive the CSS core disc alone keeps the target visible and hittable.
+  // The aura is a span with a background, not an <img>: a src-less <img> is
+  // still a replaced element and Chrome paints an empty placeholder frame
+  // around its box, which showed over the painted scene.
+  function sealBody(motif, rune = "") {
+    return '<span class="seal-core"></span>'
+      + '<span class="seal-aura" aria-hidden="true"></span>'
+      + '<img class="seal-ring" alt="" aria-hidden="true" decoding="async" hidden>'
+      + '<img class="seal-motif" data-motif="' + motif + '" alt="" aria-hidden="true" decoding="async" hidden>'
+      + (rune ? '<span class="seal-rune">' + rune + "</span>" : "");
+  }
+
   const attack = document.createElement("button");
-  attack.className = "tbtn attack";
+  attack.className = "tbtn seal attack";
   attack.id = "attackKey";
   attack.dataset.key = "KeyJ";
-  attack.innerHTML = art(ART.attack) + '<span class="book-label">攻</span>';
+  attack.innerHTML = sealBody("swords");
   attack.setAttribute("aria-label", "攻击");
   root.append(attack);
 
   const nodes = new Map([["attackKey", attack]]);
   for (const def of FAN) {
     const b = document.createElement("button");
-    b.className = "tbtn fan";
+    b.className = "tbtn seal fan";
     b.id = def.id;
-    b.dataset.key = def.code;
-    b.innerHTML = art(ART[def.id]) + '<span class="book-label">' + def.label + "</span>";
+    if (def.code) b.dataset.key = def.code;
+    b.dataset.seal = def.seal;
+    b.innerHTML = sealBody(def.seal, def.id === "evadeKey" ? "閃/擋" : "");
     b.setAttribute("aria-label", def.aria);
     root.append(b);
     nodes.set(def.id, b);
@@ -261,11 +309,13 @@ export function mountTouchPad({
     root.append(b);
     nodes.set(def.id, b);
   }
-  for (const def of TOPBAR) {
+  for (const def of BADGES) {
     const b = document.createElement("button");
-    b.className = "tbtn top";
+    b.className = "tbtn badge " + def.kind;
     b.id = def.id;
-    b.innerHTML = art(ART.top) + '<span class="book-label">' + def.label + "</span>";
+    b.dataset.seal = def.seal;
+    b.innerHTML = '<img class="seal-motif" data-motif="' + def.seal
+      + '" alt="" aria-hidden="true" decoding="async">';
     b.setAttribute("aria-label", def.aria);
     root.append(b);
     nodes.set(def.id, b);
@@ -288,7 +338,8 @@ export function mountTouchPad({
     const small = Math.max(44, clamp(m * 0.105, 44, 54) * scale);
     const ctxSize = Math.max(44, clamp(m * 0.10, 44, 52) * scale);
     const rageSize = Math.max(44, Math.min(48, clamp(m * 0.10, 44, 48) * scale));
-    const topSize = clamp(m * 0.082, 26, 36) * scale;
+    // v2.2 bottom-edge cameos: 42–44 px so a right thumb can hit them blind.
+    const badgeSize = Math.max(42, clamp(m * 0.10, 42, 44) * scale);
     const gap = clamp(m * 0.02, 6, 12);
     const inset = clamp(m * 0.018, 5, 14);
     // The primary key keeps a comfortable thumb shelf from the physical
@@ -302,30 +353,38 @@ export function mountTouchPad({
     const ctxRadius = primary * 2.6;
     const stickR = clamp(m * 0.17, 62, 120) * scale;
     const stickSize = stickR * 2;
-    // Top-right horizontal pair. It sits below the native #pause and below
-    // the minimap, whose bottom edge hud.js pins 4px above #ringKey's top.
-    const pairCenter = Math.max(topSize / 2 + 92, h * 0.315);
-    const topBottom = pairCenter + topSize / 2;
-    // `狂` must clear the guard key and the top icon row at every scale.
-    const rageRadius = Math.min(primary * 2.6,
-      Math.max(radius + 20, attackY - topBottom - rageSize / 2 - 10));
+    // v2.2 removed the top-right icon column (the minimap now owns that
+    // corner). `狂` keeps a wide berth above the combat arc instead.
+    const rageRadius = Math.min(primary * 2.6, Math.max(radius + 66, h * 0.36));
     const g = {
-      w, h, m, primary, small, ctxSize, rageSize, topSize, gap, inset,
+      w, h, m, primary, small, ctxSize, rageSize, badgeSize, gap, inset,
       radius, ctxRadius,
       attack: { x: attackX, y: attackY, size: primary },
       stickSize, stickR,
       stick: { x: inset + stickSize / 2, y: h - inset - stickSize / 2 },
-      fan: [], ctx: [], top: [],
+      fan: [], ctx: [], badge: [],
     };
     const mirror = state.preset === "left";
     if (mirror) g.attack.x = w - attackX;
-    // Compact arc: jump at 195°, dodge 235°, guard 272° around attack.
+    // Compact arc: jump at 282°, the merged evade/guard seal at 185°.
     for (const def of FAN) {
       const a = def.angle * Math.PI / 180;
       let x = g.attack.x + Math.cos(a) * radius;
       let y = g.attack.y + Math.sin(a) * radius;
       if (mirror) x = w - x;
       g.fan.push({ id: def.id, x, y, size: small });
+    }
+    // Bottom edge, left of the shield: book cameo nearest the guard, chest
+    // cameo one step further. Both sit on the attack key's bottom line so the
+    // row reads as one HUD shelf rather than a floating pair.
+    const evade = g.fan.find(item => item.id === "evadeKey");
+    if (evade) {
+      const badgeY = g.attack.y + g.attack.size / 2 - badgeSize / 2;
+      const guardLeft = evade.x - evade.size / 2;
+      const bookX = guardLeft - gap * 1.4 - badgeSize / 2;
+      const chestX = bookX - badgeSize - gap;
+      g.badge.push({ id: "listKey", x: bookX, y: badgeY, size: badgeSize });
+      g.badge.push({ id: "ringKey", x: chestX, y: badgeY, size: badgeSize });
     }
     // Contextual slots sit outside the combat arc: `吸/灌` left, `技`
     // between jump and dodge, `狂` above guard. Each keeps its own angle so
@@ -342,11 +401,6 @@ export function mountTouchPad({
       y = clamp(y, size / 2 + 6, h - size / 2 - 6);
       g.ctx.push({ id: def.id, kind: def.kind, x, y, size });
     }
-    const pairX = w - inset - topSize / 2;
-    const pairStep = topSize + gap;
-    TOPBAR.forEach((def, i) => {
-      g.top.push({ id: def.id, x: pairX - i * pairStep, y: pairCenter, size: topSize });
-    });
     return g;
   }
 
@@ -355,7 +409,7 @@ export function mountTouchPad({
     el.style.top = Math.round(y) + "px";
     el.style.width = Math.round(size) + "px";
     el.style.height = Math.round(size) + "px";
-    const ratio = el.classList.contains("top") ? 0.42
+    const ratio = el.classList.contains("badge") ? 0.36
       : el.classList.contains("skill") ? 0.26
       : el.classList.contains("rage") ? 0.38
       : el.classList.contains("ctx") ? 0.34 : 0.34;
@@ -363,7 +417,9 @@ export function mountTouchPad({
     // v1.7 绘本隐融: the pad sits at 0.55–0.65 by default so it melts into the
     // painted background; the press state (CSS !important) is the only
     // moment it brightens. User opacity still scales the whole layer.
-    el.style.opacity = state.opacity * (el.classList.contains("top") ? 0.78 : 0.68);
+    // v2.2 medallions own hand-painted art, so they may sit a touch brighter
+    // than the old glass discs while the bottom cameos stay subdued.
+    el.style.opacity = state.opacity * (el.classList.contains("badge") ? 0.62 : 0.72);
   }
 
   function layout() {
@@ -392,10 +448,7 @@ export function mountTouchPad({
     put("attackKey", attack, g.attack.x, g.attack.y, g.attack.size);
     for (const item of g.fan) put(item.id, nodes.get(item.id), item.x, item.y, item.size);
     for (const item of g.ctx) put(item.id, nodes.get(item.id), item.x, item.y, item.size);
-    for (const item of g.top) {
-      const el = nodes.get(item.id);
-      place(el, item.x, item.y, item.size);
-    }
+    for (const item of g.badge) put(item.id, nodes.get(item.id), item.x, item.y, item.size);
   }
 
   // 3. Key routing -------------------------------------------------------
@@ -417,7 +470,7 @@ export function mountTouchPad({
   }
 
   for (const [id, btn] of nodes) {
-    if (TOPBAR.some(def => def.id === id)) continue; // top bar uses callbacks
+    if (!btn.dataset.key) continue; // badges + merged seal use callbacks
     btn.onpointerdown = e => {
       e.preventDefault();
       if (editing) { startDrag(btn, e); return; }
@@ -434,12 +487,70 @@ export function mountTouchPad({
     btn.onpointerup = btn.onpointercancel = btn.onlostpointercapture = up;
   }
 
-  // 4. Top-right pair callbacks -----------------------------------------
+  // v2.2 閃/擋合一 (brief §一.4): one seal, two authored actions. A release
+  // before 180 ms is the invulnerable evade (KeyL); holding past 180 ms raises
+  // the shield (KeyK) for as long as the finger stays down; release drops it.
+  // The threshold is a web touch affordance (B), not an original timing: the
+  // original controller has two separate buttons, which keyboard and gamepad
+  // keep exactly as before.
+  const EVADE_TAP_MS = 180;
+  const evadeBtn = nodes.get("evadeKey");
+  let evadeState = null;
+  function evGuardSource(id) { return "evade:" + id; }
+  function evadePress(e) {
+    e.preventDefault();
+    if (editing) { startDrag(evadeBtn, e); return; }
+    if (suspended) return;
+    if (evadeBtn.classList.contains("is-hidden") || evadeBtn.classList.contains("combat-off")) return;
+    if (evadeState) return;
+    if (!accept?.("KeyL")) return;
+    evadeBtn.classList.add("pressed");
+    const st = {pointerId: e.pointerId, guard: false, timer: 0};
+    evadeState = st;
+    st.timer = setTimeout(() => {
+      if (evadeState !== st) return;
+      // The hold has to pass the same routing gate as a real key press; a
+      // modal that appeared during those 180 ms must not leave the shield up.
+      if (suspended || !accept?.("KeyK")) {
+        evadeState = null;
+        evadeBtn.classList.remove("pressed");
+        return;
+      }
+      st.guard = true;
+      evadeBtn.classList.add("guarding");
+      keyIn("KeyK", true, evGuardSource(st.pointerId));
+    }, EVADE_TAP_MS);
+    try { evadeBtn.setPointerCapture(e.pointerId); } catch {}
+  }
+  function evadeRelease(e, cancelled) {
+    const st = evadeState;
+    if (!st || st.pointerId !== e.pointerId) return;
+    evadeState = null;
+    clearTimeout(st.timer);
+    evadeBtn.classList.remove("pressed", "guarding");
+    const source = evGuardSource(st.pointerId);
+    if (st.guard) {
+      keyIn("KeyK", false, source, cancelled);
+    } else {
+      // A tap still latches its leading edge in commands.js even when both
+      // edges land between two 60 Hz samples, so no frame is lost.
+      keyIn("KeyL", true, source);
+      keyIn("KeyL", false, source, cancelled);
+    }
+  }
+  evadeBtn.onpointerdown = evadePress;
+  evadeBtn.onpointerup = e => evadeRelease(e, false);
+  evadeBtn.onpointercancel = e => evadeRelease(e, true);
+  evadeBtn.onlostpointercapture = e => {
+    if (evadeState && evadeState.pointerId === e.pointerId) evadeRelease(e, true);
+  };
+
+  // 4. Bottom-edge cameo callbacks --------------------------------------
   nodes.get("ringKey").onclick = e => { e.preventDefault(); onBag?.(); };
   nodes.get("listKey").onclick = e => { e.preventDefault(); onPowers?.(); };
-  nodes.get("settingsKey").onclick = e => { e.preventDefault(); onSettings?.(); };
-  // onPause remains part of the public options for compatibility, but v1.6
-  // renders no pause key: the engine HUD's #pause is the single pause entry.
+  // v2.2: the 物/術 corner row and its ⚙ gear are gone. Pause + settings share
+  // the LV bookmark clasp owned by game.js; `onSettings`/`onPause` stay in the
+  // public options for callers that still route through the pause overlay.
 
   // 5. Floating stick (left thumb) --------------------------------------
   let floatId = null;
@@ -487,6 +598,10 @@ export function mountTouchPad({
   function startFloat(e) {
     if (strokeSkip(e)) return false;
     if (state.stickMode !== "float") return false; // fixed pad handles itself
+    // v2.2: the diegetic HUD entries (LV clasp, HP bar, PP crystal) live in
+    // the left-thumb zone. A press on them must reach the button, not open the
+    // floating stick and swallow the click via preventDefault.
+    if (isControlTarget(e.target)) return false;
     const { w, h } = viewport();
     // Left 45%, below the top icon strip, above the bottom action strip.
     if (e.clientX > w * 0.45) return false;
@@ -680,6 +795,12 @@ export function mountTouchPad({
 
   function releaseAll() {
     for (const pointerId of [...held.keys()]) releaseKey(pointerId, true);
+    if (evadeState) {
+      clearTimeout(evadeState.timer);
+      if (evadeState.guard) keyIn("KeyK", false, evGuardSource(evadeState.pointerId), true);
+      evadeState = null;
+    }
+    evadeBtn.classList.remove("pressed", "guarding");
     for (const pointerId of [...origin.keys()]) releaseDirs(pointerId);
     for (const pointerId of [...activeDirs.keys()]) releaseDirs(pointerId);
     origin.clear();
@@ -759,9 +880,9 @@ export function mountTouchPad({
     setClass(rageEl, "is-hidden", !contextual.canRage);
     setHidden(rageEl, !contextual.canRage);
 
-    // Combat-only keys: `挡`/`闪` fade out cleanly in safe zones; `攻`/`跳`
-    // always stay so the player can still break props and climb.
-    for (const id of ["guardKey", "dodgeKey"]) {
+    // Combat-only keys: the merged 閃/擋 seal fades out cleanly in safe
+    // zones; `攻`/`跳` always stay so the player can still break props and climb.
+    for (const id of ["evadeKey"]) {
       setClass(nodes.get(id), "combat-off", !combatOn);
     }
     const skillEl = nodes.get("skillKey");
@@ -807,11 +928,16 @@ export function mountTouchPad({
     reset() { applyPreset("reset"); syncStickVisibility(); },
     setOverlaySuspended,
     setContextualCombat,
-    // v2.0 crystal palette entry for game.js hero switches.
-    setBookTheme: applyBookTheme,
+    // v2.0 crystal palette + v2.2 aura entry for game.js hero switches.
+    setBookTheme(heroId) {
+      applyBookTheme(heroId);
+      sealHero = heroId;
+      paintAura();
+    },
     setAtlasVersion,
-    // Kept for compatibility with the existing settings card; the gear entry
-    // itself is gone in v1.6 (the pause menu owns 操作設定).
+    get sealSkin() { return sealSkin; },
+    // Kept for compatibility: v2.2 removed the ⚙ gear, so the pause card's
+    // 操作設定 entry is the only settings surface.
     onSettings,
   };
   window.__touchPad = api;

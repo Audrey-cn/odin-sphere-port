@@ -42,7 +42,10 @@ h2{font-size:32px;margin:12px 0}
 #hp{color:#ff8687;letter-spacing:2px}
 #state{font:11px system-ui;color:#bad2e6;margin-left:6px}
 #objective{margin-left:auto;color:#ffe2a3}
-#pause{pointer-events:auto;font-weight:bold;padding:8px 13px}
+/* v2.2: the old debug "Ⅱ" block is gone. Pause is the LV bookmark clasp,
+   Esc and the gamepad Start button, so the original top-right minimap is
+   never covered again. The node stays for programmatic clicks. */
+#pause{display:none!important}
 #hint{position:fixed;bottom:var(--bottom);left:50%;transform:translateX(-50%);text-align:center;padding:5px 16px;font-size:13px;z-index:5;white-space:nowrap;pointer-events:none}
 #markers{position:fixed;inset:0;z-index:2;pointer-events:none;overflow:hidden}
 #markers span{position:absolute;transform:translate(-50%,-100%);text-align:center;color:#fff;white-space:nowrap;font-size:12px;letter-spacing:.1em;padding:4px 10px;background:#0d1720bb;border-radius:4px;border:1px solid #dfeffd99}
@@ -159,6 +162,85 @@ h2{font-size:32px;margin:12px 0}
   100%{box-shadow:inset 0 0 18px rgba(255,224,140,.22),inset 0 0 0 1px rgba(255,213,113,.26),0 0 0 0 rgba(255,213,113,0)}}
 .tbtn.editing{outline:2px dashed #ffd98a;outline-offset:2px;touch-action:none}
 .tbtn.dragging{z-index:30;box-shadow:0 0 18px #ffd98a88}
+
+/* ===== v2.2 香草社原版魔素星環印章 (brief §二) ==========================
+   Every medallion is cropped at runtime from the shipped
+   data/web/menu/SKILL_COMMON/0.webp (see src/js/skin.js). No image is added
+   to the repository: the auras and engravings live as page-scoped blob URLs.
+   The four magic auras keep their original colours (Gwen cyan, Cornelius
+   gold, Mercedes emerald, Velvet/Oswald crimson) and pulse on press. */
+.tbtn.seal{border-radius:50%;background:none;box-shadow:none;overflow:visible;color:#f6e6c6}
+.tbtn.seal .seal-core{position:absolute;left:50%;top:50%;width:73%;height:73%;transform:translate(-50%,-50%);
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 36%,rgba(62,26,48,.9),rgba(16,9,20,.94) 74%,rgba(10,6,14,.96));
+  border:1px solid rgba(235,198,122,.42);
+  box-shadow:inset 0 0 20px rgba(0,0,0,.62),inset 0 0 10px rgba(240,186,120,.1)}
+.tbtn.seal .seal-aura,.tbtn.seal .seal-ring,.tbtn.seal .seal-motif{position:absolute;left:50%;top:50%;
+  transform:translate(-50%,-50%);pointer-events:none}
+.tbtn.seal .seal-aura{width:140%;height:140%;background-repeat:no-repeat;background-size:contain;
+  background-position:center;opacity:.58;mix-blend-mode:screen;filter:saturate(1.25);
+  transition:opacity .16s,filter .16s}
+.tbtn.seal .seal-ring{width:100%;height:100%;object-fit:contain;opacity:.94;
+  filter:sepia(.5) hue-rotate(-12deg) saturate(1.35) brightness(1.06) drop-shadow(0 3px 8px rgba(0,0,0,.8))}
+.tbtn.seal .seal-motif{object-fit:contain;
+  filter:sepia(.24) saturate(1.16) brightness(1.14) drop-shadow(0 2px 5px rgba(0,0,0,.9))}
+.tbtn.seal.attack .seal-motif{width:52%;height:52%}
+.tbtn.seal.fan .seal-motif{width:54%;height:54%}
+/* 閃 / 擋 极小铭牌 (the fused defensive seal only) */
+.tbtn.seal .seal-rune{position:absolute;left:50%;bottom:-9%;transform:translateX(-50%);z-index:4;
+  padding:0 4px;border-radius:3px;background:linear-gradient(180deg,#331626,#1b0b16);
+  border:1px solid rgba(235,195,116,.6);color:#f7e4b6;
+  font:700 9px/1.25 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.04em;
+  white-space:nowrap;text-shadow:0 1px 2px #000}
+.tbtn.seal .seal-rune i{font-style:normal;opacity:.92}
+.tbtn.seal .seal-rune i+i{margin-left:2px;opacity:.6}
+/* Press lights the aura and the hand-painted relief; it never repaints the
+   old glass disc. Guard hold breathes instead of a one-shot bloom. */
+.tbtn.seal:active,.tbtn.seal.pressed,.tbtn.seal.guarding{background:none!important;
+  box-shadow:none!important;opacity:1!important;filter:none!important}
+.tbtn.seal:active .seal-aura,.tbtn.seal.pressed .seal-aura,.tbtn.seal.guarding .seal-aura{opacity:.9;
+  filter:saturate(1.35) brightness(1.2)}
+.tbtn.seal:active .seal-motif,.tbtn.seal.guarding .seal-motif{filter:sepia(.16) saturate(1.2) brightness(1.35)
+  drop-shadow(0 0 10px rgba(255,214,140,.55))}
+.tbtn.seal:active .seal-core,.tbtn.seal.guarding .seal-core{border-color:rgba(255,232,176,.72)}
+@keyframes sealGuardPulse{
+  0%,100%{box-shadow:inset 0 0 22px rgba(255,220,150,.2),0 0 14px rgba(255,214,150,.22)}
+  50%{box-shadow:inset 0 0 26px rgba(255,220,150,.32),0 0 22px rgba(255,214,150,.42)}}
+.tbtn.seal.guarding .seal-core{animation:sealGuardPulse .9s ease-in-out infinite}
+/* v2.2 bottom-edge cameos: chest = item ring, open grimoire = skill ring.
+   These keep the v1.6 ids (#ringKey / #listKey) but moved off the minimap. */
+.tbtn.badge{border-radius:7px;
+  background:radial-gradient(circle at 46% 36%,rgba(74,28,50,.78),rgba(26,12,26,.88) 70%,rgba(12,6,16,.92));
+  border:1px solid rgba(226,186,114,.44);
+  box-shadow:inset 0 0 0 1px rgba(255,224,152,.13),inset 0 0 16px rgba(240,182,106,.16),0 5px 16px rgba(0,0,0,.66)}
+.tbtn.badge::before,.tbtn.badge::after{content:"";position:absolute;width:6px;height:6px;background:#ffe7a6;
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);box-shadow:0 0 6px rgba(255,224,150,.7);pointer-events:none}
+.tbtn.badge::before{left:2px;top:50%;transform:translateY(-50%)}
+.tbtn.badge::after{right:2px;top:50%;transform:translateY(-50%)}
+.tbtn.badge .seal-motif{position:absolute;left:50%;top:50%;width:66%;height:66%;
+  transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;
+  filter:sepia(.34) saturate(1.22) brightness(1.06) drop-shadow(0 2px 4px rgba(0,0,0,.85))}
+.tbtn.badge:active,.tbtn.badge.pressed{border-color:rgba(255,236,180,.7);opacity:1!important;
+  background:radial-gradient(circle at 46% 34%,rgba(128,58,64,.8),rgba(40,16,28,.9) 72%,rgba(16,8,18,.94))}
+/* ===== v2.2 選單 · 設定 书签扣 + 原版 HUD 直点 ========================== */
+#pauseClasp{position:fixed;z-index:12;margin:0;display:inline-flex;align-items:center;gap:6px;
+  min-height:30px;padding:0 13px 0 9px;border:1px solid rgba(226,186,114,.58);
+  border-radius:3px 13px 13px 3px;pointer-events:auto;touch-action:manipulation;
+  background:linear-gradient(90deg,rgba(46,18,44,.9),rgba(26,12,32,.74));
+  box-shadow:inset 0 0 0 1px rgba(255,224,152,.16),0 3px 12px rgba(0,0,0,.62);
+  color:#f4dfb0;font:700 11px/1 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.12em}
+/* The painted tab is compact; the invisible tab keeps a 44px thumb target. */
+#pauseClasp::after{content:"";position:absolute;inset:-9px -7px;-webkit-tap-highlight-color:transparent}
+#pauseClasp:hover,#pauseClasp:focus-visible{color:#fff6dc;filter:brightness(1.12)}
+#pauseClasp:active{filter:brightness(1.22)}
+#pauseClasp .clasp-dot{width:6px;height:6px;transform:rotate(45deg);background:#f2c86b;box-shadow:0 0 7px #f2c86b}
+body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
+/* Transparent hit layer over the painted HP bar / PP crystal row. */
+#hpTap,#ppTap{position:fixed;z-index:11;margin:0;padding:0;border:0;background:transparent;
+  pointer-events:auto;touch-action:manipulation;cursor:pointer;opacity:0}
+#hpTap:focus-visible,#ppTap:focus-visible{outline:1px dashed rgba(235,202,135,.8);outline-offset:2px;opacity:1}
+/* v2.2: quality lives on the pause card's 操作設定 page (v2.0 card styles
+   below), not as a strip over the original painted pause. */
 /* Floating stick: hidden until the left thumb lands; soft ring + knob fade
    in at the touch point and fade out after release. Fixed mode keeps a
    visible plate with the four discrete direction keys. */
@@ -177,9 +259,12 @@ h2{font-size:32px;margin:12px 0}
 /* Contextual world-action capsules (src/js/context-actions.js). v2.0 turns
    them into a folded-ear bookmark ribbon: gold hairline shrunk onto the
    clipped silhouette, deep indigo sheepskin by default, warm crimson for the
-   emergency heal pill. They sit right-middle-upper, clear of the far-right
-   top-bar column and of the minimap that hud.js anchors above #ringKey. */
-#contextActions{position:fixed;right:10%;top:18%;z-index:19;display:grid;gap:8px;justify-items:end;pointer-events:none;max-width:46vw}
+   emergency heal pill. v2.2: the stage map now owns the top-right corner
+   (native 800×448 slot, ~51% height), so the lane starts below it at 66vh
+   instead of 18vh — otherwise the 世界地圖 capsule covered the map. 66% also
+   clears the contextual skill ball (top ~54–65%) and the shield seal (from
+   ~79%), which the 56% trial collided with. */
+#contextActions{position:fixed;right:10%;top:66%;z-index:19;display:grid;gap:8px;justify-items:end;pointer-events:none;max-width:46vw}
 #contextActions[hidden]{display:none!important}
 .ctx-action{display:inline-flex;align-items:center;gap:8px;min-height:44px;max-width:46vw;padding:0 30px 0 22px;
   border:0;border-radius:2px;color:#fff2d5;font-size:14px;letter-spacing:.06em;pointer-events:auto;touch-action:manipulation;
@@ -209,7 +294,11 @@ h2{font-size:32px;margin:12px 0}
 /* The pause status row hides its buttons in the original layout; the renamed
    settings entry (formerly #padSettings, which collided with the card id)
    stays visible so 操作設定 / 畫質 is reachable on touch and desktop. */
-#overlay .display-status .row #padSettingsBtn{display:inline-block}
+#overlay .display-status .row #padSettingsBtn{
+  display:inline-flex!important;align-items:center;justify-content:center;pointer-events:auto;
+  position:absolute;left:0;top:46%;min-height:44px;min-width:132px;padding:0 14px;
+  border:1px solid rgba(235,202,135,.6);border-radius:4px;
+  background:linear-gradient(180deg,#1a1016ee,#0c070efa);color:#f4dfb0;font-size:14px;z-index:3}
 #padSettings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;width:min(92vw,470px);max-height:88vh;overflow:auto;padding:16px 18px;border-radius:10px;border:1px solid var(--line);background:#0d1421f5;box-shadow:0 18px 60px #000c;color:var(--paper);font-size:14px}
 #padSettings h2{font-size:20px;margin:0 0 10px;color:var(--gold);letter-spacing:.12em}
 #padSettings .pad-map{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:13px}

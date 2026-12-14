@@ -1,0 +1,934 @@
+(node:82278) ExperimentalWarning: localStorage is not available because --localstorage-file was not provided.
+(Use `node --trace-warnings ...` to show where the warning was created)
+Reading cornelius new book
+card cornelius 0 1 43 B0_2
+film B0_2_2 2 / 7680
+film B0_2_4 1 / 5430
+film B0_6_1 2 / 7530
+card cornelius 0 2 01_b B0_5
+tutorial 0 CORNELIUS {
+  steps: 2526,
+  battle: true,
+  lift: false,
+  hp: 97,
+  score: 25,
+  training: [ 'IDLE' ]
+}
+card cornelius 0 3 06 B0_6
+film B0_2_3 62 / 1890
+card cornelius 1 1 01 B1_1_H1
+departure cornelius 1_Endelphia 20 Area01_c_00 PORTAL01 { steps: 392, battle: false, lift: false, hp: 120, score: 0 }
+atlas cornelius 1 7
+card cornelius 1 2 01_b B1_2
+film B1_2_1 2 / 5730
+card cornelius 1 3 01_b B1_3
+key route cornelius 132
+room cornelius 1_Endelphia 0 Area01_c_03 PORTAL00 { steps: 190, battle: false, lift: false, hp: 120, score: 0 }
+room cornelius 1_Endelphia 1 Area01_c_04_R PORTAL00 {
+  steps: 928,
+  battle: true,
+  lift: false,
+  hp: 109,
+  score: 14,
+  flight: undefined
+}
+eat cornelius 桑椹 30 2
+room cornelius 1_Endelphia 2 Area51_08 PORTAL01 { steps: 243, battle: false, lift: false, hp: 127, score: 14 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE03.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE03.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: 6,
+  xp: 60,
+  level: 3
+}
+room cornelius 1_Endelphia 3 Area01_04_R PORTAL01 {
+  steps: 1646,
+  battle: true,
+  lift: false,
+  hp: 138,
+  score: 53,
+  flight: undefined
+}
+room cornelius 1_Endelphia 5 Area01_08 PORTAL01 { steps: 535, battle: false, lift: false, hp: 138, score: 53 }
+room cornelius 1_Endelphia 6 Area51_a_01 PORTAL01 { steps: 731, battle: false, lift: false, hp: 138, score: 53 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE09.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE09.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: 6,
+  xp: 60,
+  level: 4
+}
+room cornelius 1_Endelphia 7 Area51_a_07_R PORTAL02 {
+  steps: 1985,
+  battle: true,
+  lift: false,
+  hp: 135,
+  score: 79,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE10.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE10.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: 6,
+  xp: 60,
+  level: 4
+}
+room cornelius 1_Endelphia 8 Area51_15_R PORTAL01 {
+  steps: 1535,
+  battle: true,
+  lift: false,
+  hp: 152,
+  score: 103,
+  flight: undefined
+}
+room cornelius 1_Endelphia 12 Area51_16 PORTAL02 { steps: 470, battle: false, lift: false, hp: 152, score: 103 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE16.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room cornelius 1_Endelphia 14 Area51_a_01_R PORTAL02 {
+  steps: 2453,
+  battle: true,
+  lift: false,
+  hp: 17,
+  score: 174,
+  flight: undefined
+}
+room cornelius 1_Endelphia 19 Area01_08 PORTAL01 { steps: 1084, battle: false, lift: false, hp: 17, score: 174 }
+farm start cornelius EnemyArrange/COR/1_Endelphia_ARRANGE17.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/1_Endelphia_ARRANGE17.oeb {
+  hero: 'cornelius',
+  seed: 1,
+  harvested: 2,
+  spent: -6,
+  xp: 60,
+  level: 5
+}
+room cornelius 1_Endelphia 15 Area01_03_R PORTAL01 {
+  steps: 3227,
+  battle: true,
+  lift: false,
+  hp: 150,
+  score: 228,
+  flight: undefined
+}
+enhance cornelius 1 2 20
+room cornelius 1_Endelphia 17 Area51_26 PORTAL01 { steps: 720, battle: false, lift: false, hp: 150, score: 228 }
+card cornelius 1 4 10 B1_4
+film B1_4_1 1 / 4410
+card cornelius 1 5 57 B1_4_B
+room cornelius 1_Endelphia 18 Area10_00_R finish { steps: 2539, battle: true, lift: false, hp: 169, score: 270 }
+card cornelius 1 6 10 B1_6
+film B1_6_1 65 / 6000
+film G0_2_1 1 / 712
+card cornelius 2 1 12 B2_1_H1
+departure cornelius 2_Nebulapolis 25 Area12_00 PORTAL04 { steps: 401, battle: false, lift: false, hp: 169, score: 270 }
+atlas cornelius 2 4
+card cornelius 2 2 41 B2_2
+film B2_2_1 2 / 5280
+film B2_2_2 1 / 2430
+card cornelius 2 3 03 B2_3
+room cornelius 2_Nebulapolis 27 Area03_04 PORTAL02 { steps: 245, battle: false, lift: false, hp: 169, score: 270 }
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE03.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE03.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 7
+}
+room cornelius 2_Nebulapolis 32 Area03_00_R-M252 PORTAL00 {
+  steps: 4450,
+  battle: true,
+  lift: false,
+  hp: 180,
+  score: 374,
+  flight: undefined
+}
+room cornelius 2_Nebulapolis 30 Area03_11 PORTAL02 { steps: 396, battle: false, lift: false, hp: 180, score: 374 }
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE06.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE06.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 7
+}
+room cornelius 2_Nebulapolis 33 Area03_00_R-M252 PORTAL00 {
+  steps: 3868,
+  battle: true,
+  lift: false,
+  hp: 184,
+  score: 455,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE04.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE04.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 8
+}
+room cornelius 2_Nebulapolis 34 Area53_a_07_R PORTAL00 {
+  steps: 3498,
+  battle: true,
+  lift: false,
+  hp: 199,
+  score: 555,
+  flight: undefined
+}
+room cornelius 2_Nebulapolis 28 Area53_a_08 PORTAL02 { steps: 402, battle: false, lift: false, hp: 199, score: 555 }
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE01.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE01.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 8
+}
+room cornelius 2_Nebulapolis 24 Area03_05_R PORTAL00 {
+  steps: 2154,
+  battle: true,
+  lift: false,
+  hp: 203,
+  score: 602,
+  flight: undefined
+}
+room cornelius 2_Nebulapolis 36 Area53_a_08 PORTAL02 { steps: 908, battle: false, lift: false, hp: 203, score: 602 }
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE24.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE24.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 9
+}
+room cornelius 2_Nebulapolis 38 Area03_05_R PORTAL00 {
+  steps: 2661,
+  battle: true,
+  lift: false,
+  hp: 161,
+  score: 710,
+  flight: undefined
+}
+room cornelius 2_Nebulapolis 45 Area53_11 PORTAL02 { steps: 1389, battle: false, lift: false, hp: 161, score: 710 }
+room cornelius 2_Nebulapolis 26 Area53_03 PORTAL01 {
+  steps: 407,
+  battle: false,
+  lift: false,
+  hp: 161,
+  score: 710,
+  climb: {
+    steps: 353,
+    jumps: 5,
+    drops: 0,
+    flights: 0,
+    startY: 0,
+    endY: 1504,
+    gap: 0.04839193107795836,
+    grounded: true
+  }
+}
+room cornelius 2_Nebulapolis 29 Area53_02 PORTAL00 { steps: 360, battle: false, lift: false, hp: 161, score: 710 }
+farm start cornelius EnemyArrange/COR/2_Nebulapolis_ARRANGE26.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/2_Nebulapolis_ARRANGE26.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 9
+}
+room cornelius 2_Nebulapolis 39 Area53_a_05_R-M253 PORTAL03 {
+  steps: 8132,
+  battle: true,
+  lift: false,
+  hp: 219,
+  score: 974,
+  flight: undefined
+}
+room cornelius 2_Nebulapolis 44 Area53_08 PORTAL00 {
+  steps: 128,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 219,
+  score: 974
+}
+room cornelius 2_Nebulapolis 42 Area53_07 PORTAL00 {
+  steps: 183,
+  battle: false,
+  lift: false,
+  hp: 219,
+  score: 974,
+  climb: {
+    steps: 70,
+    jumps: 0,
+    drops: 1,
+    flights: 0,
+    startY: 1641,
+    endY: 0,
+    gap: -0.20955908008537524,
+    grounded: true
+  }
+}
+room cornelius 2_Nebulapolis 30 Area03_11 PORTAL02 { steps: 212, battle: false, lift: false, hp: 219, score: 974 }
+room cornelius 2_Nebulapolis 33 Area03_00_R-M252 PORTAL00 { steps: 519, battle: false, lift: false, hp: 219, score: 974 }
+room cornelius 2_Nebulapolis 34 Area53_a_07_R PORTAL02 {
+  steps: 389,
+  battle: false,
+  lift: false,
+  unlocked: 13,
+  hp: 219,
+  score: 974
+}
+room cornelius 2_Nebulapolis 43 Area53_a_00 PORTAL01 { steps: 360, battle: false, lift: false, hp: 219, score: 974 }
+card cornelius 2 4 12 B2_4
+film B2_4_1 3 / 4020
+card cornelius 2 5 54 B2_4_B
+room cornelius 2_Nebulapolis 23 Area12_01_R finish { steps: 3250, battle: true, lift: false, hp: 18, score: 1035 }
+card cornelius 2 6 41 B2_6
+film B2_6_1 126 / 5520
+card cornelius 3 1 05 B3_1_H1
+departure cornelius 3_Elrit 51 Area05_a_05 PORTAL02 { steps: 392, battle: false, lift: false, hp: 233, score: 1035 }
+atlas cornelius 3 2
+card cornelius 3 2 43 B3_2
+film B3_2_1 1 / 12420
+film B3_2_2 1 / 2370
+card cornelius 3 3 06 B3_3
+room cornelius 3_Elrit 52 Area06_a_12 PORTAL02 { steps: 246, battle: false, lift: false, hp: 233, score: 1035 }
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE23.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE23.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 11
+}
+room cornelius 3_Elrit 53 Area06_a_22_R PORTAL00 {
+  steps: 2427,
+  battle: true,
+  lift: false,
+  hp: 131,
+  score: 1122,
+  flight: undefined
+}
+room cornelius 3_Elrit 50 Area06_a_16 PORTAL00 { steps: 385, battle: false, lift: false, hp: 131, score: 1122 }
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE25.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE25.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 11
+}
+room cornelius 3_Elrit 54 Area06_a_18_R PORTAL01 {
+  steps: 2392,
+  battle: true,
+  lift: false,
+  hp: 131,
+  score: 1182,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE29.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE29.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 12
+}
+room cornelius 3_Elrit 58 Area06_a_32_R PORTAL03 {
+  steps: 2640,
+  battle: true,
+  lift: false,
+  hp: 277,
+  score: 1247,
+  flight: undefined
+}
+room cornelius 3_Elrit 64 Area06_a_05 PORTAL02 { steps: 477, battle: false, lift: false, hp: 277, score: 1247 }
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE34.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE34.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 13
+}
+room cornelius 3_Elrit 63 Area56_06_R PORTAL01 {
+  steps: 7268,
+  battle: true,
+  lift: false,
+  hp: 299,
+  score: 1403,
+  flight: undefined
+}
+room cornelius 3_Elrit 65 Area56_03 PORTAL00 { steps: 299, battle: false, lift: false, hp: 299, score: 1403 }
+room cornelius 3_Elrit 49 Area56_02 PORTAL01 { steps: 704, battle: false, lift: false, hp: 299, score: 1403 }
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE13.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE13.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 13
+}
+room cornelius 3_Elrit 66 Area56_a_04_R PORTAL00 {
+  steps: 2682,
+  battle: true,
+  lift: false,
+  hp: 303,
+  score: 1474,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE38.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE38.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 14
+}
+room cornelius 3_Elrit 67 Area56_a_04_R PORTAL01 {
+  steps: 5756,
+  battle: true,
+  lift: false,
+  hp: 330,
+  score: 1749,
+  flight: undefined
+}
+farm start cornelius EnemyArrange/COR/3_Elrit_ARRANGE42.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/3_Elrit_ARRANGE42.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 14
+}
+room cornelius 3_Elrit 71 Area56_a_06_R PORTAL00 {
+  steps: 10598,
+  battle: true,
+  lift: false,
+  hp: 338,
+  score: 2100,
+  flight: undefined
+}
+eat cornelius 復活節麵包 200 15
+room cornelius 3_Elrit 72 Area56_a_02 PORTAL00 { steps: 720, battle: false, lift: false, hp: 358, score: 2100 }
+card cornelius 3 4 06 B3_4
+film B3_4_1 58 / 5880
+card cornelius 3 5 68 B3_4_B
+eat cornelius 復活節麵包 200 15
+room cornelius 3_Elrit 73 Area15_00_R finish { steps: 6706, battle: true, lift: false, hp: 61, score: 2189 }
+card cornelius 3 6 06 B3_6
+film B3_6_1 2 / 9240
+card cornelius 4 1 05 B4_1_H1
+departure cornelius 4_Winterhorn 78 Area05_a_05 PORTAL02 { steps: 392, battle: false, lift: false, hp: 382, score: 2189 }
+atlas cornelius 4 3
+card cornelius 4 2 05_2 B4_2
+film B4_2_1 1 / 6900
+card cornelius 4 3 02 B4_3
+room cornelius 4_Winterhorn 74 Area02_a_09 PORTAL04 { steps: 172, battle: false, lift: false, hp: 382, score: 2189 }
+farm start cornelius EnemyArrange/COR/4_Winterhorn_ARRANGE05.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/4_Winterhorn_ARRANGE05.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 16
+}
+room cornelius 4_Winterhorn 75 Area52_a_06_R PORTAL00 {
+  steps: 2678,
+  battle: true,
+  lift: false,
+  hp: 202,
+  score: 2318,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 105 Area52_a_07 PORTAL00 { steps: 228, battle: false, lift: false, hp: 202, score: 2318 }
+room cornelius 4_Winterhorn 80 Area02_a_13 PORTAL00 { steps: 869, battle: false, lift: false, hp: 202, score: 2318 }
+room cornelius 4_Winterhorn 102 Area52_b_12 PORTAL01 {
+  steps: 75,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 165,
+  score: 2318
+}
+room cornelius 4_Winterhorn 81 Area52_b_06 PORTAL00 {
+  steps: 140,
+  battle: false,
+  lift: false,
+  hp: 165,
+  score: 2318,
+  climb: {
+    steps: 75,
+    jumps: 0,
+    drops: 0,
+    flights: 0,
+    startY: 2137,
+    falls: 1,
+    endY: 10,
+    gap: 2.719866699218745,
+    grounded: true
+  }
+}
+farm start cornelius EnemyArrange/COR/4_Winterhorn_ARRANGE00.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/4_Winterhorn_ARRANGE00.oeb {
+  hero: 'cornelius',
+  seed: 2,
+  harvested: 1,
+  spent: 9,
+  xp: 140,
+  level: 16
+}
+room cornelius 4_Winterhorn 83 Area02_a_15_R PORTAL00 {
+  steps: 7532,
+  battle: true,
+  lift: false,
+  hp: 208,
+  score: 2666,
+  flight: undefined
+}
+enhance cornelius 2 3 55
+room cornelius 4_Winterhorn 77 Area02_a_01 PORTAL00 { steps: 817, battle: false, lift: false, hp: 208, score: 2666 }
+farm start cornelius EnemyArrange/COR/4_Winterhorn_ARRANGE27.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+room cornelius 4_Winterhorn 87 Area02_a_06_R PORTAL02 {
+  steps: 6087,
+  battle: true,
+  lift: false,
+  hp: 286,
+  score: 2761,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 88 Area02_a_08 PORTAL00 { steps: 878, battle: false, lift: false, hp: 286, score: 2761 }
+farm start cornelius EnemyArrange/COR/4_Winterhorn_ARRANGE28.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/4_Winterhorn_ARRANGE28.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 17
+}
+room cornelius 4_Winterhorn 89 Area52_a_06_R PORTAL00 {
+  steps: 2013,
+  battle: true,
+  lift: false,
+  hp: 422,
+  score: 2793,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 76 Area52_b_08-M254 PORTAL00 {
+  steps: 496,
+  battle: false,
+  lift: false,
+  hp: 422,
+  score: 2793,
+  climb: {
+    steps: 496,
+    jumps: 7,
+    drops: 0,
+    flights: 0,
+    startY: 534,
+    endY: 2222,
+    gap: -29.99685515463898,
+    grounded: true
+  }
+}
+farm start cornelius EnemyArrange/COR/4_Winterhorn_ARRANGE32.oeb {
+  state: 'CROUCH',
+  grounded: true,
+  motion: 'CROUCH',
+  courseStage: null
+}
+farm EnemyArrange/COR/4_Winterhorn_ARRANGE32.oeb {
+  hero: 'cornelius',
+  seed: 3,
+  harvested: 1,
+  spent: 14,
+  xp: 500,
+  level: 18
+}
+room cornelius 4_Winterhorn 92 Area02_a_06_R PORTAL02 {
+  steps: 9334,
+  battle: true,
+  lift: false,
+  hp: 452,
+  score: 3040,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 94 Area02_a_15_R PORTAL01 {
+  steps: 9330,
+  battle: true,
+  lift: false,
+  hp: 205,
+  score: 3352,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 97 Area52_b_10-M254 PORTAL01 {
+  steps: 599,
+  battle: false,
+  lift: false,
+  hp: 205,
+  score: 3352,
+  climb: {
+    steps: 514,
+    jumps: 8,
+    drops: 0,
+    flights: 0,
+    startY: 50,
+    endY: 2825,
+    gap: 19.89114130434791,
+    grounded: true
+  }
+}
+room cornelius 4_Winterhorn 98 Area52_a_01_R PORTAL00 {
+  steps: 5117,
+  battle: true,
+  lift: false,
+  hp: 173,
+  score: 3555,
+  flight: undefined
+}
+room cornelius 4_Winterhorn 100 Area02_a_01 PORTAL00 { steps: 817, battle: false, lift: false, hp: 173, score: 3555 }
+card cornelius 4 4 11 B4_4
+film B4_4_1 1 / 7890
+card cornelius 4 5 51 B4_4_B
+room cornelius 4_Winterhorn 79 Area11_a_00 finish { steps: 10124, battle: true, lift: false, hp: 383, score: 3706 }
+card cornelius 4 6 04_4 B4_6
+film B4_6_1 1 / 6720
+film B4_6_2 2 / 1920
+film B4_6_3 1 / 8310
+card cornelius 5 1 40 B5_1_H1
+departure cornelius 5_Valentine 111 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 477, score: 3706 }
+departure cornelius 5_Valentine 131 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 477, score: 3706 }
+atlas cornelius 5 1
+card cornelius 5 2 04 B5_2
+film B5_2_1 68 / 7770
+card cornelius 5 3 13_3 B5_3
+room cornelius 5_Valentine 106 Area04_09 PORTAL01 { steps: 256, battle: false, lift: false, hp: 477, score: 3706 }
+room cornelius 5_Valentine 112 Area04_14_R PORTAL03 {
+  steps: 7902,
+  battle: true,
+  lift: false,
+  hp: 233,
+  score: 3882,
+  flight: undefined
+}
+room cornelius 5_Valentine 115 Area04_03_R PORTAL02 {
+  steps: 4451,
+  battle: true,
+  lift: false,
+  hp: 261,
+  score: 3965,
+  flight: undefined
+}
+room cornelius 5_Valentine 118 Area54_a_19 PORTAL00 { steps: 914, battle: false, lift: false, hp: 261, score: 3965 }
+room cornelius 5_Valentine 119 Area04_17_R PORTAL01 {
+  steps: 6587,
+  battle: true,
+  lift: false,
+  hp: 323,
+  score: 4220,
+  flight: undefined
+}
+room cornelius 5_Valentine 118 Area54_a_19 PORTAL02 { steps: 841, battle: false, lift: false, hp: 323, score: 4220 }
+room cornelius 5_Valentine 115 Area04_03_R PORTAL01 { steps: 463, battle: false, lift: false, hp: 323, score: 4220 }
+room cornelius 5_Valentine 112 Area04_14_R PORTAL00 { steps: 841, battle: false, lift: false, hp: 323, score: 4220 }
+room cornelius 5_Valentine 109 Area54_a_16 PORTAL01 {
+  steps: 552,
+  battle: false,
+  lift: false,
+  unlocked: 34,
+  hp: 323,
+  score: 4220,
+  climb: {
+    steps: 21,
+    jumps: 0,
+    drops: 0,
+    flights: 0,
+    startY: 277,
+    falls: 1,
+    endY: -77,
+    gap: -14.687741176076543,
+    grounded: true
+  },
+  wallJumps: 2
+}
+room cornelius 5_Valentine 120 Area54_08 PORTAL02 { steps: 308, battle: false, lift: false, hp: 323, score: 4220 }
+room cornelius 5_Valentine 121 Area54_09_R PORTAL03 {
+  steps: 20497,
+  battle: true,
+  lift: false,
+  hp: 396,
+  score: 4606,
+  flight: undefined
+}
+enhance cornelius 3 4 100
+room cornelius 5_Valentine 124 Area54_02_R PORTAL01 {
+  steps: 8032,
+  battle: true,
+  lift: false,
+  hp: 138,
+  score: 4894,
+  flight: undefined
+}
+room cornelius 5_Valentine 125 Area54_00 PORTAL01 { steps: 770, battle: false, lift: false, hp: 138, score: 4894 }
+room cornelius 5_Valentine 127 Area54_10_R PORTAL02 {
+  steps: 10442,
+  battle: true,
+  lift: false,
+  hp: 199,
+  score: 5066,
+  flight: undefined
+}
+room cornelius 5_Valentine 125 Area54_00 PORTAL00 { steps: 840, battle: false, lift: false, hp: 199, score: 5066 }
+room cornelius 5_Valentine 124 Area54_02_R PORTAL00 { steps: 324, battle: false, lift: false, hp: 199, score: 5066 }
+room cornelius 5_Valentine 121 Area54_09_R PORTAL02 {
+  steps: 404,
+  battle: false,
+  lift: false,
+  unlocked: 35,
+  hp: 199,
+  score: 5066
+}
+room cornelius 5_Valentine 123 Area54_18-M253 PORTAL00 { steps: 308, battle: false, lift: false, hp: 199, score: 5066 }
+room cornelius 5_Valentine 126 Area54_a_05 PORTAL01 {
+  steps: 547,
+  battle: false,
+  lift: false,
+  hp: 199,
+  score: 5066,
+  climb: {
+    steps: 81,
+    jumps: 1,
+    drops: 0,
+    flights: 0,
+    startY: -116,
+    endY: 16,
+    gap: -8.55126316977222,
+    grounded: true
+  }
+}
+card cornelius 5 4 13_3 B5_4
+film B5_4_1 102 / 5280
+card cornelius 5 5 56 B5_4_B
+room cornelius 5_Valentine 107 Area13_00_R finish { steps: 18428, battle: true, lift: false, hp: 65, score: 5297 }
+card cornelius 5 6 13_3 B5_6
+film B5_6_1 109 / 11160
+film B5_6_2 2 / 2250
+card cornelius 6 1 40 B6_1_H1
+departure cornelius 6_Volkenon 164 Area40 PORTAL01 { steps: 0, battle: false, lift: false, hp: 551, score: 5297 }
+departure cornelius 6_Volkenon 166 Area54_19 PORTAL01 { steps: 127, battle: false, lift: false, hp: 551, score: 5297 }
+atlas cornelius 6 5
+card cornelius 6 2 40 B6_2
+film B6_2_1 163 / 7170
+card cornelius 6 3 08 B6_3
+room cornelius 6_Volkenon 137 Area08_08 PORTAL00 { steps: 239, battle: false, lift: false, hp: 551, score: 5297 }
+room cornelius 6_Volkenon 138 Area08_12_R PORTAL00 {
+  steps: 14047,
+  battle: true,
+  lift: false,
+  hp: 211,
+  score: 5587,
+  flight: undefined
+}
+room cornelius 6_Volkenon 139 Area58_13 PORTAL03 {
+  steps: 214,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 211,
+  score: 5587
+}
+room cornelius 6_Volkenon 169 Area58_30 PORTAL01 {
+  steps: 129,
+  battle: false,
+  lift: false,
+  fall: true,
+  hp: 211,
+  score: 5587
+}
+room cornelius 6_Volkenon 143 Area58_a_09 PORTAL01 { steps: 282, battle: false, lift: false, hp: 211, score: 5587 }
+room cornelius 6_Volkenon 142 Area58_14 PORTAL02 { steps: 487, battle: false, lift: false, hp: 211, score: 5587 }
+room cornelius 6_Volkenon 148 Area08_02_R PORTAL02 {
+  steps: 18699,
+  battle: true,
+  lift: false,
+  hp: 379,
+  score: 6057,
+  flight: undefined
+}
+room cornelius 6_Volkenon 150 Area08_05 PORTAL02 { steps: 795, battle: false, lift: false, hp: 379, score: 6057 }
+room cornelius 6_Volkenon 151 Area08_01_R PORTAL00 {
+  steps: 58769,
+  battle: true,
+  lift: false,
+  hp: 175,
+  score: 6275,
+  flight: undefined
+}
+room cornelius 6_Volkenon 153 Area58_25 PORTAL02 {
+  steps: 1044,
+  battle: false,
+  lift: false,
+  hp: 175,
+  score: 6275,
+  climb: {
+    steps: 990,
+    jumps: 14,
+    drops: 0,
+    flights: 0,
+    startY: 429,
+    falls: 1,
+    endY: 4178,
+    gap: 0.0032391357262895326,
+    grounded: true
+  },
+  wallJumps: 2
+}
+room cornelius 6_Volkenon 155 Area58_09_R PORTAL01 {
+  steps: 4218,
+  battle: true,
+  lift: false,
+  hp: 584,
+  score: 6563,
+  flight: undefined
+}
+room cornelius 6_Volkenon 160 Area58_a_00_R PORTAL01 {
+  steps: 31331,
+  battle: true,
+  lift: false,
+  hp: 285,
+  score: 6888,
+  flight: undefined
+}
+room cornelius 6_Volkenon 161 Area58_07 PORTAL00 { steps: 463, battle: false, lift: false, hp: 285, score: 6888 }

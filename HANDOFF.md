@@ -2,6 +2,19 @@
 
 更新于 2026-12-14，适用于这台 Mac 的本地工作区。接手先读本页，再读 [开发约定](AGENTS.md)、[README](README.md) 和 [讨论日志](docs/00-讨论日志.md)。
 
+**v2.2（2026-12-14）**：香草社原版魔素星環印章与零遮挡 HUD（`docs/139`）。触控战斗章
+不再用素圆汉字：运行时从 `data/web/menu/SKILL_COMMON/0.webp` 一次性预裁切（Canvas，
+blob URL，**0 新增入库图片**）出 360° 雕花 PSYPHER 环、四色原版魔环（格温青/科尼利厄斯金/
+梅塞德丝翠/薇尔薇特与奥斯瓦尔德洋红）与手绘双剑/羽翼/骑士盾/宝箱/魔导书。黑底魔环按亮度
+转真 alpha 并加圆形羽化。右上角彻底解放：旧 `#pause` 黑块隐藏、`⚙` 与 `物/術` 素圆移除、
+小地图按 800×448 原面完整可见且本体直点开全图；`物/術` 保留 id 改为底缘 42–44px
+宝箱/魔导书微章。LV 盾徽正下方新增 `◆ 選單 · 設定` 书签扣（44px 命中带），进入原生暂停，
+画质三档与键位在「操作設定」页（该标签此前被 `pointer-events:none` 挡住，触摸不可达，已修）。
+HP 血条 / PP 魔晶区改为 HUD 实体直点（命中框来自 hud.js 实测绘制矩形）。`閃/擋` 合一：
+<180ms 无敌闪避、≥180ms 持盾、松手收盾（网页适配 B；键盘/手柄不变）。新增
+`tools/accept_seal_hud.mjs`；原生 UX/touchpad/mobile/hud/quality/playable 58/58/finale 5/5/
+village_audio 全绿，五卷并发结果见 STATUS。截图 `artifacts/screenshots/v2.2-grimoire-hud/`。
+
 **v2.1（2026-12-14）**：极限瘦身与绘本光影（`docs/138`）。先修阻断缺陷：提交版
 `tools/play.py` 丢失 v1.5 的 gzip_static，新进程下 1769 个 gz-only JSON 全 404；
 现为 raw→`.json.br`（br）→`.json.gz`（gzip），selftest 覆盖。1769 个动画/场景 JSON 全部转

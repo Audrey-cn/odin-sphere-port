@@ -1,0 +1,103 @@
+diff --git a/src/js/hud-map.js b/src/js/hud-map.js
+index 2bcfe3f..f5c9dfe 100644
+--- a/src/js/hud-map.js
++++ b/src/js/hud-map.js
+@@ -33,7 +33,7 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
+   // transparent native button over the same rect is the touch/mouse entry
+   // to the atlas. It mirrors the manual's map key without covering the
+   // title/pause controls or the new top-right status strip.
+-  let mapButton,hideTimer;
++  let mapButton;
+   if (typeof document!=="undefined") {
+     mapButton=document.createElement("button");
+     mapButton.id="minimapButton";
+@@ -57,33 +57,19 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
+     const w=innerWidth,h=innerHeight;
+     if (!w || !h) return null;
+     const scale=Math.min(w/960,h/544), sx=scale*960/800, sy=scale*544/448;
+-    let origin=h-224*sy;
+-    if (matchMedia("(any-pointer:coarse), (max-width:680px)").matches) {
+-      const rage=document.getElementById("rageKey");
+-      const button=rage && !rage.hidden?rage:document.getElementById("ringKey");
+-      const top=button?.getBoundingClientRect().top;
+-      if (top) origin=Math.min(origin,top-4-(layout.POS_Y+layout.SCI_H*layout.SCALE/2)*sy);
+-    }
+-    const rect={
+-      left:w-400*sx+sx*(layout.POS_X-layout.SCI_W*layout.SCALE/2),
+-      top:origin+sy*(layout.POS_Y-layout.SCI_H*layout.SCALE/2),
+-      width:layout.SCI_W*layout.SCALE*sx,
+-      height:layout.SCI_H*layout.SCALE*sy
+-    };
++    const {POS_X,POS_Y,SCALE,SCI_W,SCI_H}=layout;
++    // v2.2: identical rule to hud.js — native slot from the plane top, nudged
++    // left only to keep the whole clipping box (8 px right inset) on screen.
++    const left0=w-400*sx+sx*(POS_X-SCI_W*SCALE/2);
++    const top0=sy*(POS_Y-SCI_H*SCALE/2);
++    const width=SCI_W*SCALE*sx, height=SCI_H*SCALE*sy;
++    const dx=Math.min(0,(w-8)-width-left0);
++    const dy=Math.max(0,8-top0);
++    const rect={left:left0+dx,top:top0+dy,width,height};
+     if (rect.left>=0 && rect.top>=0) return rect;
+-    // v1.6 top-bar pair (y≈108) pins the clipped map's origin above the
+-    // screen. The painted map is still visible in the right corner above
+-    // the pair, so give that region a tappable 44px+ box that leaves the
+-    // native #pause untouched.
+-    const ringTop=document.getElementById("ringKey")?.getBoundingClientRect().top;
+-    const pause=document.getElementById("pause")?.getBoundingClientRect();
+-    const right=Math.max(44,(pause && pause.width>1?pause.left:w)-8);
+-    return {
+-      left:Math.max(0,right-210),
+-      top:6,
+-      width:Math.max(44,right-Math.max(0,right-210)),
+-      height:Math.max(44,(ringTop??h*.3)-14)
+-    };
++    // Last-resort corner target (the corrected origin above should always be
++    // inside the viewport). 44 px is the smallest usable thumb target.
++    return {left:Math.max(0,w-56),top:6,width:44,height:44};
+   }
+   function placeMapButton() {
+     if (!mapButton || !layout) return;
+@@ -96,8 +82,13 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
+     Object.assign(mapButton.style,{left:Math.max(0,rect.left)+"px",top:Math.max(0,rect.top)+"px",
+       width:Math.max(44,rect.width)+"px",height:Math.max(44,rect.height)+"px"});
+     mapButton.hidden=false;
+-    clearTimeout(hideTimer);
+-    hideTimer=setTimeout(()=>{mapButton.hidden=true;},400);
++  }
++  // The transparent hot rect must never outlive the paint it mirrors: an
++  // invisible target over the world would swallow taps. It is shown only on
++  // the frames that actually draw the map (placeMapButton) and hidden on
++  // every branch that cannot draw one.
++  function hideMapButton() {
++    if (mapButton && !mapButton.hidden) mapButton.hidden=true;
+   }
+   function start() {
+     loading=Promise.all([fetch(path("manifest.json")).then(r=>r.json()),loadImage(path("markers.webp"))])
+@@ -119,8 +110,8 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
+     return sheets.get(id);
+   }
+   return (ctx,{chapter,state,blocked})=>{
+-    if (!layout) return;
+-    if (!assets) { if (!loading) start(); return; }
++    if (!layout) { hideMapButton(); return; }
++    if (!assets) { if (!loading) start(); hideMapButton(); return; }
+     const {route,node,visited,won,revealed,checkpoints}=chapter;
+     const {data,markers}=assets;
+     const stamp=[node,visited.size,won.size,revealed,checkpoints?.size].join("/");
+@@ -130,13 +121,13 @@ export function miniMap(url,loadImage,repaint,tutorial,layout) {
+       cache={route,stamp,visited,map,here:graph?.visible.filter(p=>p.current)};
+     }
+     const {map,here}=cache;
+-    if (!map?.focus) return;
++    if (!map?.focus) { hideMapButton(); return; }
+     // Room links, revealed markers and ranks stay put between room or
+     // clear-state changes. Only project the current actor on each tick.
+     const focus=battleMap(route,here,[],data,{...chapter,player:{x:state.x,y:-state.y,facing:state.facing}})?.focus;
+-    if (!focus) return;
++    if (!focus) { hideMapButton(); return; }
+     const tex=sheet(focus.info.texture);
+-    if (!tex) return;
++    if (!tex) { hideMapButton(); return; }
+     const {POS_X:x,POS_Y:y,SCALE:k,SCI_W:w,SCI_H:h}=layout;
+     const sprite=(img,[u,v,tw,th,dx,dy,res=1],a,b)=>ctx.drawImage(img,u,v,tw,th,a+dx,b+dy,tw/res,th/res);
+     const draw=(id,a,b)=>sprite(tex,data.frames[id],a,b);

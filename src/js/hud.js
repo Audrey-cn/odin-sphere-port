@@ -80,7 +80,6 @@ function renderer(canvas,ctx,{sprites,maps,layout,tutorial,motions,rage:rig},atl
   const stageMap=miniMap(url,loadImage,repaint,tutorial,layout?.STAGEMAP);
   const coarse=matchMedia("(any-pointer:coarse)");
   const touch=matchMedia("(any-pointer:coarse), (max-width:680px)");
-  let touchTop,touchControl;
   const clip = (x,y,w,h)=>{
     ctx.beginPath();
     ctx.rect(x,y,w,h);
@@ -95,6 +94,7 @@ function renderer(canvas,ctx,{sprites,maps,layout,tutorial,motions,rage:rig},atl
   // Keep empty and full keys from the same source animation. Clip just the
   // changing fill to the exact gameplay fraction, including at zero health.
   function bar(key,x,y,start,span,fraction) {
+    if (key==="hp") mark("hp",spriteBox("hpEmpty",x,y));
     sprite(key+"Empty",x,y);
     if (fraction<=0) return;
     ctx.save();
@@ -102,13 +102,49 @@ function renderer(canvas,ctx,{sprites,maps,layout,tutorial,motions,rage:rig},atl
     sprite(key+"Full",x,y);
     ctx.restore();
   }
+  // v2.2 diegetic HUD taps: record the painted rectangles in CSS pixels so
+  // game.js can drop transparent buttons exactly over the original HP bar and
+  // PP crystal row (tap HP → item ring, tap PP → skill wheel). The transform
+  // already carries the device-pixel ratio, so dividing by canvas.width /
+  // innerWidth converts device coordinates back to CSS px.
+  const hits = {};
+  function cssBox(local) {
+    const m = ctx.getTransform();
+    const pts = [[local.x,local.y],[local.x+local.w,local.y],
+      [local.x,local.y+local.h],[local.x+local.w,local.y+local.h]];
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    for (const [x,y] of pts) {
+      const px=m.a*x+m.c*y+m.e, py=m.b*x+m.d*y+m.f;
+      x0=Math.min(x0,px);y0=Math.min(y0,py);x1=Math.max(x1,px);y1=Math.max(y1,py);
+    }
+    const ratio=canvas.width/(innerWidth||1)||1;
+    return {x:x0/ratio,y:y0/ratio,w:(x1-x0)/ratio,h:(y1-y0)/ratio};
+  }
+  function spriteBox(id,x=0,y=0,scale=1) {
+    const row=sprites[id];
+    if (!row) return null;
+    const [u,v,w,h,dx,dy,res]=row;
+    return {x:x+dx*scale,y:y+dy*scale,w:w/res*scale,h:h/res*scale};
+  }
+  function mark(key,local) {
+    if (!local) return;
+    const next=cssBox(local), prev=hits[key];
+    hits[key]=prev?{x:Math.min(prev.x,next.x),y:Math.min(prev.y,next.y),
+      w:Math.max(prev.x+prev.w,next.x+next.w)-Math.min(prev.x,next.x),
+      h:Math.max(prev.y+prev.h,next.y+next.h)-Math.min(prev.y,next.y)}:next;
+  }
+  if (typeof window!=="undefined") window.__hudHits=hits;
   function gauge({hero,state,maxHp,powers,level}) {
     const hp = Math.max(0,state.hp);
     sprite("crest");
+    mark("crest",spriteBox("crest",0,0));
     sprite("weapon_"+hero);
     // Both PP crystals use eight 8-frame poses plus the loop endpoint.
     const crystal = hero==="gwen" || hero==="cornelius" ? "Blue" : "Red";
-    sprite("crystal"+crystal+(Math.floor((window.__dbg?.steps??0)/8)%8));
+    const crystalFrame = Math.floor((window.__dbg?.steps??0)/8)%8;
+    sprite("crystal"+crystal+crystalFrame);
+    // The crystal gem is part of the PP zone: tapping it opens the skill wheel.
+    mark("pp",spriteBox("crystal"+crystal+crystalFrame,0,0));
     bar("hp",0,0,-33,120,hp/maxHp);
     if (powers) {
       const fraction=powers.pow/powers.g.powMax;
@@ -122,13 +158,29 @@ function renderer(canvas,ctx,{sprites,maps,layout,tutorial,motions,rage:rig},atl
       const digits=String(level);
       for (let i=0;i<digits.length;i++) sprite("level"+digits[i],(i-(digits.length-1)/2)*13);
       sprite("ppSlash");
+      mark("pp",spriteBox("ppSlash",0,0));
       const pp=String(Math.floor(powers.pp)),cap=String(powers.maxPP);
-      for (let i=0;i<pp.length;i++) sprite("pp"+crystal+pp[i],(i+1-pp.length)*12);
-      for (let i=0;i<cap.length;i++) sprite("limit"+crystal+cap[i],i*9);
+      for (let i=0;i<pp.length;i++) {
+        const x=(i+1-pp.length)*12;
+        sprite("pp"+crystal+pp[i],x);
+        mark("pp",spriteBox("pp"+crystal+pp[i],x));
+      }
+      for (let i=0;i<cap.length;i++) {
+        sprite("limit"+crystal+cap[i],i*9);
+        mark("pp",spriteBox("limit"+crystal+cap[i],i*9));
+      }
     } else sprite("pow");
     const value = String(hp).slice(-4), limit = String(maxHp).slice(-4);
-    for (let i=0;i<value.length;i++) sprite("current"+value[i],(i+1-value.length)*10);
-    for (let i=0;i<limit.length;i++) sprite("limit"+limit[i],i*9);
+    for (let i=0;i<value.length;i++) {
+      const x=(i+1-value.length)*10;
+      sprite("current"+value[i],x);
+      mark("hp",spriteBox("current"+value[i],x));
+    }
+    for (let i=0;i<limit.length;i++) {
+      const x=i*9;
+      sprite("limit"+limit[i],x);
+      mark("hp",spriteBox("limit"+limit[i],x));
+    }
   }
 
   // Oswald. FMBS 244 draws the dial. Object 245 draws the frame and
@@ -326,11 +378,11 @@ function renderer(canvas,ctx,{sprites,maps,layout,tutorial,motions,rage:rig},atl
     if (canvas.width!==Math.round(w*d) || canvas.height!==Math.round(h*d)) {
       canvas.width=Math.round(w*d);
       canvas.height=Math.round(h*d);
-      touchTop=undefined;
     }
     const scale=Math.min(w/960,h/544);
     ctx.setTransform(d,0,0,d,0,0);
     ctx.clearRect(0,0,w,h);
+    for (const key in hits) delete hits[key];
     const zoom=w/state.viewW;
     model.portals?.paint(ctx,model,zoom);
     if (!(prefs.gauges&1)) for (const e of enemies) if (e.hp>0 && e.maxHp>0) {
@@ -368,18 +420,21 @@ function renderer(canvas,ctx,{sprites,maps,layout,tutorial,motions,rage:rig},atl
       radar(model);
     }
     if (prefs.minimap && model.chapter && !model.final) {
-      // Oswald has a third row above the bag button. Keep the entire
-      // clipped map above the current hero's highest right-side control.
-      let origin=h-224*sy;
-      if (touch.matches && layout?.STAGEMAP) {
-        const rageKey=model.rage && document.getElementById("rageKey");
-        const button=rageKey && !rageKey.hidden?rageKey:document.getElementById("ringKey");
-        if (touchControl!==button) {touchControl=button;touchTop=undefined;}
-        touchTop??=button?.getBoundingClientRect().top || undefined;
-        const {POS_Y,SCALE,SCI_H}=layout.STAGEMAP;
-        if (touchTop) origin=Math.min(origin,touchTop-4-(POS_Y+SCI_H*SCALE/2)*sy);
+      // v2.2: the top-right touch column is gone, so the clipped stage map is
+      // no longer anchored on #ringKey. Its native 800×448 slot is translated
+      // from the plane's top (y=0) and nudged left only as far as needed to
+      // keep the whole 336×329 clipping box on screen. Nothing overlaps it:
+      // the phozon counter keeps its own slot above the map's top edge.
+      let dx=0,dy=0;
+      if (layout?.STAGEMAP) {
+        const s=layout.STAGEMAP;
+        const boxW=s.SCI_W*s.SCALE*sx, boxH=s.SCI_H*s.SCALE*sy;
+        const left=w-400*sx+sx*(s.POS_X-s.SCI_W*s.SCALE/2);
+        const top=sy*(s.POS_Y-s.SCI_H*s.SCALE/2);
+        dx=Math.min(0,(w-8)-boxW-left);
+        dy=Math.max(0,8-top);
       }
-      anchored(w-400*sx,origin);
+      anchored(w-400*sx+dx,dy);
       stageMap(ctx,model);
     }
     if (model.rank && (model.live || model.final)) {

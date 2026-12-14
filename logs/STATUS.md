@@ -1,8 +1,8 @@
-- updated: 2026-12-14 14:52:00
-- stage: v2.1 收板；JSON brotli + play.py 修复 + 氛围层；合批目标未达（默认零变化）
+- updated: 2026-12-14 18:12:00
+- stage: v2.2 方向 B 魔素星環印章 + 右上零遮挡 + HUD 实体直点；门禁与五卷并发已收口（5/5 PASS）
 - state: READY_FOR_REVIEW
 - active_job: none
-- retry_count: 2（play.py gzip_static 缺失；S1 纹理数组黑块已关）
-- last_truth: 552.69→488.45 MiB；JSON 1769/1769 字节全等；gate fail=0；playable 58/58、finale 5/5、五卷 97/132/99/118/90、mobile 60.2fps、scene_memory 149→173MB
-- blocker: <55 DrawCalls 不可达（117 动画场景层）；≤230 MiB 需损音频，用户拍板放弃
-- next: 本地 checkpoint d8b8856/96068e2 已建（未 push）；等用户复核；下一课题=动画层合批
+- retry_count: 1（暂停「操作設定」标签被 pointer-events/hotspot 覆盖；已修并复测）
+- last_truth: 五卷并发 **5/5 PASS**（97/132/99/118/90 房，全部 complete+attic）；accept_seal_hud 60.1fps（地图 0 覆盖含胶囊、四色 aura、DODGE/GUARD_START/GUARD_END）；native_ux/touchpad/mobile 60.1fps/hud/quality green；playable 58/58；finale 5/5；village_audio PASS
+- blocker: none
+- next: 本地 checkpoint commit（不 push）；等用户复核；截图在 artifacts/screenshots/v2.2-grimoire-hud（10 张，不入库）

@@ -531,8 +531,9 @@ function closePadSettings() {
   touchPad.setEdit(false);
   padCard?.remove();
   padCard=null;
-  // The gear can be tapped mid-fight; the card owns the screen, so the
-  // underlying game was paused on open and resumes only after 完成/Esc.
+  // The card owns the screen. When it was opened straight from gameplay it
+  // paused the room and resumes after 完成/Esc; from the pause card it simply
+  // returns to the still-paused pause screen.
   if (padCardPaused) { padCardPaused=false; showPause(false); }
 }
 function padCardKey(e) {
@@ -544,8 +545,9 @@ function padCardKey(e) {
 function showPadSettings() {
   if (padCardOpen) return;
   padCardOpen=true;
-  // Opening from the touch gear happens during gameplay: pause first, or
-  // the room keeps simulating (and enemies keep hitting) behind the card.
+  // v2.2: reached from the unified pause card's 操作設定 entry. If a caller
+  // opens it straight from live gameplay, pause first, or the room keeps
+  // simulating (and enemies keep hitting) behind the card.
   if (!paused && !!campaign && !complete && !choicePanel && !story && !viewingDrama) {
     padCardPaused=true;
     showPause(true);
@@ -710,6 +712,79 @@ function pollPad() {
     if (!paused && !choicePanel && !state.switching && !(campaign && story) && !state.ko && !transit) setControl(code,true,"pad");
   }
 }
+// v2.2 diegetic HUD entries (brief §一.1–3). The original HUD canvas paints
+// the LV crest, HP bar, PP crystal row and the clipped minimap; nothing is
+// covered any more:
+//   * #pause (the old black "Ⅱ" block) is hidden — pause lives on the LV
+//     bookmark clasp below the crest, on Esc, and on the gamepad Start.
+//   * the clasp is one shared 選單 · 設定 entry (pause overlay owns continue,
+//     quality, key rebinding, save and the return-to-attic link).
+//   * tapping the painted HP bar opens the item/food ring; tapping the painted
+//     PP crystal row opens the skill wheel.
+// Rectangle placement comes from hud.js (`window.__hudHits`), i.e. the exact
+// boxes the native gauge actually painted, so no guessed offsets are used.
+let hudEntries = null;
+function buildHudEntries() {
+  if (hudEntries) return hudEntries;
+  const hud = document.getElementById("hud");
+  if (!hud) return null;
+  const clasp = document.createElement("button");
+  clasp.id = "pauseClasp";
+  clasp.type = "button";
+  clasp.innerHTML = '<span class="clasp-dot" aria-hidden="true"></span><span>選單 · 設定</span>';
+  clasp.setAttribute("aria-label", "開選單與設定");
+  clasp.onclick = () => { if (!complete && !waveState?.showResult) showPause(true); };
+  const entry = (id, label, run) => {
+    const b = document.createElement("button");
+    b.id = id;
+    b.type = "button";
+    b.className = "hud-tap";
+    b.setAttribute("aria-label", label);
+    b.onclick = run;
+    return b;
+  };
+  const hp = entry("hpTap", "點血條開道具環", () => { if (!uiOverlayOpen()) openBag(); });
+  const pp = entry("ppTap", "點魔晶開技能環", () => { if (!uiOverlayOpen()) openPowers(); });
+  hud.append(clasp, hp, pp);
+  hudEntries = {clasp, hp, pp};
+  return hudEntries;
+}
+function placeHudEntries() {
+  const ui = buildHudEntries();
+  if (!ui) return;
+  const hits = window.__hudHits;
+  const open = uiOverlayOpen();
+  const show = !open && !!campaign && !portrait && !library && !!hits?.crest;
+  const put = (el, box, pad) => {
+    if (!box) { el.hidden = true; return; }
+    el.hidden = !show;
+    if (!show) return;
+    // Grow the painted box to at least a 44 px thumb target, centred on it so
+    // the HP and PP zones never trade their own bands.
+    const w = Math.max(44, box.w + pad * 2), h = Math.max(44, box.h + pad * 2);
+    Object.assign(el.style, {
+      left: Math.round(box.x + box.w / 2 - w / 2) + "px",
+      top: Math.round(box.y + box.h / 2 - h / 2) + "px",
+      width: Math.round(w) + "px", height: Math.round(h) + "px",
+    });
+  };
+  put(ui.hp, hits?.hp, 4);
+  put(ui.pp, hits?.pp, 4);
+  // The clasp hangs directly under the crest/PP block, flush to the HUD's
+  // left inset. Its painted tab is small; ::after widens the hit area.
+  const crest = hits?.crest, pp = hits?.pp;
+  if (!show || !crest) { ui.clasp.hidden = true; return; }
+  // Clear both the crest and the PP crystal row: in the native layout the
+  // crest overlaps the PP row's left edge, so a fixed crest-only offset cut
+  // into the crystal.
+  const under = Math.max(crest.y + crest.h, (pp ? pp.y + pp.h : 0)) + 6;
+  Object.assign(ui.clasp.style, {
+    left: Math.round(Math.max(10, crest.x - 44)) + "px",
+    top: Math.round(under) + "px",
+  });
+  ui.clasp.hidden = false;
+}
+
 $("pause").onclick = () => showPause(true);
 $("unpause").onclick = () => showPause(false);
 $("story").onclick = () => advanceStory();
@@ -1118,6 +1193,11 @@ function showPause(v,map=false,confirmed=false) {
     selectMusic(music.value);
   };
   area.append(music);
+  // v2.2 unified 選單 · 設定: the clasp opens this pause card, whose 操作設定
+  // entry (the v2.0 tag in the left roster) carries the three quality presets
+  // plus the key map, rumble and touch presets. Quality is intentionally kept
+  // on that page instead of duplicating a strip over the native painted pause:
+  // the original screen owns its own bottom hint band.
   if (campaign && !tutorial) {
     const levels=document.createElement("select");
     levels.id="levelSetting";
@@ -2936,6 +3016,9 @@ function render() {
     live:r && {...r.result(state.hp,MAX_HP),elapsed:r.elapsed,hits:r.hits,chainLeft:r.chainLeft,chainAge:r.chainAge},
     final:waveState?.showResult && waveState.result,age:waveState?.age,
     score:targets?.score, sceneId:sceneObj?.id, motion:sceneObj?.motion});
+  // hud.js published the painted HP / PP / crest rectangles during that draw;
+  // place the diegetic taps against the fresh boxes.
+  placeHudEntries();
   if (campaign && !guideLabels && !library && !story && !flight && !dining) positionAction();
 }
 
@@ -3592,6 +3675,9 @@ let contextSignature="";
 let lastOverlay=null,lastCombatSignature="";
 function syncTouchUI() {
   const open=uiOverlayOpen();
+  // The diegetic HUD taps live inside #hud, but a confirmation prompt has no
+  // render() tick, so their visibility is also settled here every frame.
+  placeHudEntries();
   // These APIs rebuild geometry / capsules; only call them on a real change.
   if (open!==lastOverlay) {
     lastOverlay=open;
