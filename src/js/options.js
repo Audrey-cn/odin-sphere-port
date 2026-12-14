@@ -6,9 +6,9 @@ const volumes=["bgm","se","voice","drama"];
 const levels=["SWEET","NORMAL","EXPERT"];
 const names=["menu","game","keys","display"];
 const headings=[636,638,640,639];
-const canBind=(action,code)=>code==="Space" || code==="KeyM" && action==="map" ||
+export const canBind=(action,code)=>code==="Space" || code==="KeyM" && action==="map" ||
   /^(Key[A-Z]|Digit[0-9])$/.test(code) && !/^Key[WASDFMPT]$/.test(code);
-const keyLabel=code=>code==="Space"?"SPACE":code?.replace(/^(Key|Digit)/,"")||"—";
+export const keyLabel=code=>code==="Space"?"SPACE":code?.replace(/^(Key|Digit)/,"")||"—";
 
 export function openOptions({stage,summary,view,sound,close,web}) {
   const api=summary.settings;

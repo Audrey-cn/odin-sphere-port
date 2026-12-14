@@ -235,9 +235,9 @@ body.input-touch #itemRing [data-key]::before{content:none!important;display:non
 .skill-caption{position:absolute;left:55%;width:40%;bottom:2%;text-align:center;color:#ffeaac;font-size:2.3cqw}
 #skills:not(.expanded) .skill-caption{display:none}
 @media(prefers-reduced-motion:reduce){.skill-plane{transition:none}.skill-pointer{transition:none;animation:none}}
-.skill-name,.skill-cost,.skill-detail{position:absolute;left:59%;width:34%;text-align:center;white-space:pre-line;margin:0}
+#skills :is(.skill-name,.skill-cost,.skill-detail){position:absolute;left:59%;width:34%;text-align:center;white-space:pre-line;margin:0}
 .skill-name{top:16%;font-size:2.5cqw;letter-spacing:.1em;color:#f4d999}
-.skill-cost{top:32%;font-size:1.56cqw}
+#skills .skill-cost{top:32%;font-size:1.56cqw}
 .skill-emblem{position:absolute;left:90%;top:31%;width:4.6%;height:7%}
 .skill-detail{top:48%;height:41.5%;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;font-size:1.6cqw;line-height:1.3}
 .skill-detail strong{font:bold 1.7cqw Georgia;color:#a6d9ff}

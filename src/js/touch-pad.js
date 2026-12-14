@@ -160,7 +160,7 @@ export function mountTouchPad({
   const root = document.getElementById("touch");
   if (!root) return null;
   let state = readStore();
-  let editing = false;
+  let editing = false, editSnapshot, storedSnapshot;
   let drag = null;
   let suspended = false;
   let contextual = { canAbsorb: false, canEmit: false, canRage: false };
@@ -763,6 +763,7 @@ export function mountTouchPad({
   addEventListener("pointercancel", endDrag);
 
   function applyPreset(name) {
+    if (editing) endDrag();
     if (name === "reset") {
       state = defaults();
     } else if (PRESETS.includes(name)) {
@@ -775,13 +776,30 @@ export function mountTouchPad({
     layout();
   }
 
-  function setEdit(on) {
+  // B: drags must remain live-persisted for the existing touch contract.
+  // Keep the exact pre-edit record (including absence) to undo a drag/reset.
+  function setEdit(on, {cancel=false}={}) {
+    if (on && !editing) {
+      editSnapshot=JSON.parse(JSON.stringify(state));
+      try { storedSnapshot=localStorage.getItem(STORE); } catch { storedSnapshot=undefined; }
+    } else if (!on && editing) {
+      endDrag();
+      if (cancel) {
+        state=editSnapshot;
+        try {
+          if (storedSnapshot===null) localStorage.removeItem(STORE);
+          else localStorage.setItem(STORE,storedSnapshot??JSON.stringify(state));
+        } catch { /* keep restored in-memory settings */ }
+        syncStickVisibility();
+        layout();
+      }
+      editSnapshot=storedSnapshot=undefined;
+    }
     editing = !!on;
     root.classList.toggle("editing", editing);
     root.setAttribute("aria-hidden",String(suspended && !editing));
     if (editing) releaseAll();
     applyHud();
-    if (!editing) endDrag();
     for (const el of root.querySelectorAll(".tbtn")) el.classList.toggle("editable", editing);
   }
 

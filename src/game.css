@@ -142,10 +142,8 @@ h2{font-size:32px;margin:12px 0}
   background-size:320px 328.5px;background-position:-178.5px -280.5px;
   filter:drop-shadow(0 0 5px var(--book-glow));pointer-events:none}
 .tbtn.skill .skill-abbr{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
-/* menu.css defines a global absolute .skill-cost for the skill-tree panel;
-   reset it (with !important) so the touch ball stacks cost under the name. */
-.tbtn.skill .skill-cost{position:static!important;left:auto!important;right:auto!important;top:auto!important;
-  width:auto!important;margin:0!important;text-align:inherit;white-space:nowrap;
+/* Touch seal cost is in flow. The tree owns #skills .skill-cost only. */
+.tbtn.skill .skill-cost{position:static;margin:0;text-align:inherit;white-space:nowrap;
   font-size:9px;line-height:1;opacity:.82;color:#cfe4ff;letter-spacing:.02em}
 .tbtn.skill.muted{opacity:.4!important;filter:saturate(.5)}
 /* 狂: amber breathing flame ring, still soft rather than arcade-neon. */
@@ -305,58 +303,134 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
 .ctx-ripple[data-kind=pickup]{border-color:#ffe08aaa}
 @keyframes ctxRipple{from{transform:scale(.6);opacity:.85}to{transform:scale(4.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){.pad-stick,.pad-stick .stick-knob,.tbtn,.tbtn .book-art,.ctx-action{transition:none}.ctx-ripple{display:none}}
-/* Web-only control settings card: controller map, rumble, touch presets. */
-/* The pause status row hides its buttons in the original layout; the renamed
-   settings entry (formerly #padSettings, which collided with the card id)
-   stays visible so 操作設定 / 畫質 is reachable on touch and desktop. */
-#overlay .display-status .row #padSettingsBtn{
-  display:inline-flex!important;align-items:center;justify-content:center;pointer-events:auto;
-  position:absolute;left:0;top:46%;min-height:44px;min-width:132px;padding:0 14px;
-  border:1px solid rgba(235,202,135,.6);border-radius:4px;
-  background:linear-gradient(180deg,#1a1016ee,#0c070efa);color:#f4dfb0;font-size:14px;z-index:3}
-#padSettings{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:70;
-  width:min(92vw,470px);max-height:88vh;overflow:auto;padding:18px 20px 34px;border-radius:10px;
-  border:1px solid rgba(235,202,135,.5);background:rgba(8,13,22,.985);
-  -webkit-backdrop-filter:blur(14px) saturate(1.08);backdrop-filter:blur(14px) saturate(1.08);
-  box-shadow:0 18px 60px #000d,inset 0 0 0 1px rgba(255,224,152,.08);
-  color:var(--paper);font-size:14px;scrollbar-width:thin}
-#padSettings h2{font-size:20px;margin:0 0 10px;color:var(--gold);letter-spacing:.12em}
-#padSettings .pad-intro{border-left:2px solid rgba(235,202,135,.55);padding:2px 0 2px 10px;margin:0 0 12px}
-#padSettings .pad-intro b{color:#ffe3a8;font-size:13px;letter-spacing:.1em}
-#padSettings .pad-intro p{margin:4px 0 0;font-size:13px;line-height:1.6;color:#e6d9bd}
-#padSettings .pad-map-wrap{margin:10px 0 4px;border-top:1px solid rgba(235,202,135,.22)}
-#padSettings .pad-map-wrap summary{display:flex;align-items:center;gap:8px;min-height:44px;
-  padding:8px 2px;color:#e8d3a4;font-size:13px;letter-spacing:.06em;cursor:pointer;
-  list-style:none;-webkit-tap-highlight-color:transparent}
-#padSettings .pad-map-wrap summary::-webkit-details-marker{display:none}
-#padSettings .pad-map-wrap summary::after{content:"▾";margin-left:auto;color:var(--gold);
-  transition:transform .16s;font-size:14px}
-#padSettings .pad-map-wrap[open] summary::after{transform:rotate(180deg)}
-#padSettings .pad-map-wrap[open] summary{border-bottom:1px solid rgba(235,202,135,.18);margin-bottom:8px}
-#padSettings .pad-fade{position:sticky;bottom:-34px;height:64px;margin:-64px -20px 0;opacity:0;
-  background:linear-gradient(to top,rgba(8,13,22,1) 42%,rgba(8,13,22,.8) 68%,rgba(8,13,22,0));
-  transition:opacity .18s;pointer-events:none;z-index:5}
-#padSettings .pad-fade::after{content:"▾";position:absolute;left:50%;bottom:36px;
-  transform:translateX(-50%);color:rgba(236,203,137,.66);font-size:12px;line-height:1}
+/* B · 操作設定 — the ink and hit layer live in the DOM, above the soft
+   nine-patch. No scene post-processing or pointer events reach the paper. */
+#grimoire,#overlay.original .paper{
+  --velvet:#1B101A;--leather:#2A171B;--bronze:#B99760;--foil:#EBCD8B;--ivory:#F4E7CA;--wax:#822F35;
+  --scribe:"Songti TC","Songti SC","Noto Serif CJK TC","Noto Serif CJK SC",serif;
+}
+#overlay.original .paper .row #padSettingsBtn{
+  color:var(--ivory);background:var(--leather);border:1px solid var(--bronze);
+  outline:1px dashed #b9976077;outline-offset:-5px;box-shadow:0 3px 8px #110909aa;
+  font:600 14px/1.2 var(--scribe);letter-spacing:.06em;min-height:44px;min-width:132px;
+  padding-inline:12px;white-space:nowrap;border-radius:2px 14px 2px 14px}
+#overlay.original .paper.display-status .row #padSettingsBtn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;pointer-events:auto;
+  position:absolute;right:max(10px,env(safe-area-inset-right));top:max(7px,env(safe-area-inset-top));z-index:3}
+#padSettingsBtn::before{content:"◆";color:var(--foil);font:bold 13px Georgia,serif}
+.input-keys #padSettingsBtn::before{content:"F2"}
+.input-pad #padSettingsBtn::before{content:"X"}
+#overlay.original .paper .row #padSettingsBtn:focus-visible{outline:2px solid var(--ivory);outline-offset:2px}
+#grimoire{
+  --edge-x:max(8px,env(safe-area-inset-left),env(safe-area-inset-right));
+  --edge-y:max(6px,env(safe-area-inset-top),env(safe-area-inset-bottom));
+  position:fixed;z-index:70;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:min(736px,100vw - 2*var(--edge-x));height:min(490px,100vh - 2*var(--edge-y));
+  height:min(490px,100dvh - 2*var(--edge-y));isolation:isolate;
+  background:var(--velvet);box-shadow:0 18px 44px #0a0309aa,0 0 0 100vmax #110913a8;
+  border:1px double var(--bronze);outline:1px solid #230f12;outline-offset:1px;
+  font:15px/1.45 var(--scribe);color:var(--ivory)}
+#grimoire>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
+#padSettings{position:absolute;inset:17px 19px;padding:0 13px 34px;
+  overflow:auto;overscroll-behavior:contain;background-color:rgba(42,23,27,.985);
+  scrollbar-color:var(--bronze) transparent;scrollbar-width:thin;
+  font-variant-numeric:tabular-nums}
+#padSettings>*{position:relative;z-index:2}
+#padSettings header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
+  border-bottom:1px solid #b9976080;padding:0 0 7px;margin:0 0 11px}
+#padSettings header span{font-size:13px;color:var(--foil);letter-spacing:.18em}
+#padSettings h2{margin:0;font:600 24px/1.3 var(--scribe);color:var(--ivory);letter-spacing:.22em;text-indent:.22em}
+#padSettings h2::before,#padSettings h2::after{content:"";display:inline-block;
+  width:7px;height:7px;margin:0 16px;vertical-align:middle;transform:rotate(45deg);
+  border:1px solid var(--bronze);background:var(--wax);box-shadow:0 0 0 3px var(--leather),0 0 0 4px #b9976044}
+#padSettings button,#padSettings summary{font:600 14px/1.25 var(--scribe);color:var(--ivory);
+  min-height:44px;min-width:44px;cursor:pointer}
+#padSettings button{padding:5px 14px;background:var(--leather);border:1px solid #a78253;
+  box-shadow:inset 0 0 0 2px #1b101a,inset 0 0 0 3px #b9976038;
+  border-radius:3px 11px;letter-spacing:.06em;white-space:nowrap}
+#padSettings #padReturn{justify-self:end;min-width:62px;color:var(--foil);
+  background:var(--velvet);border-width:0 0 1px;box-shadow:none;border-radius:0}
+#padSettings :is(button,summary,input):focus-visible{outline:2px solid var(--foil);outline-offset:1px}
+#padSettings button:is(:hover,:focus-visible){border-color:var(--foil)}
+#padSettings :is(#padEdit,#padClose,button[aria-pressed=true]){
+  background:var(--wax);border-color:var(--foil);box-shadow:inset 0 0 0 2px #531522,inset 0 0 0 3px #ebcd8b66}
+#padSettings #padClose{padding-inline:36px}
+#padSettings .pad-row,#padSettings .pad-dials,#padSettings .pad-rumble{
+  display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+#padSettings .pad-row b{min-width:72px;font-size:14px;letter-spacing:.08em;color:var(--foil)}
+#padSettings .pad-row.end{justify-content:center;border-top:1px solid #b9976070;padding-top:14px}
+#padSettings .pad-edit-row [data-preset],#padSettings .pad-quality button{flex:1;color:var(--ivory)}
+#grimoire #padSettings [data-preset][aria-pressed=true]{background:var(--velvet);color:var(--foil)}
+#padSettings .pad-quality button[aria-pressed=true]::before{content:"◆ ";color:var(--foil)}
+#padSettings .pad-dials,#padSettings .pad-rumble{gap:16px}
+#padSettings .pad-dials{border-block:1px solid #b997604d;padding:4px 0}
+#padSettings label{display:flex;align-items:center;min-height:44px;gap:8px;cursor:pointer;font-size:14px;white-space:nowrap}
+#padSettings .pad-slider{flex:1 1 150px}
+#padSettings output{font:14px/1 Georgia,serif;min-width:4ch;text-align:right;color:var(--foil)}
+#padSettings input[type=range]{flex:1;appearance:none;min-width:50px;width:100%;cursor:pointer;
+  height:44px;margin:0;background:
+    repeating-linear-gradient(90deg,var(--bronze) 0 1px,transparent 1px 10%) 50% 72% / calc(100% - 15px) 4px no-repeat,
+    linear-gradient(var(--foil),var(--bronze)) center / 100% 3px no-repeat}
+#padSettings input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;
+  background:var(--wax);border:2px solid var(--foil);transform:rotate(45deg);box-shadow:0 0 0 2px var(--velvet)}
+#padSettings input[type=range]::-moz-range-thumb{width:13px;height:13px;border:2px solid var(--foil);
+  background:var(--wax);transform:rotate(45deg);border-radius:1px}
+#padSettings input[type=checkbox]{appearance:none;margin:0 5px;width:16px;height:16px;border:2px solid var(--bronze);
+  transform:rotate(45deg);background:var(--velvet);cursor:pointer;box-shadow:inset 0 0 0 2px var(--velvet)}
+#padSettings input[type=checkbox]:checked{background:var(--foil);border-color:var(--foil);
+  box-shadow:inset 0 0 0 2px #671b28,inset 3px 3px 0 #fff5d5,0 0 8px #edac5b77}
+#padSettings .pad-intro{border-inline-start:2px solid var(--bronze);margin:14px 0;padding-left:12px}
+#padSettings .pad-intro b,#padSettings summary,#padSettings kbd{color:var(--foil)}
+#padSettings .pad-intro p,#padSettings .pad-note{font-size:14px;line-height:1.6;margin:3px 0 8px}
+#padSettings details{border-top:1px solid #b9976070}
+#padSettings summary{display:flex;align-items:center;gap:8px;letter-spacing:.1em;list-style:none}
+#padSettings summary::-webkit-details-marker{display:none}
+#padSettings summary::after{content:"＋";margin-left:auto}
+#padSettings details[open] summary::after{content:"－"}
+#padSettings .pad-map{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:14px}
+#padSettings .pad-map td{padding:4px 6px;border-bottom:1px solid #b9976033}
+#padSettings .pad-map td:nth-child(odd){color:var(--foil);font-weight:600;width:20%}
+#padSettings .pad-bindings{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:6px;padding:4px 0 14px}
+#padSettings .pad-bindings button{display:flex;align-items:center;justify-content:space-between;gap:5px;padding-inline:10px}
+#padSettings kbd{font:600 14px Georgia,serif}
+#padSettings .pad-bindings [aria-pressed=true] kbd{color:var(--ivory)}
+#padSettings .pad-fade{position:sticky;bottom:-34px;height:24px;margin:-24px 0 0;opacity:0;
+  text-align:center;color:var(--foil);pointer-events:none;background:linear-gradient(transparent,#1b101a 90%)}
+#padSettings .pad-fade::after{content:"⌄"}
 #padSettings.can-scroll .pad-fade{opacity:1}
-#padSettings .pad-map{width:100%;border-collapse:collapse;margin-bottom:10px;font-size:13px}
-#padSettings .pad-map caption{caption-side:top;text-align:left;color:#a9bacd;font-size:12px;padding-bottom:4px}
-#padSettings .pad-map td{padding:3px 6px;border-bottom:1px solid #ffffff14;color:#d6e2ef}
-#padSettings .pad-map td:nth-child(odd){color:var(--gold);font-weight:600;width:20%}
-#padSettings .pad-toggle,#padSettings .pad-slider{display:flex;align-items:center;gap:8px;margin:6px 0;color:#d9cba8}
-#padSettings .pad-slider input[type=range]{flex:1;accent-color:#ebca87}
-#padSettings .pad-touch{border-top:1px solid var(--line);margin-top:10px;padding-top:8px;display:grid;gap:6px}
-#padSettings .pad-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-#padSettings .pad-row.end{justify-content:flex-end;margin-top:10px}
-#padSettings button{padding:5px 11px;font-size:13px;border-radius:5px}
-#padSettings #padEdit[aria-pressed=true]{border-color:var(--gold);background:#31261b}
-/* v2.0 quality presets (省電/均衡/繪本極致): same selected state as 編輯,
-   allowed to wrap inside the 470px card instead of overflowing. */
-#padSettings button[data-quality]{white-space:nowrap;flex:0 1 auto;min-width:0;max-width:100%;min-height:44px}
-#padSettings button[data-quality][aria-pressed=true]{border-color:var(--gold);background:#31261b}
-#padSettings :is(.pad-row,.pad-quality){flex-wrap:wrap}
-@media (max-width:400px){#padSettings button[data-quality]{font-size:12px;padding:4px 8px}}
-#padSettings .pad-note{font-size:12px;color:#a9bacd;margin:2px 0 0}
+#padSettings:not(.editing) :is(#padReset,#padCancel){display:none}
+@media(max-width:660px),(max-height:395px) {
+  #padSettings{inset:15px;padding-inline:10px}
+  #padSettings header{margin-bottom:5px;padding:0}
+  #padSettings h2{font-size:19px}
+  #padSettings .pad-row{gap:5px;margin:4px 0}
+  #padSettings .pad-row b{min-width:61px;letter-spacing:.025em}
+  #padSettings button{font-size:13px;padding-inline:10px;letter-spacing:.03em}
+  #padSettings .pad-dials{gap:12px;margin:4px 0;padding:0}
+  #padSettings label{font-size:13px;gap:6px}
+  #padSettings .pad-map td{padding-block:2px}
+}
+@media(max-width:475px){
+  #padSettings h2::before,#padSettings h2::after{display:none}
+  #padSettings .pad-dials .pad-slider{flex-basis:100%}
+  #padSettings .pad-row{justify-content:center}
+  #padSettings .pad-row b{min-width:auto}
+  #padSettings .pad-map td{padding:4px 2px}
+}
+/* B: only the three tabs own input; the guide does not obscure a drag. */
+body.paused #touch.editing{display:flex;z-index:69}
+body:has(#touch.editing) #overlay{visibility:hidden}
+#touch.editing::before{content:"安全區 · 拖曳圓鍵";position:absolute;
+  inset:max(62px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  border:1px dashed #ebcd8ba6;color:#f4e7ca;text-shadow:0 1px 3px #000;
+  padding:7px 12px;pointer-events:none;font:600 13px/1.3 "Songti SC",serif}
+#grimoire.editing{width:auto;height:auto;top:max(4px,env(safe-area-inset-top));
+  transform:translateX(-50%);box-shadow:0 2px 12px #1b101acc;white-space:nowrap}
+#grimoire.editing canvas,#padSettings.editing>:not(.pad-touch),
+#padSettings.editing .pad-touch>:not(.pad-edit-row),
+#padSettings.editing .pad-edit-row>:not(#padEdit,#padCancel,#padReset){display:none}
+#padSettings.editing{position:static;overflow:visible;padding:3px 6px}
+#padSettings.editing .pad-edit-row{margin:0;flex-wrap:nowrap}
 body.menu :is(#hud,#hint,#touch),body.reading :is(#actions,#hint,#markers),body.paused #touch{display:none}
 @media (any-pointer:coarse),(max-width:680px){#touch{display:flex}#hint,#state{display:none}#story,#actions{bottom:calc(var(--bottom) + 76px)}#hud{font-size:13px}#vitals,#objective{padding:6px 9px}#actions button{padding:5px 9px}}
 @media (max-height:580px) and (orientation:landscape){#book{width:55%;margin-left:var(--left);padding:10px 4px}h1{font-size:34px;margin:1px 0 6px}#heroes{display:grid;grid-template-columns:1fr 1fr;padding:3px 0;margin-bottom:6px}#heroes button{font-size:15px;padding:5px}#heroes button::before{width:31px;font-size:13px}.row{margin-top:5px}#book .row>*{font-size:14px;padding-block:5px}#note{font-size:12px}#library{background:linear-gradient(90deg,#0b1120f7 35%,#0f1729ab 60%,transparent)}#story,#actions{bottom:calc(var(--bottom) + 62px)}}
@@ -386,13 +460,3 @@ body.reading #touch{visibility:hidden}
 #shop canvas{width:min(100vw,177.77778vh);height:auto;cursor:pointer}
 .shopping :is(#markers,#actions,#touch,#hint,#objective,#pause,#lesson,#notice){visibility:hidden}
 .shopping #hud:has(~ #shop[data-mode="box"]){visibility:hidden}
-
-/* B: the simulation stays paused; only editor drags are accepted. */
-body.paused #touch.editing{display:flex;z-index:69}
-body:has(#touch.editing) #overlay{visibility:hidden}
-#padSettings.editing{top:max(4px,env(safe-area-inset-top));transform:translateX(-50%);
-  width:auto;padding:4px 8px;overflow:visible}
-#padSettings.editing > :not(.pad-touch),#padSettings.editing .pad-touch > :not(.pad-row),
-#padSettings.editing .pad-row > :not(#padEdit){display:none}
-#padSettings.editing .pad-touch{margin:0;padding:0;border:0}
-#padSettings.editing #padEdit{min-height:44px}
