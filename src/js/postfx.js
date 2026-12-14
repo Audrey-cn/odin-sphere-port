@@ -19,6 +19,7 @@
 // （内部 dispose 旧 FBO/纹理）；dispose() 后 renderer.info.memory.textures 回落。
 
 import * as THREE from "../vendor/three.module.js";
+import {setStageHaze} from "./scene-loader.js";
 
 const VERTEX = /* glsl */`
   varying vec2 vUv;
@@ -68,7 +69,7 @@ const BLUR = /* glsl */`
 // 合成：RCAS（对比度自适应 + 局部 min/max 钳制，无白边振铃）
 //       + 暖色 bloom 叠加（只加不减，不抬暗部）
 //       + 极轻暗角（storybook）
-//       + v2.1 空气透视（远/中/近三层主色薄雾，极低强度；0 额外 draw call）。
+//       + v2.5 暗部稳定微抖动。空气透视已移到场景层，角色跳起也不雾化。
 const COMPOSITE = /* glsl */`
   uniform sampler2D tScene;
   uniform sampler2D tBloom;
@@ -77,12 +78,6 @@ const COMPOSITE = /* glsl */`
   uniform float uBloom;
   uniform vec3 uBloomColor;
   uniform float uVignette;
-  // v2.1 atmosphere（由 atmosphere.js 经 setHaze 写入；eco 时 strength=0）。
-  uniform vec3 uHazeFar;
-  uniform vec3 uHazeMid;
-  uniform vec3 uHazeNear;
-  uniform vec3 uHazeBands;
-  uniform float uHaze;
   varying vec2 vUv;
 
   vec3 sharpen(vec3 e, vec3 b, vec3 d, vec3 f, vec3 h) {
@@ -91,9 +86,15 @@ const COMPOSITE = /* glsl */`
     // CAS 内核：中心×4 − 四邻域；0.25 归一化。
     vec3 delta = e * 4.0 - (b + d + f + h);
     float contrast = max(mx.r - mn.r, max(mx.g - mn.g, mx.b - mn.b));
-    // 高对比线稿少加锐，避免墨线两侧泛白/振铃；低对比的放大软边多加锐。
-    float adaptive = 1.0 - smoothstep(0.22, 0.70, contrast);
-    vec3 sharp = e + delta * 0.25 * uRcas * adaptive;
+    // 网页适配：同样五个采样点。大反差压住边缘两侧的假亮线；
+    // 细墨线、发梢等局部明暗极值在横/竖任一方向上都少加锐。
+    const vec3 luma = vec3(0.2126,0.7152,0.0722);
+    float y = dot(e,luma);
+    float ink = max((dot(b,luma)-y)*(dot(h,luma)-y),
+                    (dot(d,luma)-y)*(dot(f,luma)-y));
+    float inkGuard = 1.0 - 0.85*smoothstep(0.0025,0.035,ink);
+    float adaptive = 1.0 - smoothstep(0.14,0.50,contrast);
+    vec3 sharp = e + delta * (0.25 * uRcas * adaptive * inkGuard);
     // 关键：结果钳制在本邻域 [min,max]，任何过冲都收回到邻域范围。
     return clamp(sharp, mn, mx);
   }
@@ -116,27 +117,19 @@ const COMPOSITE = /* glsl */`
       float radial = length(vUv - 0.5) * 1.41421356;
       color *= 1.0 - uVignette * smoothstep(0.55, 1.0, radial);
     }
-    // 空气透视：只给中间调叠一层极低强度主色，暗部与高光都保持原样
-    // （避免把墨线洗灰、也不再制造新的高光裁剪）；权重来自 sceneObj.layers
-    // 的 parallax 分档（atmosphere.js 计算）。
-    if (uHaze > 0.0001) {
-      float top = smoothstep(0.22, 1.0, vUv.y);
-      float mid = clamp(1.0 - abs(vUv.y - 0.46) * 1.7, 0.0, 1.0);
-      float bottom = smoothstep(0.62, 0.04, vUv.y);
-      float wFar = top * uHazeBands.x;
-      float wMid = mid * uHazeBands.y;
-      float wNear = bottom * uHazeBands.z;
-      float wSum = max(1e-4, wFar + wMid + wNear);
-      vec3 hz = (uHazeFar * wFar + uHazeMid * wMid + uHazeNear * wNear) / wSum;
-      float lum = dot(color, vec3(0.2126, 0.7152, 0.0722));
-      float gate = smoothstep(0.12, 0.60, lum) * (1.0 - smoothstep(0.82, 0.98, lum));
-      color += hz * (uHaze * 0.028 * gate);
-    }
     gl_FragColor = vec4(color, 1.0);
     #ifdef ODIN_LINEAR_TARGET
       // WebGL1 fallback: RT 里是线性 8-bit，这里手动编码到显示空间。
       #include <colorspace_fragment>
     #endif
+    // Stable screen-space grain, below one display code; not time noise.
+    // A zero-RCAS pass-through stays clean, as do true black and highlights.
+    if (uRcas > 0.0001) {
+      float y = dot(gl_FragColor.rgb,vec3(0.2126,0.7152,0.0722));
+      float dark = smoothstep(0.0,0.03,y)*(1.0-smoothstep(0.12,0.36,y));
+      float grain = fract(52.982 * fract(dot(gl_FragCoord.xy,vec2(0.06711,0.00584))))-0.5;
+      gl_FragColor.rgb += vec3(grain * (1.30/255.0) * dark);
+    }
   }
 `;
 
@@ -158,10 +151,15 @@ function normalizePreset(preset = {}) {
   const bloomN = Math.max(0, Number(preset.bloomStrength) || 0);
   const vignetteFlag = preset.vignette === undefined ? null : !!preset.vignette;
   const vignetteN = Math.max(0, Number(preset.vignetteStrength) || 0);
+  // v2.5 effective strengths for quality.js's frozen legacy presets.
+  // Explicit diagnostic/custom strengths (including zero) remain authoritative.
+  let strength = clamp01(preset.rcasStrength, 0);
+  if (preset.atmosphere === 1 && strength === 0.45) strength = 0.40;
+  if (preset.atmosphere === 2 && strength === 0.60) strength = 0.50;
   return Object.freeze({
     postfx: !!preset.postfx,
     rcas: !!preset.rcas,
-    rcasStrength: clamp01(preset.rcasStrength, 0),
+    rcasStrength: strength,
     // 显式 false 一定关闭；只给数值时按数值；只给 true 时用低强度默认。
     bloomStrength: bloomFlag === false ? 0 : (bloomN || (bloomFlag ? 0.12 : 0)),
     bloomThreshold: clamp01(preset.bloomThreshold, 0.5),
@@ -244,7 +242,7 @@ export function createPostFX(renderer, options = {}) {
       tScene: { value: null },
       tBloom: { value: null },
       uFullTexel: { value: new THREE.Vector2(1, 1) },
-      uRcas: { value: 0.45 },
+      uRcas: { value: 0.40 },
       uBloom: { value: 0.1 },
       // #ffcf8a：display-space 时用原 sRGB 分量，线性路径用其线性分量。
       uBloomColor: {
@@ -253,19 +251,13 @@ export function createPostFX(renderer, options = {}) {
           : new THREE.Color(1.0, srgbToLinear(207 / 255), srgbToLinear(138 / 255)),
       },
       uVignette: { value: 0 },
-      // 空气透视（atmosphere.js → setHaze）；默认 0，eco/关闭时完全不参与。
-      uHazeFar: { value: new THREE.Color(0.60, 0.62, 0.68) },
-      uHazeMid: { value: new THREE.Color(0.48, 0.50, 0.55) },
-      uHazeNear: { value: new THREE.Color(0.32, 0.34, 0.38) },
-      uHazeBands: { value: new THREE.Vector3(0.6, 0.6, 0.6) },
-      uHaze: { value: 0 },
     },
     depthTest: false,
     depthWrite: false,
     toneMapped: false,
   });
 
-  let quality = normalizePreset({ postfx: true, rcas: true, rcasStrength: 0.45, bloomStrength: 0.1 });
+  let quality = normalizePreset({ postfx: true, rcas: true, rcasStrength: 0.40, bloomStrength: 0.1 });
   let mainRT = null;
   let bloomA = null;
   let bloomB = null;
@@ -364,19 +356,10 @@ export function createPostFX(renderer, options = {}) {
     blurMaterial.uniforms.uDir.value.set(1 / bloomA.width, 0);
   }
 
-  /**
-   * v2.1 空气透视入口。frame 由 atmosphere.haze() 生成：
-   * {strength: 0..1, far:[r,g,b], mid:[...], near:[...], bands:[far,mid,near]}
-   * 值均为 display 空间（与 display-space RT 同规）。eco 不创建 composite，
-   * 因此不会多花任何 GPU 成本。
-   */
-  function setHaze(frame = {}) {
-    const u = compositeMaterial.uniforms;
-    u.uHaze.value = clamp01(frame.strength, 0);
-    if (frame.far) u.uHazeFar.value.setRGB(frame.far[0], frame.far[1], frame.far[2]);
-    if (frame.mid) u.uHazeMid.value.setRGB(frame.mid[0], frame.mid[1], frame.mid[2]);
-    if (frame.near) u.uHazeNear.value.setRGB(frame.near[0], frame.near[1], frame.near[2]);
-    if (frame.bands) u.uHazeBands.value.set(frame.bands[0], frame.bands[1], frame.bands[2]);
+  // Keep game.js's bridge, but drive stage-only uniforms: the screen Y of a
+  // composited pixel cannot tell a distant painted hill from a jumping actor.
+  function setHaze(frame) {
+    setStageHaze(renderer, !disposed && quality.postfx ? frame : null);
   }
 
   /** 注入氛围计数（atmosphere.info()）；不影响渲染路径，只用于验收。 */
@@ -448,6 +431,7 @@ export function createPostFX(renderer, options = {}) {
     quality = normalizePreset(preset);
     applyUniforms();
     if (!quality.postfx) {
+      setHaze(null);
       disposeTargets();
     } else {
       ensureTargets();
@@ -474,6 +458,7 @@ export function createPostFX(renderer, options = {}) {
   function dispose() {
     if (disposed) return;
     disposed = true;
+    setHaze(null);
     passes = 0;
     disposeTargets();
     extractMaterial.dispose();

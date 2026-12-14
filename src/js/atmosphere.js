@@ -6,10 +6,8 @@
 //    位置为 A（运行时数据），发光强度与半径是 B（网页适配，原版无对应参数表）。
 //  * 火把/环境灯：本作 2D 场景没有可在运行时取位置的灯对象（scene-loader 只产出
 //    quad/atlas），因此明确降级为 0 个，不伪造第 9 个光源。见 docs/137 v2.1 追加节。
-//  * 空气透视按 sceneObj.layers[].k（parallax follow 系数）分远/中/近三档，
-//    在 postfx composite 内做极低强度主色混合（0 额外 draw call）。
-//    它是屏幕空间近似，不是逐层材质雾：逐层雾需要改 scene-loader（只读域），
-//    所以该效果标 B（网页适配），强度上限 6%。
+//  * v2.5：空气透视依据原始层 k 与 actorAt，经 postfx.setHaze 送进场景材质。
+//    维持 2.8% 最大强度（B，网页适配）；不对角色或 HUD 做屏幕纵坐标混色。
 //  * 粒子：单 InstancedMesh（1 draw call），≤80 实例；样式按章节 family 选择。
 //
 // eco：level=0 时两个 mesh 都 visible=false，update 直接返回，0 draw call、0 状态写入。
@@ -127,7 +125,7 @@ const LIGHT_FRAG = /* glsl */`
   varying float vStrength;
   void main() {
     float d = length(vQ) * 2.0;
-    float core = smoothstep(1.0, 0.0, d);
+    float core = 1.0 - smoothstep(0.0, 1.0, d);
     // 三次方：中心亮、边缘长尾；叠加总量由 JS 端全局上限压住，避免过曝。
     float a = core * core * core;
     gl_FragColor = vec4(vColor, a * vStrength);
@@ -161,28 +159,29 @@ const PARTICLE_FRAG = /* glsl */`
   varying float vAlpha;
   void main() {
     float d = length(vQ) * 2.0;
-    float core = smoothstep(1.0, 0.05, d);
+    float core = 1.0 - smoothstep(0.05, 1.0, d);
     float a = core * core;
     gl_FragColor = vec4(vColor, a * vAlpha * 0.5);
   }
 `;
 
-function makeQuadGeometry(instanced, attributes) {
+function makeQuadGeometry(capacity, attributes) {
   const geo = new THREE.InstancedBufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute([
     -0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0,
   ], 3));
   geo.setIndex([0, 1, 2, 0, 2, 3]);
   geo.instanceCount = 0;
-  for (const [name, size, itemSize] of attributes) {
-    const attr = new THREE.InstancedBufferAttribute(new Float32Array(MAX_PARTICLES * size * itemSize), itemSize);
+  for (const [name, itemSize] of attributes) {
+    const attr = new THREE.InstancedBufferAttribute(new Float32Array(capacity * itemSize), itemSize);
     attr.setUsage(THREE.DynamicDrawUsage);
     geo.setAttribute(name, attr);
   }
   return geo;
 }
 
-const rand = (a, b) => a + Math.random() * (b - a);
+const defaultBands = Object.freeze([.6,.6,.6]);
+const emptyFrame = Object.freeze({});
 
 /**
  * @param {object} scene three.js Scene
@@ -197,8 +196,8 @@ export function createAtmosphere(scene, camera) {
   let disposed = false;
 
   // ---- 光池（≤8，单 draw call） ----
-  const lightGeo = makeQuadGeometry(true, [
-    ["aCenter", 2, 2], ["aSize", 1, 1], ["aColor", 3, 3], ["aStrength", 1, 1],
+  const lightGeo = makeQuadGeometry(MAX_LIGHTS, [
+    ["aCenter", 2], ["aSize", 1], ["aColor", 3], ["aStrength", 1],
   ]);
   const lightAttr = {
     center: lightGeo.getAttribute("aCenter"),
@@ -222,8 +221,8 @@ export function createAtmosphere(scene, camera) {
   scene.add(lightMesh);
 
   // ---- 粒子（≤80，单 draw call） ----
-  const particleGeo = makeQuadGeometry(true, [
-    ["aPos", 2, 2], ["aSize", 1, 1], ["aColor", 3, 3], ["aAlpha", 1, 1], ["aPhase", 1, 1],
+  const particleGeo = makeQuadGeometry(MAX_PARTICLES, [
+    ["aPos", 2], ["aSize", 1], ["aColor", 3], ["aAlpha", 1], ["aPhase", 1],
   ]);
   const particleAttr = {
     pos: particleGeo.getAttribute("aPos"),
@@ -267,14 +266,13 @@ export function createAtmosphere(scene, camera) {
   let lightCount = 0;
   let familyKey = "neutral";
 
-  // ---- 空气透视（postfx composite 消费） ----
+  // ---- 场景材质空气透视 ----
   let style = NEUTRAL_STYLE;
-  let hazeColors = {};
-  let hazeBands = [0.6, 0.6, 0.6];
+  let hazeBands = defaultBands;
   // Never pin the previous room graph while eco skips update() entirely.
   const bandsByRoom = new WeakMap();
   function resetHaze() {
-    hazeBands = [0.6,0.6,0.6];
+    hazeBands = defaultBands;
     hazeBridge.bands = hazeBands;
     hazeBridge.strength = 0;
   }
@@ -287,28 +285,35 @@ export function createAtmosphere(scene, camera) {
   };
 
   function bandStats(layers) {
+    if (!layers?.length) return defaultBands;
     const cached = bandsByRoom.get(layers);
-    if (cached) { hazeBands=cached; return; }
-    if (!Array.isArray(layers) || !layers.length) {
-      hazeBands = [0.6, 0.6, 0.6];
-      return;
-    }
-    let far = 0, mid = 0, near = 0, n = 0;
-    for (const l of layers.logicalBands ?? layers) {
-      const k = Number(typeof l === 'number' ? l : l?.k);
-      if (!Number.isFinite(k)) continue;
-      n++;
-      if (k < 0.30) far++;
-      else if (k < 0.65) mid++;
+    if (cached) return cached;
+    let far = 0, mid = 0, near = 0;
+    const bands = layers.logicalAirBands;
+    const n = bands ? bands.length : layers.length;
+    for (let i=0; i<n; i++) {
+      const band = bands ? bands[i] : layers[i].airBand;
+      if (band === 0) far++;
+      else if (band === 1) mid++;
       else near++;
     }
-    if (!n) { hazeBands = [0.6, 0.6, 0.6]; return; }
-    // 占比 → 0.6..1.4 影响系数；三层占比不会同时为 0。
-    hazeBands = [0.6 + 0.8 * (far / n), 0.6 + 0.8 * (mid / n), 0.6 + 0.8 * (near / n)];
-    bandsByRoom.set(layers, hazeBands);
+    if (!n) return defaultBands;
+    const weights=[0.6+0.8*far/n,0.6+0.8*mid/n,0.6+0.8*near/n];
+    bandsByRoom.set(layers,weights);
+    return weights;
+  }
+
+  // Rendering quality/room changes may reseed at display rate. Never perturb
+  // the combat RNG. The local xorshift32 stream is replayable per style.
+  let seed = 1;
+  function rand(a,b) {
+    seed ^= seed << 13; seed ^= seed >>> 17; seed ^= seed << 5;
+    return a + (b-a)*((seed>>>0) / 4294967296);
   }
 
   function reseedParticles(viewW, viewH, cx, cy) {
+    seed=1;
+    for(let i=0;i<style.key.length;i++) seed = Math.imul(31,seed) + style.key.charCodeAt(i);
     const p = style.particle;
     const full = level >= 2;
     particleCount = full ? MAX_PARTICLES : level === 1 ? 48 : 0;
@@ -318,7 +323,7 @@ export function createAtmosphere(scene, camera) {
     const halfH = Math.max(1, viewH) / 2 + 90;
     const palette = p.colors.map(rgbOf);
     for (let i = 0; i < MAX_PARTICLES; i++) {
-      const depth = Math.random();
+      const depth = rand(0,1);
       const kp = depth < 0.34 ? 0.4 : depth < 0.68 ? 0.7 : 1.0;
       pk[i] = kp;
       // 近景略大/略亮，远景略小/略淡：与视差一起构成纵深。
@@ -346,10 +351,13 @@ export function createAtmosphere(scene, camera) {
     lastCy = cy;
   }
 
+  let lastFamily, lastScene;
   function setStyle(family, sceneId) {
+    if (lastFamilyKey && lastFamily===family && lastScene===sceneId) return;
+    lastFamily=family;
+    lastScene=sceneId;
     style = styleFor(family, sceneId);
     familyKey = style.key;
-    hazeColors = style.haze;
     if (familyKey !== lastFamilyKey) {
       lastFamilyKey = familyKey;
       reseedParticles(stateCache.viewW, stateCache.viewH, stateCache.cx, stateCache.cy);
@@ -357,60 +365,59 @@ export function createAtmosphere(scene, camera) {
   }
 
   const stateCache = { viewW: 800, viewH: 450, cx: 0, cy: 0 };
-  const heroColor = [1, 1, 1];
-
+  let heroColor = HERO_RGB.gwen, heroId;
+  // Fixed top-eight insertion. Only move references within these eight seats;
+  // never allocate a candidate array or retain mutable external source rows.
+  const seats=Array.from({length:MAX_LIGHTS},()=>({
+    priority:0,strength:0,distance:0,x:0,y:0,size:0,boost:0,
+  }));
+  function offer(priority,x,y,size,strength,boost) {
+    if (!Number.isFinite(x) || !Number.isFinite(y) || !Number.isFinite(strength) || strength<=0) return;
+    const dx=Math.abs(x-stateCache.cx), dy=Math.abs(y-stateCache.cy);
+    if (dx>=stateCache.viewW/2+size/2 || dy>=stateCache.viewH/2+size/2) return;
+    const distance=dx+dy*.5;
+    let pos=0;
+    while (pos<lightCount) {
+      const a=seats[pos];
+      if (priority>a.priority || (priority===a.priority &&
+          (strength>a.strength || (strength===a.strength && distance<a.distance)))) break;
+      pos++;
+    }
+    if (pos===MAX_LIGHTS) return;
+    if (lightCount<MAX_LIGHTS) lightCount++;
+    const seat=seats[lightCount-1];
+    for (let i=lightCount-1;i>pos;i--) seats[i]=seats[i-1];
+    seats[pos]=seat;
+    seat.priority=priority; seat.strength=strength; seat.distance=distance;
+    seat.x=x; seat.y=y; seat.size=size; seat.boost=boost;
+  }
   function collectLights(input) {
-    const out = [];
-    const h = HERO_RGB[resolveBookTheme(input.charId)] || HERO_RGB.gwen;
-    heroColor[0] = h[0]; heroColor[1] = h[1]; heroColor[2] = h[2];
-    const view = Math.max(1, input.viewW);
-    const viewH = Math.max(1, input.viewH);
-    const onScreen = (x, y) =>
-      Math.abs(x - input.cameraX) < view / 2 + 260 &&
-      Math.abs(y - input.cameraY) < viewH / 2 + 260;
-
-    // 技能 burst 优先（最亮、最短命），其次投射物，再次晶体，最后主角柔光。
-    for (const s of input.sources || []) {
-      if (s.kind === "skill" && Number.isFinite(s.x) && Number.isFinite(s.y) && onScreen(s.x, s.y))
-        out.push({ kind: "skill", x: s.x, y: s.y, size: 118, strength: 0.155 });
+    lightCount=0;
+    if (heroId!==input.charId) {
+      heroId=input.charId;
+      heroColor=HERO_RGB[resolveBookTheme(heroId)] || HERO_RGB.gwen;
     }
-    for (const s of input.sources || []) {
-      if (s.kind === "shot" && Number.isFinite(s.x) && Number.isFinite(s.y) && onScreen(s.x, s.y))
-        out.push({ kind: "shot", x: s.x, y: s.y, size: 86, strength: 0.105 });
+    const sources=input.sources;
+    for (let i=0,n=sources?.length??0;i<n;i++) {
+      const s=sources[i];
+      if (s?.kind==="skill") offer(3,s.x,s.y,118,s.strength??.155,.55);
+      else if (s?.kind==="shot") offer(2,s.x,s.y,86,s.strength??.105,.25);
+      else if (s?.kind==="phozon") offer(1,s.x,s.y,74,s.strength??.095,0);
     }
-    for (const s of input.sources || []) {
-      if (s.kind === "phozon" && Number.isFinite(s.x) && Number.isFinite(s.y) && onScreen(s.x, s.y))
-        out.push({ kind: "phozon", x: s.x, y: s.y, size: 74, strength: 0.095 });
-    }
-    const hero = input.hero;
-    if (hero && Number.isFinite(hero.x) && Number.isFinite(hero.y)) {
-      // anim.group.position 是脚底原点；柔光中心抬到身体中段（scene-loader
-      // 的 focus 也用 +90），否则光会落在脚边像地灯。
-      out.push({ kind: "hero", x: hero.x, y: hero.y + 90, size: hero.attack ? 152 : 132,
-        strength: hero.attack ? 0.06 : 0.042 });
-    }
-
-    // 只保留 8 个；同类里离屏幕中心近的优先（观感更稳）。
-    const cx = input.cameraX, cy = input.cameraY;
-    out.sort((a, b) => {
-      const da = Math.abs(a.x - cx) + Math.abs(a.y - cy) * 0.5;
-      const db = Math.abs(b.x - cx) + Math.abs(b.y - cy) * 0.5;
-      return da - db;
-    });
-    return out.slice(0, MAX_LIGHTS);
+    const hero=input.hero;
+    // Actor origin is at the feet; match scene-loader's body focus.
+    if (hero && Number.isFinite(hero.y))
+      offer(0,hero.x,hero.y+90,hero.attack?152:132,hero.attack ? .06 : .042,0);
   }
 
-  function update(input = {}) {
-    if (disposed) return info();
+  function update(input = emptyFrame) {
+    if (disposed) return frameInfo();
     const viewW = Math.max(1, Number(input.viewW) || 800);
     const viewH = Math.max(1, Number(input.viewH) || 450);
     const cx = Number(input.cameraX) || 0;
     const cy = Number(input.cameraY) || 0;
     stateCache.viewW = viewW; stateCache.viewH = viewH;
     stateCache.cx = cx; stateCache.cy = cy;
-
-    setStyle(input.family, input.sceneId);
-    if (enabled && level>0) bandStats(input.layers);
 
     if (!enabled || level === 0) {
       lightMesh.visible = false;
@@ -419,9 +426,11 @@ export function createAtmosphere(scene, camera) {
       particleGeo.instanceCount = 0;
       lightCount = 0;
       hazeBridge.strength = 0;
-      return info();
+      return frameInfo();
     }
 
+    setStyle(input.family, input.sceneId);
+    hazeBands=bandStats(input.layers);
     const now = performance.now();
     const dt = input.dt ?? Math.min(0.05, Math.max(0, (now - lastNow) / 1000));
     lastNow = now;
@@ -429,21 +438,20 @@ export function createAtmosphere(scene, camera) {
     if (!particleMesh.visible && level > 0) reseedParticles(viewW, viewH, cx, cy);
 
     // ---- 光池 ----
-    const sources = collectLights(input);
+    collectLights(input);
     const qScale = level >= 2 ? 1.0 : 0.7;
     let total = 0;
-    for (const s of sources) total += s.strength;
+    for (let i=0;i<lightCount;i++) total += seats[i].strength;
     const cap = total > 0.56 ? 0.56 / total : 1;
-    lightCount = sources.length;
     lightGeo.instanceCount = lightCount;
     lightMesh.visible = lightCount > 0;
     for (let i = 0; i < lightCount; i++) {
-      const s = sources[i];
+      const s = seats[i];
       lightAttr.center.setXY(i, s.x, s.y);
       lightAttr.size.setX(i, s.size);
       lightAttr.strength.setX(i, s.strength * qScale * cap);
       // 技能/投射物略偏白，晶体用主角魔晶色：同色叠加会发灰，中心提亮更通透。
-      const boost = s.kind === "skill" ? 0.55 : s.kind === "shot" ? 0.25 : 0;
+      const boost = s.boost;
       lightAttr.color.setXYZ(i,
         Math.min(1, heroColor[0] + (1 - heroColor[0]) * boost),
         Math.min(1, heroColor[1] + (1 - heroColor[1]) * boost),
@@ -475,13 +483,13 @@ export function createAtmosphere(scene, camera) {
       particleAttr.pos.needsUpdate = true;
     }
 
-    // ---- 空气透视（交给 postfx composite；0 额外 draw call） ----
+    // ---- 空气透视（交给 stage shader；0 额外 draw call） ----
     hazeBridge.strength = level >= 2 ? 1.0 : 0.6;
-    hazeBridge.far = hazeColors.far;
-    hazeBridge.mid = hazeColors.mid;
-    hazeBridge.near = hazeColors.near;
+    hazeBridge.far = style.haze.far;
+    hazeBridge.mid = style.haze.mid;
+    hazeBridge.near = style.haze.near;
     hazeBridge.bands = hazeBands;
-    return info();
+    return frameInfo();
   }
 
   function setQuality(name) {
@@ -520,24 +528,28 @@ export function createAtmosphere(scene, camera) {
     return hazeBridge;
   }
 
-  function info() {
-    return {
-      enabled: enabled && !disposed,
-      level,
-      family: familyKey,
-      lights: lightCount,
-      particles: particleMesh.visible ? particleCount : 0,
-      haze: enabled && level > 0 ? 3 : 0,
-      drawCalls: (lightMesh.visible ? 1 : 0) + (particleMesh.visible ? 1 : 0),
-      bands: { far: hazeBands[0], mid: hazeBands[1], near: hazeBands[2] },
-      hazeStrength: hazeBridge.strength,
-    };
+  // update() returns a borrowed frame record. info() still yields an owned
+  // snapshot on explicit inspection, never on a regular display frame.
+  const frame = {bands:{}};
+  function frameInfo(out=frame) {
+    out.enabled=enabled && !disposed;
+    out.level=level;
+    out.family=familyKey;
+    out.lights=lightCount;
+    out.particles=particleMesh.visible ? particleCount : 0;
+    out.haze=out.enabled && level>0 ? 3 : 0;
+    out.drawCalls=(lightMesh.visible ? 1 : 0) + (particleMesh.visible ? 1 : 0);
+    out.bands.far=hazeBands[0]; out.bands.mid=hazeBands[1]; out.bands.near=hazeBands[2];
+    out.hazeStrength=hazeBridge.strength;
+    return out;
   }
+  function info() { return frameInfo({bands:{}}); }
 
   function dispose() {
     if (disposed) return;
     disposed = true;
     resetHaze();
+    lightMesh.visible = particleMesh.visible = false;
     scene.remove(lightMesh);
     scene.remove(particleMesh);
     lightGeo.dispose();
