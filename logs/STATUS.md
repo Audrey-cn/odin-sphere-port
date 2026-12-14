@@ -1,8 +1,8 @@
-- updated: 2026-12-14 20:55:00
-- stage: v2.3 移动端零瑕疵封板精修：键帽清零 / 操作设定弹窗 / 胶囊绘本化 / 三端隔离
+- updated: 2026-12-14 22:10:00
+- stage: v2.4 Dot 纯云端 3 路 PR（PR #1/#2/#3）合入与本机真实 BYOG 验收封板
 - state: READY_FOR_REVIEW
 - active_job: none
 - retry_count: 0
-- last_truth: 五卷并发 **5/5 PASS**（SV1 远程，97/132/99/118/90 房，全部 complete + attic）；accept_seal_hud 60.2fps（touch 键帽 0 / keyboard 键帽恢复、详情折叠/展开、滚动渐隐、胶囊 svg）；native_ux/touchpad/mobile/hud/quality/controls/village_audio green；playable 58/58；finale 5/5
+- last_truth: 39 项新增单测全绿（play.py 6/6、offline_tools 5/5、scene_batch 8/8、save_recovery 6/6、touch_layout 14/14）；本机真实 BYOG 门禁全绿——accept_touchpad（补 showPause/closePadSettings 同步 syncTouchUI 后全通）、accept_seal_hud 60.1fps、accept_hud、accept_saves、accept_mobile_native_ux、accept_playable 58/58、accept_finale 5/5、check_scene_memory 10 步 A→B→A 零泄漏；accept_scene_batch 7 帧逐像素 diff=0（动画合批默认关闭待 R2 推进）
 - blocker: none
-- next: 本地封板 commit（不 push）；等用户复核截图 artifacts/screenshots/v2.3-mobile-polish/
+- next: 待用户拍板启动下一波 Dot 6.3 设计落地：渲染 R1（隔离显示插值对弹道判定写回）+ UI U1（原生魔导书「暂停→操作设定→编辑→返回」一整页）

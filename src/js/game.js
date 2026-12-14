@@ -551,6 +551,7 @@ function closePadSettings() {
   // paused the room and resumes after 完成/Esc; from the pause card it simply
   // returns to the still-paused pause screen.
   if (padCardPaused) { padCardPaused=false; showPause(false); }
+  syncTouchUI();
 }
 function padCardBack() {
   if (touchPad?.editing) $("padEdit").click();
@@ -1190,6 +1191,7 @@ function showPause(v,map=false,confirmed=false) {
   pointMenu=null;
   if (!v) {
     teaching?.refresh();
+    syncTouchUI();
     return;
   }
   $("where").textContent = heroes[charId] + (room ? "　·　"+room.chapter+" / "+room.stage : "");
@@ -1346,6 +1348,7 @@ function showPause(v,map=false,confirmed=false) {
     equip:equipItem,
     ...bookLabels(),tutorial,playFrames,totalFrames,elapsedFrames:()=>bookFrames()-playFrames,
     explore,map,score:targets.score,complete});
+  syncTouchUI();
 }
 
 
