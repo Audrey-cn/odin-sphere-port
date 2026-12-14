@@ -918,8 +918,14 @@ export function pauseScreen(version,{mountControls}={}) {
     if (face) {
       const style=buttons[CONTROL].style, x=rig.pause.PAUSEMENU.TAG_POS_X;
       const scaleY=Math.min(1,pitch/tagHeight)*100*544/(960*448);
-      style.setProperty("--control-face-x",(x+face.left)/8+"cqw");
-      style.setProperty("--control-face-w",face.width/8+"cqw");
+      // The sampled face is center-relative; the CSS target already starts
+      // at viewport x=0. Clip the left overhang without moving the right cap.
+      const left=400+x+face.left;
+      const width=face.width+Math.min(0,left);
+      if (width>0) {
+        style.setProperty("--control-face-x",Math.max(0,left)/8+"cqw");
+        style.setProperty("--control-face-w",width/8+"cqw");
+      }
       style.setProperty("--control-face-y",face.centerY*scaleY+"cqw");
       style.setProperty("--control-face-h",face.height*scaleY+"cqw");
     }

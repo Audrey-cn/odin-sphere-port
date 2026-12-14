@@ -78,7 +78,9 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false) {
         const clips=new Proxy({}, {get:(o,k)=>o[k]??=( {tracks:[track(),track()]} )});
         const rig={clips,poses:[[{dst:[[0,0],[0,1],[1,0]],uv:[[0,0],[0,1],[1,0]]},
           {dst:[[0,0],[0,1],[1,0]],uv:[[0,0],[0,1],[1,0]]},{}],[{},{}]],
-          pause:{PAUSEMENU:{TAG_POS_X:78,TAG_POS_Y:-190,TAG_SIZE_Y:48},
+          // Both fixtures put the native origin left of STAGE x=0. The 873px case
+          // leaves the sampled face fully visible; the other cases clip 12 authored px.
+          pause:{PAUSEMENU:{TAG_POS_X:${w===873?-322:-340},TAG_POS_Y:-190,TAG_SIZE_Y:48},
             PLAYERINFO:new Proxy({},{get:()=>0}),names:["SKILL","EQUIPMENT","RETRY","HOME","TEXT","STORY","OPTION","SYSTEM"],help:[]}};
         renderer.domElement.width=800;renderer.domElement.height=450;
         const paint=renderer.domElement.getContext("2d");
@@ -273,11 +275,18 @@ for (const [w,h] of [[844,390],[873,393],[1280,720]]) test(w+"×"+h+" · native 
     if (!el) return null;
     const jewel=el.querySelector(".control-ribbon-jewel"),r=el.getBoundingClientRect();
     const fit=document.querySelector(".pause-stage").getBoundingClientRect();
-    const ratio=fit.width/800,dy=fit.height/448;
-    const nativeOffset=78-72; // OPTION fixture covers x=-72..72 before origin shift
+    const dy=fit.height/448;
+    // Compute the sibling's projected right edge from the actual paint
+    // command, not from the CSS conversion being tested. Its fixture art
+    // covers -72..+72 in local coordinates (see the synthetic alpha pass).
+    const option=window.paintTracks.find(([,clip])=>clip==="LIST_G1");
+    const translate=option[3],sx=option[5];
+    const nativeLeft=(400+translate-72*sx)*innerWidth/800;
+    const nativeRight=(400+translate+72*sx)*innerWidth/800;
     const near=(a,b)=>Math.abs(a-b)<1;
-    return {size:near(r.left,nativeOffset*ratio)&&near(r.width,144*ratio)&&
-        near(r.height,26*dy*Math.min(1,((448-20)/9)/48)),
+    return {size:r.left>=0&&r.width>60&&near(r.left,Math.max(0,nativeLeft))&&
+        near(r.right,nativeRight)&&near(r.height,26*dy*Math.min(1,((448-20)/9)/48)),
+      geometry:[r.left,r.width,r.right,nativeRight],
       jewelRight:jewel.getBoundingClientRect().left>r.left+r.width*.82,
       jewelPaint:getComputedStyle(jewel).backgroundImage,
       darkInk:getComputedStyle(el).color==="rgb(36, 22, 28)",
