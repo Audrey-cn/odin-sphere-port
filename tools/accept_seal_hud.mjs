@@ -160,14 +160,15 @@ try {
   for (const q of quality.buttons) assert.ok(q.vis && q.h >= 44, "quality button below 44px: " + JSON.stringify(q));
   assert.ok(quality.keys, "key map (键位自定义) missing from the settings page");
   assert.ok(quality.attic, "return-to-attic link missing from the pause DOM");
-  // v2.3: finger UI opens with the touch guide + quality; the Xbox table is
-  // collapsed, the card is opaque enough to hide the pause text, and the
-  // bottom padding/scroll fade stop the last row being clipped.
+  // The native plate can be translucent: the status art/fields are not
+  // rendered beneath it. Check that contract rather than the old ink opacity.
   const card = JSON.parse(await ev(`(()=>{const c=document.getElementById("padSettings");
     const d=c.querySelector(".pad-map-wrap");
     return JSON.stringify({intro:!!c.querySelector(".pad-intro"),detailsOpen:d?.open||false,
       padBottom:parseFloat(getComputedStyle(c).paddingBottom)||0,
-      opaque:getComputedStyle(c).backgroundColor,
+      native:c.closest(".pause-stage")?.classList.contains("controls-native-frame"),
+      statusHidden:c.closest(".pause-stage")?.querySelector(".status-fields")?.hidden,
+      noEngraving:!c.closest("#grimoire").querySelector("canvas"),
       blur:getComputedStyle(c).backdropFilter||getComputedStyle(c).webkitBackdropFilter,
       scrollable:c.scrollHeight>c.clientHeight+2,canScroll:c.classList.contains("can-scroll"),
       rows:c.querySelectorAll(".pad-map tr").length});})()`));
@@ -175,7 +176,7 @@ try {
   assert.ok(card.intro, "touch guide missing on the settings page");
   assert.equal(card.detailsOpen, false, "Xbox table should be collapsed on touch");
   assert.ok(card.padBottom >= 30, "settings card bottom padding too small: " + card.padBottom);
-  assert.match(card.opaque, /0\.9[4-9]|1$/, "settings card is too transparent: " + card.opaque);
+  assert.ok(card.native && card.statusHidden && card.noEngraving, "native controls backdrop contract: " + JSON.stringify(card));
   assert.equal(card.rows, 7, "Xbox key table rows");
   await shot("v23-03-pause-settings");
   if (card.scrollable) {

@@ -815,39 +815,12 @@ export async function titleScreen({renderer,version,graph,flow,choose,start,resu
 // Pause is layered over the live, frozen world. Reuse the existing map,
 // route actions, save logic and sound settings behind the FMBS hit areas.
 import {openOptions} from "./options.js";
+import {synthesizeInputRibbons,nativeControlsFrame,fitControlsFrame} from "./pause-interface.js";
 const rows=["技能","装备","重试","据点","文本","故事","选项","系统","操作設定"];
 const CONTROL=8;
 // Preserve the semantic indices used by the authored pages and their public
 // hotspots. Placing Controls beside OPTION keeps the native wrap to SYSTEM.
 const ribbonOrder=[0,1,2,3,4,5,CONTROL,6,7];
-
-// B · measure the visible OPTION ribbon once from the player's loaded
-// Interface rig. Only read alpha, not its baked lettering or pixels for
-// reuse. The same 800 × 450 projection is used by the normal menu draw.
-function measurePauseRibbon(view,canvas) {
-  if (!view.rigs.get("Interface")?.clips.LIST_G1) return null;
-  try {
-    const probe=document.createElement("canvas");
-    probe.width=800;
-    probe.height=450;
-    const ctx=probe.getContext("2d",{willReadFrequently:true});
-    if (!ctx) return null;
-    view.paint([["Interface","LIST_G1",0]]);
-    ctx.drawImage(canvas,0,0,800,450);
-    const {data}=ctx.getImageData(0,0,800,450);
-    let left=800,right=0,top=450,bottom=0;
-    for (let y=0;y<450;y++) for (let x=0;x<800;x++) {
-      if (data[(y*800+x)*4+3]<64) continue;
-      left=Math.min(left,x);right=Math.max(right,x+1);
-      top=Math.min(top,y);bottom=Math.max(bottom,y+1);
-    }
-    const width=right-left,height=bottom-top;
-    // A denied/empty readback or an unexpected rig still gets CSS fallback.
-    if (width>20 && width<=240 && height>=6 && height<=64)
-      return {left:left-400,centerY:(top+bottom)/2-225,width,height};
-  } catch {} // Preview/load fallback: never prevent the native pause menu.
-  return null;
-}
 
 export function pauseScreen(version,{mountControls}={}) {
   const overlay=$("overlay"), paper=overlay.querySelector(".paper");
@@ -865,9 +838,9 @@ export function pauseScreen(version,{mountControls}={}) {
   const status=element(paper,"div","hero-status");
   paper.insertBefore(status,$("progress"));
   let ready=false,index=-1,actions,summary,done,subpage,details,settings,controls;
-  let layout,help,hovered=-1,previous=-1,changed=0,timer,playTime,totalTime;
+  let layout,help,inputRig=false,controlsBounds,hovered=-1,previous=-1,changed=0,timer,playTime,totalTime;
   const locked=i=>!!summary?.tutorial && i!==6 && i!==CONTROL && !done;
-  const tag=(i,n)=>"LIST_"+"ABCDEFGH"[i]+n;
+  const tag=(i,n)=>"LIST_"+"ABCDEFGHI"[i]+n;
   // B · web adaptation in the same 448-unit LIST_FRAME_2 coordinate space.
   // Keep the native first-row gutter and reserve its mirror at the foot.
   // Move the DOM hits and the authored art using exactly the same pitch.
@@ -888,7 +861,7 @@ export function pauseScreen(version,{mountControls}={}) {
     ({TAG_POS_Y:tagY,TAG_SIZE_Y:tagHeight}=rig.pause.PAUSEMENU);
     layoutRibbons();
     buttons.forEach((b,i)=>{
-      b.setAttribute("aria-label",(i===CONTROL?"CONTROL":rig.pause.names[i])+" · "+rows[i]);
+      b.setAttribute("aria-label",(i===CONTROL?"INPUT":rig.pause.names[i])+" · "+rows[i]);
     });
     // The stage renderer expects incoming interpolation. The LIST strips
     // instead put the tween flag on the pose that starts each slide.
@@ -914,21 +887,9 @@ export function pauseScreen(version,{mountControls}={}) {
     for (const [,n] of rig.clips.MULTI_B_2_3.tracks[1].keys) {
       for (const lamp of rig.poses[n].slice(0,2)) lamp.blend=3;
     }
-    const face=measurePauseRibbon(view,renderer.domElement);
-    if (face) {
-      const style=buttons[CONTROL].style, x=rig.pause.PAUSEMENU.TAG_POS_X;
-      const scaleY=Math.min(1,pitch/tagHeight)*100*544/(960*448);
-      // The sampled face is center-relative; the CSS target already starts
-      // at viewport x=0. Clip the left overhang without moving the right cap.
-      const left=400+x+face.left;
-      const width=face.width+Math.min(0,left);
-      if (width>0) {
-        style.setProperty("--control-face-x",Math.max(0,left)/8+"cqw");
-        style.setProperty("--control-face-w",width/8+"cqw");
-      }
-      style.setProperty("--control-face-y",face.centerY*scaleY+"cqw");
-      style.setProperty("--control-face-h",face.height*scaleY+"cqw");
-    }
+    inputRig=synthesizeInputRibbons(rig);
+    controlsBounds=nativeControlsFrame(rig);
+    stage.classList.toggle("native-input-tag",inputRig);
     ready=true;
     stage.classList.add("drawn");
     if (summary) {
@@ -970,7 +931,7 @@ export function pauseScreen(version,{mountControls}={}) {
     const dispose=controls;
     controls=null;
     buttons[CONTROL].setAttribute("aria-expanded","false");
-    stage.classList.remove("with-controls");
+    stage.classList.remove("with-controls","controls-native-frame");
     dispose();
   }
   function closeControls() {
@@ -984,7 +945,7 @@ export function pauseScreen(version,{mountControls}={}) {
     show(CONTROL,true);
     stage.classList.add("with-controls");
     controls=mountControls(stage,closeControls);
-    if (controls) {buttons[CONTROL].setAttribute("aria-expanded","true");play("confirm");}
+    if (controls) {buttons[CONTROL].setAttribute("aria-expanded","true");play("confirm");draw();}
     else {stage.classList.remove("with-controls");show(CONTROL);}
   }
   function dismiss() {
@@ -1085,6 +1046,11 @@ export function pauseScreen(version,{mountControls}={}) {
     // texel at each end of its 34-texel black backing. The opaque span
     // starts near -242. Only the frame needs extra height on tall screens.
     tracks.push(["Interface","LIST_FRAME_2",0,left,0,sx,Math.max(sy,225/240)]);
+    const panel=controls&&stage.querySelector(":scope>#grimoire");
+    const fitted=panel&&fitControlsFrame(controlsBounds,panel.getBoundingClientRect(),
+      renderer.domElement.getBoundingClientRect());
+    stage.classList.toggle("controls-native-frame",!!fitted);
+    if (fitted) tracks.push(fitted);
     if (!details) {
       for (const part of ["STATUS","ITEMS","DATA"]) {
         const clip="S_"+part+"_"+id+"_2";
@@ -1093,13 +1059,13 @@ export function pauseScreen(version,{mountControls}={}) {
     }
     const frame=(performance.now()-changed)*.06;
     for (const i of ribbonOrder) {
-      // All eight clips contain baked labels. The CONTROL ink/chrome is
-      // DOM-drawn, never an OPTION clip with an overlapping second label.
-      if (i===CONTROL) continue;
+      if (i===CONTROL && !inputRig) continue;
       const active=i===index;
       const mode=active?(frame<10?3:4):i===hovered?4:i===previous && frame<5?6:1;
       const n=locked(i)?(mode===1?7:mode===6?12:mode+7):mode;
-      tracks.push(["Interface",tag(i,n),frame,left+TAG_POS_X*sx,yAt(i)*sy,sx,sy*Math.min(1,pitch/tagHeight)]);
+      const clip=tag(i,n);
+      if (rig.clips[clip])
+        tracks.push(["Interface",clip,frame,left+TAG_POS_X*sx,yAt(i)*sy,sx,sy*Math.min(1,pitch/tagHeight)]);
     }
     view.paint(tracks);
     if (frame<10) timer=requestAnimationFrame(draw);
@@ -1110,15 +1076,13 @@ export function pauseScreen(version,{mountControls}={}) {
     // Options keep their own centred projection over the frozen pause art.
     settings?.resize();
   });
+  stage.addEventListener("controls-layout",draw);
   const buttons=[];
   for (const i of ribbonOrder) {
     const b=button(stage,i===CONTROL?"padSettingsBtn":"list-"+i,rows[i],()=>inspect(i),"hotspot pause-item");
     if (i===CONTROL) {
-      const face=element(b,"span","control-ribbon-face");
-      face.setAttribute("aria-hidden","true");
-      element(face,"span","control-ribbon-ink","CONTROL");
-      element(face,"span","control-ribbon-jewel");
-      b.setAttribute("aria-label","CONTROL · 操作設定");
+      b.textContent="INPUT";
+      b.setAttribute("aria-label","INPUT · 操作設定");
       // Same native focus/confirm path as the authored tabs. Do not disable
       // adjacent tabs while this page is open.
       b.setAttribute("aria-expanded","false");

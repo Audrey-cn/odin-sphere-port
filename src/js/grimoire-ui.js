@@ -132,6 +132,7 @@ export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
   const mode=current();
   const frame=document.createElement("div");
   frame.id="grimoire";
+  if (host) frame.classList.add("grimoire-native-pause");
   frame.setAttribute("role",host?"region":"dialog");
   frame.setAttribute("aria-labelledby","padHeading");
   frame.innerHTML=`<div id="padSettings">
@@ -185,7 +186,7 @@ export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
     fade();
   };
   function draw() {
-    if (!touchPad?.editing) {decorate(frame);fade();}
+    if (!touchPad?.editing) {if (!host) decorate(frame);fade();}
   }
   const quality=[...ui.querySelectorAll("[data-quality]")];
   function syncQuality() {
@@ -230,6 +231,7 @@ export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
         frame.removeAttribute("aria-modal");
         frame.setAttribute("role","region");
         host.append(frame);
+        host.dispatchEvent(new Event("controls-layout"));
       }
     }
     if (!on) {syncTouch();draw();}
@@ -286,7 +288,7 @@ export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
   return {key,command,dispose(){
     window.removeEventListener("resize",draw);
     if (touchPad?.editing) touchPad.setEdit(false,{cancel:true});
-    sheet?.remove();
+    if (!host) sheet?.remove();
     frame.remove();focus?.release();
     for (const el of lower) el.inert=false;
   }};

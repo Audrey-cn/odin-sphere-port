@@ -13,6 +13,33 @@ after(async()=>{await browser?.close();});
 const file=path=>new URL("../src/"+path,import.meta.url);
 const src=path=>readFileSync(file(path),"utf8");
 
+// Synthetic geometry/atlas IDs only: no BYOG material. Chrome, lettering
+// and the active lamp intentionally live in distinct parts of the rig.
+function interfaceFixture(missing=false) {
+  const quad=(tex,x,w=9,y=-8,h=16)=>({tex,uv:[[0,0],[2,0],[2,3],[0,3]],
+    color:"#b4c0dbff",blend:0,dst:[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]});
+  const chrome=()=>[quad("bar",-85,170,-13,26),quad("top",-85,170,-13,2),
+    quad("bottom",-85,170,11,2),quad("cap",74,11,-13,26)];
+  const track=(...poses)=>({length:99,loop:-1,keys:poses.map((p,i)=>[i*10,p,0])});
+  const poses=[[quad("status",0),quad("fill",0),quad("edge",0)],[quad("status",0),quad("fill",0)]];
+  const add=q=>poses.push(q)-1;
+  const clips=new Proxy({}, {get:(o,k)=>missing&&k==="LIST_G1"?undefined:
+    o[k]??=({tracks:[track(0,1),track(0,1)]})});
+  for(let i=0;i<=12;i++) {
+    if(missing&&i===1) continue;
+    const body=chrome(), letters=[..."OPTION"].map((c,j)=>quad(c,-34+12*j,c==="I"?4:9));
+    const p=add([...body,...letters]), q=add([...chrome(),...letters].map(
+      z=>({...z,dst:z.dst.map(([x,y])=>[x+7,y])})));
+    const lamp=add([quad("jewel",76,6)]);
+    clips["LIST_G"+i]={tracks:[track(p,q),...(i===3||i===4?[track(lamp)]:[])]};
+  }
+  clips.LIST_B1={tracks:[track(add([...chrome(),...[..."EQUIPMENT"].map((c,j)=>quad(c,-45+11*j))]))]};
+  clips.LIST_F1={tracks:[track(add([...chrome(),...[..."STORY"].map((c,j)=>quad(c,-29+12*j))]))]};
+  clips.MULTI_F_7_2={tracks:[track(add([quad("panel",-205,410,-153,306)]))]};
+  return {clips,poses,pause:{PAUSEMENU:{TAG_POS_X:-340,TAG_POS_Y:-190,TAG_SIZE_Y:48},
+    PLAYERINFO:new Proxy({},{get:()=>0}),names:["SKILL","EQUIPMENT","RETRY","HOME","TEXT","STORY","OPTION","SYSTEM"],help:[]}};
+}
+
 async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false) {
   const page=await browser.newPage({viewport:{width:w,height:h},hasTouch:true});
   const errors=[];
@@ -74,20 +101,16 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false) {
       // renderer commands. No game files, textures, WebGL or network needed.
       const code=src(path).replace(/(export function pauseScreen[\s\S]*?)const renderer=new THREE.WebGLRenderer\([^;]+;\s*const view=rigView\(renderer,version\);/, `$1
         const renderer={domElement:document.createElement("canvas")};
-        const track=()=>({keys:[[0,0,0],[99,1,0]]});
-        const clips=new Proxy({}, {get:(o,k)=>o[k]??=( {tracks:[track(),track()]} )});
-        const rig={clips,poses:[[{dst:[[0,0],[0,1],[1,0]],uv:[[0,0],[0,1],[1,0]]},
-          {dst:[[0,0],[0,1],[1,0]],uv:[[0,0],[0,1],[1,0]]},{}],[{},{}]],
-          // Both fixtures put the native origin left of STAGE x=0. The 873px case
-          // leaves the sampled face fully visible; the other cases clip 12 authored px.
-          pause:{PAUSEMENU:{TAG_POS_X:${w===873?-322:-340},TAG_POS_Y:-190,TAG_SIZE_Y:48},
-            PLAYERINFO:new Proxy({},{get:()=>0}),names:["SKILL","EQUIPMENT","RETRY","HOME","TEXT","STORY","OPTION","SYSTEM"],help:[]}};
+        const rig=window.syntheticInterface=(${interfaceFixture.toString()})(${native==="missing"});
         renderer.domElement.width=800;renderer.domElement.height=450;
         const paint=renderer.domElement.getContext("2d");
         const view={rigs:new Map([["Interface",rig]]),load:async()=>{},paint(tracks){
           window.paintTracks=tracks;
           paint.clearRect(0,0,800,450);
-          if(tracks.length===1 && tracks[0][1]==="LIST_G1") paint.fillRect(328,212,144,26);
+          for (const [,clip,,x,y,sx,sy] of tracks) if (clip==="MULTI_F_7_2") {
+            paint.fillStyle="rgba(8,16,30,.72)";
+            paint.fillRect(400+x-205*sx,225+y-153*sy,410*sx,306*sy);
+          }
         }};`);
       return route.fulfill({contentType:"text/javascript",body:code});
     }
@@ -271,31 +294,30 @@ for (const [w,h] of [[844,390],[873,393],[1280,720]]) test(w+"×"+h+" · native 
   });
   assert.deepEqual(ready,{count:9,nonoverlap:true,inColumn:true,visible:true},JSON.stringify(await p.locator(".pause-item").evaluateAll(tabs=>tabs.map(b=>[b.id,b.getBoundingClientRect().y,b.offsetHeight,getComputedStyle(b).height]))));
   const ribbon=async()=>p.evaluate(()=>{
-    const el=padSettingsBtn.querySelector(".control-ribbon-face");
-    if (!el) return null;
-    const jewel=el.querySelector(".control-ribbon-jewel"),r=el.getBoundingClientRect();
-    const fit=document.querySelector(".pause-stage").getBoundingClientRect();
-    const dy=fit.height/448;
-    // Compute the sibling's projected right edge from the actual paint
-    // command, not from the CSS conversion being tested. Its fixture art
-    // covers -72..+72 in local coordinates (see the synthetic alpha pass).
-    const option=window.paintTracks.find(([,clip])=>clip==="LIST_G1");
-    const translate=option[3],sx=option[5];
-    const nativeLeft=(400+translate-72*sx)*innerWidth/800;
-    const nativeRight=(400+translate+72*sx)*innerWidth/800;
-    const near=(a,b)=>Math.abs(a-b)<1;
-    return {size:r.left>=0&&r.width>60&&near(r.left,Math.max(0,nativeLeft))&&
-        near(r.right,nativeRight)&&near(r.height,26*dy*Math.min(1,((448-20)/9)/48)),
-      geometry:[r.left,r.width,r.right,nativeRight],
-      jewelRight:jewel.getBoundingClientRect().left>r.left+r.width*.82,
-      jewelPaint:getComputedStyle(jewel).backgroundImage,
-      darkInk:getComputedStyle(el).color==="rgb(36, 22, 28)",
-      slim:r.height<padSettingsBtn.getBoundingClientRect().height*.80};
+    const i=window.paintTracks.find(([,clip])=>/^LIST_I[134]$/.test(clip));
+    const g=window.paintTracks.find(([,clip])=>/^LIST_G[134]$/.test(clip));
+    return {clip:i?.[1],sameProjection:!!i&&!!g&&i[3]===g[3]&&i[5]===g[5]&&i[6]===g[6],
+      plain:padSettingsBtn.children.length===0&&getComputedStyle(padSettingsBtn).color==="rgba(0, 0, 0, 0)",
+      label:padSettingsBtn.getAttribute("aria-label")};
   });
-  const idle=await ribbon();
-  assert.ok(idle?.size&&idle.jewelRight&&idle.darkInk&&idle.slim,JSON.stringify(idle));
+  assert.deepEqual(await ribbon(),{clip:"LIST_I1",sameProjection:true,plain:true,label:"INPUT · 操作設定"});
   await p.tap("#padSettingsBtn");
-  assert.notEqual((await ribbon()).jewelPaint,idle.jewelPaint);
+  assert.match((await ribbon()).clip,/^LIST_I[34]$/);
+  assert.ok(await p.evaluate(()=>{
+    const stage=document.querySelector(".pause-stage");
+    const rect=stage.querySelector("#grimoire").getBoundingClientRect(),canvas=stage.querySelector("canvas");
+    const screen=canvas.getBoundingClientRect();
+    const plate=window.paintTracks.find(([,clip])=>clip==="MULTI_F_7_2");
+    if (!plate) return false;
+    const [,,,x,y,sx,sy]=plate;
+    const projected=[screen.left+(400+x-205*sx)*screen.width/800,
+      screen.top+(225+y-153*sy)*screen.height/450,
+      410*sx*screen.width/800,306*sy*screen.height/450];
+    const tabs=[...stage.querySelectorAll(".pause-item")];
+    return stage.classList.contains("controls-native-frame")&&!stage.querySelector("#grimoire canvas")&&
+      tabs.every(el=>el.getBoundingClientRect().right<projected[0])&&
+      projected.every((value,j)=>Math.abs(value-[rect.left,rect.top,rect.width,rect.height][j])<1);
+  }));
   if (w===1280) assert.ok(await p.evaluate(()=>{
     const panel=padSettings.getBoundingClientRect();
     const footer=document.querySelector("#grimoire>.pad-fade")?.getBoundingClientRect();
@@ -334,4 +356,75 @@ for (const [w,h] of [[844,390],[873,393],[1280,720]]) test(w+"×"+h+" · native 
   await p.keyboard.press("ArrowDown");
   assert.equal(await p.getAttribute("#list-6","aria-current"),"true");
   assert.deepEqual(await p.evaluate(()=>[counts.listeners,counts.blobs]),[0,0]);
+});
+
+
+test("INPUT synthesizes all 13 states without altering OPTION letters, ribbon chrome or jewel tracks",async()=>{
+  const {synthesizeInputRibbons}=await import("../src/js/pause-interface.js");
+  const rig=interfaceFixture(),before=JSON.stringify(rig.poses);
+  assert.equal(synthesizeInputRibbons(rig),true);
+  assert.equal(JSON.stringify(rig.poses.slice(0,JSON.parse(before).length)),before);
+  for(let i=0;i<=12;i++) {
+    const input=rig.clips["LIST_I"+i],option=rig.clips["LIST_G"+i];
+    assert.ok(input);
+    assert.deepEqual(input.tracks.slice(1),option.tracks.slice(1));
+    input.tracks[0].keys.forEach(([t,k,ink],j)=>{
+      const [ot,ok,oi]=option.tracks[0].keys[j],q=rig.poses[k];
+      assert.deepEqual([t,ink],[ot,oi]);
+      assert.deepEqual(q.slice(0,4),rig.poses[ok].slice(0,4));
+      assert.deepEqual(q.slice(4).map(x=>x.tex),[..."INPUT"]);
+      for (const [k,n] of q.slice(4).entries()) {
+        const src=rig.poses[rig.clips.LIST_G1.tracks[0].keys[0][1]];
+        const source=k===3?rig.poses[rig.clips.LIST_B1.tracks[0].keys[0][1]][6]:src[[7,9,5,0,6][k]];
+        assert.deepEqual(n.uv,source.uv);
+        assert.equal(n.color,source.color);
+        assert.deepEqual(n.dst.map(([x,y])=>[x-n.dst[0][0],y]),source.dst.map(([x,y])=>[x-source.dst[0][0],y]));
+      }
+    });
+  }
+  const absent=interfaceFixture(true),count=absent.poses.length;
+  assert.equal(synthesizeInputRibbons(absent),false);
+  assert.equal(absent.poses.length,count);
+  assert.equal(Object.hasOwn(absent.clips,"LIST_I1"),false);
+});
+
+test("partial native rig: missing OPTION sample degrades to an accessible INPUT hotspot",async t=>{
+  const p=await fixture(t,844,390,"touch",false,"missing");
+  assert.ok(await p.evaluate(()=>getComputedStyle(padSettingsBtn).color!=="rgba(0, 0, 0, 0)"&&padSettingsBtn.textContent==="INPUT"));
+  await p.click("#padSettingsBtn");
+  assert.ok(await p.evaluate(()=>getComputedStyle(padSettings).visibility==="visible"&&
+    document.querySelector(".status-fields").hidden));
+});
+
+test("native settings palette is legible and releases its 20 repeated pages/listeners",async t=>{
+  const p=await fixture(t,1280,720,"touch",false,true);
+  const result=await p.evaluate(()=>{
+    const color=s=>s.match(/[\d.]+/g).map(Number);
+    const lum=rgb=>rgb.slice(0,3).map(x=>x/255).map(x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4)
+      .reduce((x,v,i)=>x+v*[.2126,.7152,.0722][i],0);
+    const blend=(fore,back)=>back.map((v,i)=>v*(1-(fore[3]??1))+fore[i]*(fore[3]??1));
+    const art=()=>document.querySelector(".pause-stage>canvas").getContext("2d");
+    const values=[];
+    for(let i=0;i<20;i++) {
+      padSettingsBtn.click();
+      const px=[...art().getImageData(525,225,1,1).data];
+      const bg=blend(px.slice(0,3).concat(px[3]/255),[255,255,255]);
+      for(const el of padSettings.querySelectorAll("header>*,button,summary,label,b,td,output,kbd")) {
+        const ink=lum(color(getComputedStyle(el).color));
+        let result=bg;
+        const ancestors=[];
+        for(let node=el;node!==grimoire;node=node.parentElement) ancestors.unshift(node);
+        for(const node of ancestors) result=blend(color(getComputedStyle(node).backgroundColor),result);
+        const base=lum(result);
+        values.push((Math.max(ink,base)+.05)/(Math.min(ink,base)+.05));
+      }
+      if (i%2===0) {padEdit.click();padCancel.click();}
+      padClose.click();
+      if (overlay.inert||document.querySelector("#grimoire")||!document.querySelector(".paper").classList.contains("display-status"))
+        throw Error("leaked page or hidden data");
+    }
+    return {min:Math.min(...values),listeners:counts.listeners,canvases:counts.canvases.length,blobs:counts.blobs};
+  });
+  assert.ok(result.min>=4.5,JSON.stringify(result));
+  assert.deepEqual([result.listeners,result.canvases,result.blobs],[0,0,0]);
 });

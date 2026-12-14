@@ -37,42 +37,11 @@
 #overlay.original .pause-item{min-height:0}
 #overlay.original .pause-item:focus-visible{outline:1px solid #e3b989;outline-offset:-2px}
 #overlay.original .pause-item:hover{box-shadow:inset 0 0 .8em #e8a57824}
-/* B · the FMBS name is baked. Reproduce the iron/ink/jewel grammar in CSS
-   inside the inclusive touch target. The runtime measures the OPTION
-   silhouette; these proportional defaults cover only unavailable art. */
-#overlay.original .pause-item#padSettingsBtn{
-  height:var(--pause-control-height);z-index:2;padding:0;
-  border:0;background:none;box-shadow:none;outline:none;
-}
-.control-ribbon-face,.control-ribbon-ink,.control-ribbon-jewel{position:absolute;pointer-events:none}
-.control-ribbon-face{
-  left:var(--control-face-x,1%);width:var(--control-face-w,96%);
-  top:calc(50% + var(--control-face-y,0px));height:var(--control-face-h,57%);
-  transform:translateY(-50%);
-  color:#24161c;font:900 clamp(10px,1.48cqw,21px)/1 Georgia,serif;letter-spacing:.095em;
-  clip-path:polygon(0 0,91% 0,100% 50%,91% 100%,0 100%);
-  background:linear-gradient(#0b0b10 0%,#414044 8%,#24242a 20%,#111117 53%,#343036 81%,#0b0b10 100%);
-  box-shadow:inset 0 1px 0 #49434a,inset 0 -1px 0 #07060a;
-}
-.control-ribbon-ink{
-  display:grid;place-items:center;inset:15% 13% 15% 0;
-  background:linear-gradient(#efc19f 0%,#d39d83 22%,#c68772 65%,#dba58b 100%);
-  clip-path:polygon(0 0,96% 0,100% 50%,96% 100%,0 100%);
-  box-shadow:inset 0 1px 0 #f7d8af,inset 0 -1px 0 #9a665b;
-  text-shadow:0 1px 0 #ffdeb395;
-}
-.control-ribbon-jewel{
-  left:89.5%;top:50%;translate:-50% -50%;height:40%;aspect-ratio:1;
-  border-radius:50%;border:1px solid #08070d;
-  background:radial-gradient(circle at 36% 29%,#68666d,#37363d 45%,#191922 78%);
-  box-shadow:0 0 0 1px #615a5b;
-}
-#padSettingsBtn:is(:hover,:focus-visible,[aria-current=true],[aria-expanded=true]) .control-ribbon-ink{
-  background:linear-gradient(#ffdbac,#eeb181 32%,#d99470 68%,#ebbd8d);
-}
-#padSettingsBtn:is(:hover,:focus-visible,[aria-current=true],[aria-expanded=true]) .control-ribbon-jewel{
-  background:radial-gradient(circle at 36% 29%,#fff5c3,#ffc466 43%,#a45023 81%);
-  box-shadow:0 0 0 1px #815334,0 0 .45em #ffb260d9;
+/* The hit target is independent of the native-painted INPUT ribbon. */
+#overlay.original .pause-item#padSettingsBtn{height:var(--pause-control-height);z-index:2}
+#overlay.original .pause-stage:not(.drawn.native-input-tag) #padSettingsBtn{
+  color:#dce6f2;background:#101b30bc;border-block:1px solid #789cc05c;
+  font-weight:bold;letter-spacing:.1em
 }
 .pause-stage.with-controls>:is(.paper,.pause-label){display:none}
 .pause-stage:not(.drawn) .pause-item{background:#190e12de;border-block:1px solid #ac8f5d}
