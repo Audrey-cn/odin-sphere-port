@@ -27,7 +27,7 @@ export function readJsonDisk(path) {
 }
 
 export function readDisk(path) {
-  const file = path instanceof URL ? fileURLToPath(file) : String(path);
+  const file = path instanceof URL ? fileURLToPath(path) : String(path);
   const {bytes, suffix} = readWithFallback(file);
   return decode(bytes, suffix);
 }

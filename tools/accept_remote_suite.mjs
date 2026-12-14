@@ -5,13 +5,11 @@
 import {spawn} from "node:child_process";
 import {createWriteStream, mkdirSync} from "node:fs";
 import {join} from "node:path";
-import {ensureTunnel, launch, stop, closeTunnel, BASE_PORT} from "./remote_sv1_browser.mjs";
 
 const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
 const profile = "odin-edge-suite-" + stamp;
-const port = Number(process.env.ODIN_REMOTE_PORT || BASE_PORT);
 const timeout = Number(process.env.ODIN_SUITE_TIMEOUT || 20) * 60000;
-const only = process.argv.slice(2).filter(a => !a.startsWith("-"));
+const only = process.argv.slice(2);
 const suite = [
   ["accept_mobile.mjs", ["--steps=20"]],
   ["accept_playable.mjs", []],
@@ -28,14 +26,27 @@ const suite = [
   ["accept_garden.mjs", []],
   ["accept_field_battle.mjs", ["--seed=artifacts/evidence/20261213-final4-odin-reading-fVRxjr/complete.json"]],
 ];
+const selected = suite.filter(([script]) => !only.length || only.includes(script));
+const unknown = only.filter(name => !suite.some(([script]) => name === script));
+if (!selected.length || unknown.length) {
+  console.error("SUITE FAIL invalid or empty selection:", unknown.join(", "));
+  process.exit(1);
+}
+if (!Number.isFinite(timeout) || timeout < 1 || timeout > 2147483647) {
+  console.error("SUITE FAIL invalid ODIN_SUITE_TIMEOUT (minutes)");
+  process.exit(1);
+}
+
+const {ensureTunnel, launch, stop, closeTunnel, BASE_PORT} = await import("./remote_sv1_browser.mjs");
+const port = Number(process.env.ODIN_REMOTE_PORT || BASE_PORT);
 mkdirSync("artifacts/logs", {recursive: true});
-ensureTunnel();
-const browser = await launch(port, profile, {url: "about:blank"});
-console.log("suite browser", profile, "port", port, browser.info.Browser);
 const results = [];
+let browser;
 try {
-  for (const [script, argv] of suite) {
-    if (only.length && !only.includes(script)) continue;
+  ensureTunnel();
+  browser = await launch(port, profile, {url: "about:blank"});
+  console.log("suite browser", profile, "port", port, browser.info.Browser);
+  for (const [script, argv] of selected) {
     const logPath = join("artifacts/logs", `suite-${stamp}-${script.replace(/\.mjs$/, "")}.log`);
     const out = createWriteStream(logPath);
     const env = {...process.env, ODIN_CDP: `http://127.0.0.1:${port}`, ODIN_KEEP_CACHE: "1",
@@ -46,21 +57,28 @@ try {
     let text = "", timedOut = false;
     child.stdout.on("data", d => { text += d; out.write(d); });
     child.stderr.on("data", d => { text += d; out.write(d); });
-    const timer = setTimeout(() => { timedOut = true; child.kill("SIGTERM"); }, timeout);
+    let forceStop, failed = false;
+    const timer = setTimeout(() => {
+      timedOut = true;
+      child.kill("SIGTERM");
+      forceStop = setTimeout(() => child.kill("SIGKILL"), 2000);
+    }, timeout);
     const code = await new Promise(resolve => {
-      child.on("exit", resolve);
-      child.on("error", () => resolve(null));
+      child.on("error", e => { failed = true; out.write(e.message + "\n"); });
+      child.once("close", resolve);  // after stdout and stderr have drained
     });
-    clearTimeout(timer); out.end();
-    const pass = code === 0 && /\bPASS\b/.test(text);
+    clearTimeout(timer);
+    clearTimeout(forceStop);
+    out.end();
+    const pass = !timedOut && !failed && code === 0 && /\bPASS\b/.test(text);
     results.push({script, argv, pass, code, timedOut, logPath});
     console.log(pass ? "PASS" : timedOut ? "TIMEOUT" : "FAIL", script, argv.join(" "), "log", logPath);
     if (!pass) console.log(text.split("\n").slice(-10).join("\n"));
   }
 } finally {
-  await stop(browser);
-  closeTunnel();
+  try { if (browser) await stop(browser); }
+  finally { closeTunnel(); }
 }
 const failed = results.filter(r => !r.pass).length;
 console.log(failed ? `SUITE FAIL ${failed}/${results.length}` : `SUITE PASS ${results.length}/${results.length}`);
-process.exit(failed ? 1 : 0);
+process.exitCode = failed ? 1 : 0;
