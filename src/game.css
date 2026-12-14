@@ -61,7 +61,10 @@ h2{font-size:32px;margin:12px 0}
    (src/js/book-theme.js). No image files are added; only the skill ball
    reuses the existing skill-ring atlas frame ppA.30.0. No hard border:
    edges are inset hairlines and outer glow. */
-#touch{position:fixed;inset:0;display:none;z-index:20;touch-action:none;pointer-events:none}
+#touch{position:fixed;inset:0;display:none;z-index:20;touch-action:none;pointer-events:none;
+  /* Resolved safe-area metrics for the custom lane. Absolute seals use
+     the same full padding box as before. */
+  padding:0 max(6px,env(safe-area-inset-right)) var(--bottom) max(6px,env(safe-area-inset-left))}
 .tbtn{position:absolute;transform:translate(-50%,-50%);padding:0;border-radius:50%;
   font-family:"Songti SC","Noto Serif CJK SC",serif;font-weight:500;letter-spacing:.06em;
   font-size:20px;line-height:1;color:#eadcc2;
@@ -204,7 +207,28 @@ h2{font-size:32px;margin:12px 0}
 @keyframes sealGuardPulse{
   0%,100%{box-shadow:inset 0 0 22px rgba(255,220,150,.2),0 0 14px rgba(255,214,150,.22)}
   50%{box-shadow:inset 0 0 26px rgba(255,220,150,.32),0 0 22px rgba(255,214,150,.42)}}
-.tbtn.seal.guarding .seal-core{animation:sealGuardPulse .9s ease-in-out infinite}
+@media (prefers-reduced-motion:no-preference){
+  .tbtn.seal.guarding .seal-core{animation:sealGuardPulse .9s ease-in-out infinite}
+}
+/* A leaf-gold collar sits between the cabochon and existing native motif.
+   Only the decorative plane is softened, not the seal text or target. */
+.tbtn.seal .seal-core{pointer-events:none;
+  background:radial-gradient(ellipse at 40% 16%,#754936d9,transparent 47%),
+    radial-gradient(circle at 50% 100%,#603242,var(--leather) 45%,var(--velvet) 84%)}
+.tbtn.seal .seal-core::after,.shield-edge{content:"";position:absolute;pointer-events:none;
+  border-radius:50%;filter:blur(var(--leaf-feather))}
+.tbtn.seal .seal-core::after{inset:4%;border:1px dashed var(--bronze);
+  box-shadow:inset 0 2px 3px #f9d28a55,inset 0 -2px 4px #140810}
+.shield-edge{inset:5%;opacity:0;z-index:3;
+  mask-image:radial-gradient(closest-side,transparent 83%,#000 90% 96%,transparent);
+  background:repeating-conic-gradient(from 58deg,var(--foil) 0deg 64deg,transparent 64deg 180deg)}
+/* No animation, duration or timer for closing the shield. A down edge only
+   primes the two arcs; only KeyK acceptance closes them. Cancel is instant. */
+#evadeKey.pressed .shield-edge{opacity:.65}
+#evadeKey.guarding .shield-edge{opacity:1;
+  background:conic-gradient(var(--ivory),var(--foil),#fffce8,var(--foil),var(--ivory))}
+#evadeKey.guarding .seal-rune{background:var(--wax);color:var(--ivory)}
+
 /* v2.2 bottom-edge cameos: chest = item ring, open grimoire = skill ring.
    These keep the v1.6 ids (#ringKey / #listKey) but moved off the minimap. */
 .tbtn.badge{border-radius:7px;
@@ -240,14 +264,21 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
 #hpTap:focus-visible,#ppTap:focus-visible{outline:1px dashed rgba(235,202,135,.8);outline-offset:2px;opacity:1}
 /* v2.2: quality lives on the pause card's 操作設定 page (v2.0 card styles
    below), not as a strip over the original painted pause. */
-/* Floating stick: hidden until the left thumb lands; soft ring + knob fade
-   in at the touch point and fade out after release. Fixed mode keeps a
-   visible plate with the four discrete direction keys. */
+/* Floating stick owns no visible plate after contact. Fixed mode keeps its
+   four direction keys. Mouse emulation never lights the gilt touch dial. */
 .pad-stick{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:0;
   background:radial-gradient(circle,rgba(10,18,32,.66),rgba(10,18,32,.28) 62%,rgba(10,18,32,0) 100%);
   box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);pointer-events:auto;touch-action:none;transition:opacity .18s,visibility .18s}
 .pad-stick.active{box-shadow:inset 0 0 0 1px rgba(255,242,204,.34),0 0 26px #d9c79b22}
-.pad-stick.fading{opacity:0!important}
+#touch.float-stick .touch-contact .stick-ring{border:1px solid #b997609c;pointer-events:none}
+#touch.float-stick .touch-contact .stick-ring::before{content:"";position:absolute;inset:-3px;
+  border-radius:50%;filter:blur(.45px);
+  background:repeating-conic-gradient(var(--foil) 0deg 2deg,transparent 2deg 90deg),
+    repeating-conic-gradient(var(--bronze) 0deg 1deg,transparent 1deg 15deg);
+  mask-image:radial-gradient(closest-side,transparent 79%,#000 84% 94%,transparent)}
+#touch.float-stick .touch-contact .stick-knob{border:1px solid var(--bronze);
+  background:radial-gradient(ellipse at 44% 35%,#75464a,var(--leather) 55%,var(--velvet) 82%);
+  box-shadow:0 2px 7px #150712, inset 0 0 0 3px #140c15, inset 0 0 0 4px #b997609e}
 .pad-stick .stick-ring{position:absolute;inset:12%;border-radius:50%;border:1px dashed #ffffff2e}
 .pad-stick.active .stick-ring{border-color:#fff3cf59}
 .pad-stick .stick-knob{position:absolute;left:50%;top:50%;width:32%;height:32%;margin:-16% 0 0 -16%;border-radius:50%;background:#d9c79b3d;border:1px solid #ffefc166;pointer-events:none;transition:transform .06s linear}
@@ -260,17 +291,17 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
    clipped silhouette, deep indigo sheepskin by default, warm crimson for the
    emergency heal pill. B: reserve a lane between the thumb zones. The
    two world actions and the emergency heal always fit, even at 320px. */
-#contextActions{position:fixed;right:var(--pad-lane-edge,10%);bottom:var(--bottom);
-  z-index:19;display:grid;gap:8px;justify-items:end;pointer-events:none;
-  max-width:min(46vw,var(--pad-lane-width,46vw))}
-#touch.left-handed ~ #contextActions{left:var(--pad-lane-edge);right:auto;justify-items:start}
+#contextActions{position:fixed;right:max(env(safe-area-inset-right,0px),var(--pad-lane-edge,10%));bottom:max(var(--bottom),var(--pad-lane-floor,0px));
+  z-index:19;display:flex;gap:8px;align-items:flex-end;pointer-events:none;
+  flex-direction:var(--pad-lane-flow,column)}
+#touch.left-handed ~ #contextActions{left:max(env(safe-area-inset-left,0px),var(--pad-lane-edge));right:auto;align-items:flex-start}
 #contextActions .ctx-action{max-width:min(46vw,var(--pad-lane-width,46vw))}
 #contextActions[hidden]{display:none!important}
 /* v2.3: warm dark sheepskin with a hairlined gold frame and single-tone
    etched icons, matching the LV clasp and the seal medallions. No system
    colour emoji and no flat blue chip. */
-.ctx-action{display:inline-flex;align-items:center;gap:9px;min-height:44px;max-width:46vw;
-  padding:0 26px 0 18px;border:0;border-radius:4px;color:#ffeecb;
+.ctx-action{position:relative;display:inline-flex;align-items:center;gap:10px;min-height:44px;max-width:46vw;
+  padding:0 17px 0 15px;border:0;border-radius:4px;color:var(--ivory);
   font:600 14px/1.2 "Songti SC","Noto Serif CJK SC",serif;letter-spacing:.09em;
   pointer-events:auto;touch-action:manipulation;
   background:linear-gradient(96deg,rgba(42,23,27,.94),rgba(23,12,18,.90) 72%,rgba(19,10,16,.86));
@@ -278,15 +309,32 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
   box-shadow:inset 0 0 0 1px rgba(235,202,135,.55),inset 0 0 0 3px rgba(40,22,20,.55),
     inset 0 0 20px rgba(255,206,130,.10),0 5px 16px rgba(0,0,0,.62);
   filter:drop-shadow(0 3px 10px rgba(0,0,0,.55));transition:filter .15s,transform .15s}
-.ctx-action::before{content:"";position:absolute;left:9px;top:50%;width:5px;height:5px;
-  transform:translateY(-50%) rotate(45deg);background:#ffe0a0;
-  box-shadow:0 0 7px rgba(255,214,140,.75);pointer-events:none}
+/* A doorway, round speech medallion and faceted loot clasp are identifiable
+   by silhouette as well as tone. Keep the caller's SVG and fruit image intact. */
+.ctx-action::before,.ctx-action::after{content:"";position:absolute;pointer-events:none;
+  filter:blur(var(--leaf-feather))}
+.ctx-action::before{left:10px;top:50%;width:28px;height:28px;transform:translateY(-50%);
+  border-radius:47% 47% 12% 12%;border:1px solid var(--bronze);
+  background:radial-gradient(ellipse at 50% 100%,#a57d3c6e,var(--velvet));
+  box-shadow:inset 0 0 0 2px #180c13,inset 0 0 0 3px #b9976055,0 1px 3px #0b0609}
+.ctx-action::after{inset:4px 15px 4px 43px;
+  border-block:1px dashed #b997607a}
+.ctx-action[data-stamp=voice]::before{border-radius:50% 50% 50% 12%;
+  background:radial-gradient(#4d3b3a,#28141c)}
+.ctx-action[data-stamp=gem]::before{border-radius:5px;transform:translateY(-50%) rotate(45deg) scale(.84);
+  background:linear-gradient(135deg,#9b793f,#4b271e 56%,#362134);border-color:var(--foil)}
+.ctx-action[data-stamp=wax]::before{left:9px;width:32px;height:32px;border-radius:55% 43% 51% 44%;
+  background:radial-gradient(ellipse at 41% 29%,#c75c49,var(--wax) 52%,#3a1019);
+  box-shadow:inset 0 0 0 2px #590f1d,inset 0 0 0 3px #dc8064,0 2px 3px #11040b}
+.ctx-action .ctx-icon,.ctx-action .ctx-label{position:relative;z-index:1;pointer-events:none}
+@media (max-width:640px){
+  .ctx-action{font-size:13px;letter-spacing:.02em;gap:7px;padding-right:12px}
+}
 .ctx-action:hover,.ctx-action:active{color:#fff8e3;filter:drop-shadow(0 3px 12px #000a) brightness(1.12)}
 .ctx-action:active{transform:scale(.97)}
 .ctx-icon{display:inline-flex;align-items:center;justify-content:center;flex:none;
   width:20px;height:20px;font-size:17px;line-height:1;color:#f6d894}
 .ctx-icon .ctx-glyph{width:20px;height:20px;display:block;opacity:.95}
-.ctx-icon.ctx-img{width:22px;height:22px;object-fit:contain;filter:sepia(.55) saturate(.75) brightness(1.05) drop-shadow(0 1px 4px #000a)}
 .ctx-icon.ctx-img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 4px #000a)}
 .ctx-label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 /* v1.7 emergency heal pill: first item of the lane, red-gold urgency accent.
@@ -305,7 +353,8 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
 @media (prefers-reduced-motion:reduce){.pad-stick,.pad-stick .stick-knob,.tbtn,.tbtn .book-art,.ctx-action{transition:none}.ctx-ripple{display:none}}
 /* B · 操作設定 — the ink and hit layer live in the DOM, above the soft
    nine-patch. No scene post-processing or pointer events reach the paper. */
-#grimoire,#overlay.original .paper{
+:root{
+  --leaf-feather:0.7px;--worn-ink:#CEBC9E;
   --velvet:#1B101A;--leather:#2A171B;--bronze:#B99760;--foil:#EBCD8B;--ivory:#F4E7CA;--wax:#822F35;
   --scribe:"Songti TC","Songti SC","Noto Serif CJK TC","Noto Serif CJK SC",serif;
 }

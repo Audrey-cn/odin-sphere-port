@@ -3,7 +3,7 @@
   --skill-px:min(100vw / 960,100vh / 540);
   --accent:#93d6ff;
   position:fixed;inset:0;z-index:38;overflow:hidden;touch-action:none;outline:0;
-  background:linear-gradient(90deg,#050611a8,#05061135 70%),linear-gradient(0deg,#040713c7,transparent 32%);
+  background:linear-gradient(90deg,#1b101abc,#1b101a32 70%),linear-gradient(0deg,#1b101ad9,transparent 32%);
   color:#fff9e5;text-shadow:0 1px 3px #000,0 0 5px #000;
   font:calc(var(--skill-px)*20)/1.28 "Songti SC","Noto Serif CJK SC",serif;
 }
@@ -60,9 +60,19 @@
 }
 #skillRing .skill-actions button {
   min-width:18%;padding:0 1.35em;font-size:.97em;font-weight:bold;
-  background:linear-gradient(90deg,transparent,#030509ac 12%,#030509ac 88%,transparent)
+  position:relative;color:var(--ivory);
+  background:linear-gradient(90deg,transparent,#2a171bd8 12%,#1b101ad8 88%,transparent)
 }
-#skillRing .skill-actions button:hover {background-color:#29344a85}
+#skillRing .skill-actions button:hover {color:var(--foil)}
+#skillRing .skill-keycap,#skillRing .skill-bound{
+  color:var(--foil);font-weight:bold;text-shadow:0 1px 3px var(--velvet)}
+#skillRing .skill-keycap{display:inline-block;position:relative;font-family:Georgia,serif}
+#skillRing .skill-keycap::before{content:"";position:absolute;inset:-.1em .65em -.1em -.35em;
+  border:1px solid var(--bronze);border-radius:5px 2px;pointer-events:none}
+#skillRing .skill-info{color:var(--ivory)}
+#skillRing .skill-slot:focus-visible{outline:1px solid var(--foil);outline-offset:1px}
+#skillRing .skill-slot[aria-current=true] .skill-label{text-shadow:0 1px 2px var(--velvet),0 0 .45em var(--accent)}
+#skillRing .skill-vitals{color:var(--ivory);padding-bottom:.26em;border-bottom:1px dashed #b9976099}
 body:has(#skillRing) :is(#hud,#hint,#lesson,#find,#touch,#markers,#actions){visibility:hidden}
 
 /* Touch targets: the authored 42 px slot row is only ~31 px at 393 px

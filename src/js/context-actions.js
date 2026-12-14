@@ -16,6 +16,13 @@
 const ACTIONS_ID = "contextActions";
 const FX_ID = "contextFx";
 const MAX_CAPSULES = 2;
+// Deliberately separate the visual family from the action/interaction kind.
+// A chest and a pickup use the same cut gem, never the same callback.
+function stamp(kind) {
+  if (kind==="pickup" || kind==="chest") return "gem";
+  if (kind==="talk" || kind==="shop" || kind==="dine") return "voice";
+  return "gate";
+}
 
 const isFiniteNumber = v => typeof v === "number" && Number.isFinite(v);
 
@@ -77,6 +84,10 @@ export function createContextActions({ onActivate, viewport } = {}) {
   let liveTargets = [];
   let liveHeal = null;
   const liveById = new Map();
+  const ripples = new Set();
+  function clearRipples() {
+    for (const remove of ripples) remove();
+  }
 
   const renderKey = picked => [picked.map(t =>
     [t.id ?? "", t.label ?? "", t.icon ?? "", t.kind ?? ""].join("~")).join("|"),
@@ -110,6 +121,7 @@ export function createContextActions({ onActivate, viewport } = {}) {
       btn.type = "button";
       btn.className = "ctx-action heal";
       btn.dataset.kind = "heal";
+      btn.dataset.stamp = "wax";
       btn.setAttribute("aria-label", String(heal.label ?? "救急"));
       if (heal.iconSrc) {
         const icon = document.createElement("img");
@@ -143,6 +155,7 @@ export function createContextActions({ onActivate, viewport } = {}) {
       btn.className = "ctx-action";
       btn.dataset.target = String(target.id ?? "");
       btn.dataset.kind = String(target.kind ?? "");
+      btn.dataset.stamp = stamp(target.kind);
       btn.setAttribute("aria-label", String(target.label ?? target.kind ?? "互动"));
       const icon = document.createElement("span");
       icon.className = "ctx-icon";
@@ -175,7 +188,7 @@ export function createContextActions({ onActivate, viewport } = {}) {
 
   function setOverlaySuspended(on) {
     suspended = !!on;
-    if (suspended) fx.replaceChildren();
+    if (suspended) clearRipples();
     // render() owns the hide + signature reset, so a resumed overlay always
     // rebuilds even when the model looks unchanged.
     render();
@@ -189,17 +202,21 @@ export function createContextActions({ onActivate, viewport } = {}) {
     dot.style.left = Math.round(x) + "px";
     dot.style.top = Math.round(y) + "px";
     fx.append(dot);
-    let done = false;
     const remove = () => {
-      if (done) return;
-      done = true;
+      clearTimeout(timeout);
+      dot.removeEventListener("animationend",remove);
+      ripples.delete(remove);
       dot.remove();
     };
-    dot.addEventListener("animationend", remove, { once: true });
-    setTimeout(remove, 450);
+    ripples.add(remove);
+    dot.addEventListener("animationend",remove,{once:true});
+    const timeout=setTimeout(remove,450);
   }
 
   function dispose() {
+    clearRipples();
+    if (typeof window!=="undefined" && window.__contextActions===api) delete window.__contextActions;
+    root.replaceChildren();
     root.remove();
     fx.remove();
     targets = [];

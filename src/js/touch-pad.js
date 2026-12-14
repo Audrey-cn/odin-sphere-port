@@ -256,7 +256,7 @@ export function mountTouchPad({
       + '<span class="seal-aura" aria-hidden="true"></span>'
       + '<img class="seal-ring" alt="" aria-hidden="true" decoding="async" hidden>'
       + '<img class="seal-motif" data-motif="' + motif + '" alt="" aria-hidden="true" decoding="async" hidden>'
-      + (rune ? '<span class="seal-rune">' + rune + "</span>" : "");
+      + (rune ? '<span class="shield-edge" aria-hidden="true"></span><span class="seal-rune">' + rune + "</span>" : "");
   }
 
   const attack = document.createElement("button");
@@ -409,12 +409,52 @@ export function mountTouchPad({
     el.style.opacity = state.opacity * (el.classList.contains("badge") ? 0.62 : 0.72);
   }
 
+  // Keep the legacy thumb lane for presets. After a custom drag, reserve
+  // the worst case (heal + two tags), using final, rounded hit bounds. Move
+  // the strip up or fold to one row if a custom seal occupies its old lane.
+  // Only layout/edit/rotation call this; camera movement never reads CSS.
+  function capsuleLane(g,seals) {
+    const css=document.body.style;
+    let edge=Math.ceil(g.lane),width=Math.max(96,Math.floor(g.laneWidth)),floor=0,flow="column";
+    if (seals) {
+      const safe=getComputedStyle(root),left=state.preset==="left";
+      const start=Math.ceil(parseFloat(left?safe.paddingLeft:safe.paddingRight));
+      const end=g.w-Math.ceil(parseFloat(left?safe.paddingRight:safe.paddingLeft));
+      const foot=Math.ceil(parseFloat(safe.paddingBottom));
+      if (state.stickMode==="fixed") seals.push({a:g.w-g.stickSize-g.inset-g.gap,b:g.w,top:g.h-g.stickSize-g.inset-g.gap,bottom:g.h});
+      seals.sort((a,b)=>a.a-b.a);
+      const edgeHome=edge;
+      let best=-Infinity;
+      for (const cols of [1,3]) for (const bottom of [g.h-foot,...seals.map(s=>s.top)]) {
+        const top=bottom-(cols===1?148:44);
+        if (top<Math.max(64,g.h*.2)||bottom>g.h-foot) continue;
+        let x=start;
+        const consider=right=>{
+          const cell=Math.floor((right-x-(cols-1)*8)/cols);
+          if (cell<44) return;
+          const w=Math.min(cell,180);
+          const pos=clamp(edgeHome,x,right-cols*w-(cols-1)*8);
+          const score=w-(g.h-bottom-foot)*.35-Math.abs(pos-edgeHome)*.10-(cols-1)*12;
+          if (score<=best) return;
+          best=score;edge=pos;width=w;floor=g.h-bottom;flow=cols===1?"column":"row";
+        };
+        for (const s of seals) {
+          if (s.top>=bottom || s.bottom<=top) continue;
+          consider(s.a);x=Math.max(x,s.b);
+        }
+        consider(end);
+      }
+    }
+    css.setProperty("--pad-lane-edge",edge+"px");
+    css.setProperty("--pad-lane-width",width+"px");
+    css.setProperty("--pad-lane-floor",floor+"px");
+    css.setProperty("--pad-lane-flow",flow);
+  }
+
   function layout() {
     const g = geometry();
     root.classList.toggle("left-handed",state.preset==="left");
-    // The sibling context lane occupies the gap between both thumb zones.
-    document.body.style.setProperty("--pad-lane-edge", Math.round(g.lane)+"px");
-    document.body.style.setProperty("--pad-lane-width", Math.round(Math.max(96,g.laneWidth))+"px");
+    const seals=Object.keys(state.custom).length?[]:null;
     // Fixed pad only: a visible floating pad is positioned by the touch itself.
     if (!stickActive) {
       const dirSize = Math.round(g.stickSize * 0.30);
@@ -433,13 +473,21 @@ export function mountTouchPad({
     }
     const put = (id, el, x, y, size) => {
       const c = state.custom[id];
-      if (c) { x = c.x * g.w; y = c.y * g.h; }
-      place(el, clamp(x,size/2+1,g.w-size/2-1), clamp(y,size/2+1,g.h-size/2-1), size);
+      const r=size/2+1;
+      x=Math.round(clamp(c?c.x*g.w:x,r,g.w-r));
+      y=Math.round(clamp(c?c.y*g.h:y,r,g.h-r));
+      if (seals) {
+        const u=state.preset==="left"?x:g.w-x;
+        const d=Math.ceil(Math.round(size)/2+g.gap);
+        seals.push({a:u-d,b:u+d,top:y-d,bottom:y+d});
+      }
+      place(el,x,y,size);
     };
     put("attackKey", attack, g.attack.x, g.attack.y, g.attack.size);
     for (const item of g.fan) put(item.id, nodes.get(item.id), item.x, item.y, item.size);
     for (const item of g.ctx) put(item.id, nodes.get(item.id), item.x, item.y, item.size);
     for (const item of g.badge) put(item.id, nodes.get(item.id), item.x, item.y, item.size);
+    capsuleLane(g,seals);
   }
 
   // 3. Key routing -------------------------------------------------------
@@ -487,6 +535,15 @@ export function mountTouchPad({
   const EVADE_TAP_MS = 180;
   const evadeBtn = nodes.get("evadeKey");
   let evadeState = null;
+  // One source of truth: the gesture's real routing decision. No separate
+  // animation clock can finish a shield after an interrupted / rejected hold.
+  function reflectGuard() {
+    const held=!!evadeState?.guard;
+    setClass(evadeBtn,"pressed",!!evadeState);
+    setClass(evadeBtn,"guarding",held);
+    evadeBtn.setAttribute("aria-pressed",String(held));
+  }
+  reflectGuard();
   function evGuardSource(id) { return "evade:" + id; }
   function evadePress(e) {
     e.preventDefault();
@@ -495,20 +552,20 @@ export function mountTouchPad({
     if (evadeBtn.classList.contains("is-hidden") || evadeBtn.classList.contains("combat-off")) return;
     if (evadeState) return;
     if (!accept?.("KeyL")) return;
-    evadeBtn.classList.add("pressed");
     const st = {pointerId: e.pointerId, at:e.timeStamp, guard: false, timer: 0};
     evadeState = st;
+    reflectGuard();
     st.timer = setTimeout(() => {
       if (evadeState !== st) return;
       // The hold has to pass the same routing gate as a real key press; a
       // modal that appeared during those 180 ms must not leave the shield up.
       if (suspended || !accept?.("KeyK",true)) {
         evadeState = null;
-        evadeBtn.classList.remove("pressed");
+        reflectGuard();
         return;
       }
       st.guard = true;
-      evadeBtn.classList.add("guarding");
+      reflectGuard();
       keyIn("KeyK", true, evGuardSource(st.pointerId));
     }, Math.max(0,EVADE_TAP_MS-Math.max(0,performance.now()-st.at)));
     try { evadeBtn.setPointerCapture(e.pointerId); } catch {}
@@ -518,7 +575,7 @@ export function mountTouchPad({
     if (!st || st.pointerId !== e.pointerId) return;
     evadeState = null;
     clearTimeout(st.timer);
-    evadeBtn.classList.remove("pressed", "guarding");
+    reflectGuard();
     const source = evGuardSource(st.pointerId);
     // Pointer timestamps, not task queue order, determine the gesture.
     // Even if a throttled timer never ran, a complete guard press/release
@@ -535,8 +592,8 @@ export function mountTouchPad({
   function cancelEvade() {
     if (evadeState) evadeRelease(evadeState,true);
   }
-  addEventListener("blur",cancelEvade);
-  document.addEventListener("visibilitychange",cancelEvade);
+  addEventListener("blur",releaseAll);
+  document.addEventListener("visibilitychange",releaseAll);
   evadeBtn.onpointerdown = evadePress;
   evadeBtn.onpointerup = e => evadeRelease(e, false);
   evadeBtn.onpointercancel = e => evadeRelease(e, true);
@@ -625,7 +682,7 @@ export function mountTouchPad({
     floatPressed = true;
     stickActive = true;
     stick.hidden = false;
-    stick.classList.remove("fading");
+    stick.classList.toggle("touch-contact",e.pointerType==="touch");
     stick.classList.add("active");
     stick.style.left = Math.round(cx) + "px";
     stick.style.top = Math.round(cy) + "px";
@@ -659,15 +716,10 @@ export function mountTouchPad({
     floatId = null;
     floatOrigin = null;
     moveKnob(0, 0);
-    stick.classList.remove("active");
-    stick.classList.add("fading");
-    setTimeout(() => {
-      if (!stickActive || floatId !== null) return;
-      stick.classList.remove("fading");
-      if (state.stickMode === "float") stick.hidden = true;
-      else layout();
-      stickActive = false;
-    }, 190);
+    stick.classList.remove("active","touch-contact");
+    stickActive = false;
+    if (state.stickMode === "float") stick.hidden = true;
+    else layout();
     // A short, nearly still tap inside the zone is a world tap, not a drag.
     const dt = performance.now() - o.startAt;
     if (!cancelled && floatPressed && !floatMoved && dt < 280) {
@@ -758,6 +810,7 @@ export function mountTouchPad({
     drag.el.classList.remove("dragging");
     drag = null;
     writeStore(state);
+    layout();
   }
   addEventListener("pointerup", endDrag);
   addEventListener("pointercancel", endDrag);
@@ -833,7 +886,7 @@ export function mountTouchPad({
     }
     for (const el of root.querySelectorAll(".tbtn")) el.classList.remove("pressed");
     moveKnob(0, 0);
-    stick.classList.remove("active");
+    stick.classList.remove("active","touch-contact");
     stickActive = false;
     if (state.stickMode === "float") stick.hidden = true;
   }
@@ -943,7 +996,7 @@ export function mountTouchPad({
     setOpacity(v) { state.opacity = Math.max(0.25, Math.min(1, v)); writeStore(state); layout(); },
     setFloat(on) {
       state.stickMode = on ? "float" : "fixed";
-      if (on && stickActive && floatId === null) releaseAll();
+      if (stickActive) releaseAll();
       writeStore(state);
       syncStickVisibility();
       layout();

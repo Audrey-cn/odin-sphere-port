@@ -8,7 +8,7 @@ import {hurtBoxes,union} from "./hitbox.js";
 import {play,playCue} from "./sfx.js";
 import {floorMaterial} from "./action-audio.js";
 import {mixing,Mandrake} from "./mix.js";
-import {drawItemRing,categoryIndex,drawPallet,ringPages,bagGrid,drawRecipeList} from "./ring-view.js";
+import {drawItemRing,categoryIndex,drawPallet,ringPages,bagGrid,drawRecipeList,syncShortcut,disposeRing} from "./ring-view.js";
 import {rollFieldDrop} from "./field-drops.js";
 
 export const capacity=32;
@@ -885,7 +885,15 @@ export function itemRing(bag,version,use,close,options) {
     if (result!==true) return notice(result);
     play("confirm");leave();
   }
-  function leave(){unsubscribe();box.remove();scope.release();close();}
+  let closed=false;
+  function leave(){
+    if (closed) return;
+    closed=true;
+    unsubscribe();
+    disposeRing(box);
+    scope.release();
+    close();
+  }
   function combine() {
     if (!mix || !items.length) return;
     const index=mix.add(items[current],items);
@@ -1097,17 +1105,28 @@ export function itemRing(bag,version,use,close,options) {
   function syncHints() {
     const finger=document.body.classList.contains("input-touch");
     const back=box.querySelector(".ring-close");
-    if (back) back.textContent=finger?"點擊返回":(msg[769]?.split("@#(1)")[1]||"取消");
+    if (back) {
+      back.textContent=finger?"點擊返回":(msg[769]?.split("@#(1)")[1]||"取消");
+      back.setAttribute("aria-label",back.textContent);
+    }
     const prev=box.querySelector(".ring-prev"),next=box.querySelector(".ring-next");
     // Panel navigation uses LT / RT and Back in itemRing.pad(), not the
     // shoulder pair and R3 used by ordinary combat actions.
-    if (prev) prev.textContent=finger?"左":"‹ "+(isPad()?"LT":actionKey("pageLeft"));
-    if (next) next.textContent=finger?"右":(isPad()?"RT":actionKey("pageRight"))+" ›";
-    for (const b of box.querySelectorAll("[data-ring-action]")) {
-      const action=b.dataset.ringAction;
+    for(const [button,name,key,pad] of [[prev,"左","pageLeft","LT"],[next,"右","pageRight","RT"]]) {
+      if (!button) continue;
+      const glyph=isPad()?pad:actionKey(key);
+      button.textContent=finger?name:button===prev?"‹ "+glyph:glyph+" ›";
+      button.setAttribute("aria-label",button===prev?"上一頁":"下一頁");
+      syncShortcut(button,glyph);
+    }
+    // Recipe search supplies its own .ring-use / .ring-close, without
+    // data-ring-action. Include them when the input changes mid-search.
+    for (const b of box.querySelectorAll("[data-ring-action],.ring-close,.ring-use")) {
+      const action=b.dataset.ringAction||(b===back?"guard":"interact");
       b.dataset.key=isPad() && action==="emit"?"Back":
         isPad() && action==="absorb" && mix?.active?"Y":
         modeKey(action,action==="interact"?"F":actionKey(action));
+      syncShortcut(b,b.dataset.key);
     }
   }
   const scope=modalScope(box);
@@ -1115,6 +1134,7 @@ export function itemRing(bag,version,use,close,options) {
   const start=gate?items.findIndex(item=>item.id===gate.id):preferred(items);
   choose(start>=0?start:mix?.preferred(items)??0);
   function key(code) {
+    if (closed) return;
     if (search) return search.key(code);
     if (code==="KeyI") leave();
     else if (code==="KeyB") switchView();

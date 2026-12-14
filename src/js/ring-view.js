@@ -1,4 +1,5 @@
 // Optional Refined ITEMRING artwork. loot.js owns every button and inventory mutation.
+import {current} from "./input-mode.js";
 import {drawPanel,loadPanels} from "./recipe-view.js";
 const base = new URL("../../data/web/ring/",import.meta.url);
 const category = {
@@ -90,6 +91,22 @@ async function load(version) {
       throw Error("ring atlas bounds: "+name);
   }
   return {data,image};
+}
+
+// Hot swapping controls must not rerun the atlas paint, steal pointer capture,
+// change keyboard focus or announce a gamepad button as a keyboard shortcut.
+export function syncShortcut(button,key) {
+  if (current()==="keyboard" && key) button.setAttribute("aria-keyshortcuts",key==="Esc"?"Escape":key);
+  else button.removeAttribute("aria-keyshortcuts");
+}
+
+export function disposeRing(box) {
+  // A quick cancel can beat the opening animations or the crystal spin.
+  // Drop only the transient plates, never the decoded shared atlas.
+  for (const a of box.getAnimations?.({subtree:true})||[]) a.cancel();
+  for (const c of box.querySelectorAll("canvas")) c.width=0;
+  box.replaceChildren();
+  box.remove();
 }
 
 // Keep a single 960 × 540 coordinate system for artwork, text and hit targets.
@@ -257,7 +274,7 @@ function paint(box,title,selected,{data,image},turn,view,atlas) {
   title.prepend(plateArt);
 
   box.style.setProperty("--ring-px","min(100vw / 960, 100vh / 540)");
-  const fog="rgba(0,0,0,"+p.RINGFOG_BASEVALUE/255+")";
+  const fog="rgba(27,16,26,"+p.RINGFOG_BASEVALUE/255+")";
   box.style.background=fog;
   if (opening && animate) {
     box.animate?.([{backgroundColor:"transparent"},{backgroundColor:fog}],p.RINGFOG_TIME*1000/60);
@@ -330,8 +347,7 @@ function paint(box,title,selected,{data,image},turn,view,atlas) {
       const label=String(button.textContent||"").replace(/[‹›]/g," ").replace(/\s+/g," ").trim();
       if (label) button.setAttribute("aria-label",label);
     }
-    if (button.dataset.key && !button.hasAttribute("aria-keyshortcuts"))
-      button.setAttribute("aria-keyshortcuts",button.dataset.key);
+    if (button.dataset.key) syncShortcut(button,button.dataset.key);
   }
   box.dataset.ring = "ready";
 }

@@ -131,7 +131,7 @@ body.paused :is(#markers,#actions){visibility:hidden}
 #library.original .has-hint #putDown{right:auto;left:50%;padding-left:1.35cqw}
 #library.original .has-hint #putDown::before{content:"／";position:absolute;left:-1.05cqw}
 #library.original .has-hint #readBook:not(:only-of-type):has(+ #putDown){left:auto;right:50%;padding-right:1.35cqw}
-#library.original .game-stage:is([data-page=attic],[data-page=carry]) .gui-back,
+#library.original .game-stage:is([data-page=attic],[data-page=carry]) .gui-back{opacity:.85}
 #library.original .on-chair .caption{opacity:0}
 #library.original .game-stage:is([data-page=attic],[data-page=carry]) .gui-back:is(:focus-visible,:hover),
 #library.original .on-chair .caption:is(:focus-visible,:hover){opacity:1}
@@ -389,3 +389,54 @@ body.hide-tips #lesson:not(.story-lesson){display:none}
   #travelQuestion button { min-height: 44px; min-width: 44px; }
 }
 #itemRing button, #worldAtlas button, #travelQuestion button { touch-action: manipulation; }
+
+/* Bookbinding shared by controls, never the canvas-backed stage hotspots.
+   Leave the original anchors, hit slop and native category drawings alone. */
+#library.original .game-stage[data-page=load] .load-heading{
+  color:var(--foil);letter-spacing:.2em;
+  background:linear-gradient(90deg,transparent,var(--velvet) 22% 78%,transparent)}
+#library.original .save-row:not([aria-current=true]){
+  color:var(--ivory);background:linear-gradient(90deg,transparent,#2a171bea 12% 88%,transparent)}
+#library.original .save-row[aria-current=true]{
+  background:linear-gradient(90deg,transparent,var(--foil) 14%,var(--ivory) 47%,#ceae78 86%,transparent);
+  color:var(--velvet)}
+#equipment .equip-row[aria-current=true]{
+  background:linear-gradient(90deg,#2a171bf0,transparent);box-shadow:inset 3px 0 var(--foil)}
+#worldAtlas nav button{position:relative}
+#worldAtlas nav,#worldAtlas p{
+  background:linear-gradient(90deg,transparent,#1b101aee 16% 84%,transparent);color:var(--ivory)}
+#archive .archive-stage :is(.archive-foot,.archive-head){
+  border-color:var(--bronze);background:linear-gradient(90deg,#1b101aaa,#2a171bef 50%,#1b101aaa)}
+#itemRing .ring-category-name{color:var(--foil);letter-spacing:.08em}
+#itemRing .ring-category[aria-current=true]::after{
+  content:"";position:absolute;inset:auto 25% 4% 25%;height:2px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,var(--foil),transparent);filter:blur(var(--leaf-feather))}
+#itemRing :is(.ring-use,.ring-combine,.ring-search,.ring-discard,.ring-view){
+  color:var(--ivory);background:linear-gradient(90deg,transparent,#2a171be8 13% 87%,transparent)}
+#itemRing [data-key]::before{
+  color:var(--foil);background:var(--velvet);border-radius:5px 2px;
+  box-shadow:inset 0 0 0 1px var(--bronze),0 1px 3px #140810}
+:is(#library.original .gui-back,#gameOptions .option-back,#archive .archive-back,
+    #skills>.skill-back,#equipment>.skill-back,#itemRing .ring-close,
+    #skillRing .skill-close,#worldAtlas nav button){
+  color:var(--ivory);font-family:var(--scribe);text-shadow:0 1px 2px #100809;
+  border:0;border-radius:1em .22em .22em 1em;
+  background:linear-gradient(101deg,#4a2921,var(--leather) 22%,var(--velvet) 83%,#3e241e);
+  box-shadow:inset 0 0 0 1px var(--bronze),inset 0 2px 2px #f4e7ca24,0 2px 4px #1008098c}
+:is(#library.original .gui-back,#gameOptions .option-back,#archive .archive-back,
+    #skills>.skill-back,#equipment>.skill-back,#itemRing .ring-close,
+    #skillRing .skill-close,#worldAtlas nav button)::after{
+  content:"";pointer-events:none;position:absolute;inset:3px 4px;border-radius:inherit;
+  border:1px dashed #b9976080;filter:blur(var(--leaf-feather));
+  background:radial-gradient(ellipse 2px 3px at 4px 50%,var(--foil),transparent)}
+:is(#library.original .gui-back,#gameOptions .option-back,#archive .archive-back,
+    #skills>.skill-back,#equipment>.skill-back,#itemRing .ring-close,
+    #skillRing .skill-close,#worldAtlas nav button):enabled:is(:focus-visible,:hover){
+  color:var(--foil);outline:1px solid var(--foil);outline-offset:1px}
+:is(#archive,#worldAtlas,#equipment,#gameOptions,#skills,#library.original,#itemRing,#skillRing)
+  button:not(.hotspot):is(:disabled,[aria-disabled=true]){
+  color:var(--worn-ink);border-color:#72543c;cursor:default;text-shadow:0 1px 2px var(--velvet)}
+#archive button:disabled{opacity:.86}
+@media (any-pointer:coarse){
+  #itemRing .ring-close,#equipment>.skill-back,#archive .archive-back{min-height:44px;min-width:44px}
+}

@@ -5,7 +5,7 @@ import {displayItem} from "./trade.js";
 import {packedSize} from "./loot.js";
 import {actionKey} from "./settings.js";
 const art=new Map();
-const cream="#fff6dd",gold="#ffd778";
+const cream="#F4E7CA",gold="#EBCD8B";
 const label=["購買","出售","道具箱","離開"];
 const limit=(v,min,max)=>Math.min(max,Math.max(min,v));
 const font='"Songti TC","Noto Serif CJK TC","STSong",serif';
@@ -60,7 +60,11 @@ export class ShopView {
     const src="../../data/web/"+it.icon+this.version;
     if (!art.has(src)) {
       const i=new Image();
-      i.onload=()=>{if(this.el.isConnected)this.draw();};
+      // The shared image cache must not retain the first ShopView forever.
+      i.onload=i.onerror=()=>{
+        i.onload=i.onerror=null;
+        if(i.naturalWidth && this.el.isConnected)this.draw();
+      };
       art.set(src,i);i.src=src;
     }
     const img=art.get(src);
@@ -203,6 +207,22 @@ export class ShopView {
       s.side=side;s.movePage(1);
     });
   }
+  // The shop's interaction plane is a single canvas. Ink the return
+  // marker in that same coordinate space without moving its hit zone.
+  returnTag(x,width) {
+    const c=this.c,w=width/2;
+    c.save();c.translate(x,433);
+    c.fillStyle="#2A171B";c.strokeStyle="#B99760";c.lineWidth=.7;
+    c.beginPath();c.moveTo(-w,0);c.lineTo(-w+10,-13);c.lineTo(w,-13);
+    c.lineTo(w-5,0);c.lineTo(w,13);c.lineTo(-w+10,13);c.closePath();
+    c.fill();c.stroke();
+    c.setLineDash([3,3]);c.strokeStyle="#EBCD8B99";
+    c.beginPath();c.moveTo(-w+12,-10);c.lineTo(w-5,-10);
+    c.moveTo(-w+12,10);c.lineTo(w-5,10);c.stroke();
+    c.translate(-w+12,0);c.rotate(Math.PI/4);
+    c.fillStyle="#EBCD8B";c.fillRect(-3,-3,6,6);
+    c.restore();
+  }
   footer(mode) {
     const s=this.shop,c=this.c;
     const it=s.current?.item;
@@ -210,7 +230,7 @@ export class ShopView {
       (mode==="buy"?"":displayItem(it)+"　")+shorten(it.description):
       mode==="box"?"選擇要存放或取出的道具。":"";
     const bg=c.createLinearGradient(0,380,0,450);
-    bg.addColorStop(0,"#0000");bg.addColorStop(.38,"#000e");bg.addColorStop(1,"#000");
+    bg.addColorStop(0,"#1B101A00");bg.addColorStop(.38,"#1B101Aea");bg.addColorStop(1,"#1B101A");
     c.fillStyle=bg;c.fillRect(0,380,800,70);
     this.text(hint,400,407,14,cream,"center",744);
     let commands=[];
@@ -233,7 +253,8 @@ export class ShopView {
     const step=Math.min(145,785/commands.length);
     commands.forEach(([name,key],i)=>{
       const x=400+step*(i-(commands.length-1)*.5);
-      this.text(name,x,434,14,gold,"center",step-8);
+      if (key==="Escape") this.returnTag(x,step-12);
+      this.text(name,x,434,14,key==="Escape"?cream:gold,"center",step-8);
       this.zone(x,432,step-2,36,()=>s.key(key));
     });
   }
@@ -244,9 +265,9 @@ export class ShopView {
     const message=s.warning||this.ui.messages[s.mode==="buy"?141:142];
     c.fillStyle="#0b061268";c.fillRect(0,0,800,450);
     const bg=c.createLinearGradient(0,159,0,292);
-    bg.addColorStop(0,"#15100ff2");bg.addColorStop(.55,"#302015fa");bg.addColorStop(1,"#140c09f5");
+    bg.addColorStop(0,"#1B101AF2");bg.addColorStop(.55,"#2A171BFA");bg.addColorStop(1,"#1B101AF5");
     c.fillStyle=bg;c.fillRect(0,159,800,132);
-    c.fillStyle="#d0a356";c.fillRect(0,159,800,1);c.fillRect(0,290,800,1);
+    c.fillStyle="#B99760";c.fillRect(0,159,800,1);c.fillRect(0,290,800,1);
     const lines=message.split("\n");
     lines.forEach((line,i)=>this.text(line,400,193+23*(i-(lines.length-1)*.5),18,cream,"center",738));
     if (s.prompt) this.text(s.prompt.total+" G",400,223,20,gold,"center");
