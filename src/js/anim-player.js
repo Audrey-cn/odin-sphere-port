@@ -457,6 +457,7 @@ export class AnimPlayer {
     // Cold transition only. Resolve eligible one-to-one matches by closest
     // centroid, using slot flags instead of allocating/sorting a pair list.
     for (const slot of this.slots) slot.claimed=false;
+    let matched=false;
     for (const g of ghosts) {
       const gd=g.userData;
       let best=-1,distance=Infinity;
@@ -471,15 +472,15 @@ export class AnimPlayer {
         const d=(dx*dx+dy*dy)/16;
         if (d<=MORPH_MAX*MORPH_MAX && d<distance) { distance=d; best=i; }
       }
-      if (best<0) {
-        // One incompatible sheet region would leave an old limb floating
-        // next to a new one. Snap the entire transition instead.
-        this._clearGhost();
-        return;
-      }
+      // Locomotion clips can replace or omit individual layers. Leave those
+      // snapshots at their old corners to fade out; never morph across UVs.
+      if (best<0) continue;
       this.slots[best].claimed=true;
       gd.to=seg.layers[best].dst;
+      matched=true;
     }
+    // A completely unrelated pose (e.g. a full atlas swap) still hard-cuts.
+    if (!matched) this._clearGhost();
   }
 
   _writeGhost(g,f) {

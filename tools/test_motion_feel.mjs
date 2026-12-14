@@ -3,6 +3,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import * as THREE from "../src/vendor/three.module.js";
+import {Footwork} from "../src/js/footwork.js";
 import {AnimPlayer} from "../src/js/anim-player.js";
 import {createInterp} from "../src/js/render-interp.js";
 import {Targets} from "../src/js/targets.js";
@@ -93,6 +94,43 @@ test("position, UV and colour upload independently in a batch and in fallback",(
     a.anim.segs[1].layers[0].tint="#10ffffff";
     a.update(0);
     assert.equal(position.version,p1);assert.equal(uv.version,v0);assert.ok(color.version>c0);
+    a.dispose();
+  }
+});
+
+test("playable #13: partial IDLE → WALK match fades on the first gait tick, gone after 12 more",()=>{
+  for (const batch of [false,true]) {
+    // Synthetic layers, real Footwork clock. One changed atlas region and
+    // one missing layer must not veto the two remaining matches.
+    const clip=(x,frames)=>{
+      const pose=seg(x,frames);
+      pose.inKey=0;
+      return {frames,loopStart:0,segs:[pose]};
+    };
+    const anims={IDLE:clip(0,24),WALK:clip(8,67),RUN:clip(0,87),RUN_START:clip(0,8)};
+    const layers=anims.WALK.segs[0].layers;
+    layers[0].uv=quad(42);
+    layers.splice(2,1);
+    layers.reverse();
+    const a=new AnimPlayer({fps:60,anims},[new THREE.Texture({width:64,height:64})],400,{batch});
+    const feet=new Footwork("gwen",a,()=>{});
+    feet.enter("IDLE","",false);
+    for (let i=0;i<20;i++) feet.update(1,0);
+    feet.enter("WALK","IDLE",false);
+    const step=()=>{a.setFlip(1);feet.update(1,165/60);}; // game.js: WALK_SPEED, one fixed tick
+    step();
+    const ghosts=a.ghostGroup.children;
+    assert.equal(a.animName,"WALK");
+    assert.ok(a.fade>0 && a.fade<1,`fade=${a.fade} ghosts=${ghosts.length} matched=${a.morphCount()}`);
+    assert.equal(ghosts.length,4);
+    assert.equal(a.morphCount(),2);
+    assert.equal(ghosts[0].userData.to,null); // fade in place, never morph across UVs
+    assert.equal(ghosts[0].material.opacity,1-a.fade);
+    assert.equal(ghosts[1].userData.to,layers[1].dst);
+    assert.equal(ghosts[3].userData.to,layers[0].dst);
+    for (let i=0;i<12;i++) step();
+    assert.equal(a.fade,1);
+    assert.equal(ghosts.length,0);
     a.dispose();
   }
 });
