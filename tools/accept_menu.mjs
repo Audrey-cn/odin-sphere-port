@@ -115,7 +115,7 @@ try {
   await tap("Escape");
   await wait("document.querySelector('.pause-stage.drawn')");
   await shot("pause");
-  assert.equal(await ev("document.querySelectorAll('.pause-item').length"),8);
+  assert.equal(await ev("document.querySelectorAll('.pause-item').length"),9);
   await tap("ArrowUp");await tap("ArrowUp");await tap("Enter");
   assert.equal(await ev("document.querySelector('#gameOptions')?.dataset.page"),"menu");
   await tap("ArrowRight"); // Web-only music selector and fullscreen.

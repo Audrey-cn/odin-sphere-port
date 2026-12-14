@@ -423,7 +423,7 @@ function browse(delta) {
 addEventListener("keydown", e => {
   if (!e.repeat && e.code && e.code!=="Unidentified" && !e.ctrlKey && !e.altKey && !e.metaKey)
     InputMode.note("keyboard");
-  if (padCardOpen) { padCard?.key(e); return; }
+  if (padCardOpen) return padSettingsKey(e);
   if (portrait || viewingDrama || readingArchive || titleUI?.modal || e.altKey || e.ctrlKey || e.metaKey || (originalTitle && !titleUI)) return;
   unlockAudio();
   if (choicePanel) {
@@ -441,7 +441,7 @@ addEventListener("keydown", e => {
   }
   if (paused && !pauseUI?.subpage && !pauseUI?.map && e.code==="F2") {
     e.preventDefault();
-    if (!e.repeat) showPadSettings();
+    if (!e.repeat) requestPadSettings();
     return;
   }
   const nav=menuDirection(e.code);
@@ -506,7 +506,7 @@ const touchPad=mountTouchPad({
     if (!retained) InputMode.note("touch");
     return true;
   },
-  onSettings(){ showPadSettings(); },
+  onSettings(){ requestPadSettings(); },
   onPause(){ if (!complete && !waveState?.showResult) showPause(true); },
   onWorldTap(x,y){ worldTap(x,y); },
 });
@@ -541,30 +541,36 @@ renderer.domElement.addEventListener("pointerup", e=>{
   worldTap(e.clientX,e.clientY);
 });
 
-// ---- Control settings · B: browser controls over the native pause ------
-let padCard=null,padCardOpen=false,padCardPaused=false;
-function closePadSettings() {
-  if (!padCardOpen) return;
-  padCardOpen=false;
-  padCard.dispose();
-  padCard=null;
-  if (padCardPaused) { padCardPaused=false; showPause(false); }
-  syncTouchUI();
+// ---- Control settings · B: right page of the native pause ---------------
+let padCard=null,padCardOpen=false;
+function padSettingsKey(e) {
+  const nav=menuDirection(e.code);
+  if (e.target.closest?.(".pause-item") && !e.repeat && ["ArrowUp","ArrowDown"].includes(nav)) {
+    e.preventDefault();
+    pauseUI.key(nav);
+  } else padCard?.key(e);
 }
-function showPadSettings() {
-  if (padCardOpen || choicePanel || readingArchive || viewingDrama || portrait || dining ||
-      story || state.switching || waveState?.showResult) return;
-  // v2.2: reached from the unified pause card's 操作設定 entry. If a caller
-  // opens it straight from live gameplay, pause first, or the room keeps
-  // simulating (and enemies keep hitting) behind the card.
-  if (!paused && !!campaign && !complete && !choicePanel && !story && !viewingDrama) {
-    padCardPaused=true;
-    showPause(true);
-  }
+function controlsBlocked() {
+  return padCardOpen || choicePanel || readingArchive || viewingDrama || portrait ||
+    dining || story || state.switching || waveState?.showResult;
+}
+function requestPadSettings() {
+  if (controlsBlocked()) return;
+  if (!paused) showPause(true);
+  pauseUI?.openControls();
+}
+function showPadSettings(host,close) {
+  if (!paused || controlsBlocked()) return;
   padCardOpen=true;
   clearInput();
-  syncTouchUI(); // suspend before editing, even when opened in the same frame as pause
-  padCard=openGrimoire({touchPad,refreshKeyHints,close:closePadSettings});
+  syncTouchUI();
+  padCard=openGrimoire({touchPad,refreshKeyHints,host,close});
+  return ()=>{
+    padCardOpen=false;
+    padCard.dispose();
+    padCard=null;
+    syncTouchUI();
+  };
 }
 // Menu navigation is separate from game controls. Use physical button
 // names as the latch so holding A/Start across a mode change cannot repeat.
@@ -573,7 +579,7 @@ function menuPad(code) {
   if (paused) {
     const nested=pauseUI?.subpage;
     // X opens the controls bookmark. Keep A/Y, map, and nested menus native.
-    if (!nested && !pauseUI?.map && code==="KeyJ") return showPadSettings();
+    if (!nested && !pauseUI?.map && code==="KeyJ") return requestPadSettings();
     if (pauseUI?.key(code) || nested) return;
   }
   const panel = library ? $("library") : $("overlay");
@@ -1179,7 +1185,7 @@ function showPause(v,map=false,confirmed=false) {
     area.append(levels);
   }
   redraw();
-  pauseUI ??= pauseScreen(V);
+  pauseUI ??= pauseScreen(V,{mountControls:showPadSettings});
   const playFrames=bookFrames();
   let totalFrames=playFrames;
   if (campaign) for (const name of Object.keys(heroes)) {
@@ -1533,7 +1539,6 @@ function dismissRotation(lock=false) {
   checkRotation();
   resize();
 }
-$("padSettingsBtn").onclick=()=>showPadSettings();
 document.getElementById("rotateContinue").onclick = () => dismissRotation(false);
 document.getElementById("rotateLock").onclick = () => dismissRotation(true);
 let restaurantView,tracking;

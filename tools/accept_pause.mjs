@@ -41,10 +41,14 @@ try {
   assert.match(time,/^\d{3}:\d{2}:\d{2}$/);
   assert.equal(await ev("getComputedStyle(document.getElementById('overlay')).backgroundColor"),"rgba(0, 0, 0, 0)");
   assert.equal(await ev("getComputedStyle(document.getElementById('unpause')).opacity"),"0");
-  for (const [i,y] of [41,99,158,216,275,333,391,450].entries()) {
-    const target=await point("#list-"+i);
-    assert(target.hit,"row "+i);approx(target.y,y);
-    assert.equal(await ev(query("#list-"+i)+'.getAttribute("aria-disabled")'),String(i!==6));
+  const ribbons=["#list-0","#list-1","#list-2","#list-3","#list-4",
+    "#list-5","#padSettingsBtn","#list-6","#list-7"];
+  const pitch=(448-20)/9;
+  for (const [i,selector] of ribbons.entries()) {
+    const target=await point(selector);
+    assert(target.hit,"row "+selector);approx(target.y,(10+(i+.5)*pitch)*544/448);
+    assert.equal(await ev(query(selector)+'.getAttribute("aria-disabled")'),
+      String(!["#list-6","#padSettingsBtn"].includes(selector)));
   }
   assert.equal(await text(".pause-label"),"確認與強化習得的技能。");
   for (const [i,x] of [732,771.6,718.8,786,856.8].entries()) {

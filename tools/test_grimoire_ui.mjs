@@ -13,7 +13,7 @@ after(async()=>{await browser?.close();});
 const file=path=>new URL("../src/"+path,import.meta.url);
 const src=path=>readFileSync(file(path),"utf8");
 
-async function fixture(t,w=844,h=390,mode="touch",fallback=false) {
+async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false) {
   const page=await browser.newPage({viewport:{width:w,height:h},hasTouch:true});
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
@@ -30,10 +30,11 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false) {
       import {mountTouchPad} from "./js/touch-pad.js";
       import * as InputMode from "./js/input-mode.js";
       import {openGrimoire} from "./js/grimoire-ui.js";
-      const $=id=>document.getElementById(id),clearInput=()=>{},refreshKeyHints=()=>window.refreshed++;
+      ${native?'import {pauseScreen} from "./js/menu.js";':""}
+      const $=id=>document.getElementById(id),clearInput=()=>{},refreshKeyHints=()=>window.refreshed++,menuDirection=code=>code;
       const campaign=true,choicePanel=false,readingArchive=false,viewingDrama=false,portrait=false,
         dining=false,story=false,state={},waveState=null,complete=false;
-      let paused=false;
+      let paused=false,pauseUI;
       const touchPad=window.pad=mountTouchPad({onKey:()=>{throw Error("combat action in settings");}});
       const syncTouchUI=()=>touchPad.setOverlaySuspended(paused||padCardOpen);
       const showPause=v=>{
@@ -44,25 +45,63 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false) {
       window.controller=code=>padCard?.command(code);
       $("loading").hidden=true;
       $("overlay").classList.add("original");
+      ${native?`
+        pauseUI=pauseScreen("",{mountControls:showPadSettings});
+        showPause(true);
+        pauseUI.open({id:"gwen",hero:"Gwen",hp:10,maxHp:10,score:0,playFrames:10,totalFrames:20});
+        window.usingNative=true;
+      `:`
       const stage=document.createElement("div");
       stage.className="game-stage pause-stage drawn";
       const paper=$("overlay").querySelector(".paper");
       paper.classList.add("display-status");stage.append(paper);$("overlay").append(stage);
-      $("padSettingsBtn").onclick=showPadSettings;
-      addEventListener("keydown",e=>{if (padCardOpen) padCard.key(e);});
+      const legacy=document.createElement("button");
+      legacy.id="padSettingsBtn";
+      legacy.textContent="操作設定";
+      Object.assign(legacy.style,{position:"absolute",top:"7px",right:"10px",display:"block",pointerEvents:"auto",
+        minWidth:"132px",minHeight:"44px"});
+      paper.querySelector(".row").append(legacy);
+      legacy.onclick=()=>{const dispose=showPadSettings(null,()=>dispose());};
+      `}
+      addEventListener("keydown",e=>{
+        if (padCardOpen) return padSettingsKey(e);
+        if(pauseUI&&e.code.startsWith("Arrow")) {e.preventDefault();pauseUI.key(e.code);}
+      });
       InputMode.note("${mode}");showPause(true);
     `});
+    if (native&&path==="js/menu.js") {
+      // Run real pauseScreen code with a synthetic Interface rig and record
+      // renderer commands. No game files, textures, WebGL or network needed.
+      const code=src(path).replace(/(export function pauseScreen[\s\S]*?)const renderer=new THREE.WebGLRenderer\([^;]+;\s*const view=rigView\(renderer,version\);/, `$1
+        const renderer={domElement:document.createElement("canvas")};
+        const track=()=>({keys:[[0,0,0],[99,1,0]]});
+        const clips=new Proxy({}, {get:(o,k)=>o[k]??=( {tracks:[track(),track()]} )});
+        const rig={clips,poses:[[{dst:[[0,0],[0,1],[1,0]],uv:[[0,0],[0,1],[1,0]]},
+          {dst:[[0,0],[0,1],[1,0]],uv:[[0,0],[0,1],[1,0]]},{}],[{},{}]],
+          pause:{PAUSEMENU:{TAG_POS_X:78,TAG_POS_Y:-190,TAG_SIZE_Y:48},
+            PLAYERINFO:new Proxy({},{get:()=>0}),names:["SKILL","EQUIPMENT","RETRY","HOME","TEXT","STORY","OPTION","SYSTEM"],help:[]}};
+        const view={rigs:new Map([["Interface",rig]]),load:async()=>{},paint:tracks=>window.paintTracks=tracks};`);
+      return route.fulfill({contentType:"text/javascript",body:code});
+    }
+    if (native&&path==="vendor/three.module.js")
+      return route.fulfill({contentType:"text/javascript",body:src(path)});
     if (/^(?:js\/[\w.-]+\.js|[\w-]+\.css)$/.test(path)&&existsSync(file(path)))
       return route.fulfill({contentType:path.endsWith(".js")?"text/javascript":"text/css",body:src(path)});
     return route.fulfill({status:404,body:"offline"});
   });
   await page.goto("https://offline.test/");
-  await page.evaluate(async fallback=>{
+  await page.evaluate(async ({fallback,native})=>{
     await import("/bridge.js");
     window.counts={listeners:0,blobs:0,slices:0,canvases:[]};
     for (const node of [window,document]) for (const name of ["addEventListener","removeEventListener"]) {
       const original=node[name];
-      node[name]=function(...args){counts.listeners+=name==="addEventListener"?1:-1;return original.apply(this,args);};
+      node[name]=function(...args){
+        // Native pointer input can lazily initialize Chromium's DOM harness;
+        // only count page lifecycle handlers in this integration fixture.
+        if (!native||(args[0]==="resize"&&args[1]?.name==="draw"))
+          counts.listeners+=name==="addEventListener"?1:-1;
+        return original.apply(this,args);
+      };
     }
     const create=document.createElement.bind(document);
     document.createElement=(name,...rest)=>{
@@ -83,7 +122,8 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false) {
         el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2));
     };
     window.readPad=()=>localStorage.getItem("odin.touchpad.1");
-  },fallback);
+  },{fallback,native});
+  if (native) await page.waitForFunction(()=>window.paintTracks);
   return page;
 }
 
@@ -210,4 +250,49 @@ for (const [mode,selector,text] of [
   },selector);
   assert.ok(result.visible&&result.label.includes(text),JSON.stringify(result));
   assert.ok(result.min>=4.5,"lowest contrast "+result.min);
+});
+
+for (const [w,h] of [[844,390],[873,393],[1280,720]]) test(w+"×"+h+" · native pause ribbons and in-page Controls",async t=>{
+  const p=await fixture(t,w,h,"touch",false,true);
+  const ready=await p.evaluate(()=>{
+    const tabs=[...document.querySelectorAll(".pause-stage .pause-item")];
+    const boxes=tabs.map(tab=>tab.getBoundingClientRect());
+    return {count:tabs.length,nonoverlap:boxes.every((r,i)=>r.top>=0&&r.bottom<=innerHeight&&(!i||boxes[i-1].bottom<=r.top)&&
+        tabs[i].contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))),
+      inColumn:tabs.includes(padSettingsBtn),visible:!document.querySelector(".status-fields").hidden};
+  });
+  assert.deepEqual(ready,{count:9,nonoverlap:true,inColumn:true,visible:true},JSON.stringify(await p.locator(".pause-item").evaluateAll(tabs=>tabs.map(b=>[b.id,b.getBoundingClientRect().y,b.offsetHeight,getComputedStyle(b).height]))));
+  await p.tap("#padSettingsBtn");
+  const open=async()=>p.evaluate(()=>{
+    const stage=document.querySelector(".pause-stage");
+    const right=padSettings.getBoundingClientRect();
+    const tabs=[...stage.querySelectorAll(".pause-item")];
+    return [stage.contains(padSettings),stage.querySelector(".status-fields").hidden,
+      !stage.querySelector(".paper").classList.contains("display-status"),
+      tabs.every(tab=>tab.getBoundingClientRect().right<right.left),!overlay.inert,
+      window.paintTracks.every(([,clip])=>!/^S_(STATUS|ITEMS|DATA)_/.test(clip))];
+  });
+  assert.deepEqual(await open(),[true,true,true,true,true,true]);
+  assert.ok(await p.evaluate(()=>!overlay.inert && document.querySelector("#library").inert));
+  await p.focus("#padReturn");await p.keyboard.press("Shift+Tab");
+  assert.ok(await p.evaluate(()=>document.activeElement.classList.contains("pause-item")));
+  await p.tap("#padEdit");
+  assert.ok(await p.evaluate(()=>pad.editing&&getComputedStyle(overlay).visibility==="hidden"&&hit(padCancel)));
+  await p.tap("#padCancel");
+  assert.deepEqual(await open(),[true,true,true,true,true,true]);
+  await p.click("#list-4");
+  const restored=async()=>p.evaluate(()=>!document.querySelector("#padSettings")&&
+    !document.querySelector(".status-fields").hidden&&!overlay.inert&&
+    overlay.querySelector(".paper").classList.contains("display-status")&&
+    window.paintTracks.some(([,clip])=>clip.startsWith("S_STATUS_")));
+  assert.equal(await restored(),true);
+  await p.click("#padSettingsBtn");await p.click("#list-6");
+  assert.equal(await restored(),true);
+  await p.click("#padSettingsBtn");await p.keyboard.press("Escape");
+  assert.equal(await restored(),true);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),"padSettingsBtn");
+  assert.equal(await p.evaluate(()=>document.querySelector("#library").inert),false);
+  await p.keyboard.press("ArrowDown");
+  assert.equal(await p.getAttribute("#list-6","aria-current"),"true");
+  assert.deepEqual(await p.evaluate(()=>[counts.listeners,counts.blobs]),[0,0]);
 });

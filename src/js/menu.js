@@ -815,8 +815,12 @@ export async function titleScreen({renderer,version,graph,flow,choose,start,resu
 // Pause is layered over the live, frozen world. Reuse the existing map,
 // route actions, save logic and sound settings behind the FMBS hit areas.
 import {openOptions} from "./options.js";
-const rows=["技能","装备","重试","据点","文本","故事","选项","系统"];
-export function pauseScreen(version) {
+const rows=["技能","装备","重试","据点","文本","故事","选项","系统","操作設定"];
+const CONTROL=8;
+// Preserve the semantic indices used by the authored pages and their public
+// hotspots. Placing Controls beside OPTION keeps the native wrap to SYSTEM.
+const ribbonOrder=[0,1,2,3,4,5,CONTROL,6,7];
+export function pauseScreen(version,{mountControls}={}) {
   const overlay=$("overlay"), paper=overlay.querySelector(".paper");
   overlay.classList.add("original");
   const stage=element(overlay,"div","game-stage pause-stage");
@@ -831,19 +835,31 @@ export function pauseScreen(version) {
   mapButton.textContent="地图";
   const status=element(paper,"div","hero-status");
   paper.insertBefore(status,$("progress"));
-  let ready=false,index=-1,actions,summary,done,subpage,details,settings;
-  let layout,help,previous=-1,changed=0,timer,playTime,totalTime;
-  const locked=i=>!!summary.tutorial && i!==6 && !done;
+  let ready=false,index=-1,actions,summary,done,subpage,details,settings,controls;
+  let layout,help,hovered=-1,previous=-1,changed=0,timer,playTime,totalTime;
+  const locked=i=>!!summary?.tutorial && i!==6 && i!==CONTROL && !done;
   const tag=(i,n)=>"LIST_"+"ABCDEFGH"[i]+n;
+  // B · web adaptation in the same 448-unit LIST_FRAME_2 coordinate space.
+  // Keep the native first-row gutter and reserve its mirror at the foot.
+  // Move the DOM hits and the authored art using exactly the same pitch.
+  let tagY=-190,tagHeight=48,pitch,first;
+  const yAt=i=>first+ribbonOrder.indexOf(i)*pitch;
+  function layoutRibbons() {
+    const gutter=Math.max(0,224+tagY-tagHeight/2);
+    pitch=(448-2*gutter)/ribbonOrder.length;
+    first=-224+gutter+pitch/2;
+    stage.style.setProperty("--pause-row",100*pitch/448+"%");
+    buttons.forEach((b,i)=>b.style.top=(50+yAt(i)/4.48)+"%");
+  }
   view.load(["Interface","SKILL_COMMON"]).then(()=>{
     const rig=view.rigs.get("Interface");
     if (!rig.pause) throw Error("请重新烘焙 Interface 以读取暂停页布局");
     layout=rig.pause.PLAYERINFO;
     help=rig.pause.help;
-    const {TAG_POS_Y,TAG_SIZE_Y}=rig.pause.PAUSEMENU;
+    ({TAG_POS_Y:tagY,TAG_SIZE_Y:tagHeight}=rig.pause.PAUSEMENU);
+    layoutRibbons();
     buttons.forEach((b,i)=>{
-      b.style.top=(50+(TAG_POS_Y+i*TAG_SIZE_Y)/4.48)+"%";
-      b.setAttribute("aria-label",rig.pause.names[i]+" · "+rows[i]);
+      b.setAttribute("aria-label",(i===CONTROL?"CONTROL":rig.pause.names[i])+" · "+rows[i]);
     });
     // The stage renderer expects incoming interpolation. The LIST strips
     // instead put the tween flag on the pose that starts each slide.
@@ -873,7 +889,8 @@ export function pauseScreen(version) {
     stage.classList.add("drawn");
     if (summary) {
       values(summary);
-      show(index,details);
+      if (controls) draw();
+      else show(index,details);
     }
   })
     .catch(e=>console.warn("pause artwork",e));
@@ -904,7 +921,30 @@ export function pauseScreen(version) {
     seatHero=summary.id;
   }
 
+  function leaveControls() {
+    if (!controls) return;
+    const dispose=controls;
+    controls=null;
+    buttons[CONTROL].setAttribute("aria-expanded","false");
+    stage.classList.remove("with-controls");
+    dispose();
+  }
+  function closeControls() {
+    if (!controls) return;
+    play("cancel");
+    show(CONTROL);
+    buttons[CONTROL].focus({preventScroll:true});
+  }
+  function openControls() {
+    if (overlay.hidden || !summary || controls || settings || subpage || !mountControls) return;
+    show(CONTROL,true);
+    stage.classList.add("with-controls");
+    controls=mountControls(stage,closeControls);
+    if (controls) {buttons[CONTROL].setAttribute("aria-expanded","true");play("confirm");}
+    else {stage.classList.remove("with-controls");show(CONTROL);}
+  }
   function dismiss() {
+    leaveControls();
     settings?.dispose();
     settings=null;
     subpage?.dispose();
@@ -912,6 +952,14 @@ export function pauseScreen(version) {
     stage.classList.remove("subpage");
   }
   function inspect(i) {
+    if (i===CONTROL) return openControls();
+    if (controls) {
+      // Switch back to the standard roster before opening an authored
+      // subpage. A second click/confirm opens the newly selected page.
+      show(i);
+      buttons[i].focus({preventScroll:true});
+      return;
+    }
     if (locked(i)) {
       show(i);
       return;
@@ -980,7 +1028,7 @@ export function pauseScreen(version) {
       return;
     }
     const rig=view.rigs.get("Interface");
-    const {TAG_POS_X,TAG_POS_Y,TAG_SIZE_Y}=rig.pause.PAUSEMENU;
+    const {TAG_POS_X}=rig.pause.PAUSEMENU;
     // The transparent pause canvas covers the viewport. Keep PLAYERINFO in
     // its centred 960 x 544 box, but attach the whole LIST to the left edge.
     // Its authored x=-400 is the screen edge, not the fitted box's edge.
@@ -1000,11 +1048,14 @@ export function pauseScreen(version) {
       }
     }
     const frame=(performance.now()-changed)*.06;
-    for (let i=0;i<rows.length;i++) {
+    for (const i of ribbonOrder) {
+      // All eight clips contain baked labels. The CONTROL ink/chrome is
+      // DOM-drawn, never an OPTION clip with an overlapping second label.
+      if (i===CONTROL) continue;
       const active=i===index;
-      const mode=active?(frame<10?3:4):i===previous && frame<5?6:1;
+      const mode=active?(frame<10?3:4):i===hovered?4:i===previous && frame<5?6:1;
       const n=locked(i)?(mode===1?7:mode===6?12:mode+7):mode;
-      tracks.push(["Interface",tag(i,n),frame,left+TAG_POS_X*sx,(TAG_POS_Y+i*TAG_SIZE_Y)*sy,sx,sy]);
+      tracks.push(["Interface",tag(i,n),frame,left+TAG_POS_X*sx,yAt(i)*sy,sx,sy*Math.min(1,pitch/tagHeight)]);
     }
     view.paint(tracks);
     if (frame<10) timer=requestAnimationFrame(draw);
@@ -1015,14 +1066,28 @@ export function pauseScreen(version) {
     // Options keep their own centred projection over the frozen pause art.
     settings?.resize();
   });
-  const buttons=rows.map((label,i)=>{
-    const b=button(stage,"list-"+i,label,()=>inspect(i),"hotspot pause-item");
-    b.style.top=((34+i*48)/4.48)+"%";
-    b.textContent=label;
-    b.onfocus=()=>{ if (b.matches(":focus-visible")) show(i); };
-    return b;
-  });
+  const buttons=[];
+  for (const i of ribbonOrder) {
+    const b=button(stage,i===CONTROL?"padSettingsBtn":"list-"+i,rows[i],()=>inspect(i),"hotspot pause-item");
+    b.textContent=i===CONTROL?"CONTROL":rows[i];
+    if (i===CONTROL) {
+      b.setAttribute("aria-label","CONTROL · 操作設定");
+      // Same native focus/confirm path as the authored tabs. Do not disable
+      // adjacent tabs while this page is open.
+      b.setAttribute("aria-expanded","false");
+    }
+    b.onfocus=()=>{if (!controls && b.matches(":focus-visible") && i!==index && !overlay.hidden && summary) show(i);};
+    b.onpointerenter=e=>{
+      if (e.pointerType!=="mouse" || settings || subpage || locked(i)) return;
+      hovered=i;
+      draw();
+    };
+    b.onpointerleave=()=>{if (hovered===i) {hovered=-1;if (!settings && !subpage) draw();}};
+    buttons[i]=b;
+  }
+  layoutRibbons();
   function show(i,expanded=false) {
+    leaveControls();
     if (i!==-2) summary?.pointMenu?.stop();
     if (i!==index && i>=0 && index>=0) {
       play("select");
@@ -1040,7 +1105,7 @@ export function pauseScreen(version) {
       "魔晶技能與能力　查看取得條件與各級效果", "選擇裝備", "从最近保存的位置重新开始",home?.textContent || "此处无法返回据点",
       "操作说明","观看剧情演出","声音与画面","游戏进度"
     ];
-    name.textContent=i<0 || done?"":help?.[i]||info[i];
+    name.textContent=i<0 || done || i===CONTROL?"":help?.[i]||info[i];
     buttons.forEach((b,n)=>{
       b.setAttribute("aria-current",String(n===i));
       b.setAttribute("aria-disabled",String(locked(n)));
@@ -1155,7 +1220,7 @@ export function pauseScreen(version) {
     dismiss();
     summary=data;
     done=data.complete;
-    index=previous=-1;
+    index=previous=hovered=-1;
     changed=-1000;
     $("where").textContent=data.room?chapterName(data.room):data.hero;
     if (ready) values(data);
@@ -1186,7 +1251,10 @@ export function pauseScreen(version) {
       }
     }
     if (code==="ArrowDown" || code==="ArrowUp") {
-      show(index<0?(code==="ArrowDown"?0:7):(index+(code==="ArrowDown"?1:7))%8);
+      const at=ribbonOrder.indexOf(index),len=ribbonOrder.length;
+      const i=at<0?(code==="ArrowDown"?0:len-1):(at+(code==="ArrowDown"?1:len-1))%len;
+      show(ribbonOrder[i]);
+      buttons[ribbonOrder[i]].focus({preventScroll:true});
     } else if (confirmKey(code)) {
       const current=actions.find(el=>!el.hidden);
       if (!details || index===0 || index===1) inspect(index);
@@ -1208,5 +1276,6 @@ export function pauseScreen(version) {
     } else return false;
     return true;
   }
-  return {open,key,get skill(){return subpage?.steer ? subpage : null;},get subpage(){return !!(subpage || settings);},get map(){return index===-2;}};
+  return {open,key,openControls,get skill(){return subpage?.steer ? subpage : null;},
+    get subpage(){return !!(subpage || settings);},get map(){return index===-2;}};
 }

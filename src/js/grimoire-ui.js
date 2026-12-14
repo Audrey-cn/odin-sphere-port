@@ -128,11 +128,11 @@ function pages(mode,touch) {
   return (mode==="gamepad"?padPage+quality+keys:keys+quality+padPage)+touchPage;
 }
 
-export function openGrimoire({touchPad,refreshKeyHints,close}) {
+export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
   const mode=current();
   const frame=document.createElement("div");
   frame.id="grimoire";
-  frame.setAttribute("role","dialog");frame.setAttribute("aria-modal","true");
+  frame.setAttribute("role",host?"region":"dialog");
   frame.setAttribute("aria-labelledby","padHeading");
   frame.innerHTML=`<div id="padSettings">
     <header><span>${chapters[mode]}之章</span><h2 id="padHeading">操作設定</h2>
@@ -140,10 +140,27 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
     ${pages(mode,touchPad)}
     <div class="pad-row end"><button id="padClose">完成</button></div>
     <div class="pad-fade" aria-hidden="true"></div></div>`;
-  document.body.append(frame);
+  (host||document.body).append(frame);
   const ui=frame.querySelector("#padSettings");
   const get=id=>ui.querySelector("#"+id);
-  const focus=modalScope(frame,document.getElementById("touch"));
+  // Keep the live game out of the page's tab order without trapping focus
+  // inside the page or taking the sibling pause ribbons out of circulation.
+  const touch=document.getElementById("touch");
+  const lower=host?[...document.body.children].filter(el=>!el.contains(host)&&el!==touch&&!el.inert):[];
+  for (const el of lower) el.inert=true;
+  let focus;
+  const scope=()=>{
+    frame.setAttribute("role","dialog");
+    frame.setAttribute("aria-modal","true");
+    focus=modalScope(frame,touch);
+  };
+  if (!host) scope();
+  function move(delta) {
+    if (focus) return focus.move(delta);
+    const controls=[...ui.querySelectorAll("button,summary,input")].filter(el=>!el.disabled&&el.getClientRects().length);
+    const i=controls.indexOf(document.activeElement);
+    controls[i<0?0:(i+delta+controls.length)%controls.length]?.focus();
+  }
   let scroll=0,capture=null;
   const note=ui.querySelector(".pad-note");
   const rebinds=[...ui.querySelectorAll("[data-rebind]")];
@@ -201,6 +218,20 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
     const button=get("padEdit");
     button.setAttribute("aria-pressed",String(on));
     button.textContent=on?"完成":"編輯位置";
+    if (host) {
+      // Editing alone leaves the page: the pause canvas and tabs are hidden
+      // while the narrow edit toolbar and the live touch layout stay usable.
+      if (on) {
+        document.body.append(frame);
+        scope();
+      } else {
+        focus?.release();
+        focus=null;
+        frame.removeAttribute("aria-modal");
+        frame.setAttribute("role","region");
+        host.append(frame);
+      }
+    }
     if (!on) {syncTouch();draw();}
     button.focus({preventScroll:true});
     ui.scrollTop=on?0:scroll;
@@ -226,7 +257,8 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
     if (e.code==="Escape"||e.code==="Backspace") {
       e.preventDefault();if (!e.repeat) back();
     } else if (e.code==="Tab") {
-      e.preventDefault();syncKeys();focus.move(e.shiftKey?-1:1);
+      syncKeys();
+      if (focus) {e.preventDefault();move(e.shiftKey?-1:1);}
     } else if (capture&&!e.ctrlKey&&!e.altKey&&!e.metaKey) {
       e.preventDefault();
       if (e.repeat) return;
@@ -243,7 +275,7 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
       if ((code==="ArrowLeft"||code==="ArrowRight")&&ui.contains(el)&&el.matches("input[type=range]")) {
         if (dir>0) el.stepUp();else el.stepDown();
         el.dispatchEvent(new Event("input"));
-      } else focus.move(dir);
+      } else move(dir);
     } else if (code==="Space"&&ui.contains(el)) el.click();
   }
   get("padReturn").onclick=get("padClose").onclick=close;
@@ -255,6 +287,7 @@ export function openGrimoire({touchPad,refreshKeyHints,close}) {
     window.removeEventListener("resize",draw);
     if (touchPad?.editing) touchPad.setEdit(false,{cancel:true});
     sheet?.remove();
-    frame.remove();focus.release();
+    frame.remove();focus?.release();
+    for (const el of lower) el.inert=false;
   }};
 }

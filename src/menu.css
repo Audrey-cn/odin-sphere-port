@@ -30,7 +30,33 @@
 .pause-stage:not(.subpage,.field-map,.with-options)>canvas,.pause-stage>canvas.pause-still{
   inset:calc(50% - 50vh) auto auto calc(50% - 50vw);width:100vw;height:100vh
 }
-.pause-item{left:calc(50% - 50vw);width:20%;height:10.5%;transform:translateY(-50%);font:2cqw Georgia,serif}
+.pause-stage{--pause-control-height:max(var(--pause-row) - 2px,min(44px,1.1 * var(--pause-row)))}
+.pause-item{left:calc(50% - 50vw);width:20%;
+  height:max(16px,min(var(--pause-row) - 2px,2 * var(--pause-row) - var(--pause-control-height) - 1px));
+  transform:translateY(-50%);font:2cqw Georgia,serif}
+#overlay.original .pause-item{min-height:0}
+#overlay.original .pause-item:focus-visible{outline:1px solid #e3b989;outline-offset:-2px}
+#overlay.original .pause-item:hover{box-shadow:inset 0 0 .8em #e8a57824}
+/* B · the original Interface tag clips bake their English. CONTROL uses
+   original CSS iron/jewel chrome in the very same projected ribbon column. */
+#overlay.original .pause-item#padSettingsBtn{
+  width:max(120px,20%);height:var(--pause-control-height);
+  display:grid;place-items:center;padding-left:1.3em;z-index:2;color:#e7ddd0;
+  font:700 clamp(12px,1.65cqw,24px)/1 Georgia,serif;letter-spacing:.12em;
+  border:1px solid #685d58;border-left:0;border-radius:0 5px 5px 0;
+  background:linear-gradient(#4d4142 0%,#7b6d68 6%,#302830 24%,#221b21 68%,#47373c 94%,#19131a);
+  text-shadow:0 1px 2px #000;box-shadow:inset 0 0 0 2px #150f16,0 2px 4px #000a}
+#overlay.original .pause-item#padSettingsBtn::before{
+  content:"";position:absolute;left:13%;top:50%;translate:-50% -50%;
+  width:.66em;aspect-ratio:1;border-radius:50%;border:1px solid #5b4437;
+  background:radial-gradient(circle at 35% 30%,#d39a74 0%,#a24e29 40%,#4b191e 76%);
+  box-shadow:0 0 .32em #fa854457}
+#overlay.original .pause-item#padSettingsBtn:is(:hover,:focus-visible,[aria-current=true]){
+  color:#fff0c9;border-color:#b99a78;background:linear-gradient(#695255,#956b59 8%,#4c2930 25%,#2d2028 68%,#694838 94%,#22161d)}
+#overlay.original .pause-item#padSettingsBtn:is(:hover,:focus-visible,[aria-current=true])::before{
+  background:radial-gradient(circle at 35% 30%,#fff8a7,#ffad57 40%,#a83821 75%);
+  box-shadow:0 0 .58em #ff974e}
+.pause-stage.with-controls>:is(.paper,.pause-label){display:none}
 .pause-stage:not(.drawn) .pause-item{background:#190e12de;border-block:1px solid #ac8f5d}
 .drawn .pause-item{color:transparent}
 #overlay.original .pause-item:focus:not(:focus-visible){outline:0}
@@ -70,6 +96,9 @@
 #overlay.original .paper.display-status .row{position:absolute;inset:0;border:0;margin:0;padding:0;background:none}
 #overlay.original .display-status .row :is(button,a){display:none}
 #overlay.original .paper.display-status .row :is(#unpause,#roomMap){display:block;position:absolute;left:1%;bottom:2%;pointer-events:auto;border:none;background:linear-gradient(to right,transparent,#080506df 20% 80%,transparent);padding:.65cqw 2.3cqw;font-size:1.8cqw;color:white;text-shadow:0 1px 2px #000;opacity:0}
+/* Nine ribbons occupy more of the foot of the column. Keep the Resume
+   hit target in the content region instead of covering the SYSTEM ribbon. */
+#overlay.original .paper.display-status .row #unpause{left:calc(max(120px,20cqw) + 12px)}
 #overlay.original .paper.display-status .row #roomMap{left:auto;right:1%}
 #overlay.original .paper.display-status .row :is(#unpause,#roomMap):is(:hover,:focus-visible){opacity:1}
 @media (any-pointer:coarse),(max-width:680px){
@@ -380,7 +409,6 @@ body.hide-tips #lesson:not(.story-lesson){display:none}
     justify-content: center;
   }
   .object { min-height: 44px; }
-  .pause-item { min-height: 44px; }
   #gameOptions :is(.option-name, .option-value) { min-height: 44px; }
   #gameOptions :is(.option-scroll, .option-back, .option-browser) { min-height: 44px; min-width: 44px; }
   #itemRing :is(.ring-prev, .ring-next, .ring-category) { min-height: 44px; }
