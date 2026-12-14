@@ -504,8 +504,9 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
 #grimoire>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #padSettings{position:absolute;inset:17px 19px;padding:0 13px 34px;
   overflow:auto;overscroll-behavior:contain;background-color:rgba(42,23,27,.985);
-  scrollbar-color:var(--bronze) transparent;scrollbar-width:thin;
+  scrollbar-width:none;
   font-variant-numeric:tabular-nums}
+#padSettings::-webkit-scrollbar{display:none}
 #padSettings>*{position:relative;z-index:2}
 #padSettings header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;
   border-bottom:1px solid #b9976080;padding:0 0 7px;margin:0 0 11px}
@@ -566,8 +567,21 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
 /* A slim footer rail sits below, not over, the scrollable text and buttons. */
 #grimoire>.pad-fade{position:absolute;bottom:0;left:0;right:0;height:13px;z-index:2;
   display:grid;place-items:center;color:var(--foil);line-height:1;opacity:0;pointer-events:none}
-#grimoire>.pad-fade::after{content:"⌄"}
-#padSettings.can-scroll+.pad-fade{opacity:1}
+#grimoire>.pad-fade::before,#grimoire>.pad-fade::after{content:"";grid-area:1/1}
+#grimoire>.pad-fade::before{
+  width:68px;height:1px;
+  background:linear-gradient(90deg,transparent,#a7c1d36b 25%,transparent 38% 62%,#a7c1d36b 75%,transparent)
+}
+#grimoire>.pad-fade::after{
+  width:14px;height:8px;
+  clip-path:polygon(0 0,50% 28%,100% 0,50% 100%);
+  background:linear-gradient(#fff3d1,#dcb477)
+}
+#padSettings.can-scroll+.pad-fade{opacity:1;filter:drop-shadow(0 0 2px #efd2a480)}
+@media (prefers-reduced-motion:no-preference){
+  #padSettings.can-scroll+.pad-fade::after{animation:pad-scroll-breathe 2.6s ease-in-out infinite alternate}
+}
+@keyframes pad-scroll-breathe{from{opacity:.74}to{opacity:1}}
 #grimoire.editing>.pad-fade{display:none}
 @media(min-height:500px) and (min-width:900px) {
   .pause-stage>#grimoire #padSettings:not(.editing){inset:20px 24px 26px;padding-inline:19px;padding-bottom:42px}

@@ -529,3 +529,48 @@ test("sapphire accents sit behind the page; the signed footer is local-only on l
   assert.equal(await p.locator(".pad-credit,.pad-ornaments").count(),0);
   assert.deepEqual(external,[]);
 });
+
+test("native settings hide the scrollbar but keep wheel, keyboard and touch scrolling; cue only while more remains",async t=>{
+  const p=await fixture(t,844,390,"touch",false,true);
+  await p.emulateMedia({reducedMotion:"no-preference"});
+  await p.click("#padSettingsBtn");
+  const shape=()=>p.evaluate(()=>{
+    const cue=padSettings.nextElementSibling;
+    const arrow=getComputedStyle(cue,"::after");
+    return {bar:getComputedStyle(padSettings).scrollbarWidth,
+      webkit:getComputedStyle(padSettings,"::-webkit-scrollbar").display,
+      overflow:padSettings.scrollHeight>padSettings.clientHeight,
+      visible:getComputedStyle(cue).opacity==="1",inert:getComputedStyle(cue).pointerEvents==="none",
+      arrow:arrow.clipPath!=="none"&&parseFloat(arrow.width)>=12,
+      motion:arrow.animationName!=="none"};
+  });
+  assert.deepEqual(await shape(),{bar:"none",webkit:"none",overflow:true,visible:true,inert:true,arrow:true,motion:true});
+
+  const box=await p.locator("#padSettings").boundingBox();
+  const x=Math.round(box.x+4),y=Math.round(box.y+box.height*.65);
+  await p.mouse.move(x,y);
+  await p.mouse.wheel(0,115);
+  await p.waitForFunction(()=>padSettings.scrollTop>0);
+
+  await p.focus("#padEdit");
+  await p.keyboard.press("End");
+  await p.waitForFunction(()=>!padSettings.classList.contains("can-scroll")&&
+    Math.abs(padSettings.scrollHeight-padSettings.clientHeight-padSettings.scrollTop)<=2);
+  assert.equal((await shape()).visible,false);
+  await p.keyboard.press("Home");
+  await p.waitForFunction(()=>padSettings.scrollTop===0&&padSettings.classList.contains("can-scroll"));
+  assert.equal((await shape()).visible,true);
+
+  const cdp=await p.context().newCDPSession(p);
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x,y}]});
+  for(let offset=18;offset<=108;offset+=18)
+    await cdp.send("Input.dispatchTouchEvent",{type:"touchMove",touchPoints:[{x,y:y-offset}]});
+  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+  await p.waitForFunction(()=>padSettings.scrollTop>0);
+  await p.keyboard.press("Home");
+  await p.waitForFunction(()=>padSettings.scrollTop===0&&padSettings.classList.contains("can-scroll"));
+
+  await p.emulateMedia({reducedMotion:"reduce"});
+  assert.equal((await shape()).motion,false);
+  assert.equal((await shape()).visible,true);
+});
