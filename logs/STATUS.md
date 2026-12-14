@@ -1,8 +1,8 @@
-- updated: 2026-12-14 14:35:00
-- stage: v2.1 三线合流；全量门禁运行中（playable/finale/village_audio/五卷）
-- state: RUNNING
-- active_job: scripts/05_v21_gate.sh (started 14:34)
-- retry_count: 2（play.py gzip_static 缺失；S1 纹理数组黑块，已关为实验开关）
-- last_truth: data/web 552.69→488.45 MiB（JSON 162.76→56.11，1769/1769 字节全等）；默认场景路径与 HEAD 像素 0 差异；atmosphere storybook +2 draw / P95 16.8ms
-- blocker: 场景合批目标 <55 不可达（117 个动画场景层主导；静态合批仅 ±0~3 calls）
-- next: 门禁结果 → docs/138 + HANDOFF + checkpoint commit（禁 push）
+- updated: 2026-12-14 14:52:00
+- stage: v2.1 收板；JSON brotli + play.py 修复 + 氛围层；合批目标未达（默认零变化）
+- state: READY_FOR_REVIEW
+- active_job: none
+- retry_count: 2（play.py gzip_static 缺失；S1 纹理数组黑块已关）
+- last_truth: 552.69→488.45 MiB；JSON 1769/1769 字节全等；gate fail=0；playable 58/58、finale 5/5、五卷 97/132/99/118/90、mobile 60.2fps、scene_memory 149→173MB
+- blocker: <55 DrawCalls 不可达（117 动画场景层）；≤230 MiB 需损音频，用户拍板放弃
+- next: 本地 checkpoint d8b8856/96068e2 已建（未 push）；等用户复核；下一课题=动画层合批
