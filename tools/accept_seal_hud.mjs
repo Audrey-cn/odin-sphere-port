@@ -120,8 +120,11 @@ try {
   assert.equal(await ev('getComputedStyle(document.getElementById("pause")).display'), "none",
     "legacy #pause block still visible");
   await shot("v23-01-swamp-minimap");
+  await ev('window.__mapKeys=[];addEventListener("keydown",e=>__mapKeys.push(e.code),{once:true})');
   await touch(mini.cx, Math.min(mini.cy, mini.y + 60));
   await wait("document.getElementById('overlay')?.hidden===false", 4000, "minimap tap did not open the map");
+  assert.equal(await ev("__test.inputMode()"),"touch","minimap stole keyboard mode");
+  assert.equal(await ev("__mapKeys.length"),0,"minimap injected a keyboard event");
   assert.ok(await ev("!!document.querySelector('#map svg')"), "map atlas did not render");
   await delay(400);
   await shot("v23-02-full-map");

@@ -1,3 +1,4 @@
+import {modeKey,subscribe,modalScope} from "./input-mode.js";
 import {actionKey} from "./settings.js";
 // Battle list (manual p.25). Input and inventory stay with the room owner.
 import {play} from "./sfx.js";
@@ -72,7 +73,6 @@ export function skillRing(powers,version,cast,close,assign) {
   box.setAttribute("aria-modal","true");
   box.setAttribute("aria-label","魔晶技能");
   box.tabIndex=-1;
-  const previous=document.activeElement;
   const add=(parent,tag,cls,text="")=>{
     const el=document.createElement(tag);
     el.className=cls;
@@ -95,7 +95,7 @@ export function skillRing(powers,version,cast,close,assign) {
   const use=button("use",activate,"發動技能"), shortcut=button("shortcut",setShortcut,"設定快捷操作");
   const reorder=button("sort",sort,"變更技能排序"), back=button("close",cancel,"返回");
   document.body.append(box);
-  box.focus({preventScroll:true});
+  const scope=modalScope(box);
   const maxPow=powers.g?.powMax||10000;
   const pct=n=>Math.trunc(n/maxPow*100)+"%";
   const slotData=id=>powers.cost?.(id)??powers.skills.get(id).levels[powers.ranks[id]-1];
@@ -166,8 +166,7 @@ export function skillRing(powers,version,cast,close,assign) {
       }
       add(slot,"span","skill-label",skill.name);
       add(slot,"span","skill-price",(pack?"":row.usesPP||row.pp?"PP ":"POW ")+(row.usesPP||row.pp?row.pp:pct(row.powRaw)));
-      if (id===powers.current && !document.body.classList.contains("input-touch"))
-        add(slot,"span","skill-bound",actionKey("skill"));
+      if (id===powers.current) add(slot,"span","skill-bound");
       slot.onclick=()=>index===current?activate():choose(index);
       if (intro && !reduce) appear(slot,p,i,angle);
       else if (active && !reduce && p.ITEM_SELLECT_MOVE_TIME)
@@ -196,19 +195,31 @@ export function skillRing(powers,version,cast,close,assign) {
     }
     use.hidden=shortcut.hidden=!node;
     reorder.hidden=ids.length<2;
-    // v1.6 touch mode keeps the Chinese action only: no F/Esc/Q/C letters.
-    const finger=document.body.classList.contains("input-touch");
-    use.textContent=(finger?"":"F　")+(sorting?"確認":"發動");
-    shortcut.textContent=(finger?"":actionKey("attack")+"　")+(sorting?"取消":"設定快捷操作");
-    reorder.textContent=(finger?"":actionKey("bag")+"　")+(sorting?"確認排序":"變更排序");
-    back.textContent=finger?"點擊返回":"Esc　返回";
+    syncHints();
   }
+  // Never rebuild under the finger on a mode edge: the original button
+  // must still receive its click when the pointer goes up.
+  function syncHints() {
+    const finger=document.body.classList.contains("input-touch");
+    const prefix=(action,key)=>finger?"":modeKey(action,key)+"　";
+    use.textContent=prefix("interact","F")+(sorting?"確認":"發動");
+    shortcut.textContent=prefix("attack",actionKey("attack"))+(sorting?"取消":"設定快捷操作");
+    reorder.textContent=prefix("bag",actionKey("bag"))+(sorting?"確認排序":"變更排序");
+    back.textContent=finger?"點擊返回":prefix("guard","Esc")+"返回";
+    const bound=box.querySelector(".skill-bound");
+    if (bound) {
+      bound.hidden=finger;
+      bound.textContent=finger?"":modeKey("skill",actionKey("skill"));
+    }
+  }
+  const unsubscribe=subscribe(syncHints);
   function leave() {
     if (done) return;
     done=true;
     clearTimeout(timer);
+    unsubscribe();
     box.remove();
-    if (previous?.isConnected) previous.focus({preventScroll:true});
+    scope.release();
     close();
   }
   function choose(index) {
@@ -238,7 +249,7 @@ export function skillRing(powers,version,cast,close,assign) {
     if (sorting) return cancel();
     if (assign(ids[current])!==false) {
       play("confirm");
-      show("已設定快捷操作　"+actionKey("skill")+"　"+powers.skills.get(ids[current]).name);
+      show("已設定快捷操作　"+powers.skills.get(ids[current]).name);
     }
   }
   function sort() {

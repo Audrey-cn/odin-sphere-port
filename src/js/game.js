@@ -51,7 +51,7 @@ import {createInterp} from "./render-interp.js";
 import {applyBookTheme} from "./book-theme.js";
 import { Prop } from "./props.js";
 import { Projectile } from "./projectile.js";
-import {heroes, guide, saveRoom, readSave, terrain, encounter} from "./campaign.js";
+import {heroes, guide, saveRoom, readSave, inspectSave, terrain, encounter} from "./campaign.js";
 import {play as playSfx, applyMix, playCue, unlockAudio, sfxStats, configureAudio, soundEnabled,
         warmCues, pauseAudio, enterDramaAudio, toggleAudio, narrate, stopVoice, audioStatus, musicTracks, selectMusic, musicMode, setMusicScene} from "./sfx.js";
 import { renderMap } from "./map.js";
@@ -89,7 +89,7 @@ const originalTitle=library && qs.get("menu")!=="1";
 let titleUI,pauseUI,readingArchive=false;
 const choice = campaign || qs.get("char") || qs.get("route");
 let charId = Object.hasOwn(heroes, choice) ? choice : "gwen";
-let graph, chapterRoute, plan, room, arrival, checkpoint, groundAtX, terrainNow, transit;
+let graph, chapterRoute, plan, room, arrival, checkpoint, saveSlot, graduationSlot, groundAtX, terrainNow, transit;
 let garden,gardenSheet,planting;
 let flight,flightBook,shooterBook;
 let actionAudio,kitchen,dining=false,fastMeal=false;
@@ -231,7 +231,9 @@ atmosphere.setQuality(getQuality());
 postfx.setAuxInfo(() => atmosphere.info());
 
 let portalParams,portalScenes,drawGateLights,dormantLight,pointTable,arrivalTable,battleTable,pointMenu,points=new Set();
-const drawHud = createHud({version:V,onPortals:campaign?(data,image)=>{
+const drawHud = createHud({version:V,onOpenMap(){
+  if (campaign && window.__ready && !uiOverlayOpen()) showPause(true,true);
+},onPortals:campaign?(data,image)=>{
   portalParams=data.params;
   portalScenes=data.scenes;
   drawGateLights=gateLights(scene,data,image);
@@ -313,6 +315,7 @@ function setControl(code, down, source, cancelled = false) {
   } else lastTap = {dir, time:now};
 }
 function clearInput(keepWalking=false) {
+  touchPad?.cancelEvade();
   actionAudio?.cancelSteps();
   titleUI?.release();
   pauseUI?.skill?.release();
@@ -417,10 +420,11 @@ function browse(delta) {
   location.search = q;
 }
 addEventListener("keydown", e => {
+  if (!e.repeat && e.code && e.code!=="Unidentified" && !e.ctrlKey && !e.altKey && !e.metaKey)
+    InputMode.note("keyboard");
   if (padCardOpen) { padCardKey(e); return; }
   if (portrait || viewingDrama || readingArchive || titleUI?.modal || e.altKey || e.ctrlKey || e.metaKey || (originalTitle && !titleUI)) return;
   unlockAudio();
-  if (e.code && e.code !== "Unidentified" && !e.ctrlKey) InputMode.note("keyboard");
   if (choicePanel) {
     e.preventDefault();
     const code=panelCode(e.code,choicePanel.paging,$("itemRing") || $("skillRing"));
@@ -449,6 +453,7 @@ addEventListener("keydown", e => {
     e.preventDefault();
     return;
   }
+  if (paused && pauseUI?.subpage) return; // no fall-through to the pause menu or live actions
   if (titleUI && e.code!=="Tab" && !/^F[0-9]+$/.test(e.code)) {
     if (e.code==="Enter" && e.target.matches?.(".game-stage button:focus-visible")) return;
     e.preventDefault();
@@ -465,8 +470,10 @@ addEventListener("keydown", e => {
   if (!library && !paused && !choicePanel && steering(code) && !(campaign && story) && !e.repeat && !transit && !state.ko) setControl(code,true,"keyboard");
 });
 addEventListener("keyup", e => {
-  titleUI?.key(menuDirection(e.code),false);
-  pauseUI?.skill?.steer(e.code && e.code!=="Unidentified" ? e.code : e.key,false,"keyboard");
+  if (!padCardOpen && !choicePanel) {
+    titleUI?.key(menuDirection(e.code),false);
+    pauseUI?.skill?.steer(e.code && e.code!=="Unidentified" ? e.code : e.key,false,"keyboard");
+  }
   const code=controlCode(e.code);
   if (code) setControl(code,false,"keyboard");
 });
@@ -486,10 +493,11 @@ const touchPad=mountTouchPad({
   onBag(){ InputMode.note("touch"); openBag(); },
   onPowers(){ InputMode.note("touch"); openPowers(); },
   onKey(code,down,source,cancelled){ setControl(code,down,source,cancelled); },
-  accept(code) {
-    if (portrait || viewingDrama || choicePanel || state.ko || paused || !steering(code) || transit || (campaign && story)) return false;
+  accept(code,retained=false) {
+    if (document.hidden || padCardOpen || portrait || viewingDrama || choicePanel || state.ko || paused || !steering(code) || transit || (campaign && story)) return false;
+    if (state.name==="HURT" && (code==="KeyK" || code==="KeyL")) return false;
     if (confirmLesson(code)) return false;
-    InputMode.note("touch");
+    if (!retained) InputMode.note("touch");
     return true;
   },
   onSettings(){ showPadSettings(); },
@@ -505,15 +513,11 @@ applyBookTheme(charId);
 // The module owns only DOM: game.js decides which entities are interactable.
 const touchUI=createContextActions({onActivate(target){ target.run?.(); }});
 
-// v2.3 三端隔离：the diegetic HUD entries open the item ring / skill wheel /
-// pause far from the touch pad, so the pad's own InputMode.note("touch") never
-// fires. Without this, a finger tap left the body in input-keys and the ring
-// showed PC keycaps (B / F / J / L / K, Esc). A real touch pointer on those
-// entries (and on the minimap) is a touch-mode input like any other.
+// Track a real pointer edge even on modal controls. Deferred long-press
+// callbacks and releases must not steal the mode back from newer input.
 addEventListener("pointerdown", e => {
-  if (e.pointerType !== "touch" && e.pointerType !== "pen") return;
-  if (e.target?.closest?.("#minimapButton,.hud-tap,#pauseClasp")) InputMode.note("touch");
-}, {capture: true, passive: true});
+  if (e.pointerType==="touch" || e.pointerType==="pen") InputMode.note("touch");
+}, {capture:true,passive:true});
 
 // A short, still tap on the world canvas is an entity click. Drags and long
 // presses stay with the camera/selection code; only a <10px, <500ms tap is
@@ -534,27 +538,49 @@ renderer.domElement.addEventListener("pointerup", e=>{
 // ---- Control settings card (docs/135) ---------------------------------
 // Web-only: a controller button map, rumble strength and the touch layout
 // presets. Everything here is browser-scoped, like the other web settings.
-let padCard=null,padCardOpen=false,padCardPaused=false;
+let padCard=null,padCardOpen=false,padCardPaused=false,padFocus=null;
 function closePadSettings() {
   if (!padCardOpen) return;
   padCardOpen=false;
-  touchPad.setEdit(false);
+  touchPad?.setEdit(false);
   padCard?.remove();
+  padFocus?.release();
+  padFocus=null;
   padCard=null;
   // The card owns the screen. When it was opened straight from gameplay it
   // paused the room and resumes after 完成/Esc; from the pause card it simply
   // returns to the still-paused pause screen.
   if (padCardPaused) { padCardPaused=false; showPause(false); }
 }
+function padCardBack() {
+  if (touchPad?.editing) $("padEdit").click();
+  else closePadSettings();
+}
 function padCardKey(e) {
-  if (e.code==="Escape" || e.code==="Backspace") { e.preventDefault(); closePadSettings(); }
-  else if (e.code==="Enter" || e.code==="Space") {
-    if (e.target.matches?.("button,input")) return; // native click
+  if (e.code==="Tab") {
+    e.preventDefault();
+    padFocus.move(e.shiftKey?-1:1);
+  } else if (e.code==="Escape" || e.code==="Backspace") {
+    e.preventDefault();
+    if (!e.repeat) padCardBack();
   }
+  // Native Enter/Space, checkbox and range behavior stays inside the dialog.
+}
+function padCardCommand(code) {
+  if (code==="Escape" || code==="KeyK") return padCardBack();
+  const current=document.activeElement;
+  if (code.startsWith("Arrow")) {
+    const dir=code==="ArrowLeft" || code==="ArrowUp"?-1:1;
+    if ((code==="ArrowLeft" || code==="ArrowRight") && padCard.contains(current) &&
+        current.matches("input[type=range]")) {
+      if (dir>0) current.stepUp(); else current.stepDown();
+      current.dispatchEvent(new Event("input"));
+    } else padFocus.move(dir);
+  } else if (code==="Space" && padCard.contains(current)) current.click();
 }
 function showPadSettings() {
-  if (padCardOpen) return;
-  padCardOpen=true;
+  if (padCardOpen || choicePanel || readingArchive || viewingDrama || portrait || dining ||
+      story || state.switching || waveState?.showResult) return;
   // v2.2: reached from the unified pause card's 操作設定 entry. If a caller
   // opens it straight from live gameplay, pause first, or the room keeps
   // simulating (and enemies keep hitting) behind the card.
@@ -562,7 +588,9 @@ function showPadSettings() {
     padCardPaused=true;
     showPause(true);
   }
+  padCardOpen=true;
   clearInput();
+  syncTouchUI(); // suspend before editing, even when opened in the same frame as pause
   const touch=!!touchPad;
   // v2.3: on a finger UI the first screen is the touch guide + quality; the
   // Xbox table collapses below. Keyboard/gamepad keep the table expanded.
@@ -611,6 +639,7 @@ function showPadSettings() {
     <div class="pad-row end"><button id="padClose" class="primary">完成</button></div>`;
   document.body.append(ui);
   padCard=ui;
+  padFocus=InputMode.modalScope(ui,$("touch"));
   // v2.3 scroll affordance: the bottom hairline fade only shows while more
   // content remains below, and disappears at the end so it never dims 完成.
   const syncPadFade=()=>ui.classList.toggle("can-scroll",
@@ -631,7 +660,11 @@ function showPadSettings() {
   if (touch) {
     ui.querySelector("#padEdit").onclick=e=>{
       const on=!touchPad.editing;
+      ui.classList.toggle("editing",on);
       touchPad.setEdit(on);
+      e.target.focus({preventScroll:true});
+      if (on) ui.scrollTop=0;
+      else e.target.scrollIntoView({block:"nearest"});
       e.target.setAttribute("aria-pressed",String(on));
       e.target.textContent=on?"完成拖曳":"編輯位置";
     };
@@ -649,7 +682,10 @@ function showPadSettings() {
 // names as the latch so holding A/Start across a mode change cannot repeat.
 function menuPad(code) {
   if (titleUI) return titleUI.key(code);
-  if (paused && pauseUI?.key(code)) return;
+  if (paused) {
+    const nested=pauseUI?.subpage;
+    if (pauseUI?.key(code) || nested) return;
+  }
   const panel = library ? $("library") : $("overlay");
   const controls = [...panel.querySelectorAll("button,a,select")].filter(b=>!b.hidden);
   const initial = library ? ($("continue").hidden ? $("start") : $("continue"))
@@ -674,15 +710,18 @@ function menuPad(code) {
     next.focus();
   }
 }
+const notePadEdges=InputMode.padEdgeTracker();
 function pollPad() {
   const modal=readingArchive || titleUI?.modal && !viewingDrama;
   const pad = Array.from(navigator.getGamepads?.() || []).find(Boolean);
+  const canPan=paused && pauseUI?.map && !padCardOpen && !portrait && !document.hidden &&
+    !viewingDrama && !choicePanel && !modal;
+  const simpleMap=prefs.simpleMap && campaign && !paused && !portrait && !document.hidden && !story &&
+    !choicePanel && !viewingDrama && !modal && !padCardOpen && !state.switching && !complete && !state.ko;
+  notePadEdges(pad,canPan,!document.hidden && !portrait,simpleMap);
   if (!pad) padRageChord=false;
   if (failedLoad || (!pad && !padHeld.size)) return;
   const active = new Set();
-  // Any real button or stick movement makes the controller the active mode.
-  if (pad && (pad.buttons.some(b => b?.pressed) || Math.hypot(pad.axes[0]||0, pad.axes[1]||0) > 0.3))
-    InputMode.note("gamepad");
   if (pad) {
     const mapping = {0:"Space",1:"KeyK",2:"KeyJ",3:"KeyF",4:"KeyI",5:"KeyL",6:"KeyQ",7:"KeyC",8:"KeyM",9:"Escape",10:"KeyV",11:"KeyB",
       12:"ArrowUp",13:"ArrowDown",14:"ArrowLeft",15:"ArrowRight"};
@@ -697,7 +736,7 @@ function pollPad() {
       if (active.has("KeyL") && active.has("KeyF")) active.add("KeyR");
       active.delete("KeyL"); active.delete("KeyF");
     }
-    if (paused && pauseUI?.map && !portrait && !document.hidden && !viewingDrama && !choicePanel) {
+    if (canPan) {
       const pan=v=>Math.abs(v)>.22 ? v*8 : 0;
       const dx=pan(pad.axes[2]),dy=pan(pad.axes[3]);
       if (dx || dy) $("map").querySelector("svg[data-battle-map]")?.dispatchEvent(
@@ -706,22 +745,23 @@ function pollPad() {
     if (Math.abs(pad.axes[0])>0.32) active.add(pad.axes[0]<0?"ArrowLeft":"ArrowRight");
     if (Math.abs(pad.axes[1])>0.55) active.add(pad.axes[1]<0?"ArrowUp":"ArrowDown");
   }
-  if (prefs.simpleMap && campaign && !paused && !portrait && !document.hidden && !story &&
-      !choicePanel && !viewingDrama && !modal && !state.switching && !complete && !state.ko &&
-      pad && Math.hypot(pad.axes[2]||0,pad.axes[3]||0)>.55) active.add("KeyM");
+  if (simpleMap && pad && Math.hypot(pad.axes[2]||0,pad.axes[3]||0)>.55) active.add("KeyM");
   for (const code of padHeld) if (!active.has(code)) {
-    titleUI?.key(code,false);
-    pauseUI?.skill?.steer(code,false,"pad");
+    if (!padCardOpen && !choicePanel) {
+      titleUI?.key(code,false);
+      pauseUI?.skill?.steer(code,false,"pad");
+    }
     setControl(code,false,"pad",!pad);
     padHeld.delete(code);
   }
+  // A chord belongs to the sheet that was on top at sample time. Never
+  // send its second edge into a newly opened or just uncovered screen.
+  const card=padCard,panel=choicePanel,wasPaused=paused,nested=pauseUI?.subpage,drama=viewingDrama;
   for (const code of active) if (!padHeld.has(code)) {
     padHeld.add(code);
-    if (modal || portrait || document.hidden) continue;
-    if (state.switching) {
-      if (steering(code)) setControl(code,true,"pad");
-      continue;
-    }
+    if (modal || portrait || document.hidden || card!==padCard || panel!==choicePanel ||
+        wasPaused!==paused || nested!==pauseUI?.subpage || drama!==viewingDrama) continue;
+    if (card) {padCardCommand(code);continue;}
     if (choicePanel) {
       if (choicePanel.pad) choicePanel.pad(code);
       else choicePanel.key(choicePanel.world?({KeyI:"KeyQ",KeyL:"KeyE",KeyF:"KeyJ"}[code]||code):code);
@@ -734,6 +774,10 @@ function pollPad() {
     unlockAudio();
     if (paused && pauseUI?.skill?.steer(code,true,"pad")) continue;
     if (library || paused) { menuPad(paused && pauseUI?.map && pointMenu && code==="Escape"?"KeyP":code); continue; }
+    if (state.switching) {
+      if (steering(code)) setControl(code,true,"pad");
+      continue;
+    }
     if (story && code==="Space") { advanceStory(); continue; }
     if (confirmLesson(code)) continue;
     press(code);
@@ -782,7 +826,8 @@ function placeHudEntries() {
   if (!ui) return;
   const hits = window.__hudHits;
   const open = uiOverlayOpen();
-  const show = !open && !!campaign && !portrait && !library && !!hits?.crest;
+  const available=!open && !!campaign && !portrait && !library;
+  const show=available && prefs.hud && !!hits?.crest;
   const put = (el, box, pad) => {
     if (!box) { el.hidden = true; return; }
     el.hidden = !show;
@@ -801,7 +846,13 @@ function placeHudEntries() {
   // The clasp hangs directly under the crest/PP block, flush to the HUD's
   // left inset. Its painted tab is small; ::after widens the hit area.
   const crest = hits?.crest, pp = hits?.pp;
-  if (!show || !crest) { ui.clasp.hidden = true; return; }
+  ui.clasp.classList.toggle("fallback",!show);
+  if (!show) {
+    ui.clasp.hidden=!available;
+    ui.clasp.style.removeProperty("top");
+    ui.clasp.style.removeProperty("left");
+    return;
+  }
   // Clear both the crest and the PP crystal row: in the native layout the
   // crest overlaps the PP row's left edge, so a fixed crest-only offset cut
   // into the crystal.
@@ -1127,7 +1178,7 @@ document.querySelector("#overlay .row a").addEventListener("click",e=>{
   if (!canLeave()) e.preventDefault();
 });
 function showPause(v,map=false,confirmed=false) {
-  if (viewingDrama || choicePanel || dining || waveState?.showResult) return;
+  if (padCardOpen || viewingDrama || choicePanel || dining || waveState?.showResult) return;
   const changed = paused !== v;
   paused = v;
   syncPauseClock();
@@ -1382,7 +1433,8 @@ async function routeScene() {
     }
     if (ragnarok) return r.scenes[0];
     const chapter = r.chapters[Number(qs.get("chapter") || 1)-1];
-    checkpoint = qs.get("resume")==="1" && readSave(routeName,r);
+    saveSlot=inspectSave(routeName,r);
+    checkpoint = qs.get("resume")==="1" && saveSlot.save;
     if (checkpoint) {
       routeStep = checkpoint.node;
       arrival = checkpoint.arrival;
@@ -1421,11 +1473,20 @@ function storeRoom() {
   if (ragnarok) return;
   if (tutorial && charId==="gwen" && routeStep===3 && inventory?.carried[1]) lessonSave.seed=true;
   saved = saveRoom(routeName,chapterRoute,routeStep,arrival,won,visited,explore,complete,
-    {lesson:tutorial?lessonSave:undefined,village:sideTrip,revisit,opening,courses:[...courses],inLesson:interlude?.tutorialIndex,chefHere:kitchen?.lesson && kitchen.phase!=="bell",healthVersion:2,inventory:bagState()??checkpoint?.inventory,away:plan.remaining == null ? away : null,score:targets.score,hp:Math.max(1,state.hp),playFrames:bookFrames()});
+    {lesson:tutorial?lessonSave:undefined,village:sideTrip,revisit,opening,courses:[...courses],inLesson:interlude?.tutorialIndex,chefHere:kitchen?.lesson && kitchen.phase!=="bell",healthVersion:2,inventory:bagState()??checkpoint?.inventory,away:plan.remaining == null ? away : null,score:targets.score,hp:Math.max(1,state.hp),playFrames:bookFrames()},saveSlot);
+  if (saved) saveSlot=null;
+  else if (saveSlot?.status==="corrupt" || saveSlot?.status==="recovered")
+    $("saveWarning").textContent="存档受损，已保留原档。本次进度尚未保存。";
+  else if (saveSlot?.status==="read_error")
+    $("saveWarning").textContent="无法读取存档，已暂停保存，避免覆盖原档。";
   $("saveWarning").hidden=saved;
   if (saved && plan?.advice) refreshAdvice();
-  if (saved && !tutorial && qs.get("graduate")==="1") {
-    try { localStorage.removeItem("odin.tutorial.1."+routeName); } catch {}
+  if (saved && graduationSlot?.status==="ok") {
+    try {
+      const key="odin.tutorial.1."+routeName;
+      if (localStorage.getItem(key)===graduationSlot.raw) localStorage.removeItem(key);
+    } catch {}
+    graduationSlot=null;
   }
   const url = new URL(location.href);
   url.searchParams.set("node",routeStep);
@@ -2118,6 +2179,7 @@ function hurtPlayer(source) {
   }
   if (state.invuln > 0 || state.name === "HURT" || state.ko || inventory?.effect(379) || inventory?.effect(395)) return;
   if (inventory?.bonus(14) && Math.random()*100<inventory.bonus(14)) return;
+  touchPad?.cancelEvade(); // cancel a pending tap or unlatched hold before entering HURT
   const damage=incomingDamage(source,false);
   rage?.hurt(damage,MAX_HP);
   currentRating()?.hurt(damage,MAX_HP,!inventory?.effect(390));
@@ -3561,7 +3623,7 @@ function updateActions() {
 // Any modal/overlay hides the floating stick and every combat key. The
 // confirmation dialog is the case v1.5 got wrong: 挡 sat on top of 否.
 function uiOverlayOpen() {
-  return !!(library || originalTitle || titleUI || readingArchive || paused || story ||
+  return !!(library || originalTitle || titleUI || readingArchive || padCardOpen || paused || story ||
     viewingDrama || portrait || choicePanel || dining || complete || failedLoad ||
     transit || state.switching || state.ko || waveState?.showResult);
 }
@@ -3993,8 +4055,9 @@ function shopBoxes() {
     cleared.has(flow.books[id].chapters.at(-1).end.at(-1)))) return list;
   for (const id of ids) {
     if (id===charId) continue;
-    const key="odin.room.1."+id,raw=localStorage.getItem(key);
-    const prior=readSave(id,graph.chars[id]);
+    const key="odin.room.1."+id;
+    const {raw,save:prior,status}=inspectSave(id,graph.chars[id]);
+    if (status!=="ok") continue; // foreign slots may only be repaired by their own book
     if (prior?.inventory) list.push({id,name:heroes[id],key,raw,contents:{...prior.inventory.box}});
   }
   return list;
@@ -4982,7 +5045,11 @@ async function init() {
   targets = new Targets(scene);
   targets.onScore = s => hud.score.textContent = String(s);
   if (campaign) {
-    const transfer=!tutorial && !checkpoint && qs.get("graduate")==="1" && readSave(charId,tutorialRoute(flow,charId));
+    if (!tutorial && !checkpoint && qs.get("graduate")==="1")
+      graduationSlot=inspectSave(charId,tutorialRoute(flow,charId));
+    if (graduationSlot?.status==="read_error" || graduationSlot?.status==="corrupt")
+      throw Error("无法安全读取教学进度，未覆盖原档。请检查浏览器存储后重试。");
+    const transfer=graduationSlot?.save;
     levels=await fetchJSON("../../data/web/levels.json"+V);
     if (levels.schema!=="odin-sphere-port/levels@1")
       throw Error("关卡等级缺失，请运行 tools/bake_levels.py");
@@ -5189,7 +5256,7 @@ function frame() {
   // Run before the modal early-returns below: a confirmation prompt has no
   // frame() callback, so render() never runs while it is open.
   syncTouchUI();
-  if (portrait || viewingDrama || choicePanel) {
+  if (padCardOpen || portrait || viewingDrama || choicePanel) {
     if (viewingDrama || choicePanel) ambient?.stop();
     if (choicePanel?.frame && !portrait && !viewingDrama && !document.hidden && !window.__frozen)
       choicePanel.frame(Math.min(6,(now-last)*.06));

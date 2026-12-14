@@ -2,6 +2,7 @@
 // menu spends it and changes the learned rank (0x81337cde / 0x811b8dd4).
 export class Powers {
   constructor(data,hero,clips,bag,abilities,record={}) {
+    if (!record || typeof record!=="object" || Array.isArray(record)) record={};
     this.chart=data.heroes[hero];
     this.g=data.gauges;
     this.clips=clips||{};
@@ -15,7 +16,7 @@ export class Powers {
       if (Number.isInteger(rank) && rank>=1 && rank<=this.skills.get(Number(id))?.levels.length)
         this.ranks[id]=rank;
     }
-    this.current=this.ranks[record.current] && this.clips[record.current]?record.current:null;
+    this.current=Number.isInteger(record.current) && this.ranks[record.current] && this.clips[record.current]?record.current:null;
     this.pow=Number.isFinite(record.pow)?Math.max(0,Math.min(this.g.powMax,record.pow)):this.g.powMax;
     this.pp=Number.isFinite(record.pp)?Math.max(0,Math.min(this.maxPP,record.pp)):0;
     this.delay=0;

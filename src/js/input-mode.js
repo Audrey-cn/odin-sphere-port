@@ -121,6 +121,47 @@ export function hintText(text, limit = mode) {
     .replaceAll(" F ", " 互動 ").replaceAll("\nF", "\n互動");
 }
 
+// Physical rising edges, not sampled held levels. Preserve latches across
+// menus so that a held Start cannot also resume the lower pause screen.
+export function padEdgeTracker() {
+  let previous=0;
+  return (pad,pan=false,enabled=true,simpleMap=false)=>{
+    let buttons=0;
+    for (let i=0;i<16;i++) if (pad?.buttons[i]?.pressed) buttons|=1<<i;
+    const axis=(i,dead)=>pad?.axes[i]>dead?1:pad?.axes[i]<-dead?2:0;
+    buttons|=axis(0,.32)<<16 | axis(1,.55)<<18;
+    // Latch both interpretations even while their sheet is inactive. A
+    // held map stick is not a second input on entering or leaving the map.
+    buttons|=axis(2,.22)<<20 | axis(3,.22)<<22;
+    if (pad && Math.hypot(pad.axes[2]||0,pad.axes[3]||0)>.55) buttons|=1<<24;
+    const mask=0xfffff | (pan?0xf00000:0) | (simpleMap?1<<24:0);
+    if (enabled && (buttons & ~previous & mask)) note("gamepad");
+    previous=buttons;
+  };
+}
+
+// B: only the top sheet is interactive. Restore only siblings we changed,
+// including the original focus, so a nested card never revives a lower one.
+export function modalScope(dialog,exception=null) {
+  const previous=document.activeElement;
+  const siblings=[...document.body.children].filter(el=>el!==dialog && el!==exception && !el.inert);
+  for (const el of siblings) el.inert=true;
+  function move(delta) {
+    const controls=[...dialog.querySelectorAll("button:not(:disabled),summary,input:not(:disabled),select:not(:disabled),a[href]")]
+      .filter(el=>el.getClientRects().length && getComputedStyle(el).visibility!=="hidden");
+    if (!controls.length) return;
+    const i=controls.indexOf(document.activeElement);
+    controls[i<0?0:(i+delta+controls.length)%controls.length].focus();
+  }
+  dialog.tabIndex=-1;
+  dialog.focus({preventScroll:true});
+  move(0);
+  return {move,release(){
+    for (const el of siblings) el.inert=false;
+    if (previous?.isConnected) previous.focus({preventScroll:true});
+  }};
+}
+
 // ---- Controller rumble -------------------------------------------------
 // Play one of four authored feedback patterns on the active controller.
 // Unsupported pads (Safari, mocked tests) stay silent; the call never throws.

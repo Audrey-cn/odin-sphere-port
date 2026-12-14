@@ -7,23 +7,93 @@ function saveKey(name,route) {
   return (route.chapters[0]?.chapter==="Tutorial"?"odin.tutorial.1.":"odin.room.1.")+name;
 }
 
-export function readSave(name, route) {
-  try {
-    const save = JSON.parse(localStorage.getItem(saveKey(name,route)));
-    if (!save || !Number.isInteger(save.node)) return null;
-    const s = route.scenes[save.node];
-    if (s && save.chapter === s.chapter && save.stage === s.stage && save.id === s.id &&
-        Array.isArray(save.won) && Array.isArray(save.visited)) return save;
-  } catch { /* storage can be disabled */ }
-  return null;
+// B: a failed read must never be treated as permission to start a blank
+// campaign. Keep readSave's projection for the title and the other books.
+const record=v=>v!==null && typeof v==="object" && !Array.isArray(v);
+function decodeSave(raw,route) {
+  if (raw===null) return {status:"missing",raw,save:null};
+  const corrupt={status:"corrupt",raw,save:null};
+  let save;
+  try {save=JSON.parse(raw);} catch {return corrupt;}
+  const room=Number.isInteger(save?.node) && route.scenes[save.node];
+  // A scene mismatch can be an incompatible graph. Never guess which room.
+  if (!room || save.chapter!==room.chapter || save.stage!==room.stage || save.id!==room.id) return corrupt;
+  let status="ok";
+  function repair(object,key,value) {
+    status="recovered";
+    object[key]=value;
+  }
+  for (const key of ["won","visited"]) {
+    const ids=Array.isArray(save[key])?save[key]:[];
+    const valid=ids.filter(i=>Number.isInteger(i) && !!route.scenes[i]);
+    if (save[key]!==ids || valid.length!==ids.length) repair(save,key,valid);
+  }
+  for (const key of ["explore","complete","chefHere"])
+    if (key in save && typeof save[key]!=="boolean") repair(save,key,false);
+  for (const key of ["score","playFrames","hp"])
+    if (key in save && (!Number.isSafeInteger(save[key]) || save[key]<0)) repair(save,key,undefined);
+  if ("inventory" in save && !record(save.inventory)) repair(save,"inventory",{});
+  const bag=save.inventory;
+  if (bag) {
+    for (const key of ["bags","pending","equipped","fieldKills","learned"])
+      if (key in bag && !Array.isArray(bag[key])) repair(bag,key,[]);
+    for (const key of ["opened","powers","carried","box","gates","purchases","rewards","chests","fieldChests","gardens"])
+      if (key in bag && !record(bag[key])) repair(bag,key,{});
+    for (const key of ["money","xp","foodHP"])
+      if (key in bag && (!Number.isSafeInteger(bag[key]) || bag[key]<0)) repair(bag,key,0);
+    const kills=new Set(bag.fieldKills);
+    for (const field of ["chests","fieldChests"]) {
+      for (const [key,chest] of Object.entries(bag[field]||{})) {
+        if (!Array.isArray(chest?.drops) || chest.drops.some(d=>!Number.isSafeInteger(d?.count) || d.count<0) ||
+            (chest.opened===true && !(field==="chests"?bag.rewards?.[key]:kills.has(key))))
+          status="recovered"; // Inventory validates against the manifest and repairs the paid marker.
+      }
+    }
+    // Inventory checks item ids against the actual manifest later. Keep a
+    // tombstone even if every row is broken: missing key means unopened.
+    for (const [key,rows] of Object.entries(bag.opened||{})) {
+      if (!Array.isArray(rows)) { repair(bag.opened,key,[]);continue; }
+      const valid=rows.filter(d=>Number.isSafeInteger(d?.count) && d.count>=0 && Number.isSafeInteger(d.id));
+      if (valid.length!==rows.length) repair(bag.opened,key,valid);
+      for (const d of valid) if ("where" in d && !(Array.isArray(d.where) && d.where.length===2 && d.where.every(Number.isFinite)))
+        repair(d,"where",undefined);
+    }
+  }
+  return {status,raw,save};
 }
 
-export function saveRoom(name, route, node, arrival, won, visited, explore, complete = false, stats={}) {
+export function inspectSave(name,route) {
+  try {return decodeSave(localStorage.getItem(saveKey(name,route)),route);}
+  catch {return {status:"read_error",save:null};}
+}
+export function readSave(name,route) {
+  return inspectSave(name,route).save;
+}
+
+export function saveRoom(name, route, node, arrival, won, visited, explore, complete = false, stats={},expected) {
   const {chapter,stage,id} = route.scenes[node];
+  const key=saveKey(name,route);
   try {
-    localStorage.setItem(saveKey(name,route), JSON.stringify({
+    const raw=localStorage.getItem(key);
+    if (expected && expected.raw!==raw) return false;
+    const slot=expected || decodeSave(raw,route);
+    if (slot.status==="corrupt" || slot.status==="read_error") return false;
+    const next=JSON.stringify({
       ...stats,chapter,stage,id,node,arrival,explore,complete,won:[...won],visited:[...visited],
-    }));
+    });
+    if (slot.status==="recovered") {
+      // No write until the full inventory has hydrated, serialized and
+      // survived validation. Keep the original bytes even across a reload.
+      if (!expected || !record(stats.inventory) || decodeSave(next,route).status!=="ok") return false;
+      // Bounded, non-destructive: retain two distinct originals, then stop
+      // rather than evicting either backup or growing localStorage forever.
+      const names=[key+".recovery",key+".recovery.2"];
+      const backup=names.find(k=>localStorage.getItem(k)===raw) ?? names.find(k=>localStorage.getItem(k)===null);
+      if (!backup) return false;
+      if (localStorage.getItem(backup)===null) localStorage.setItem(backup,raw);
+      if (localStorage.getItem(backup)!==raw || localStorage.getItem(key)!==raw) return false;
+    }
+    localStorage.setItem(key,next);
     return true;
   } catch { return false; }
 }
