@@ -108,6 +108,17 @@ python3 tools/play.py --port 8765
 
 ---
 
+## 工程复盘与可复用 AI 技能（Engineering & Reusable Skills）
+
+本仓库不仅包含移植实现，还完整沉淀了从 0 到主机级 1.0 的排障实录与可迁移方法论，供同好直接学习与复用：
+
+- **深度工程复盘**：[`docs/engineering/porting-retrospective.md`](docs/engineering/porting-retrospective.md) — 收录 v1→v2.5 架构演进、6 个反直觉真实排障案例（原版 `Interface` 点阵字母逆向合成 `INPUT`、60–120Hz 插值隔离、逐层交叉淡入修复、反假绿门禁等）与云地分离协作范式。
+- **开箱即用 Agent Skills**（可直接放入 Claude Code / Codex / Antigravity 技能目录）：
+  - [`skills/retro-console-ui-craft/SKILL.md`](skills/retro-console-ui-craft/SKILL.md) — **原生主机菜单复刻与做旧融合技能**（拆包复用优先 · 分辨率/柔化对齐 · 去网页表单化铁律 · 真资产终审）
+  - [`skills/console-to-touch-ux/SKILL.md`](skills/console-to-touch-ux/SKILL.md) — **主机移植移动端三态触控与动态语境交互技能**（触屏 / 手柄 / 键鼠三态无感切换 · 拇指人体工学 · 动态交互胶囊）
+
+---
+
 ## 技术交流与联系（Contact）
 
 欢迎对 **WebGL / Three.js 2D 骨骼渲染、复古主机 UI 复刻、跨平台触控/手柄交互工程** 感兴趣的同好通过 [GitHub Issues](https://github.com/Audrey-cn/odin-sphere-port/issues) 或 GitHub 主页 [@Audrey-cn](https://github.com/Audrey-cn) 交流讨论。
