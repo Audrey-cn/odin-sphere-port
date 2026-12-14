@@ -1,8 +1,8 @@
-- updated: 2026-12-14 23:48:00
-- stage: v2.5 PS4 质感画质/动作手感与原生魔导书 UI（PR #4/#5/#6/#7/#8）全量合入与真机封板
+- updated: 2026-12-15 04:01:00
+- stage: v2.5.1 最终封板（PR #1–#9 全部合入：含 100% 原版 Interface 图集 INPUT 铁带、四角宝石扣通透宝蓝无框设定页、静默 Audrey-cn 页脚与 BYOG 研究级 README）
 - state: DONE
 - active_job: none
 - retry_count: 0
-- last_truth: 全量离线单测 81/81 PASS（test_play_http 6/6、test_offline_tools 5/5、test_scene_batch 8/8、test_save_recovery 6/6、test_interp_determinism 5/5、test_visual_clarity 9/9、test_motion_feel 13/13、test_touch_layout 14/14、test_grimoire_ui 8/8、test_grimoire_u2u3 7/7）；本机真实 BYOG Metal Headless Edge 9/9 全绿（accept_seal_hud 60.3fps、accept_touchpad、accept_hud、accept_saves、accept_mobile_native_ux、accept_v20_quality、accept_playable 58/58 含动作交叉淡入、accept_finale 5/5、check_scene_memory 30 步零泄漏）；实机截图视觉审查通过（U1 魔导书暂停/设定/编辑、U2 盾缘微光/深金摇杆刻度/道具环与技能轮原位键帽热切/红蜡急救章与青铜皮革短签、U3 商店/读档/阁楼/装备/地图/资料馆统一装帧）
+- last_truth: 全量离线单测 89/89 PASS（Python 6/6 + Node/Chromium 83/83）；本机真实 BYOG Metal Headless Edge 全门禁 PASS（accept_seal_hud 60.1fps、accept_touchpad、accept_hud、accept_saves、accept_mobile_native_ux、accept_v20_quality、accept_playable 58/58、accept_finale 5/5、check_scene_memory 30 步零泄漏）；双端实机截图视觉验收通过；私有仓 main 已推送且 data/ 零追踪文件
 - blocker: none
-- next: v2.5 已完整收版推送私有仓 main；可随时切回巡检月之民 M6 与 dqb-port
+- next: 奥丁领域 v2.5.1 已彻底封板；下一步将 dqb-port 接入私有仓移交 Dot 6.3 做全维度审查改造

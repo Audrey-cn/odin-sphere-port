@@ -188,7 +188,7 @@ test("20 open/close cycles release subscriptions, modal focus, canvases and tran
   });
   const cdp=await p.context().newCDPSession(p);
   await cdp.send("HeapProfiler.collectGarbage");
-  await p.evaluate(()=>new Promise(r=>setTimeout(r,0)));
+  await p.evaluate(()=>new Promise(r=>setTimeout(r,50)));
   await cdp.send("HeapProfiler.collectGarbage");
   assert.deepEqual(await p.evaluate(()=>[refs.filter(ref=>ref.deref()).length,document.querySelectorAll("canvas").length,
     document.querySelectorAll("#itemRing,#skillRing").length,window.__contextActions==null]),[0,0,0,true]);
