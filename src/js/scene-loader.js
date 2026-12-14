@@ -14,11 +14,9 @@ const matCache = new WeakMap();   // texture → blend → material（避免每�
 // blend-6 art (including the café background) needs ordinary alpha. See docs/100.
 const flameSheet = "1626733398374eb957079623934ee9ddecb526d7a5059a6eaac2cf49deea2c19";
 
-// 纹理采样质量（v2.0 画质线）：只改 sampler 参数，不改贴图字节、摘要或 UV。
-// 说明：WebGL2 不提供负 LOD bias（EXT_texture_lod_bias 仅 WebGL1 且 three r160
-// 未暴露），因此这里保持 LinearMipmapLinearFilter + generateMipmaps 不变，
-// 仅加适度各向异性以改善被拉伸/压扁的卷轴 quad；544p 放大后的锐度交给
-// postfx.js 的 RCAS。各向异性由 GPU 上限自动钳制，不会产生额外显存。
+// v2.5 网页适配：斜切、透视变形的背景取档位上限；正面图集用 1× 双线性，
+// 避免相邻格被整张图的 mip 链带入。角色由 game.js 独立加载，保持默认 1×。
+// 同一张图被多层共用时按最斜的投影取上限，不能逐 draw 改共享纹理参数。
 const TEXTURE_TIERS = Object.freeze({ eco: 2, balanced: 4, storybook: 8 });
 function storedTier() {
   try {
@@ -31,12 +29,21 @@ function storedTier() {
 let textureAnisotropy = TEXTURE_TIERS[storedTier()] ?? TEXTURE_TIERS.balanced;
 
 function applyTextureSampling(tex) {
+  const oblique = tex.userData.stageOblique;
+  const mip = oblique || !tex.userData.stageAtlas;
+  const af = oblique ? textureAnisotropy : 1;
+  const min = mip ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter;
+  if (tex.anisotropy === af && tex.minFilter === min && tex.generateMipmaps === mip &&
+      tex.magFilter === THREE.LinearFilter) return;
   tex.magFilter = THREE.LinearFilter;
-  tex.minFilter = THREE.LinearMipmapLinearFilter;
-  tex.generateMipmaps = true;
-  // 只改采样，不碰 flipY / colorSpace / 图集边界；GPU 会把超过上限的值钳制。
-  tex.anisotropy = textureAnisotropy;
+  tex.minFilter = min;
+  tex.generateMipmaps = mip;
+  tex.anisotropy = af;
+  tex.needsUpdate = true;
 }
+
+// The optional DataArrayTexture is room-owned rather than in the source pool.
+const liveArrays = new Set();
 
 /**
  * 可选接线：设置场景贴图的各向异性档位。
@@ -54,13 +61,11 @@ export function setTextureQuality(level = "balanced", rendererOrMax = null) {
   const max = typeof rendererOrMax === "number"
     ? rendererOrMax
     : rendererOrMax?.capabilities?.getMaxAnisotropy?.() ?? 16;
-  textureAnisotropy = Math.max(1, Math.min(16, Math.floor(anisotropy), Math.max(1, Math.floor(max))));
+  textureAnisotropy = Math.max(1, Math.min(16, Number.isFinite(anisotropy) ? Math.floor(anisotropy) : 1,
+    Number.isFinite(max) ? Math.floor(max) : 1));
+  for (const tex of liveArrays) applyTextureSampling(tex);
   for (const entry of pool.values()) {
-    entry.promise.then(tex => {
-      if (tex.anisotropy === textureAnisotropy) return;
-      tex.anisotropy = textureAnisotropy;
-      tex.needsUpdate = true; // sampler 参数随上传重设；纹理对象本身不新增
-    }, () => {});
+    entry.promise.then(applyTextureSampling, () => {});
   }
   return textureAnisotropy;
 }
@@ -116,8 +121,8 @@ function buildTextureArray(textures) {
   tex.magFilter = THREE.LinearFilter;
   tex.minFilter = THREE.LinearMipmapLinearFilter;
   tex.generateMipmaps = true;
-  tex.anisotropy = textureAnisotropy;
   tex.needsUpdate = true;
+  liveArrays.add(tex);
   const out = {tex, layerOf, byTex, solid: {layer: white, sx: 1, sy: 1}, width: W, height: H};
   arrayCache.set(textures, out);
   return out;
@@ -130,7 +135,55 @@ function disposeTextureArray(textures) {
   for (const material of Object.values(arrayMatCache.get(array.tex) || {})) material.dispose();
   arrayMatCache.delete(array.tex);
   arrayCache.delete(textures);
+  liveArrays.delete(array.tex);
   array.tex.dispose();
+}
+// v2.5: room art only. Bind the palette to this renderer (not a material
+// shared by rooms). Actor meshes never run this shader. The same band travels
+// with a quad through static/animation batching; no screen-space depth guess.
+const airByRenderer = new WeakMap();
+function stageAir(renderer) {
+  let air = airByRenderer.get(renderer);
+  if (!air) {
+    air = new Float32Array(12);
+    if (renderer) airByRenderer.set(renderer, air);
+  }
+  return air;
+}
+function writeBand(data, offset, rgb, opacity) {
+  data[offset] = rgb[0]; data[offset+1] = rgb[1]; data[offset+2] = rgb[2];
+  data[offset+3] = opacity;
+}
+export function setStageHaze(renderer, frame) {
+  const air = stageAir(renderer);
+  if (!(frame?.strength > 0) || !frame.far || !frame.mid || !frame.near) {
+    air.fill(0);
+    return;
+  }
+  // 网页适配：沿用旧 2.8% 天空薄雾上限，越靠近人物越弱。
+  const amount = Math.min(1,frame.strength) * .028;
+  writeBand(air,0,frame.far,amount);
+  writeBand(air,4,frame.mid,amount*.55);
+  writeBand(air,8,frame.near,amount*.2);
+}
+function stageShader(shader, renderer) {
+  shader.uniforms.stageAir = {value:stageAir(renderer)};
+  shader.vertexShader = `
+    attribute vec4 stageFog;
+    attribute float stageBand;
+    uniform vec4 stageAir[3];
+    varying vec4 vStageFog, vStageAir;
+  ` + shader.vertexShader.replace("#include <color_vertex>", `#include <color_vertex>
+    vStageFog = stageFog;
+    vStageAir = stageAir[int(stageBand)];`);
+  shader.fragmentShader = "varying vec4 vStageFog, vStageAir;\n" + shader.fragmentShader
+    .replace("#include <colorspace_fragment>", `#include <colorspace_fragment>
+      gl_FragColor.rgb = mix(gl_FragColor.rgb, vStageFog.rgb, vStageFog.a);
+      if (vStageAir.a > 0.0) {
+        float lum = dot(gl_FragColor.rgb, vec3(0.2126,0.7152,0.0722));
+        float gate = smoothstep(0.12,0.60,lum) * (1.0-smoothstep(0.82,0.98,lum));
+        gl_FragColor.rgb += vStageAir.rgb * (vStageAir.a * gate);
+      }`);
 }
 function arrayMaterial(array, blend, flame) {
   let cache = arrayMatCache.get(array.tex);
@@ -143,16 +196,16 @@ function arrayMaterial(array, blend, flame) {
     blending: blend === 0 || (blend === 6 && !flame)
       ? THREE.NormalBlending : THREE.AdditiveBlending,
     opacity: 1,
-    onBeforeCompile(shader) {
-      shader.vertexShader = "attribute float texLayer;\nvarying float vTexLayer;\n" +
-        "attribute vec4 stageFog; varying vec4 vStageFog;\n" + shader.vertexShader
-          .replace("#include <begin_vertex>", "#include <begin_vertex>\n vTexLayer = texLayer;")
-          .replace("#include <color_vertex>", "#include <color_vertex>\n vStageFog = stageFog;");
-      shader.fragmentShader = "varying float vTexLayer;\nvarying vec4 vStageFog;\n" + shader.fragmentShader
-        .replace("uniform sampler2D map;", "uniform sampler2DArray map;")
-        .replace("texture2D( map, vMapUv )", "texture( map, vec3( vMapUv, vTexLayer ) )")
-        .replace("#include <colorspace_fragment>", `#include <colorspace_fragment>
- gl_FragColor.rgb=mix(gl_FragColor.rgb,vStageFog.rgb,vStageFog.a);`);
+    onBeforeCompile(shader,renderer) {
+      stageShader(shader,renderer);
+      shader.vertexShader = "attribute float texLayer; varying float vTexLayer;\n" +
+        shader.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vTexLayer = texLayer;");
+      // Three r160 expands includes *after* onBeforeCompile.
+      shader.fragmentShader = "varying float vTexLayer;\n" + shader.fragmentShader
+        .replace("#include <map_pars_fragment>",THREE.ShaderChunk.map_pars_fragment
+          .replace("uniform sampler2D map;", "uniform highp sampler2DArray map;"))
+        .replace("#include <map_fragment>",THREE.ShaderChunk.map_fragment
+          .replace("texture2D( map, vMapUv )", "texture( map, vec3( vMapUv, vTexLayer ) )"));
     },
   }));
 }
@@ -168,13 +221,7 @@ function materialFor(tex, blend, solid) {
       ? THREE.NormalBlending : THREE.AdditiveBlending,
     // Additive sky and cloud layers carry their own alpha (Area04_09).
     opacity: 1,
-    // The OSB fog colour is local to an instance, not the entire scene.
-    onBeforeCompile(shader) {
-      shader.vertexShader="attribute vec4 stageFog; varying vec4 vStageFog;\n"+shader.vertexShader
-        .replace("#include <color_vertex>", "#include <color_vertex>\n vStageFog = stageFog;");
-      shader.fragmentShader="varying vec4 vStageFog;\n"+shader.fragmentShader
-        .replace("#include <colorspace_fragment>", "#include <colorspace_fragment>\n gl_FragColor.rgb=mix(gl_FragColor.rgb,vStageFog.rgb,vStageFog.a);");
-    },
+    onBeforeCompile: stageShader,
   }));
 }
 
@@ -264,14 +311,29 @@ function buildGeometry(quads, tex, tint) {
   quads.forEach((quad, qi) => {
     const d = quad.dst, vo = qi * vc, io = qi * ic;
     let u = quad.uv;
-    // Tiny atlas fills carry a transparent one-texel frame. Magnification
-    // blows it up into visible black bands between adjoining gradients.
-    if (quad.blend===6) {
+    if (!(quad.flags & 4)) {
       const xs = u.map(v=>v[0]), ys = u.map(v=>v[1]);
       const x = Math.min(...xs), y = Math.min(...ys);
-      if (Math.max(...xs)-x===18 && Math.max(...ys)-y===18 &&
+      const right = Math.max(...xs), bottom = Math.max(...ys);
+      const cropped = x>0 || y>0 || right<tw || bottom<th;
+      if (cropped) tex.userData.stageAtlas = true;
+      // Skewed or warped surfaces benefit from AF; do not switch a sheet
+      // between samplers inside a frame. Ordinary axis-aligned fills stay 1×.
+      if (!affine(d) || d.some(([a,b],i)=>{
+        const next=d[(i+1)%4];
+        return Math.abs(a-next[0])>.001 && Math.abs(b-next[1])>.001;
+      })) tex.userData.stageOblique = true;
+      // Tiny atlas fills carry a transparent one-texel frame. This special
+      // shrink replaces (never compounds) the ordinary half-texel inset.
+      if (quad.blend===6 && right-x===18 && bottom-y===18 &&
           d.some(([a,b])=>Math.hypot(a-d[0][0],b-d[0][1])>180)) {
         u=u.map(([a,b])=>[x+1.5+(a-x)*15/18,y+1.5+(b-y)*15/18]);
+      } else if (cropped && right>x && bottom>y && u.every(([a,b])=>
+        Number.isInteger(a) && Number.isInteger(b) && (a===x || a===right) && (b===y || b===bottom))) {
+        // Integer cutouts only. Preserve skewed/authored sub-texel UVs and
+        // full-sheet edges. Sample the first/last texel centre, not a join.
+        u=u.map(([a,b])=>[a+(a===x && x>0 ? .5 : a===right && right<tw ? -.5 : 0),
+          b+(b===y && y>0 ? .5 : b===bottom && bottom<th ? -.5 : 0)]);
       }
     }
     const corners = Array.isArray(quad.color) ? quad.color.map(rgbaOf) : null;
@@ -507,7 +569,7 @@ function animationStrip(rows) {
   });
   if (!common) return null; // No material in common even across key changes.
   const geo = new THREE.BufferGeometry();
-  for (const [name,width] of [["position",3],["uv",2],["stageFog",4],["color",4],["stagePose",1]]) {
+  for (const [name,width] of [["position",3],["uv",2],["stageFog",4],["stageBand",1],["color",4],["stagePose",1]]) {
     geo.setAttribute(name,new THREE.BufferAttribute(new Float32Array(vertices*width),width)
       .setUsage(THREE.DynamicDrawUsage));
   }
@@ -544,7 +606,7 @@ function animationStrip(rows) {
         const {attributes:attrs,index,boundingSphere} = part.mesh.geometry;
         geo.boundingSphere.union(sphere.copy(boundingSphere).applyMatrix4(local));
         if (layout) {
-          for (const name of ["position","uv","stageFog"])
+          for (const name of ["position","uv","stageFog","stageBand"])
             geo.attributes[name].array.set(attrs[name].array,vo*attrs[name].itemSize);
           geo.attributes.stagePose.array.fill(slot.pose,vo,vo+attrs.position.count);
           for (let i=0;i<index.count;i++) geo.index.array[io+i]=index.array[i]+vo;
@@ -567,7 +629,7 @@ function animationStrip(rows) {
     if (layout) {
       geo.setDrawRange(0,io);
       geo.index.needsUpdate=true;
-      for (const name of ["position","uv","stageFog","stagePose"]) geo.attributes[name].needsUpdate=true;
+      for (const name of ["position","uv","stageFog","stageBand","stagePose"]) geo.attributes[name].needsUpdate=true;
     }
     if (recolor) geo.attributes.color.needsUpdate=true;
     this.visible=io>0;
@@ -744,7 +806,18 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
         row.copies = [];
       }
     }
+    // k=1 follows the camera (sky); k=0 is attached to the world.
+    // Foreground at/after actorAt must never be treated as distant sky.
+    row.airBand = index >= motion?.actorAt ? 2 : row.k >= .7 ? 0 : row.k > .35 ? 1 : 2;
     return row;
+  }
+  function bindDepth(group,row) {
+    group.traverse(mesh=>{
+      if (!mesh.isMesh) return;
+      const geo=mesh.geometry;
+      geo.setAttribute("stageBand",new THREE.BufferAttribute(
+        new Uint8Array(geo.attributes.position.count).fill(row.airBand),1));
+    });
   }
   function register(layer, group, anim, row = computeRow(layer)) {
     const index = row.index;
@@ -758,6 +831,7 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
         mesh.material=stoneMaterials.get(source);
       });
     }
+    bindDepth(group,row);
     row.group=group; row.anim=anim;
     layers.push(row);
     return row;
@@ -793,7 +867,7 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
   const animBatch = flags.get("animbatch")==="1";
   const debug = flags.get("quaddbg")==="1";
   // Atmosphere weights depend on authored layers, not the number of draws.
-  if (!noQuads) layers.logicalBands=[];
+  if (!noQuads) layers.logicalAirBands=[];
   const array = noQuads || noArray ? null : buildTextureArray(textures);
   const solidTex = textures.find(Boolean) || null;
   let pending = null;
@@ -813,6 +887,7 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
       row.radius = (hi - lo) / 2;
       row.copies = [];
     }
+    bindDepth(g,row);
     row.group = g;
     row.anim = null;
     layers.push(row);
@@ -842,7 +917,7 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
     }
 
     const row = computeRow(layer);
-    layers.logicalBands?.push(row.k);
+    layers.logicalAirBands?.push(row.airBand);
     const stone = adaptStone && index>=motion?.actorAt &&
       stonework.has((layer.name || "").replace(/(?:_track\d+)?_\d+$/,""));
     // Wrap (period) layers derive their group centre/radius from all quads in
@@ -938,6 +1013,12 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
   }
   flushBatch();
 
+  for (const tex of textures) if (tex) applyTextureSampling(tex);
+  if (array) {
+    array.tex.userData.stageOblique = textures.some(t=>t?.userData.stageOblique);
+    array.tex.userData.stageAtlas = textures.some(t=>t?.userData.stageAtlas);
+    applyTextureSampling(array.tex);
+  }
   const strips = animBatch ? installAnimationStrips(root,layers) : null;
   const scene = {
     id: data.id || sceneId,
