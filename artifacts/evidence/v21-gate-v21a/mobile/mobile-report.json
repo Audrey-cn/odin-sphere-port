@@ -1,0 +1,245 @@
+{
+  "viewport": {
+    "w": 873,
+    "h": 393,
+    "dpr": 2.75,
+    "touch": 5,
+    "coarse": true
+  },
+  "coldStartMs": 355,
+  "layout": {
+    "viewport": [
+      873,
+      393
+    ],
+    "buttons": 7,
+    "outside": [],
+    "overlap": [],
+    "prompts": [
+      "🗺️世界地圖"
+    ]
+  },
+  "touch": {
+    "jump": 69.33871689189189,
+    "attack": "ATTACK",
+    "move": {
+      "from": 60.01,
+      "to": 192.01
+    },
+    "itemRing": true
+  },
+  "potion": {
+    "cast": 1,
+    "landed": 1,
+    "visuals": 1,
+    "zones": 1,
+    "bursts": 0
+  },
+  "switches": [
+    {
+      "step": 10,
+      "fps": 60.2,
+      "p95Ms": 16.7,
+      "textures": 12,
+      "geometries": 231,
+      "heapMB": 229
+    },
+    {
+      "step": 11,
+      "fps": 60.3,
+      "p95Ms": 16.8,
+      "textures": 15,
+      "geometries": 231,
+      "heapMB": 219
+    },
+    {
+      "step": 12,
+      "fps": 60.2,
+      "p95Ms": 16.8,
+      "textures": 13,
+      "geometries": 231,
+      "heapMB": 249
+    },
+    {
+      "step": 13,
+      "fps": 60.2,
+      "p95Ms": 16.8,
+      "textures": 31,
+      "geometries": 632,
+      "heapMB": 342
+    },
+    {
+      "step": 14,
+      "fps": 60.2,
+      "p95Ms": 16.8,
+      "textures": 37,
+      "geometries": 593,
+      "heapMB": 286
+    },
+    {
+      "step": 15,
+      "fps": 60.2,
+      "p95Ms": 16.8,
+      "textures": 23,
+      "geometries": 424,
+      "heapMB": 345
+    },
+    {
+      "step": 16,
+      "fps": 60.2,
+      "p95Ms": 16.8,
+      "textures": 25,
+      "geometries": 235,
+      "heapMB": 373
+    },
+    {
+      "step": 17,
+      "fps": 60.2,
+      "p95Ms": 16.8,
+      "textures": 14,
+      "geometries": 373,
+      "heapMB": 312
+    },
+    {
+      "step": 18,
+      "fps": 60.2,
+      "p95Ms": 16.8,
+      "textures": 14,
+      "geometries": 477,
+      "heapMB": 403
+    },
+    {
+      "step": 19,
+      "fps": 60.2,
+      "p95Ms": 16.8,
+      "textures": 16,
+      "geometries": 439,
+      "heapMB": 293
+    },
+    {
+      "step": 20,
+      "fps": 60.2,
+      "p95Ms": 16.7,
+      "textures": 14,
+      "geometries": 471,
+      "heapMB": 400
+    },
+    {
+      "step": 21,
+      "fps": 60.2,
+      "p95Ms": 16.7,
+      "textures": 22,
+      "geometries": 354,
+      "heapMB": 336
+    },
+    {
+      "step": 22,
+      "fps": 60.2,
+      "p95Ms": 16.7,
+      "textures": 25,
+      "geometries": 346,
+      "heapMB": 400
+    },
+    {
+      "step": 23,
+      "fps": 60.2,
+      "p95Ms": 16.7,
+      "textures": 16,
+      "geometries": 432,
+      "heapMB": 481
+    },
+    {
+      "step": 24,
+      "fps": 60.2,
+      "p95Ms": 16.8,
+      "textures": 21,
+      "geometries": 410,
+      "heapMB": 229
+    },
+    {
+      "step": 25,
+      "fps": 59.2,
+      "p95Ms": 16.8,
+      "textures": 16,
+      "geometries": 588,
+      "heapMB": 338
+    },
+    {
+      "step": 26,
+      "fps": 60.2,
+      "p95Ms": 16.7,
+      "textures": 16,
+      "geometries": 584,
+      "heapMB": 439
+    },
+    {
+      "step": 27,
+      "fps": 60.2,
+      "p95Ms": 16.7,
+      "textures": 14,
+      "geometries": 396,
+      "heapMB": 531
+    },
+    {
+      "step": 28,
+      "fps": 60.1,
+      "p95Ms": 16.8,
+      "textures": 19,
+      "geometries": 331,
+      "heapMB": 594
+    },
+    {
+      "step": 29,
+      "fps": 60.1,
+      "p95Ms": 16.7,
+      "textures": 17,
+      "geometries": 449,
+      "heapMB": 293
+    },
+    {
+      "step": 30,
+      "fps": 60.2,
+      "p95Ms": 16.7,
+      "textures": 17,
+      "geometries": 479,
+      "heapMB": 295
+    },
+    {
+      "step": 31,
+      "fps": 60.2,
+      "p95Ms": 16.8,
+      "textures": 18,
+      "geometries": 401,
+      "heapMB": 401
+    },
+    {
+      "step": 32,
+      "fps": 60.2,
+      "p95Ms": 16.7,
+      "textures": 16,
+      "geometries": 257,
+      "heapMB": 441
+    },
+    {
+      "step": 33,
+      "fps": 60.3,
+      "p95Ms": 16.7,
+      "textures": 23,
+      "geometries": 405,
+      "heapMB": 630
+    },
+    {
+      "step": 34,
+      "fps": 60.2,
+      "p95Ms": 16.7,
+      "textures": 23,
+      "geometries": 508,
+      "heapMB": 325
+    }
+  ],
+  "fps": {
+    "avg": 60.2,
+    "min": 59.2
+  },
+  "memory": []
+}

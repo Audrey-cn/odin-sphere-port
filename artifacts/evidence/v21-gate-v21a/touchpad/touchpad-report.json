@@ -1,0 +1,96 @@
+{
+  "layout": {
+    "viewport": [
+      873,
+      393
+    ],
+    "count": 7,
+    "ids": [
+      "attackKey",
+      "jumpKey",
+      "dodgeKey",
+      "guardKey",
+      "listKey",
+      "ringKey",
+      "settingsKey"
+    ],
+    "outside": [],
+    "overlap": [],
+    "arc": {
+      "jump": 90,
+      "guard": 89,
+      "dodge": 89
+    }
+  },
+  "editor": {
+    "card": {
+      "rows": 7,
+      "vibe": true,
+      "strength": "60",
+      "hasEdit": true,
+      "presets": 4
+    },
+    "drag": {
+      "from": [
+        800,
+        340
+      ],
+      "to": [
+        720,
+        300
+      ],
+      "stored": {
+        "x": 0.8247422680412371,
+        "y": 0.7633587786259542
+      }
+    }
+  },
+  "presets": {
+    "left": {
+      "attackX": 73,
+      "attackW": 58
+    },
+    "compact": {
+      "attackX": 800,
+      "attackW": 58
+    },
+    "fan": {
+      "attackX": 800,
+      "attackW": 58
+    }
+  },
+  "persist": {
+    "before": [
+      720,
+      300
+    ],
+    "afterReload": [
+      720,
+      300
+    ]
+  },
+  "modes": {
+    "keyboard": {
+      "mode": "keyboard",
+      "body": "input-keys field-hud",
+      "attack": "J"
+    },
+    "gamepad": {
+      "mode": "gamepad",
+      "body": "field-hud input-pad",
+      "attack": "X",
+      "hint": "左摇杆 移动　X 连击　A 跳跃　B 格挡　RB 闪避　LB 道具环　LT 技能列表　Back 地图　Start 暂停"
+    },
+    "touch": {
+      "mode": "touch",
+      "body": "field-hud input-touch",
+      "attack": "攻"
+    }
+  },
+  "rumble": {
+    "on": true,
+    "calls": 1,
+    "off": false,
+    "callsAfterDisabled": 1
+  }
+}

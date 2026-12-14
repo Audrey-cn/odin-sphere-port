@@ -8,8 +8,8 @@ are never touched, so the original bake pipeline stays the source of truth.
   --apply-png             PNG -> WebP (lossless for UI, q92/alpha100 elsewhere)
   --apply-audio           WAV/MP3 -> AAC .m4a (tiered bitrate)
   --rewrite               JSON references .png->.webp, audio paths -> .m4a
-  --gzip-json             large JSON -> deterministic .json.gz (raw kept only
-                          for paths that offline tools read from disk)
+  --brotli-json           large JSON -> .json.br (lossless, preferred; v2.1)
+  --gzip-json             legacy: large JSON -> deterministic .json.gz
   --purge                 delete superseded originals (png/wav/mp3)
   --verify                every rewritten reference resolves; report sizes
   --report                write data/work/webpack/report.json
@@ -287,6 +287,30 @@ def rewrite():
     record({"rewrite": changed})
 
 
+# ----------------------------------------------------------- json shrink ----
+def brotli_json(threshold=256 * 1024, dry=False):
+    """Lossless JSON precompression (v2.1+). Prefers Node's zlib.brotliCompress
+    (q11, lgwin 24, TEXT mode, SIZE_HINT) because it is always present with the
+    runtime toolchain; tools/shrink_json.mjs owns the byte-exact roundtrip check
+    and only deletes the source after verification.
+
+    Why brotli over gzip: animation JSON is extremely repetitive over long
+    ranges; measured 7.57 MiB gzip -> 0.115 MiB brotli on
+    finale/boss_leavanthan (35.7 MiB raw), a ~65x reduction over gzip.
+    The browser fetches the logical X.json; play.py serves X.json.br with
+    Content-Encoding: br (same brotli_static contract as the old .json.gz).
+
+    --gzip-json is kept for compatibility with v1.5 scripts.
+    """
+    import subprocess
+    cmd = ["node", os.path.join(ROOT, "tools", "shrink_json.mjs"),
+           "--root", WEB, "--min-raw", str(threshold)]
+    if dry:
+        cmd.append("--dry")
+    print("brotli-json:", " ".join(cmd))
+    subprocess.run(cmd, check=True)
+
+
 # ------------------------------------------------------------- gzip json ----
 def tool_referenced_json():
     """Any literal data/web path in tools/ is read from disk by an offline
@@ -470,7 +494,10 @@ def main():
     ap.add_argument("--rewrite", action="store_true")
     ap.add_argument("--rewrite-force-png", action="store_true")
     ap.add_argument("--leftover-png", action="store_true")
-    ap.add_argument("--gzip-json", action="store_true")
+    ap.add_argument("--brotli-json", action="store_true",
+                    help="lossless .json.gz/.json -> .json.br (preferred)")
+    ap.add_argument("--gzip-json", action="store_true",
+                    help="legacy v1.5 path: .json -> .json.gz (keep for compatibility)")
     ap.add_argument("--gzip-threshold", type=int, default=256 * 1024)
     ap.add_argument("--purge", action="store_true")
     ap.add_argument("--dedupe", action="store_true")
@@ -493,7 +520,9 @@ def main():
         print("leftover .png refs:", len(left))
         for r in left[:20]:
             print("  ", r)
-    if args.gzip_json:
+    if args.brotli_json:
+        brotli_json(args.gzip_threshold)
+    elif args.gzip_json:
         gzip_json(args.gzip_threshold)
     if args.purge:
         purge()

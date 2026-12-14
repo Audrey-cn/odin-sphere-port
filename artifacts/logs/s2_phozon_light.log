@@ -1,0 +1,3 @@
+atmo {"enabled":true,"level":2,"family":"battle","lights":3,"particles":80,"haze":3,"drawCalls":2,"bands":{"far":1.1264516129032258,"mid":0.7496774193548387,"near":0.7238709677419355},"hazeStrength":1}
+calls 87
+errors []

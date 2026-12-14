@@ -1,0 +1,2 @@
+{"ph":{"kind":"phozon","x":6453.827039999995,"y":102.16957522123953},"route":{"name":"gwen","step":4,"next":"Area54_a_18","scene":"Area04_05_R","chapter":"1_Valentine","stage":"MAPSTAGE03","residents":[],"mode":"campaign","complete":false,"paused":false,"transit":false,"switching":false,"actions":[{"id":"PORTAL00","x":2223,"height":47.856,"target":10,"preferred":false},{"id":"PORTAL01","x":6167.328,"height":55.85,"target":1,"preferred":false},{"id":"PORTAL02","x":9878.992,"height":16.224,"target":0,"preferred":true}],"total":168}}
+errors []

@@ -46,3 +46,7 @@ __pycache__/
 !artifacts/logs/**/*.log
 artifacts/screenshots/*
 
+# 证据目录里的截图/录像同样仅本机保留（JSON/事件仍可入库）
+artifacts/evidence/**/*.png
+artifacts/evidence/**/*.mp4
+artifacts/evidence/**/*.webm

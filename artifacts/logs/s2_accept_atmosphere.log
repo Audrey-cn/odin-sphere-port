@@ -1,0 +1,13 @@
+[ab] battle-goblin clip 0.069%→0.081% dark 0.09% mean 1.70%
+[ab] village-ringford clip 1.420%→1.423% dark 0.01% mean 1.27%
+[ab] swamp-velvet clip 0.007%→0.007% dark 0.23% mean 0.49%
+[ab] oswald-dark clip 2.065%→2.069% dark 0.00% mean 0.86%
+[sweep] forest#0 x=80 lights=1 particles=80 calls=261
+[sweep] forest#1 x=200 lights=1 particles=80 calls=261
+[sweep] forest#2 x=560 lights=1 particles=80 calls=264
+[sweep] swamp#0 x=80 lights=1 particles=80 calls=212
+[sweep] swamp#1 x=100 lights=1 particles=80 calls=212
+[sweep] swamp#2 x=460 lights=1 particles=80 calls=212
+[perf] p95=16.8ms avg=16.666ms calls=169/max 169 foes=10
+PASS atmosphere · eco0 / bal48 / story80 · drawDelta=2 · P95=16.8ms
+report -> artifacts/logs/s2_accept_atmosphere_20261214-061857.json

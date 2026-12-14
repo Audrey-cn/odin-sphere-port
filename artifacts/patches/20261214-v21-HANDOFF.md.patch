@@ -1,0 +1,23 @@
+diff --git a/HANDOFF.md b/HANDOFF.md
+index 60e33b3..26a5749 100644
+--- a/HANDOFF.md
++++ b/HANDOFF.md
+@@ -2,6 +2,18 @@
+ 
+ 更新于 2026-12-14，适用于这台 Mac 的本地工作区。接手先读本页，再读 [开发约定](AGENTS.md)、[README](README.md) 和 [讨论日志](docs/00-讨论日志.md)。
+ 
++**v2.1（2026-12-14）**：极限瘦身与绘本光影（`docs/138`）。先修阻断缺陷：提交版
++`tools/play.py` 丢失 v1.5 的 gzip_static，新进程下 1769 个 gz-only JSON 全 404；
++现为 raw→`.json.br`（br）→`.json.gz`（gzip），selftest 覆盖。1769 个动画/场景 JSON 全部转
++brotli q11/lgwin24，**字节级全等 1769/1769**，121.42→56.11 MiB；`data/web` **552.69→488.45 MiB
++（-11.6%）**。音频与 WebP **均未动**（用户拍板零音质/画质损失；≤230 MiB 因音频 11.44 h/315.84 MiB
++需 ~19 kbps 而不可达）。新增 `atmosphere.js`：balanced/storybook 的 8 路上限光池 + 角色柔光 +
++屏幕空间空气透视 + 单 DrawCall 粒子，总 +2 draw，P95 16.8 ms，eco 零开销。
++DrawCalls 归因修正：战斗房 541 层中 117 层是动画层，静态合批默认**不改变行为**
++（与 HEAD 逐像素 0 差异）；`?quads=1`/`?array=1` 仅实验入口，`<55` 需另做动画层合批。
++门禁 touchpad/controls/mobile 60.2fps/native UX/playable 58/58/finale 5/5/village_audio/
++scene_memory/五卷 5/5 全绿。
++
+ **v2.0（2026-12-14）**：渲染降载与绘本画质（`docs/137`）。`anim-player` 材质池化 +
+ 动态 Sprite Quad 合批（战斗 10 敌 DrawCalls **438→171，-61%**；子代理同环境 326→40），
+ 60Hz 逻辑不变、90/120Hz 渲染插值（`render-interp`）+ eco 空闲跳绘；新增

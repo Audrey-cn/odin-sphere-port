@@ -1,8 +1,8 @@
-- updated: 2026-12-14 13:10:00
-- stage: v2.0 渲染降载/120Hz 插值/RCAS+Bloom/金丝琉璃触控；量化与全量门禁完成
-- state: READY_FOR_REVIEW
-- active_job: none
-- retry_count: 2（同帧 A/B、设置入口 id/隐藏；均测试/入口修复，非运行时退化）
-- last_truth: After 171 DrawCalls(-61%)/2.097ms/2.547ms/max16.8；native UX、touchpad、controls、playable 58/58、finale 5/5、village_audio、mobile 60.1fps、五卷 5/5、quality switch 全 PASS
-- blocker: none
-- next: 本地 checkpoint commit（禁 push）；7 段式收板
+- updated: 2026-12-14 14:35:00
+- stage: v2.1 三线合流；全量门禁运行中（playable/finale/village_audio/五卷）
+- state: RUNNING
+- active_job: scripts/05_v21_gate.sh (started 14:34)
+- retry_count: 2（play.py gzip_static 缺失；S1 纹理数组黑块，已关为实验开关）
+- last_truth: data/web 552.69→488.45 MiB（JSON 162.76→56.11，1769/1769 字节全等）；默认场景路径与 HEAD 像素 0 差异；atmosphere storybook +2 draw / P95 16.8ms
+- blocker: 场景合批目标 <55 不可达（117 个动画场景层主导；静态合批仅 ±0~3 calls）
+- next: 门禁结果 → docs/138 + HANDOFF + checkpoint commit（禁 push）

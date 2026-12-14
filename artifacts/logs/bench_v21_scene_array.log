@@ -1,0 +1,5 @@
+[bench] battle calls min/avg/max=124/124/124 meshes=782 mats=8 layers=476
+[bench] village calls min/avg/max=237/237/237 meshes=5687 mats=11 layers=479
+[bench] swamp calls min/avg/max=123/123/123 meshes=1101 mats=7 layers=209
+[bench] oswald calls min/avg/max=99/99/99 meshes=318 mats=17 layers=171
+[bench] wrote artifacts/logs/bench_v21_array_20261214-060414.json targetMet=false

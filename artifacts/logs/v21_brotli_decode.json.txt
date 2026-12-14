@@ -1,0 +1,6 @@
+file	brKB	decMs	jsonParseMs	ratioVsRawUnknown
+data/web/bosses/boss_darkover/boss_darkover.json.br	323	11.3	68.3
+data/web/cooking/maury/maury.json.br	273	15.6	149.9
+data/web/drama/wagner_event01/rig.json.br	261	4.7	14.6
+data/web/bosses/boss_ordyne/boss_ordyne.json.br	205	5.4	40.4
+data/web/drama/mercedes_event01/rig.json.br	204	3.4	28.3

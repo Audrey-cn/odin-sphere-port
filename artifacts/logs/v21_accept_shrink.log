@@ -1,0 +1,16 @@
+br files ok: 1769, bytes 56.11 MiB
+report files: 1769, missing: 0, leftover gz: 0
+problems: 0
+top dirs by br size:
+  scenes: 1095 files 33.08 MiB
+  drama: 160 files 8.19 MiB
+  item-actions: 166 files 2.57 MiB
+  techniques: 5 files 1.67 MiB
+  extra: 64 files 1.56 MiB
+  bosses: 17 files 1.51 MiB
+  mix: 61 files 1.47 MiB
+  foes: 41 files 1.31 MiB
+  heroes: 10 files 0.59 MiB
+  powers: 7 files 0.50 MiB
+  cooking: 12 files 0.49 MiB
+  shooters: 7 files 0.46 MiB

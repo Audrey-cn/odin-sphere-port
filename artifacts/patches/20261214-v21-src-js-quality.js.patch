@@ -1,0 +1,31 @@
+diff --git a/src/js/quality.js b/src/js/quality.js
+index 4ab259f..ade3a4f 100644
+--- a/src/js/quality.js
++++ b/src/js/quality.js
+@@ -34,6 +34,8 @@ export const QUALITY_PRESETS = Object.freeze({
+     dprMax: 1.25,
+     interp: false,
+     skipIdleRender: true,
++    // v2.1 氛围层：0=完全关闭（光池/粒子/空气透视都不创建更新）。
++    atmosphere: 0,
+   }),
+   // 默认：轻 RCAS + 极低暖色 bloom，1.5x 渲染上限，120Hz 插值。
+   balanced: frozenPreset({
+@@ -48,6 +50,8 @@ export const QUALITY_PRESETS = Object.freeze({
+     dprMax: 1.5,
+     interp: true,
+     skipIdleRender: false,
++    // v2.1 氛围层：1=轻量（48 粒子 + 0.7 强度光池 + 0.6 空气透视）。
++    atmosphere: 1,
+   }),
+   // 绘本/大屏：更锐的 RCAS + 更明显但仍克制的暖色 bloom + 极轻暗角，2.0x。
+   storybook: frozenPreset({
+@@ -62,6 +66,8 @@ export const QUALITY_PRESETS = Object.freeze({
+     dprMax: 2.0,
+     interp: true,
+     skipIdleRender: false,
++    // v2.1 氛围层：2=完整（80 粒子 + 全强度光池 + 空气透视）。
++    atmosphere: 2,
+   }),
+ });
+ 

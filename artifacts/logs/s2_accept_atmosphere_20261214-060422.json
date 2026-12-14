@@ -1,0 +1,209 @@
+{
+ "stamp": "20261214-060422",
+ "cdp": "http://127.0.0.1:19329",
+ "origin": "http://127.0.0.1:8765",
+ "tiers": {
+  "eco": {
+   "pfx": {
+    "disposed": false,
+    "enabled": false,
+    "width": 0,
+    "height": 0,
+    "bloomWidth": 0,
+    "bloomHeight": 0,
+    "passes": 0,
+    "srgbTarget": true,
+    "displaySpace": true,
+    "quality": {
+     "postfx": false,
+     "rcas": false,
+     "rcasStrength": 0,
+     "bloomStrength": 0,
+     "bloomThreshold": 0.5,
+     "vignetteStrength": 0
+    },
+    "lights": 0,
+    "particles": 0,
+    "haze": 0,
+    "atmosphere": {
+     "enabled": true,
+     "level": 0,
+     "family": "battle",
+     "lights": 0,
+     "particles": 0,
+     "haze": 0,
+     "drawCalls": 0,
+     "bands": {
+      "far": 1.026890756302521,
+      "mid": 0.853781512605042,
+      "near": 0.719327731092437
+     },
+     "hazeStrength": 0
+    }
+   },
+   "atmo": {
+    "enabled": true,
+    "level": 0,
+    "family": "battle",
+    "lights": 0,
+    "particles": 0,
+    "haze": 0,
+    "drawCalls": 0,
+    "bands": {
+     "far": 1.026890756302521,
+     "mid": 0.853781512605042,
+     "near": 0.719327731092437
+    },
+    "hazeStrength": 0
+   }
+  },
+  "balanced": {
+   "pfx": {
+    "disposed": false,
+    "enabled": true,
+    "width": 1309,
+    "height": 589,
+    "bloomWidth": 654,
+    "bloomHeight": 294,
+    "passes": 5,
+    "srgbTarget": true,
+    "displaySpace": true,
+    "quality": {
+     "postfx": true,
+     "rcas": true,
+     "rcasStrength": 0.45,
+     "bloomStrength": 0.1,
+     "bloomThreshold": 0.5,
+     "vignetteStrength": 0
+    },
+    "lights": 1,
+    "particles": 48,
+    "haze": 3,
+    "atmosphere": {
+     "enabled": true,
+     "level": 1,
+     "family": "battle",
+     "lights": 1,
+     "particles": 48,
+     "haze": 3,
+     "drawCalls": 2,
+     "bands": {
+      "far": 1.026890756302521,
+      "mid": 0.853781512605042,
+      "near": 0.719327731092437
+     },
+     "hazeStrength": 0.6
+    }
+   },
+   "atmo": {
+    "enabled": true,
+    "level": 1,
+    "family": "battle",
+    "lights": 1,
+    "particles": 48,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.026890756302521,
+     "mid": 0.853781512605042,
+     "near": 0.719327731092437
+    },
+    "hazeStrength": 0.6
+   }
+  },
+  "storybook": {
+   "pfx": {
+    "disposed": false,
+    "enabled": true,
+    "width": 1746,
+    "height": 786,
+    "bloomWidth": 873,
+    "bloomHeight": 393,
+    "passes": 5,
+    "srgbTarget": true,
+    "displaySpace": true,
+    "quality": {
+     "postfx": true,
+     "rcas": true,
+     "rcasStrength": 0.6,
+     "bloomStrength": 0.2,
+     "bloomThreshold": 0.42,
+     "vignetteStrength": 0.1
+    },
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "atmosphere": {
+     "enabled": true,
+     "level": 2,
+     "family": "battle",
+     "lights": 1,
+     "particles": 80,
+     "haze": 3,
+     "drawCalls": 2,
+     "bands": {
+      "far": 1.026890756302521,
+      "mid": 0.853781512605042,
+      "near": 0.719327731092437
+     },
+     "hazeStrength": 1
+    }
+   },
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "battle",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.026890756302521,
+     "mid": 0.853781512605042,
+     "near": 0.719327731092437
+    },
+    "hazeStrength": 1
+   }
+  },
+  "live": {
+   "enabled": true,
+   "level": 2,
+   "family": "battle",
+   "lights": 3,
+   "particles": 80,
+   "haze": 3,
+   "drawCalls": 2,
+   "bands": {
+    "far": 1.026890756302521,
+    "mid": 0.853781512605042,
+    "near": 0.719327731092437
+   },
+   "hazeStrength": 1
+  }
+ },
+ "ab": [],
+ "sweep": [],
+ "perf": null,
+ "drawDelta": {
+  "off": 111,
+  "on": 113,
+  "delta": 2
+ },
+ "liveLights": {
+  "enabled": true,
+  "level": 2,
+  "family": "battle",
+  "lights": 3,
+  "particles": 80,
+  "haze": 3,
+  "drawCalls": 2,
+  "bands": {
+   "far": 1.026890756302521,
+   "mid": 0.853781512605042,
+   "near": 0.719327731092437
+  },
+  "hazeStrength": 1
+ },
+ "error": "exposure stats failed: Traceback (most recent call last):\n  File \"<string>\", line 3, in <module>\nModuleNotFoundError: No module named 'PIL'\n",
+ "pageErrors": []
+}

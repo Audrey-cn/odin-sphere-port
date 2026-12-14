@@ -1,0 +1,137 @@
+diff --git a/src/js/postfx.js b/src/js/postfx.js
+index f7cb502..16d945e 100644
+--- a/src/js/postfx.js
++++ b/src/js/postfx.js
+@@ -67,7 +67,8 @@ const BLUR = /* glsl */`
+ 
+ // 合成：RCAS（对比度自适应 + 局部 min/max 钳制，无白边振铃）
+ //       + 暖色 bloom 叠加（只加不减，不抬暗部）
+-//       + 极轻暗角（storybook）。
++//       + 极轻暗角（storybook）
++//       + v2.1 空气透视（远/中/近三层主色薄雾，极低强度；0 额外 draw call）。
+ const COMPOSITE = /* glsl */`
+   uniform sampler2D tScene;
+   uniform sampler2D tBloom;
+@@ -76,6 +77,12 @@ const COMPOSITE = /* glsl */`
+   uniform float uBloom;
+   uniform vec3 uBloomColor;
+   uniform float uVignette;
++  // v2.1 atmosphere（由 atmosphere.js 经 setHaze 写入；eco 时 strength=0）。
++  uniform vec3 uHazeFar;
++  uniform vec3 uHazeMid;
++  uniform vec3 uHazeNear;
++  uniform vec3 uHazeBands;
++  uniform float uHaze;
+   varying vec2 vUv;
+ 
+   vec3 sharpen(vec3 e, vec3 b, vec3 d, vec3 f, vec3 h) {
+@@ -109,6 +116,22 @@ const COMPOSITE = /* glsl */`
+       float radial = length(vUv - 0.5) * 1.41421356;
+       color *= 1.0 - uVignette * smoothstep(0.55, 1.0, radial);
+     }
++    // 空气透视：只给中间调叠一层极低强度主色，暗部与高光都保持原样
++    // （避免把墨线洗灰、也不再制造新的高光裁剪）；权重来自 sceneObj.layers
++    // 的 parallax 分档（atmosphere.js 计算）。
++    if (uHaze > 0.0001) {
++      float top = smoothstep(0.22, 1.0, vUv.y);
++      float mid = clamp(1.0 - abs(vUv.y - 0.46) * 1.7, 0.0, 1.0);
++      float bottom = smoothstep(0.62, 0.04, vUv.y);
++      float wFar = top * uHazeBands.x;
++      float wMid = mid * uHazeBands.y;
++      float wNear = bottom * uHazeBands.z;
++      float wSum = max(1e-4, wFar + wMid + wNear);
++      vec3 hz = (uHazeFar * wFar + uHazeMid * wMid + uHazeNear * wNear) / wSum;
++      float lum = dot(color, vec3(0.2126, 0.7152, 0.0722));
++      float gate = smoothstep(0.12, 0.60, lum) * (1.0 - smoothstep(0.82, 0.98, lum));
++      color += hz * (uHaze * 0.028 * gate);
++    }
+     gl_FragColor = vec4(color, 1.0);
+     #ifdef ODIN_LINEAR_TARGET
+       // WebGL1 fallback: RT 里是线性 8-bit，这里手动编码到显示空间。
+@@ -157,6 +180,8 @@ function normalizePreset(preset = {}) {
+  * @returns {{
+  *   render:(scene:object,camera:object)=>void,
+  *   setQuality:(preset:object)=>object,
++ *   setHaze:(frame:object)=>void,
++ *   setAuxInfo:(provider:(()=>object)|null)=>void,
+  *   resize:(w?:number,h?:number,dpr?:number)=>void,
+  *   dispose:()=>void,
+  *   readonly targets:object, readonly materials:object,
+@@ -228,6 +253,12 @@ export function createPostFX(renderer, options = {}) {
+           : new THREE.Color(1.0, srgbToLinear(207 / 255), srgbToLinear(138 / 255)),
+       },
+       uVignette: { value: 0 },
++      // 空气透视（atmosphere.js → setHaze）；默认 0，eco/关闭时完全不参与。
++      uHazeFar: { value: new THREE.Color(0.60, 0.62, 0.68) },
++      uHazeMid: { value: new THREE.Color(0.48, 0.50, 0.55) },
++      uHazeNear: { value: new THREE.Color(0.32, 0.34, 0.38) },
++      uHazeBands: { value: new THREE.Vector3(0.6, 0.6, 0.6) },
++      uHaze: { value: 0 },
+     },
+     depthTest: false,
+     depthWrite: false,
+@@ -241,6 +272,8 @@ export function createPostFX(renderer, options = {}) {
+   let disposed = false;
+   let manualSize = null;
+   let passes = 0;
++  // v2.1：氛围层计数（光池/粒子）与空气透视参数由 game.js 接线注入。
++  let auxInfoProvider = null;
+ 
+   const sizeVector = new THREE.Vector2();
+ 
+@@ -331,6 +364,26 @@ export function createPostFX(renderer, options = {}) {
+     blurMaterial.uniforms.uDir.value.set(1 / bloomA.width, 0);
+   }
+ 
++  /**
++   * v2.1 空气透视入口。frame 由 atmosphere.haze() 生成：
++   * {strength: 0..1, far:[r,g,b], mid:[...], near:[...], bands:[far,mid,near]}
++   * 值均为 display 空间（与 display-space RT 同规）。eco 不创建 composite，
++   * 因此不会多花任何 GPU 成本。
++   */
++  function setHaze(frame = {}) {
++    const u = compositeMaterial.uniforms;
++    u.uHaze.value = clamp01(frame.strength, 0);
++    if (frame.far) u.uHazeFar.value.setRGB(frame.far[0], frame.far[1], frame.far[2]);
++    if (frame.mid) u.uHazeMid.value.setRGB(frame.mid[0], frame.mid[1], frame.mid[2]);
++    if (frame.near) u.uHazeNear.value.setRGB(frame.near[0], frame.near[1], frame.near[2]);
++    if (frame.bands) u.uHazeBands.value.set(frame.bands[0], frame.bands[1], frame.bands[2]);
++  }
++
++  /** 注入氛围计数（atmosphere.info()）；不影响渲染路径，只用于验收。 */
++  function setAuxInfo(provider) {
++    auxInfoProvider = typeof provider === "function" ? provider : null;
++  }
++
+   function render(scene, camera) {
+     if (disposed || !quality.postfx) {
+       passes = 0;
+@@ -432,6 +485,7 @@ export function createPostFX(renderer, options = {}) {
+   }
+ 
+   function info() {
++    const aux = auxInfoProvider?.() ?? null;
+     return {
+       disposed,
+       enabled: !!quality.postfx && !disposed,
+@@ -443,6 +497,11 @@ export function createPostFX(renderer, options = {}) {
+       srgbTarget: useSrgbTarget,
+       displaySpace,
+       quality,
++      // v2.1 氛围层（验收字段）：光源实例、粒子实例、空气透视层数。
++      lights: aux?.lights ?? 0,
++      particles: aux?.particles ?? 0,
++      haze: aux?.haze ?? 0,
++      atmosphere: aux,
+     };
+   }
+ 
+@@ -451,6 +510,8 @@ export function createPostFX(renderer, options = {}) {
+   return Object.freeze({
+     render,
+     setQuality,
++    setHaze,
++    setAuxInfo,
+     resize,
+     dispose,
+     info,

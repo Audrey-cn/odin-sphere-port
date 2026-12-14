@@ -1,0 +1,11 @@
+diff --git a/logs/decisions.md b/logs/decisions.md
+index 745baff..35f9404 100644
+--- a/logs/decisions.md
++++ b/logs/decisions.md
+@@ -46,3 +46,6 @@
+ | D40 | 世界交互改为「直点实体 + 悬浮胶囊」双通道；触屏有胶囊时隐藏底部静态提示条 | 取消常驻交互键；胶囊最多 2 条、44px；Canvas/浮动摇杆轻点去重（400ms 同点）；`accept_mobile_native_ux` 覆盖门/商店/料理/阁楼 | 已执行（B） |
+ | D41 | `accept_finale` 红测根因是**测试夹具缺成长**（xp=0→level 1 打 level 50），不是 boss 数据缺口 | 实测 boss stats/HP 链完整（38:1 level 50 hp 19838）；夹具种入 `inventory.xp=396820/healthVersion:2` 后 5/5 PASS；未改运行时伤害/HP | 已执行（B，测试夹具） |
+ | D42 | `accept_village_audio` 双行来自**测试测量窗口跨到上一动作的延迟 source**，不是 cue 双触发 | `__test.sfx()` 每动作仅 +1；`sfx.js` 增 `pendingSamples` 观测，测试取样前等待归零；播放语义未改 | 已执行（B，测试同步） |
++| D43 | v2.1 音频**不转码**，只做 JSON 无损 brotli 化；放弃总盘 ≤230 MiB 目标 | afinfo 全量实测 11.44h/315.84 MiB（event 6.76h@63k、bgm 2.22h@80k）。95 MiB 折合全域平均 ~19kbps，连 Opus 也会明显失真；WebP q92 按用户要求不动。用户拍板「只做 JSON 无损 ~409 MiB」 | 已执行（用户拍板） |
++| D44 | v1.5 的 gzip_static 在提交的 `tools/play.py` 中**丢失**（运行中的旧进程仍带该逻辑，新进程 1769 个 gz-only JSON 全 404）；v2.1 修复并升级为 br→gz 优先 | 实测新端口 `velvet.json` 404、旧进程 200；`git show 71b7ba7:tools/play.py` 无映射。`open_static()` 现支持 `.json.br`/`.json.gz`，selftest 覆盖 gz-only | 已修复（B） |
++| D45 | 长程动画 JSON 改用 **brotli q11 lgwin24**（磁盘保留 `.br`） | 实测 `boss_leavanthan` 7.57 MiB(gzip) → 0.115 MiB(brotli)，roundtrip 字节全等；gzip 的 32KiB 窗口看不到长程重复，brotli 16MiB 窗口可 | 执行中（B） |

@@ -1,0 +1,361 @@
+diff --git a/src/js/scene-loader.js b/src/js/scene-loader.js
+index d0450f6..e6f9708 100644
+--- a/src/js/scene-loader.js
++++ b/src/js/scene-loader.js
+@@ -69,6 +69,86 @@ export function getTextureQuality() {
+   return textureAnisotropy;
+ }
+ 
++// v2.1: one texture-array per room. Every source sheet becomes one array
++// layer of the room-wide max size, with transparent-unused areas filled by
++// edge replication. Normalized UVs are rescaled by sheetSize/arraySize, which
++// keeps the sampled texel coordinates identical (mips stay inside the sheet
++// because power-of-two sheets align at the top-left and edges are replicated).
++const arrayCache = new WeakMap();   // textures array of one room → array
++function buildTextureArray(textures) {
++  const cached = arrayCache.get(textures);
++  if (cached) return cached;
++  const entries = [];
++  for (let i = 0; i < textures.length; i++)
++    if (textures[i]) entries.push({index: i, tex: textures[i]});
++  if (!entries.length) return null;
++  const W = Math.max(...entries.map(e => e.tex.image.width));
++  const H = Math.max(...entries.map(e => e.tex.image.height));
++  const canvas = document.createElement("canvas");
++  canvas.width = W; canvas.height = H;
++  const ctx = canvas.getContext("2d", {willReadFrequently: true});
++  const data = new Uint8Array(W * H * 4 * (entries.length + 1));
++  const layerOf = new Map(), byTex = new WeakMap();
++  entries.forEach((entry, layer) => {
++    const {image} = entry.tex, w = image.width, h = image.height;
++    ctx.clearRect(0, 0, W, H);
++    ctx.imageSmoothingEnabled = false;
++    ctx.drawImage(image, 0, 0);
++    // 1:1 copy of the source, then replicate its right/bottom edge so the
++    // sheet-local mip footprint matches the original standalone texture.
++    if (W > w) ctx.drawImage(canvas, w - 1, 0, 1, h, w, 0, W - w, h);
++    if (H > h) ctx.drawImage(canvas, 0, h - 1, W, 1, 0, h, W, H - h);
++    data.set(ctx.getImageData(0, 0, W, H).data, layer * W * H * 4);
++    const info = {layer, sx: w / W, sy: h / H};
++    layerOf.set(entry.index, info);
++    byTex.set(entry.tex, info);
++  });
++  // One opaque white layer stands in for flags&4 solid runs, whose material
++  // has no map. Sampling white multiplies the vertex colour by 1.0 exactly,
++  // so solid and textured runs can share one material and draw call.
++  const white = entries.length;
++  const whiteOffset = white * W * H * 4;
++  for (let i = 0; i < W * H * 4; i++) data[whiteOffset + i] = 255;
++  const tex = new THREE.DataArrayTexture(data, W, H, entries.length + 1);
++  tex.format = THREE.RGBAFormat;
++  tex.type = THREE.UnsignedByteType;
++  tex.colorSpace = THREE.SRGBColorSpace;
++  tex.magFilter = THREE.LinearFilter;
++  tex.minFilter = THREE.LinearMipmapLinearFilter;
++  tex.generateMipmaps = true;
++  tex.anisotropy = textureAnisotropy;
++  tex.needsUpdate = true;
++  const out = {tex, layerOf, byTex, solid: {layer: white, sx: 1, sy: 1}, width: W, height: H};
++  arrayCache.set(textures, out);
++  return out;
++}
++
++const arrayMatCache = new WeakMap();
++function arrayMaterial(array, blend, flame) {
++  let cache = arrayMatCache.get(array.tex);
++  if (!cache) arrayMatCache.set(array.tex, cache = {});
++  const key = blend + ":" + (flame ? 1 : 0);
++  if (cache[key]) return cache[key];
++  return (cache[key] = new THREE.MeshBasicMaterial({
++    map: array.tex, transparent: true, depthTest: false, depthWrite: false,
++    side: THREE.DoubleSide, vertexColors: true, forceSinglePass: true,
++    blending: blend === 0 || (blend === 6 && !flame)
++      ? THREE.NormalBlending : THREE.AdditiveBlending,
++    opacity: 1,
++    onBeforeCompile(shader) {
++      shader.vertexShader = "attribute float texLayer;\nvarying float vTexLayer;\n" +
++        "attribute vec4 stageFog; varying vec4 vStageFog;\n" + shader.vertexShader
++          .replace("#include <begin_vertex>", "#include <begin_vertex>\n vTexLayer = texLayer;")
++          .replace("#include <color_vertex>", "#include <color_vertex>\n vStageFog = stageFog;");
++      shader.fragmentShader = "varying float vTexLayer;\nvarying vec4 vStageFog;\n" + shader.fragmentShader
++        .replace("uniform sampler2D map;", "uniform sampler2DArray map;")
++        .replace("texture2D( map, vMapUv )", "texture( map, vec3( vMapUv, vTexLayer ) )")
++        .replace("#include <colorspace_fragment>", `#include <colorspace_fragment>
++ gl_FragColor.rgb=mix(gl_FragColor.rgb,vStageFog.rgb,vStageFog.a);`);
++    },
++  }));
++}
++
+ function materialFor(tex, blend, solid) {
+   let m = matCache.get(tex);
+   if (!m) matCache.set(tex, m = []);
+@@ -153,6 +233,16 @@ async function loadTex(base, file, V, digest) {
+ 
+ const linear = v => v<=.04045 ? v/12.92 : ((v+.055)/1.055)**2.4;
+ function makeQuads(quads, tex, order, tint) {
++  const geo = buildGeometry(quads, tex, tint);
++  const mesh = new THREE.Mesh(geo, materialFor(tex, quads[0].blend, quads[0].flags&4));
++  mesh.renderOrder = order;
++  return mesh;
++}
++
++// v2.1 static batching: build one geometry for all quads of a layer run, then
++// concatenate same-material runs so vertex values and per-quad grid choice stay
++// exactly what makeQuads produced (no UV, tint, blend or silhouette changes).
++function buildGeometry(quads, tex, tint) {
+   const GRID = quads.every(flat) ? 1 : 8;
+   const n = GRID + 1, vc = n * n, ic = GRID * GRID * 6;
+   const pos = new Float32Array(quads.length * vc * 3);
+@@ -217,9 +307,52 @@ function makeQuads(quads, tex, order, tint) {
+   geo.setAttribute("stageFog", new THREE.BufferAttribute(fog,4));
+   geo.setIndex(new THREE.BufferAttribute(idx, 1));
+   geo.computeBoundingSphere();
+-  const mesh = new THREE.Mesh(geo, materialFor(tex, quads[0].blend, quads[0].flags&4));
+-  mesh.renderOrder = order;
+-  return mesh;
++  return geo;
++}
++
++// Concatenate geometries that use the same material. Vertex arrays are copied
++// verbatim, so flat quads keep GRID=1 and warped quads keep GRID=8.
++function mergeGeometries(geos) {
++  if (geos.length === 1) return geos[0];
++  let vc = 0, ic = 0;
++  for (const g of geos) { vc += g.attributes.position.count; ic += g.index.count; }
++  const pos = new Float32Array(vc * 3), uv = new Float32Array(vc * 2);
++  const col = new Float32Array(vc * 4), fog = new Float32Array(vc * 4);
++  const layers = geos[0].attributes.texLayer ? new Float32Array(vc) : null;
++  const idx = new Uint32Array(ic);
++  let vo = 0, io = 0;
++  for (const g of geos) {
++    pos.set(g.attributes.position.array, vo * 3);
++    uv.set(g.attributes.uv.array, vo * 2);
++    col.set(g.attributes.color.array, vo * 4);
++    fog.set(g.attributes.stageFog.array, vo * 4);
++    if (layers) layers.set(g.attributes.texLayer.array, vo);
++    const src = g.index.array;
++    for (let i = 0; i < src.length; i++) idx[io + i] = src[i] + vo;
++    io += src.length;
++    vo += g.attributes.position.count;
++    g.dispose();
++  }
++  const geo = new THREE.BufferGeometry();
++  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
++  geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
++  geo.setAttribute("color", new THREE.BufferAttribute(col, 4));
++  geo.setAttribute("stageFog", new THREE.BufferAttribute(fog, 4));
++  if (layers) geo.setAttribute("texLayer", new THREE.BufferAttribute(layers, 1));
++  geo.setIndex(new THREE.BufferAttribute(idx, 1));
++  geo.computeBoundingSphere();
++  return geo;
++}
++
++// Static layer fog is applied once at build time. Bake the same linear-space
++// multiply that applyColor() performs so different-fog layers can share a mesh.
++function applyFog(geo, hex) {
++  if (hex) {
++    const mul = rgbaOf(hex).map((v, i) => i < 3 ? linear(v) : v);
++    const a = geo.attributes.color.array;
++    for (let i = 0; i < a.length; i++) a[i] *= mul[i % 4];
++  }
++  return geo;
+ }
+ 
+ // OSB Mone uses R·D·K after the FMBS pose. Both the baked positions and
+@@ -434,19 +567,10 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
+   const adaptStone=!originalOcclusion && /^area(?:03_|54_a_)/i.test(data.id);
+   let focus,stoneMaterials;
+   let band = 0;
+-  function register(layer, group, anim) {
++  // Band + parallax row shared by the legacy path and the v2.1 batch path.
++  function computeRow(layer) {
+     const index = Number(layer.name?.split("_").pop());
+-    if (adaptStone && index>=motion?.actorAt && stonework.has(layer.name.replace(/(?:_track\d+)?_\d+$/,""))) {
+-      focus??=new THREE.Vector2(-100000,-100000);
+-      stoneMaterials??=new Map();
+-      group.traverse(mesh=>{
+-        if (!mesh.isMesh || mesh.material.blending!==THREE.NormalBlending) return;
+-        const source=mesh.material;
+-        if (!stoneMaterials.has(source)) stoneMaterials.set(source,stoneMaterial(source,focus));
+-        mesh.material=stoneMaterials.get(source);
+-      });
+-    }
+-    const row = {group, anim, index, k:1-(layer.parallax ?? 0.5), ky:0, period:0};
++    const row = {group:null, anim:null, index, k:1-(layer.parallax ?? 0.5), ky:0, period:0};
+     if (motion && motion.groups.length && Number.isFinite(index)) {
+       while (motion.groups[band+1]?.[0] <= index) ++band;
+       const [,px,py,period] = motion.groups[band];
+@@ -467,7 +591,23 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
+         row.copies = [];
+       }
+     }
++    return row;
++  }
++  function register(layer, group, anim, row = computeRow(layer)) {
++    const index = row.index;
++    if (adaptStone && index>=motion?.actorAt && stonework.has(layer.name.replace(/(?:_track\d+)?_\d+$/,""))) {
++      focus??=new THREE.Vector2(-100000,-100000);
++      stoneMaterials??=new Map();
++      group.traverse(mesh=>{
++        if (!mesh.isMesh || mesh.material.blending!==THREE.NormalBlending) return;
++        const source=mesh.material;
++        if (!stoneMaterials.has(source)) stoneMaterials.set(source,stoneMaterial(source,focus));
++        mesh.material=stoneMaterials.get(source);
++      });
++    }
++    row.group=group; row.anim=anim;
+     layers.push(row);
++    return row;
+   }
+   let order=-1000000, sky;
+   const allLayers=[];
+@@ -489,6 +629,36 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
+       if (max-min>700) sky={center:(min+max)/2,width:max-min};
+     }
+   }
++  // v2.1 static-quad batching (B: web render adaptation). Adjacent static
++  // layers inside one parallax band share a group transform, so same-material
++  // runs can be concatenated into one BufferGeometry. Runs are appended in
++  // their original paint order, and final meshes receive monotonically
++  // increasing renderOrder, so translucent layering is unchanged.
++  const noQuads = !/(?:\?|&)quads=1(?:&|$)/.test(globalThis.location?.search || "");
++  const noArray = !/(?:\?|&)array=1(?:&|$)/.test(globalThis.location?.search || "");
++  const array = noQuads || noArray ? null : buildTextureArray(textures);
++  const solidTex = textures.find(Boolean) || null;
++  let pending = null;
++  function flushBatch() {
++    if (!pending) return;
++    const {geos, tex, blend, solid, flame, row, lo, hi} = pending;
++    const material = pending.array ? arrayMaterial(pending.array, blend, flame)
++      : materialFor(tex, blend, solid);
++    const mesh = new THREE.Mesh(mergeGeometries(geos), material);
++    mesh.renderOrder = order++;    const g = new THREE.Group();
++    g.name = "scene:" + (row.name || "layer");
++    g.add(mesh);
++    if (row.period) {
++      row.center = (lo + hi) / 2;
++      row.radius = (hi - lo) / 2;
++      row.copies = [];
++    }
++    row.group = g;
++    row.anim = null;
++    layers.push(row);
++    root.add(g);
++    pending = null;
++  }
+   for (const layer of allLayers) {
+     const index=Number(layer.name.split("_").pop());
+     const tint=motion?.tints?.[index];
+@@ -508,6 +678,70 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
+     if (affine?.[index]) placeAffine(layer,affine[index],reflection);
+     if (order<0 && index>=motion?.actorAt) order=100000;
+ 
++    const row = computeRow(layer);
++    const stone = adaptStone && index>=motion?.actorAt &&
++      stonework.has((layer.name || "").replace(/(?:_track\d+)?_\d+$/,""));
++    // Wrap (period) layers derive their group centre/radius from all quads in
++    // the layer; merging them changes the integer period snap phase (measured
++    // 0.21% pixels, max 83). Sky layers share one room-wide centre/width and
++    // therefore one transform, so they merge exactly as long as the shared
++    // sky identity matches. This path is opt-in (?quads=1); the default
++    // remains the v2.0 per-layer path, which is pixel-identical to HEAD.
++    if (!layer.anim && !stone && !noQuads && !row.period && layer.quads?.length) {
++      let lo = Infinity, hi = -Infinity;
++      for (const q of layer.quads) for (const [x] of q.dst) { lo = Math.min(lo,x); hi = Math.max(hi,x); }
++      const bkey = row.k + "|" + row.ky
++        + "|" + (row.sky ? "s" + row.sky.center + "|" + row.sky.width : "");
++      let run = [], runKey = "";
++      const flushRun = () => {
++        if (!run.length) return;
++        const solid = (run[0].flags&4) ? 4 : 0;
++        const texture = textures[run[0].tex];
++        const flame = !solid && texture?.userData?.flameSheet ? 1 : 0;
++        // With a room-wide texture array the sheet index no longer switches
++        // material, so same-band runs merge across textures and across the
++        // no-map solid runs (which sample an opaque white array layer).
++        const useArray = !!array;
++        const key = solid ? "a|" + run[0].blend + "|" + flame
++          : useArray ? "a|" + run[0].blend + "|" + flame
++          : run[0].tex + "|" + run[0].blend + "|" + (run[0].flags&4);
++        if (!pending || pending.bkey!==bkey || pending.key!==key) {
++          flushBatch();
++          pending = {
++            bkey, key, tex: solid ? solidTex : texture,
++            blend: run[0].blend, solid, flame, array: useArray ? array : null,
++            row: {...row, name: layer.name, copies: row.period ? [] : undefined},
++            geos: [], lo: Infinity, hi: -Infinity,
++          };
++        }
++        let geo = buildGeometry(run, texture, tint);
++        if (useArray) {
++          const info = solid ? array.solid : array.byTex.get(texture);
++          if (info) {
++            if (!solid) {
++              const uv = geo.attributes.uv.array;
++              for (let i = 0; i < uv.length; i += 2) { uv[i] *= info.sx; uv[i+1] *= info.sy; }
++            }
++            const layers = new Float32Array(geo.attributes.position.count).fill(info.layer);
++            geo.setAttribute("texLayer", new THREE.BufferAttribute(layers, 1));
++          }
++        }
++        pending.geos.push(applyFog(geo, layer.fog));
++        pending.lo = Math.min(pending.lo, lo);
++        pending.hi = Math.max(pending.hi, hi);
++        run = [];
++      };
++      for (const q of (layer.quads || [])) {
++        if (!textures[q.tex] || (q.flags&2)) continue;
++        const key = q.tex + "|" + q.blend + "|" + (q.flags&4);
++        if (key !== runKey) { flushRun(); runKey = key; }
++        run.push(q);
++      }
++      flushRun();
++      continue;
++    }
++    flushBatch();
++
+     const g = new THREE.Group();
+     g.name = "scene:" + (layer.name || "layer");
+     if (layer.anim) {
+@@ -515,7 +749,7 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
+       order = anim.nextOrder;
+       g.add(anim.root);
+       root.add(g);
+-      register(layer,g,anim);
++      register(layer,g,anim,row);
+       animLayers.push({ name: layer.name, anim });
+       continue;
+     }
+@@ -535,10 +769,11 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
+     root.add(g);
+     // scene.json 的 parallax 是"远近度"（0=远、1=近，数据侧估计值）
+     // 渲染跟随系数 k = 1 - depth：越大越贴近屏幕（视差越慢）
+-    register(layer,g);
++    register(layer,g,null,row);
+   }
++  flushBatch();
+ 
+-  return {
++  const scene = {
+     id: data.id || sceneId,
+     root,
+     layers,
+@@ -556,6 +791,7 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
+         if (o.geometry) resources.add(o.geometry);
+       });
+       for (const r of resources) r.dispose();
++      if (array) array.tex.dispose();
+       if (stoneMaterials) for (const m of stoneMaterials.values()) m.dispose();
+       release(slots);
+     },
+@@ -632,4 +868,10 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
+       }
+     },
+   };
++  // Read-only probe for the v2.1 static-quad batching benchmark. Off by default;
++  // only a ?quaddbg=1 page exposes the assembled scene graph.
++  if (/(?:\?|&)quaddbg=1(?:&|$)/.test(globalThis.location?.search || "")) {
++    globalThis.__sceneDebug = scene;
++  }
++  return scene;
+ }

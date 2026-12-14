@@ -1,0 +1,524 @@
+{
+ "stamp": "20261214-061313",
+ "cdp": "http://127.0.0.1:19329",
+ "origin": "http://127.0.0.1:8765",
+ "tiers": {
+  "eco": {
+   "pfx": {
+    "disposed": false,
+    "enabled": false,
+    "width": 0,
+    "height": 0,
+    "bloomWidth": 0,
+    "bloomHeight": 0,
+    "passes": 0,
+    "srgbTarget": true,
+    "displaySpace": true,
+    "quality": {
+     "postfx": false,
+     "rcas": false,
+     "rcasStrength": 0,
+     "bloomStrength": 0,
+     "bloomThreshold": 0.5,
+     "vignetteStrength": 0
+    },
+    "lights": 0,
+    "particles": 0,
+    "haze": 0,
+    "atmosphere": {
+     "enabled": true,
+     "level": 0,
+     "family": "battle",
+     "lights": 0,
+     "particles": 0,
+     "haze": 0,
+     "drawCalls": 0,
+     "bands": {
+      "far": 1.1264516129032258,
+      "mid": 0.7496774193548387,
+      "near": 0.7238709677419355
+     },
+     "hazeStrength": 0
+    }
+   },
+   "atmo": {
+    "enabled": true,
+    "level": 0,
+    "family": "battle",
+    "lights": 0,
+    "particles": 0,
+    "haze": 0,
+    "drawCalls": 0,
+    "bands": {
+     "far": 1.1264516129032258,
+     "mid": 0.7496774193548387,
+     "near": 0.7238709677419355
+    },
+    "hazeStrength": 0
+   }
+  },
+  "balanced": {
+   "pfx": {
+    "disposed": false,
+    "enabled": true,
+    "width": 1309,
+    "height": 589,
+    "bloomWidth": 654,
+    "bloomHeight": 294,
+    "passes": 5,
+    "srgbTarget": true,
+    "displaySpace": true,
+    "quality": {
+     "postfx": true,
+     "rcas": true,
+     "rcasStrength": 0.45,
+     "bloomStrength": 0.1,
+     "bloomThreshold": 0.5,
+     "vignetteStrength": 0
+    },
+    "lights": 1,
+    "particles": 48,
+    "haze": 3,
+    "atmosphere": {
+     "enabled": true,
+     "level": 1,
+     "family": "battle",
+     "lights": 1,
+     "particles": 48,
+     "haze": 3,
+     "drawCalls": 2,
+     "bands": {
+      "far": 1.1264516129032258,
+      "mid": 0.7496774193548387,
+      "near": 0.7238709677419355
+     },
+     "hazeStrength": 0.6
+    }
+   },
+   "atmo": {
+    "enabled": true,
+    "level": 1,
+    "family": "battle",
+    "lights": 1,
+    "particles": 48,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.1264516129032258,
+     "mid": 0.7496774193548387,
+     "near": 0.7238709677419355
+    },
+    "hazeStrength": 0.6
+   }
+  },
+  "storybook": {
+   "pfx": {
+    "disposed": false,
+    "enabled": true,
+    "width": 1746,
+    "height": 786,
+    "bloomWidth": 873,
+    "bloomHeight": 393,
+    "passes": 5,
+    "srgbTarget": true,
+    "displaySpace": true,
+    "quality": {
+     "postfx": true,
+     "rcas": true,
+     "rcasStrength": 0.6,
+     "bloomStrength": 0.2,
+     "bloomThreshold": 0.42,
+     "vignetteStrength": 0.1
+    },
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "atmosphere": {
+     "enabled": true,
+     "level": 2,
+     "family": "battle",
+     "lights": 1,
+     "particles": 80,
+     "haze": 3,
+     "drawCalls": 2,
+     "bands": {
+      "far": 1.1264516129032258,
+      "mid": 0.7496774193548387,
+      "near": 0.7238709677419355
+     },
+     "hazeStrength": 1
+    }
+   },
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "battle",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.1264516129032258,
+     "mid": 0.7496774193548387,
+     "near": 0.7238709677419355
+    },
+    "hazeStrength": 1
+   }
+  },
+  "live": {
+   "enabled": true,
+   "level": 2,
+   "family": "battle",
+   "lights": 3,
+   "particles": 80,
+   "haze": 3,
+   "drawCalls": 2,
+   "bands": {
+    "far": 1.1264516129032258,
+    "mid": 0.7496774193548387,
+    "near": 0.7238709677419355
+   },
+   "hazeStrength": 1
+  }
+ },
+ "ab": [
+  {
+   "name": "battle-goblin",
+   "base": "artifacts/screenshots/v2.1-ultra/v21-ab-v20-battle-goblin.png",
+   "next": "artifacts/screenshots/v2.1-ultra/v21-ab-v21-storybook-battle-goblin.png",
+   "before": {
+    "mean": 0.3151783049106598,
+    "clipped": 0.0012244180596781753,
+    "dark_mean": 0.0773259699344635,
+    "dark_frac": 0.15436910899338646,
+    "p99": 0.8126407861709595
+   },
+   "after": {
+    "mean": 0.32043376564979553,
+    "clipped": 0.0013520022913086497,
+    "dark_mean": 0.0773727297782898,
+    "dark_frac": 0.154154298807478,
+    "p99": 0.8264468312263489
+   },
+   "clip_delta": 0.00012758423163047438,
+   "clip_rel": 0.10419989367357786,
+   "dark_rel": 0.0006047107312837403,
+   "mean_rel": 0.016674563754080253,
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "battle",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.1264516129032258,
+     "mid": 0.7496774193548387,
+     "near": 0.7238709677419355
+    },
+    "hazeStrength": 1
+   },
+   "calls": 90
+  },
+  {
+   "name": "village-ringford",
+   "base": "artifacts/screenshots/v2.1-ultra/v21-ab-v20-village-ringford.png",
+   "next": "artifacts/screenshots/v2.1-ultra/v21-ab-v21-storybook-village-ringford.png",
+   "before": {
+    "mean": 0.19265761971473694,
+    "clipped": 0.0005676196427641515,
+    "dark_mean": 0.05909663438796997,
+    "dark_frac": 0.40108706972868824,
+    "p99": 0.7870985865592957
+   },
+   "after": {
+    "mean": 0.19528253376483917,
+    "clipped": 0.000593657241056085,
+    "dark_mean": 0.05911637842655182,
+    "dark_frac": 0.4007485809508931,
+    "p99": 0.80247962474823
+   },
+   "clip_delta": 0.000026037598291933487,
+   "clip_rel": 0.04587155963302741,
+   "dark_rel": 0.000334097513104187,
+   "mean_rel": 0.013624761138380485,
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "forest",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.2876310272536688,
+     "mid": 0.710691823899371,
+     "near": 0.6016771488469601
+    },
+    "hazeStrength": 1
+   },
+   "calls": 236
+  },
+  {
+   "name": "swamp-velvet",
+   "base": "artifacts/screenshots/v2.1-ultra/v21-ab-v20-swamp-velvet.png",
+   "next": "artifacts/screenshots/v2.1-ultra/v21-ab-v21-storybook-swamp-velvet.png",
+   "before": {
+    "mean": 0.10146112740039825,
+    "clipped": 0.0000670468156017289,
+    "dark_mean": 0.0517708994448185,
+    "dark_frac": 0.7103147945633494,
+    "p99": 0.5172844529151917
+   },
+   "after": {
+    "mean": 0.1020318791270256,
+    "clipped": 0.0000670468156017289,
+    "dark_mean": 0.05190615355968475,
+    "dark_frac": 0.7098871270114044,
+    "p99": 0.5253576636314392
+   },
+   "clip_delta": 0,
+   "clip_rel": 0,
+   "dark_rel": 0.0026125509951864215,
+   "mean_rel": 0.005625324114278564,
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "swamp",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.3425837320574163,
+     "mid": 0.6267942583732057,
+     "near": 0.630622009569378
+    },
+    "hazeStrength": 1
+   },
+   "calls": 123
+  },
+  {
+   "name": "oswald-dark",
+   "base": "artifacts/screenshots/v2.1-ultra/v21-ab-v20-oswald-dark.png",
+   "next": "artifacts/screenshots/v2.1-ultra/v21-ab-v21-storybook-oswald-dark.png",
+   "before": {
+    "mean": 0.2585606276988983,
+    "clipped": 0.04779331354475863,
+    "dark_mean": 0.03664473071694374,
+    "dark_frac": 0.46290358277352495,
+    "p99": 1
+   },
+   "after": {
+    "mean": 0.2608151137828827,
+    "clipped": 0.04782976618236734,
+    "dark_mean": 0.03664496913552284,
+    "dark_frac": 0.46282677185856375,
+    "p99": 1
+   },
+   "clip_delta": 0.000036452637608708205,
+   "clip_rel": 0.0007627141728637451,
+   "dark_rel": 0.000006506217249710143,
+   "mean_rel": 0.008719371174368405,
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "dark",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 0.9968503937007874,
+     "mid": 0.889763779527559,
+     "near": 0.7133858267716535
+    },
+    "hazeStrength": 1
+   },
+   "calls": 90
+  }
+ ],
+ "sweep": [
+  {
+   "name": "forest",
+   "i": 0,
+   "x": 80,
+   "file": "artifacts/screenshots/v2.1-ultra/s2-haze-forest-0.png",
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "forest",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.2876310272536688,
+     "mid": 0.710691823899371,
+     "near": 0.6016771488469601
+    },
+    "hazeStrength": 1
+   },
+   "calls": 238
+  },
+  {
+   "name": "forest",
+   "i": 1,
+   "x": 200,
+   "file": "artifacts/screenshots/v2.1-ultra/s2-haze-forest-1.png",
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "forest",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.2876310272536688,
+     "mid": 0.710691823899371,
+     "near": 0.6016771488469601
+    },
+    "hazeStrength": 1
+   },
+   "calls": 238
+  },
+  {
+   "name": "forest",
+   "i": 2,
+   "x": 560,
+   "file": "artifacts/screenshots/v2.1-ultra/s2-haze-forest-2.png",
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "forest",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.2876310272536688,
+     "mid": 0.710691823899371,
+     "near": 0.6016771488469601
+    },
+    "hazeStrength": 1
+   },
+   "calls": 240
+  },
+  {
+   "name": "swamp",
+   "i": 0,
+   "x": 80,
+   "file": "artifacts/screenshots/v2.1-ultra/s2-haze-swamp-0.png",
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "swamp",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.3425837320574163,
+     "mid": 0.6267942583732057,
+     "near": 0.630622009569378
+    },
+    "hazeStrength": 1
+   },
+   "calls": 123
+  },
+  {
+   "name": "swamp",
+   "i": 1,
+   "x": 100,
+   "file": "artifacts/screenshots/v2.1-ultra/s2-haze-swamp-1.png",
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "swamp",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.3425837320574163,
+     "mid": 0.6267942583732057,
+     "near": 0.630622009569378
+    },
+    "hazeStrength": 1
+   },
+   "calls": 123
+  },
+  {
+   "name": "swamp",
+   "i": 2,
+   "x": 460,
+   "file": "artifacts/screenshots/v2.1-ultra/s2-haze-swamp-2.png",
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "swamp",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.3425837320574163,
+     "mid": 0.6267942583732057,
+     "near": 0.630622009569378
+    },
+    "hazeStrength": 1
+   },
+   "calls": 123
+  }
+ ],
+ "perf": {
+  "frames": 299,
+  "raf": {
+   "avg": 16.666,
+   "p95": 16.7,
+   "max": 16.8
+  },
+  "calls": {
+   "avg": 90,
+   "max": 90
+  },
+  "atmo": {
+   "enabled": true,
+   "level": 2,
+   "family": "battle",
+   "lights": 1,
+   "particles": 80,
+   "haze": 3,
+   "drawCalls": 2,
+   "bands": {
+    "far": 1.1264516129032258,
+    "mid": 0.7496774193548387,
+    "near": 0.7238709677419355
+   },
+   "hazeStrength": 1
+  },
+  "foes": 10
+ },
+ "drawDelta": {
+  "off": 77,
+  "on": 79,
+  "delta": 2
+ },
+ "liveLights": {
+  "enabled": true,
+  "level": 2,
+  "family": "battle",
+  "lights": 3,
+  "particles": 80,
+  "haze": 3,
+  "drawCalls": 2,
+  "bands": {
+   "far": 1.1264516129032258,
+   "mid": 0.7496774193548387,
+   "near": 0.7238709677419355
+  },
+  "hazeStrength": 1
+ }
+}

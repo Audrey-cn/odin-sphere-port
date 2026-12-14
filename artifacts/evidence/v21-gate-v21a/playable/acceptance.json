@@ -1,0 +1,292 @@
+[
+ {
+  "name": "IDLE 帧推进",
+  "pass": true,
+  "detail": "progress 0.00→0.03"
+ },
+ {
+  "name": "行走(左)+朝向",
+  "pass": true,
+  "detail": "x=-670 facing=-1"
+ },
+ {
+  "name": "行走(右)+朝向",
+  "pass": true,
+  "detail": "x=-418 facing=1"
+ },
+ {
+  "name": "连段 1→2",
+  "pass": true,
+  "detail": "ATTACK→ATTACK2"
+ },
+ {
+  "name": "连段结束回 IDLE",
+  "pass": true,
+  "detail": "IDLE"
+ },
+ {
+  "name": "水晶命中计分",
+  "pass": true,
+  "detail": "score=2"
+ },
+ {
+  "name": "跳跃状态",
+  "pass": true,
+  "detail": "JUMP"
+ },
+ {
+  "name": "落地回 IDLE",
+  "pass": true,
+  "detail": "IDLE"
+ },
+ {
+  "name": "跳跃有高度",
+  "pass": true,
+  "detail": "state=JUMP y=145.5"
+ },
+ {
+  "name": "二段跳",
+  "pass": true,
+  "detail": "vy=768.0 y=262.8"
+ },
+ {
+  "name": "关德琳不能无限跳",
+  "pass": true,
+  "detail": "vy=642.0"
+ },
+ {
+  "name": "重力落地",
+  "pass": true,
+  "detail": "grounded=true y=0.00 state=IDLE"
+ },
+ {
+  "name": "场景左边界钳制玩家",
+  "pass": true,
+  "detail": "x=-1166.56"
+ },
+ {
+  "name": "镜头左边界钳制",
+  "pass": true,
+  "detail": "camX=-779.90"
+ },
+ {
+  "name": "场景右边界钳制玩家",
+  "pass": true,
+  "detail": "x=268.00"
+ },
+ {
+  "name": "平台落地",
+  "pass": true,
+  "detail": "grounded=true y=60.0"
+ },
+ {
+  "name": "走出平台落回地面",
+  "pass": true,
+  "detail": "grounded=true y=0.0 x=-912.5"
+ },
+ {
+  "name": "敌人被击伤",
+  "pass": true,
+  "detail": "hp 1"
+ },
+ {
+  "name": "敌人被击破",
+  "pass": true,
+  "detail": "DEAD"
+ },
+ {
+  "name": "击破加分",
+  "pass": true,
+  "detail": "score=4"
+ },
+ {
+  "name": "敌人重生",
+  "pass": true,
+  "detail": "IDLE/hp2"
+ },
+ {
+  "name": "玩家可被击伤",
+  "pass": true,
+  "detail": "hp=1 x=-235"
+ },
+ {
+  "name": "格挡减免",
+  "pass": true,
+  "detail": "hp=3"
+ },
+ {
+  "name": "可互动物件被击碎/计分",
+  "pass": true,
+  "detail": "score 0→4"
+ },
+ {
+  "name": "HUD 同步",
+  "pass": true,
+  "detail": "{\"s\":\"ATTACK3\",\"h\":\"♥♥♥\",\"n\":\"4\"}"
+ },
+ {
+  "name": "敌人巡逻（玩家在警戒范围外）",
+  "pass": true,
+  "detail": "state=WALK x=-66.0"
+ },
+ {
+  "name": "受击后退",
+  "pass": true,
+  "detail": "x=-138.4 hp=1"
+ },
+ {
+  "name": "包夹上限（同时攻击≤2）",
+  "pass": true,
+  "detail": "maxAttackers=2"
+ },
+ {
+  "name": "投射物生成",
+  "pass": true,
+  "detail": "maxProjectiles=1"
+ },
+ {
+  "name": "投射物命中扣血",
+  "pass": true,
+  "detail": "hp=1"
+ },
+ {
+  "name": "格挡投射物",
+  "pass": true,
+  "detail": "hp=3"
+ },
+ {
+  "name": "动作切换交叉淡入",
+  "pass": true,
+  "detail": "fade=0.44 ghosts=25 matched=23"
+ },
+ {
+  "name": "淡入结束无残留",
+  "pass": true,
+  "detail": "fade=1.00 ghosts=0"
+ },
+ {
+  "name": "击破特效与震屏",
+  "pass": true,
+  "detail": "dead=true shake=0.17 particles=28"
+ },
+ {
+  "name": "击破/命中音效触发",
+  "pass": true,
+  "detail": "{\"S_DEFAULT_S102\":14,\"S_DEFAULT_S103\":9,\"enemyAttack\":22,\"GWENDLYN_0167\":6,\"GWENDLYN_0104\":6,\"GWENDLYN_0100\":12,\"break\":5,\"GWENDLYN_0169\":4,\"GWENDLYN_0105\":4,\"hit\":5,\"S_DEFAULT_S111\":4,\"S_DEFAULT_S116\":4,\"GWENDLYN_0115\":1,\"kill\":3,\"GWENDLYN_0171\":2,\"GWENDLYN_0106\":2,\"GWENDLYN_DMG\":7,\"OSWALD_0348\":2,\"guard\":5,\"ko\":1,\"pendingSamples\":0,\"now\":0,\"step\":9,\"jump\":5,\"land\":4}"
+ },
+ {
+  "name": "K.O. 演出触发",
+  "pass": true,
+  "detail": "state=KO fade=0.10"
+ },
+ {
+  "name": "K.O. 黑屏后重生",
+  "pass": true,
+  "detail": "state=IDLE hp=3 x=-600.0 fade=0"
+ },
+ {
+  "name": "整关场景 area01_01 加载",
+  "pass": true,
+  "detail": "sceneLoaded=Area01_01:743 base=417 extra=326"
+ },
+ {
+  "name": "kind11 门线出口",
+  "pass": true,
+  "detail": "exits=2"
+ },
+ {
+  "name": "场景层动画",
+  "pass": true,
+  "detail": "layers=585 moved=0→346"
+ },
+ {
+  "name": "整关场景 area03_03 加载",
+  "pass": true,
+  "detail": "sceneLoaded=Area03_03:284 base=259 extra=25"
+ },
+ {
+  "name": "镜头纵向跟随",
+  "pass": true,
+  "detail": "camY=399.2"
+ },
+ {
+  "name": "Gwen 线性场景回放",
+  "pass": true,
+  "detail": "{\"name\":\"gwen\",\"step\":0,\"next\":\"Area54_a_00\",\"scene\":\"Area54_a_18\",\"chapter\":\"1_Valentine\",\"stage\":\"MAPSTAGE07\",\"residents\":[],\"mode\":\"linear\",\"complete\":false,\"paused\":false,\"transit\":false,\"switching\":false,\"actions\":[],\"total\":139}"
+ },
+ {
+  "name": "路线房间字幕",
+  "pass": true,
+  "detail": "story={\"table\":\"msgsheet/DramaMsg_GWE_REST1\",\"count\":3,\"index\":0,\"text\":\"關德琳殿下\"} canvas=block"
+ },
+ {
+  "name": "线性回放原地切换",
+  "pass": true,
+  "detail": "step=1 Area54_a_00 inPlace=true"
+ },
+ {
+  "name": "Area30 场景与目标数据",
+  "pass": true,
+  "detail": "scene=Area30:123 exits=1 spawns=2"
+ },
+ {
+  "name": "Area30 出生（含延迟）",
+  "pass": true,
+  "detail": "59f=1 61f=brigand,elfknight"
+ },
+ {
+  "name": "Area30 出口目标触发",
+  "pass": true,
+  "detail": "done=true x=-336.6 hp=3 frames=188"
+ },
+ {
+  "name": "Area30 过关演出",
+  "pass": true,
+  "detail": "clearDone=true"
+ },
+ {
+  "name": "波次清场推进",
+  "pass": true,
+  "detail": "kill=kill wave=1 enemies=brigand"
+ },
+ {
+  "name": "投射物阻挡判定",
+  "pass": true,
+  "detail": "enemy=enemy prop=prop platform=platform none=null"
+ },
+ {
+  "name": "hitbox 数据接入",
+  "pass": true,
+  "detail": "[null,[-13,163],[-13,163],null]"
+ },
+ {
+  "name": "多主角加载（Oswald）",
+  "pass": true,
+  "detail": "title=Odin Sphere Port — oswald state=IDLE→ATTACK"
+ },
+ {
+  "name": "新增敌人生成",
+  "pass": true,
+  "detail": "enemies=axeknight,mage"
+ },
+ {
+  "name": "触屏按钮",
+  "pass": true,
+  "detail": "display=flex state=ATTACK"
+ },
+ {
+  "name": "全场景浏览",
+  "pass": true,
+  "detail": "场景 80/469：area04_a04（Q/E 切换）"
+ },
+ {
+  "name": "文本字幕（SD_Font）",
+  "pass": true,
+  "detail": "table=msgsheet/DramaMsg_GWE4 n=15 canvas=block"
+ },
+ {
+  "name": "训练场全敌名单",
+  "pass": true,
+  "detail": "missing=- n=14"
+ }
+]

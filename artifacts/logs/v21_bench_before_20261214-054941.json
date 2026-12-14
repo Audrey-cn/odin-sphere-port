@@ -1,0 +1,26 @@
+{
+ "label": "before",
+ "stamp": "20261214-054941",
+ "query": "?campaign=gwen&node=4&bgm=off",
+ "foes": 10,
+ "frames": 300,
+ "scriptMsPerFrame": 2.048,
+ "taskMsPerFrame": 2.531,
+ "raf": {
+  "avg": 16.666,
+  "p95": 16.8,
+  "max": 16.8
+ },
+ "calls": {
+  "avg": 148,
+  "max": 148,
+  "end": 148
+ },
+ "triangles": 65798,
+ "memory": {
+  "geometries": 185,
+  "textures": 10,
+  "heap": 157129212
+ },
+ "quality": "{\"name\":\"balanced\",\"preset\":{\"postfx\":true,\"rcas\":true,\"rcasStrength\":0.45,\"bloom\":true,\"bloomStrength\":0.1,\"bloomThreshold\":0.5,\"vignette\":false,\"vignetteStrength\":0,\"dprMax\":1.5,\"interp\":true,\"skipIdleRender\":false}}"
+}

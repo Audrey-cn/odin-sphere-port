@@ -23,6 +23,9 @@ MIME = {
     ".json": "application/json", ".png": "image/png", ".webp": "image/webp",
     ".jpg": "image/jpeg", ".mp3": "audio/mpeg", ".wav": "audio/wav",
     ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".woff2": "font/woff2",
+    # gzip_static / brotli_static counterparts: request-time only, the served
+    # Content-Type follows the logical name (X.json -> X.json.br).
+    ".br": "application/octet-stream", ".gz": "application/octet-stream",
 }
 CODE = {".html", ".css", ".js", ".mjs"}
 
@@ -62,7 +65,7 @@ def open_asset(root, path):
     return file, file.open("rb")
 
 
-def wants_gzip(header):
+def accepts(header, coding):
     qualities = {}
     for entry in header.lower().split(","):
         name, _, params = entry.strip().partition(";")
@@ -71,7 +74,38 @@ def wants_gzip(header):
             qualities[name.strip()] = 0 < float(q) <= 1
         except ValueError:
             pass
-    return qualities.get("gzip", qualities.get("*", False))
+    return qualities.get(coding, qualities.get("*", False))
+
+
+def wants_gzip(header):
+    return accepts(header, "gzip")
+
+
+def open_static(root, path, accept_encoding):
+    """Map X.json to its precompressed X.json.br / X.json.gz (gzip_static /
+    brotli_static). The raw name wins when it still exists, so a partial
+    conversion never changes the served bytes.
+
+    Returns (path, stream, content_encoding) where content_encoding is
+    None for raw files. Both gzip and brotli are understood by every
+    browser this build targets; a client that accepts neither gets 404
+    rather than a mislabelled body.
+    """
+    try:
+        path, stream = open_asset(root, path)
+        return path, stream, None
+    except (OSError, ValueError, RuntimeError):
+        if not path.endswith(".json"):
+            raise
+        for suffix, coding in ((".br", "br"), (".gz", "gzip")):
+            if not accepts(accept_encoding, coding):
+                continue
+            try:
+                path, stream = open_asset(root, path + suffix)
+                return path, stream, coding
+            except (OSError, ValueError, RuntimeError):
+                continue
+        raise
 
 
 def modified_since(date, mtime):
@@ -147,31 +181,38 @@ class GameHandler(BaseHTTPRequestHandler):
             if url.path in ("/", "/src"):
                 suffix = "?" + url.query if url.query else ""
                 return self.respond(302, 0, {"Location": "/src/" + suffix})
-            path, stream = open_asset(self.server.root, url.path)
+            path, stream, encoding = open_static(
+                self.server.root, url.path, self.headers.get("Accept-Encoding", ""))
         except (OSError, ValueError, RuntimeError):
             return self.respond(404, 0)
         with stream:
             try:
-                self.serve_file(path, stream)
+                self.serve_file(path, stream, encoding)
             except (BrokenPipeError, ConnectionResetError):
                 self.close_connection = True  # browser cancelled an audio seek
 
     do_HEAD = do_GET
 
-    def serve_file(self, path, stream):
+    def serve_file(self, path, stream, encoding=None):
         info = os.fstat(stream.fileno())
         size = info.st_size
-        mime = MIME[path.suffix]
+        logical = path
+        if encoding:
+            logical = path.with_name(path.name[: -len(path.suffix)])
+        mime = MIME[logical.suffix]
         audio = mime.startswith("audio/")
-        varies = size >= 1024 and path.suffix in CODE | {".json"}
-        compressed = varies and wants_gzip(self.headers.get("Accept-Encoding", ""))
-        etag = '"%x-%x-%x-%d"' % (info.st_ino, info.st_mtime_ns, size, compressed)
+        varies = size >= 1024 and logical.suffix in CODE | {".json"}
+        # A precompressed body is already encoded; otherwise fall back to
+        # compressing the raw text on the fly (keeps v1.5 behaviour).
+        compressed = encoding or (varies and wants_gzip(self.headers.get("Accept-Encoding", "")))
+        etag = '"%x-%x-%x-%d"' % (info.st_ino, info.st_mtime_ns, size,
+                                   1 if compressed else 0)
         headers = {"Content-Type": mime, "Last-Modified": self.date_time_string(info.st_mtime),
                    "ETag": etag, "Cache-Control": "private, no-cache"}
         if varies:
             headers["Vary"] = "Accept-Encoding"
         if compressed:
-            headers["Content-Encoding"] = "gzip"
+            headers["Content-Encoding"] = "gzip" if compressed is True else compressed
         if audio:
             headers["Accept-Ranges"] = "bytes"
 
@@ -184,7 +225,8 @@ class GameHandler(BaseHTTPRequestHandler):
             return self.respond(304, None, headers)
 
         if compressed:
-            data = gzip.compress(stream.read(), compresslevel=4, mtime=0)
+            # `encoding` means the bytes on disk are already gzip/brotli.
+            data = stream.read() if encoding else gzip.compress(stream.read(), compresslevel=4, mtime=0)
             self.respond(200, len(data), headers)
             if self.command != "HEAD":
                 self.wfile.write(data)
@@ -224,6 +266,8 @@ def selftest():
         data.mkdir(parents=True)
         raw = b'["' + b"x" * 2048 + b'"]'
         (data / "scene.json").write_bytes(raw)
+        # gzip_static: the raw name is gone, only the encoded sibling exists.
+        (data / "only-gz.json.gz").write_bytes(gzip.compress(raw, 9, mtime=0))
         (root / "src/game.js").write_bytes(b"//" + raw)
         (data / "clip.mp3").write_bytes(b"0123456789")
         (root / "private.json").write_bytes(b"private")
@@ -268,6 +312,12 @@ def selftest():
             request(url, 304, {"If-Modified-Since": h["Last-Modified"]})
             assert request(url, 200, {"If-None-Match": h["ETag"], "Accept-Encoding": "gzip;q=0",
                                       "If-Modified-Since": h["Last-Modified"]})[1] == raw
+            # gzip_static: X.json resolves to X.json.gz and is served pre-encoded.
+            url = "/data/web/only-gz.json"
+            h, body = request(url, 200, gz)
+            assert h["Content-Encoding"] == "gzip" and gzip.decompress(body) == raw
+            assert h["Content-Type"] == "application/json"
+            request(url, 404, {"Accept-Encoding": "identity"})
             url = "/data/web/clip.mp3"
             h, body = request(url, 200, method="HEAD")
             assert h["Content-Length"] == "10" and not body

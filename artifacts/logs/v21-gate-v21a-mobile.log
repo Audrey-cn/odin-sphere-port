@@ -1,0 +1,13 @@
+PASS mobile layout [ 873, 393 ] 7 buttons
+PASS mobile touch {
+  jump: 69.33871689189189,
+  attack: 'ATTACK',
+  move: { from: 60.01, to: 192.01 }
+}
+PASS mobile potion { cast: 1, landed: 1, visuals: 1, zones: 1, bursts: 0 }
+mobile room 5 {"step":14,"fps":60.2,"p95Ms":16.8,"textures":37,"geometries":593,"heapMB":286}
+mobile room 10 {"step":19,"fps":60.2,"p95Ms":16.8,"textures":16,"geometries":439,"heapMB":293}
+mobile room 15 {"step":24,"fps":60.2,"p95Ms":16.8,"textures":21,"geometries":410,"heapMB":229}
+mobile room 20 {"step":29,"fps":60.1,"p95Ms":16.7,"textures":17,"geometries":449,"heapMB":293}
+mobile room 25 {"step":34,"fps":60.2,"p95Ms":16.7,"textures":23,"geometries":508,"heapMB":325}
+PASS mobile {"layout":[873,393],"fps":{"avg":60.2,"min":59.2},"final":{"textures":23,"geometries":508,"heapMB":325}}

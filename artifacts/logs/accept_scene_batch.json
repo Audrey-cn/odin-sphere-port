@@ -1,0 +1,99 @@
+{
+ "ok": true,
+ "rooms": [
+  {
+   "name": "battle",
+   "calls": 124,
+   "before": 167
+  },
+  {
+   "name": "village",
+   "calls": 255,
+   "before": 257
+  },
+  {
+   "name": "swamp",
+   "calls": 209,
+   "before": 215
+  },
+  {
+   "name": "oswald",
+   "calls": 132,
+   "before": 160
+  }
+ ],
+ "pixels": [
+  {
+   "case": "battle-x0",
+   "vs": "noquads",
+   "same": false,
+   "diff": 5379,
+   "max": 83,
+   "pixels": 2595481
+  },
+  {
+   "case": "battle-x1",
+   "vs": "noquads",
+   "same": false,
+   "diff": 5341,
+   "max": 85,
+   "pixels": 2595481
+  },
+  {
+   "case": "battle-x2",
+   "vs": "noquads",
+   "same": false,
+   "diff": 5352,
+   "max": 85,
+   "pixels": 2595481
+  },
+  {
+   "case": "battle-x3",
+   "vs": "noquads",
+   "same": false,
+   "diff": 5550,
+   "max": 85,
+   "pixels": 2595481
+  },
+  {
+   "case": "freeze-vs-before",
+   "vs": "before",
+   "same": false,
+   "diff": 2207117,
+   "max": 220,
+   "pixels": 2595481
+  }
+ ],
+ "checks": [
+  {
+   "id": "battle-under-55",
+   "pass": false,
+   "calls": 124
+  },
+  {
+   "id": "noquads-calls",
+   "pass": false,
+   "calls": 169
+  },
+  {
+   "id": "scene-anim-present",
+   "pass": true
+  }
+ ],
+ "animScene": {
+  "layers": 117,
+  "idx": [
+   1,
+   0,
+   0,
+   0
+  ],
+  "times": [
+   3,
+   21,
+   3,
+   3
+  ],
+  "moved": 33
+ }
+}

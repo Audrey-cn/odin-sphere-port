@@ -44,6 +44,7 @@ import { Enemy } from "./enemy.js";
 import { canPress, contactDistance, spaceBodies } from "./bodies.js";
 import { loadScene, prepareScene, sceneStats, setTextureQuality } from "./scene-loader.js";
 import {createPostFX} from "./postfx.js";
+import {createAtmosphere} from "./atmosphere.js";
 import {applyTo as applyQuality, getQuality, getPreset as qualityPreset, setQuality,
   subscribe as subscribeQuality} from "./quality.js";
 import {createInterp} from "./render-interp.js";
@@ -218,11 +219,16 @@ setTextureQuality(getQuality(), renderer);
 subscribeQuality(() => {
   applyQuality(renderer, postfx);
   setTextureQuality(getQuality(), renderer);
+  atmosphere.setQuality(getQuality());
   resize();
 });
 
 const scene = new THREE.Scene();
 const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, -1000, 1000);
+// v2.1 绘本光影/空气透视/氛围粒子：只在 balanced/storybook 启用，eco 零开销。
+const atmosphere = createAtmosphere(scene, camera);
+atmosphere.setQuality(getQuality());
+postfx.setAuxInfo(() => atmosphere.info());
 
 let portalParams,portalScenes,drawGateLights,dormantLight,pointTable,arrivalTable,battleTable,pointMenu,points=new Set();
 const drawHud = createHud({version:V,onPortals:campaign?(data,image)=>{
@@ -2862,7 +2868,54 @@ function projectShadows() {
 // One paint path for the 3D canvas: postfx owns the quality switch and falls
 // back to a direct draw for eco / after dispose.
 function paint() {
+  // eco：level=0 时连 update/setHaze 都不调用，渲染路径与 v2.0 完全一致。
+  if (atmosphere && atmosphere.level > 0) {
+    atmosphere.update({
+      cameraX: camera.position.x, cameraY: camera.position.y,
+      viewW: state.viewW, viewH: state.viewH,
+      // 章节 family（如 "1_Valentine"）来自 routes.json；debug 房没有 room 时
+      // atmosphere 内部按 sceneId 前缀兜底。
+      family: room?.chapter, sceneId: sceneObj?.id,
+      layers: sceneObj?.layers,
+      charId,
+      hero: {
+        x: anim?.group?.position.x ?? state.x,
+        y: anim?.group?.position.y ?? heroY(),
+        attack: !!attacking(),
+      },
+      sources: atmosphereSources(),
+    });
+    postfx.setHaze(atmosphere.haze());
+  }
   postfx.render(scene, camera);
+}
+
+// 只收集当前场景真实存在、且位置能从运行时对象取到的发光源：
+// phozon 晶体、技能 burst、Mercedes 箭/冰/连射。火把与场景静态灯在 2D OSB
+// 里没有独立对象，明确不伪造（docs/137 v2.1）。
+function atmosphereSources() {
+  const out = [];
+  for (const f of lights?.fx ?? []) {
+    const p = f?.group?.position;
+    if (p) out.push({kind: "skill", x: p.x, y: p.y});
+  }
+  for (const b of arrows?.live ?? []) {
+    const p = b?.actor?.group?.position;
+    if (p) out.push({kind: "shot", x: p.x, y: p.y});
+  }
+  for (const b of ice?.active ?? []) {
+    const p = b?.actor?.group?.position;
+    if (p) out.push({kind: "shot", x: p.x, y: p.y});
+  }
+  for (const b of rapid?.active ?? []) {
+    const p = b?.actor?.group?.position;
+    if (p) out.push({kind: "shot", x: p.x, y: p.y});
+  }
+  for (const l of lights?.lights ?? []) {
+    const p = l?.actor?.group?.position;
+    if (p) out.push({kind: "phozon", x: p.x, y: p.y});
+  }
+  return out;
 }
 
 function render() {
@@ -5146,6 +5199,10 @@ window.__test = {
     return {name:getQuality(), preset:{...qualityPreset()}};
   },
   postfxInfo() { return postfx.info(); },
+  // v2.1 atmosphere probes: counts + toggle for same-location A/B.
+  atmosphereInfo() { return atmosphere.info(); },
+  atmosphere(on) { atmosphere.setEnabled(on !== false); return atmosphere.info(); },
+  atmosphereSources() { return atmosphereSources(); },
   interpState() { return interp?.state() ?? null; },
   bounds() { return { ...state.bounds }; },
   sceneAnim() {

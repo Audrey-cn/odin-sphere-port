@@ -1,0 +1,30 @@
+diff --git a/logs/active/20261214-v21-ultra-slim.md b/logs/active/20261214-v21-ultra-slim.md
+new file mode 100644
+index 0000000..081652a
+--- /dev/null
++++ b/logs/active/20261214-v21-ultra-slim.md
+@@ -0,0 +1,24 @@
++# RUN 20261214-v21-ultra-slim
++
++- 目标：v2.1 零画质损失瘦身 + 场景静态合批 + PS4 级绘本光影
++- 输入：data/web（552.69 MiB 去重）、src/js（v2.0 @71b7ba7 clean）
++- 环境：macOS Apple Silicon，headless Edge Metal（19327），play.py（8765）
++- 基线：DrawCalls 171（10 敌）、55 掌上尺寸
++- 证据等级：A 原数据 / B 网页适配 / C 禁止合入
++
++## 基线（主会话实测 2026-12-14）
++- 去重体积：552.69 MiB = m4a 315.84 / gz 121.42 / webp 75.16 / json 41.34 / 其他 ~1
++- 音频 afinfo：11.44h；event 6.76h@63k(187.55)、bgm 2.22h@80k(77.40)、npc 1.8h@32k(27.26)、voice+all 0.67h(34.86)、sfx 0.07h(3.25)
++- DrawCalls（campaign gwen node4 + 10 敌，balanced，300 帧）：**148** avg/end；script 2.048ms / task 2.531ms；rAF P95 16.8；heap 157 MB；geometries 185 / textures 10
++- 截图 calls：battle 167 / village 257 / swamp 215 / oswald 160（storybook、冻结帧）
++- JSON 关键发现：boss_leavanthan gzip 7.57 MiB → brotli q11 lgwin24 **0.115 MiB**，字节级 roundtrip 全等
++- play.py 缺陷：committed 版本缺 gzip_static，新进程对 1769 个 gz-only JSON 全 404；已修复并升级 br→gz
++
++## 合流结果（2026-12-14 14:30）
++- S3：1769 gz→br，121.42→56.11 MiB，字节级 1769/1769 全等；data/web 552.69→488.45 MiB；音频/WebP 未动（用户拍板）。
++- S1：实测推翻 v2.0 归因——battle 541 层中 117 层为动画场景层；安全静态合批几乎无收益（163→163），
++  合并 wrap 可到 124 但有 0.21% 像素差；纹理数组到 90 但黑块，已关。默认路径与 HEAD 0 像素差异。
++- S2：atmosphere 3 档；eco 0/0/0、balanced 48 粒子、storybook 80；光池≤8；总 +2 draw；P95 16.8ms；
++  高光裁剪 ≤0.013pp、暗部不降。
++- play.py：修复 gzip_static 丢失（新进程 1769 文件 404 → raw/br/gz 优先级），selftest PASS。
++- 门禁：touchpad/controls/mobile(60.2fps)/native UX/playable 58/58/finale 5/5/village_audio/scene_memory 全 PASS；五卷并发进行中。

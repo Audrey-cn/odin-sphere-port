@@ -1,0 +1,249 @@
+{
+ "stamp": "20261214-060448",
+ "cdp": "http://127.0.0.1:19329",
+ "origin": "http://127.0.0.1:8765",
+ "tiers": {
+  "eco": {
+   "pfx": {
+    "disposed": false,
+    "enabled": false,
+    "width": 0,
+    "height": 0,
+    "bloomWidth": 0,
+    "bloomHeight": 0,
+    "passes": 0,
+    "srgbTarget": true,
+    "displaySpace": true,
+    "quality": {
+     "postfx": false,
+     "rcas": false,
+     "rcasStrength": 0,
+     "bloomStrength": 0,
+     "bloomThreshold": 0.5,
+     "vignetteStrength": 0
+    },
+    "lights": 0,
+    "particles": 0,
+    "haze": 0,
+    "atmosphere": {
+     "enabled": true,
+     "level": 0,
+     "family": "battle",
+     "lights": 0,
+     "particles": 0,
+     "haze": 0,
+     "drawCalls": 0,
+     "bands": {
+      "far": 1.026890756302521,
+      "mid": 0.853781512605042,
+      "near": 0.719327731092437
+     },
+     "hazeStrength": 0
+    }
+   },
+   "atmo": {
+    "enabled": true,
+    "level": 0,
+    "family": "battle",
+    "lights": 0,
+    "particles": 0,
+    "haze": 0,
+    "drawCalls": 0,
+    "bands": {
+     "far": 1.026890756302521,
+     "mid": 0.853781512605042,
+     "near": 0.719327731092437
+    },
+    "hazeStrength": 0
+   }
+  },
+  "balanced": {
+   "pfx": {
+    "disposed": false,
+    "enabled": true,
+    "width": 1309,
+    "height": 589,
+    "bloomWidth": 654,
+    "bloomHeight": 294,
+    "passes": 5,
+    "srgbTarget": true,
+    "displaySpace": true,
+    "quality": {
+     "postfx": true,
+     "rcas": true,
+     "rcasStrength": 0.45,
+     "bloomStrength": 0.1,
+     "bloomThreshold": 0.5,
+     "vignetteStrength": 0
+    },
+    "lights": 1,
+    "particles": 48,
+    "haze": 3,
+    "atmosphere": {
+     "enabled": true,
+     "level": 1,
+     "family": "battle",
+     "lights": 1,
+     "particles": 48,
+     "haze": 3,
+     "drawCalls": 2,
+     "bands": {
+      "far": 1.026890756302521,
+      "mid": 0.853781512605042,
+      "near": 0.719327731092437
+     },
+     "hazeStrength": 0.6
+    }
+   },
+   "atmo": {
+    "enabled": true,
+    "level": 1,
+    "family": "battle",
+    "lights": 1,
+    "particles": 48,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.026890756302521,
+     "mid": 0.853781512605042,
+     "near": 0.719327731092437
+    },
+    "hazeStrength": 0.6
+   }
+  },
+  "storybook": {
+   "pfx": {
+    "disposed": false,
+    "enabled": true,
+    "width": 1746,
+    "height": 786,
+    "bloomWidth": 873,
+    "bloomHeight": 393,
+    "passes": 5,
+    "srgbTarget": true,
+    "displaySpace": true,
+    "quality": {
+     "postfx": true,
+     "rcas": true,
+     "rcasStrength": 0.6,
+     "bloomStrength": 0.2,
+     "bloomThreshold": 0.42,
+     "vignetteStrength": 0.1
+    },
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "atmosphere": {
+     "enabled": true,
+     "level": 2,
+     "family": "battle",
+     "lights": 1,
+     "particles": 80,
+     "haze": 3,
+     "drawCalls": 2,
+     "bands": {
+      "far": 1.026890756302521,
+      "mid": 0.853781512605042,
+      "near": 0.719327731092437
+     },
+     "hazeStrength": 1
+    }
+   },
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "battle",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.026890756302521,
+     "mid": 0.853781512605042,
+     "near": 0.719327731092437
+    },
+    "hazeStrength": 1
+   }
+  },
+  "live": {
+   "enabled": true,
+   "level": 2,
+   "family": "battle",
+   "lights": 3,
+   "particles": 80,
+   "haze": 3,
+   "drawCalls": 2,
+   "bands": {
+    "far": 1.026890756302521,
+    "mid": 0.853781512605042,
+    "near": 0.719327731092437
+   },
+   "hazeStrength": 1
+  }
+ },
+ "ab": [
+  {
+   "name": "battle-goblin",
+   "base": "artifacts/screenshots/v2.1-ultra/v21-ab-v20-battle-goblin.png",
+   "next": "artifacts/screenshots/v2.1-ultra/v21-ab-v21-storybook-battle-goblin.png",
+   "before": {
+    "mean": 0.3151750862598419,
+    "clipped": 0.001221814299848982,
+    "dark_mean": 0.07731989026069641,
+    "dark_frac": 0.15435934489402697,
+    "p99": 0.8126206994056702
+   },
+   "after": {
+    "mean": 0.32358941435813904,
+    "clipped": 0.0007453262511065979,
+    "dark_mean": 0.08340971171855927,
+    "dark_frac": 0.1149299588605947,
+    "p99": 0.8038121461868286
+   },
+   "clip_delta": -0.000476488048742384,
+   "clip_rel": -0.3899840170484816,
+   "dark_rel": 0.0787613825799551,
+   "mean_rel": 0.026697313541337586,
+   "atmo": {
+    "enabled": true,
+    "level": 2,
+    "family": "battle",
+    "lights": 1,
+    "particles": 80,
+    "haze": 3,
+    "drawCalls": 2,
+    "bands": {
+     "far": 1.026890756302521,
+     "mid": 0.853781512605042,
+     "near": 0.719327731092437
+    },
+    "hazeStrength": 1
+   },
+   "calls": 124
+  }
+ ],
+ "sweep": [],
+ "perf": null,
+ "drawDelta": {
+  "off": 111,
+  "on": 113,
+  "delta": 2
+ },
+ "liveLights": {
+  "enabled": true,
+  "level": 2,
+  "family": "battle",
+  "lights": 3,
+  "particles": 80,
+  "haze": 3,
+  "drawCalls": 2,
+  "bands": {
+   "far": 1.026890756302521,
+   "mid": 0.853781512605042,
+   "near": 0.719327731092437
+  },
+  "hazeStrength": 1
+ },
+ "error": "village-ringford mean brightness +6.5%",
+ "pageErrors": []
+}

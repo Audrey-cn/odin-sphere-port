@@ -1,0 +1,42 @@
+v2.1 gate v21a  cdp=http://127.0.0.1:19327 origin=http://127.0.0.1:8765
+--- touchpad: node tools/accept_touchpad.mjs
+PASS touchpad
+PASS rumble {"on":true,"calls":1,"off":false,"callsAfterDisabled":1}
+PASS modes {"keyboard":{"mode":"keyboard","body":"input-keys field-hud","attack":"J"},"gamepad":{"mode":"gamepad","body":"field-hud input-pad","attack":"X","hint":"左摇杆 移动　X 连击　A 跳跃　B 格挡　RB 闪避　LB 道具环　LT 技能列表　Back 地图　Start 暂停"},"touch":{"mode":"touch","body":"field-hud input-touch","attack":"攻"}}
+PASS touchpad {"layout":7,"drag":[720,300],"persist":[720,300],"modes":["keyboard","gamepad","touch"]}
+--- controls: node tools/accept_controls.mjs
+PASS controls
+PASS default controller confirmation resumes the saved room
+PASS held Y crosses only once, A opens skills, B returns and Start resumes
+PASS keyboard selection between stacked exits
+--- mobile: node tools/accept_mobile.mjs
+PASS mobile
+mobile room 20 {"step":29,"fps":60.1,"p95Ms":16.7,"textures":17,"geometries":449,"heapMB":293}
+mobile room 25 {"step":34,"fps":60.2,"p95Ms":16.7,"textures":23,"geometries":508,"heapMB":325}
+PASS mobile {"layout":[873,393],"fps":{"avg":60.2,"min":59.2},"final":{"textures":23,"geometries":508,"heapMB":325}}
+--- mobile_native: node tools/accept_mobile_native_ux.mjs
+PASS mobile_native
+PASS native UX {"viewports":["phone-873x393:4c/4t","tablet-1180x820:4c/4t","desktop-1280x720:0c/0t"],"stick":"60.01->282.76","capsule":{"label":"🗺️世界地圖","w":141,"h":44},"atlas":{"nodes":1,"closed":true},"ring":{"before":"0","after":{"index":"1"}},"skills":{"before":"1","after":"2"},"shop":{"mode":"buy","total":6},"cooking":{"before":"646","after":"644"},"v17":{"village":["attackKey","jumpKey","listKey","ringKey","settingsKey"],"absorb":"吸","emit":"灌","hidden":false,"heal":{"hp0":1,"hp1":58,"text":"芒果 +50HP"}}}
+--- playable: node tools/accept_playable.mjs
+PASS playable
+PASS  训练场全敌名单  missing=- n=14
+
+ACC: 58/58 checks passed
+--- finale: node tools/accept_finale.mjs
+PASS finale
+START MAPSTAGE04 boss_leavanthan hero gwen level 50 hp 1530 boss boss_leavanthan hp 19838 at 3663.1766666666663 0
+PASS MAPSTAGE04 boss_leavanthan { steps: 8856, battle: true, lift: false, hp: 1208, score: 271 }
+PASS [ 'F6_1_2' ] return to attic, no regular saves changed
+--- village_audio: node tools/accept_village_audio.mjs
+PASS village_audio
+PASS town BGM19+AMB27 peaks 0.00971, 0.01362
+PASS cook02 660 WALK, MOVE_B/D, MOVE_D_DISH, DISH_1/2, eating OTM, menu, NPC peaks 0.0424, 0.0027, 0.3949, 0.0028, 0.4130, 0.0128
+PASS worldMap BGM04 peaks 0.00115
+--- scene_memory: node tools/check_scene_memory.mjs --seed=artifacts/evidence/20261213-final4-odin-reading-fVRxjr/complete.json --steps=30
+PASS scene_memory
+  heapMBN: 173
+}
+PASS scene memory bounded
+--- five-book parallel (isolated browsers)
+PASS books
+SUMMARY fail=0  log=artifacts/logs/v21-gate-v21a.log  evidence=artifacts/evidence/v21-gate-v21a

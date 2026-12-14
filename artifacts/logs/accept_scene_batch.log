@@ -1,0 +1,16 @@
+[calls] battle: 167 -> 124
+[target] battle 124 >= 55 (animated scene layers kept independent)
+[calls] village: 257 -> 255
+[calls] swamp: 215 -> 209
+[calls] oswald: 160 -> 132
+[pixels] batch vs noquads x0: same=false diff=5379/2595481 max=83
+[risk] pixel mismatch at x0: {"same":false,"diff":5379,"max":83,"pixels":2595481}
+[pixels] batch vs noquads x1: same=false diff=5341/2595481 max=85
+[risk] pixel mismatch at x1: {"same":false,"diff":5341,"max":85,"pixels":2595481}
+[pixels] batch vs noquads x2: same=false diff=5352/2595481 max=85
+[risk] pixel mismatch at x2: {"same":false,"diff":5352,"max":85,"pixels":2595481}
+[pixels] batch vs noquads x3: same=false diff=5550/2595481 max=85
+[risk] pixel mismatch at x3: {"same":false,"diff":5550,"max":85,"pixels":2595481}
+[pixels] freeze vs before: same=false diff=2207117/2595481 max=220
+[risk] frozen frame differs from before: {"same":false,"diff":2207117,"max":220,"pixels":2595481}
+[accept] PASS -> artifacts/logs/accept_scene_batch.json

@@ -1,0 +1,11 @@
+{
+ "tag": "smoke",
+ "quality": "storybook",
+ "frames": 5,
+ "cdp": "http://127.0.0.1:19328",
+ "origin": "http://127.0.0.1:8765",
+ "shots": [],
+ "tool": "bench_v21_scene",
+ "time": "2026-12-14T05:56:29.354Z",
+ "error": "Timeout !window.__previousPage && window.__ready && document.readyState==='complete' http://127.0.0.1:8765/src/index.html?campaign=gwen&node=4&bgm=off&quaddbg=1 加载失败 · Invalid value used as weak map key重试改为自由探索返回书架"
+}
