@@ -3,6 +3,7 @@
 // 每个 quad 用 8×8 细分网格双线性映射（背景层多为梯形拼接）
 
 import * as THREE from "../vendor/three.module.js";
+import {quietCamera} from "./render-interp.js";
 
 // Parallelograms with affine UVs and constant colour have an exact
 // two-triangle representation. Keep the fine grid on all warped surfaces.
@@ -1053,6 +1054,7 @@ function assemble(sceneId,{data,motion,extra,tracks,affine,slots,textures,framin
     },
     // cameraX：视差平移；dt：动画层按 60fps 帧时序推进（0 = 暂停）
     update(cameraX, dt = 0, cameraY = 0, viewWidth = 800, player) {
+      quietCamera(root.parent,dt,player);
       // Body centre is 120 above the collision plane (player.y - 30).
       if (focus) {
         if (Number.isFinite(player?.x) && Number.isFinite(player?.y)) focus.set(player.x,player.y+90);
