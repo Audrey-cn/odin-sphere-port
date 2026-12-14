@@ -271,7 +271,13 @@ export function createAtmosphere(scene, camera) {
   let style = NEUTRAL_STYLE;
   let hazeColors = {};
   let hazeBands = [0.6, 0.6, 0.6];
-  let lastLayers = null;
+  // Never pin the previous room graph while eco skips update() entirely.
+  const bandsByRoom = new WeakMap();
+  function resetHaze() {
+    hazeBands = [0.6,0.6,0.6];
+    hazeBridge.bands = hazeBands;
+    hazeBridge.strength = 0;
+  }
   const hazeBridge = {
     strength: 0,
     far: style.haze.far,
@@ -281,15 +287,15 @@ export function createAtmosphere(scene, camera) {
   };
 
   function bandStats(layers) {
-    if (layers === lastLayers && lastLayers) return;
-    lastLayers = layers;
+    const cached = bandsByRoom.get(layers);
+    if (cached) { hazeBands=cached; return; }
     if (!Array.isArray(layers) || !layers.length) {
       hazeBands = [0.6, 0.6, 0.6];
       return;
     }
     let far = 0, mid = 0, near = 0, n = 0;
-    for (const l of layers) {
-      const k = Number(l?.k);
+    for (const l of layers.logicalBands ?? layers) {
+      const k = Number(typeof l === 'number' ? l : l?.k);
       if (!Number.isFinite(k)) continue;
       n++;
       if (k < 0.30) far++;
@@ -299,6 +305,7 @@ export function createAtmosphere(scene, camera) {
     if (!n) { hazeBands = [0.6, 0.6, 0.6]; return; }
     // 占比 → 0.6..1.4 影响系数；三层占比不会同时为 0。
     hazeBands = [0.6 + 0.8 * (far / n), 0.6 + 0.8 * (mid / n), 0.6 + 0.8 * (near / n)];
+    bandsByRoom.set(layers, hazeBands);
   }
 
   function reseedParticles(viewW, viewH, cx, cy) {
@@ -403,7 +410,7 @@ export function createAtmosphere(scene, camera) {
     stateCache.cx = cx; stateCache.cy = cy;
 
     setStyle(input.family, input.sceneId);
-    bandStats(input.layers);
+    if (enabled && level>0) bandStats(input.layers);
 
     if (!enabled || level === 0) {
       lightMesh.visible = false;
@@ -483,6 +490,7 @@ export function createAtmosphere(scene, camera) {
     level = next;
     lastFamilyKey = "";
     if (level === 0) {
+      resetHaze();
       lightMesh.visible = false;
       particleMesh.visible = false;
       lightGeo.instanceCount = 0;
@@ -497,6 +505,7 @@ export function createAtmosphere(scene, camera) {
   function setEnabled(on) {
     enabled = !!on;
     if (!enabled) {
+      resetHaze();
       lightMesh.visible = false;
       particleMesh.visible = false;
       lightGeo.instanceCount = 0;
@@ -528,6 +537,7 @@ export function createAtmosphere(scene, camera) {
   function dispose() {
     if (disposed) return;
     disposed = true;
+    resetHaze();
     scene.remove(lightMesh);
     scene.remove(particleMesh);
     lightGeo.dispose();
