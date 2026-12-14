@@ -940,6 +940,20 @@ export function pauseScreen(version,{mountControls}={}) {
     show(CONTROL);
     buttons[CONTROL].focus({preventScroll:true});
   }
+  // Require a press and release on the exposed backdrop. A slider drag
+  // that ends outside the page must not dismiss the page.
+  let backdropPress;
+  const isBackdrop=target=>target===overlay || target===stage || target===renderer.domElement;
+  overlay.addEventListener("pointerdown",e=>{
+    backdropPress=controls&&e.button===0&&e.isPrimary&&isBackdrop(e.target)?[e.clientX,e.clientY]:null;
+  });
+  overlay.addEventListener("pointercancel",()=>{backdropPress=null;});
+  overlay.addEventListener("click",e=>{
+    const start=backdropPress;
+    backdropPress=null;
+    if (controls && start && isBackdrop(e.target) &&
+        Math.hypot(e.clientX-start[0],e.clientY-start[1])<=8) closeControls();
+  });
   function openControls() {
     if (overlay.hidden || !summary || controls || settings || subpage || !mountControls) return;
     show(CONTROL,true);
@@ -958,15 +972,11 @@ export function pauseScreen(version,{mountControls}={}) {
   }
   function inspect(i) {
     if (i===CONTROL) return openControls();
-    if (controls) {
-      // Switch back to the standard roster before opening an authored
-      // subpage. A second click/confirm opens the newly selected page.
-      show(i);
-      buttons[i].focus({preventScroll:true});
-      return;
-    }
+    const switching=!!controls;
+    leaveControls();
     if (locked(i)) {
       show(i);
+      if (switching) buttons[i].focus({preventScroll:true});
       return;
     }
     if (i===6 && ready) {
@@ -1005,7 +1015,10 @@ export function pauseScreen(version,{mountControls}={}) {
       return;
     }
     show(i,i>1);
-    if (i!==0 && i!==1) return;
+    if (i!==0 && i!==1) {
+      if (switching) buttons[i].focus({preventScroll:true});
+      return;
+    }
     play("confirm");
     const back=()=>{
       play("cancel");
@@ -1050,7 +1063,9 @@ export function pauseScreen(version,{mountControls}={}) {
     const fitted=panel&&fitControlsFrame(controlsBounds,panel.getBoundingClientRect(),
       renderer.domElement.getBoundingClientRect());
     stage.classList.toggle("controls-native-frame",!!fitted);
-    if (fitted) tracks.push(fitted);
+    // Keep the authored iron detail, not its near-opaque black interior.
+    // The sapphire glaze above it provides the readable base over gameplay.
+    if (fitted) tracks.push([...fitted,0,"#ffffff30"]);
     if (!details) {
       for (const part of ["STATUS","ITEMS","DATA"]) {
         const clip="S_"+part+"_"+id+"_2";

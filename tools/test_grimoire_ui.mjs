@@ -36,7 +36,8 @@ function interfaceFixture(missing=false) {
   clips.LIST_B1={tracks:[track(add([...chrome(),...[..."EQUIPMENT"].map((c,j)=>quad(c,-45+11*j))]))]};
   clips.LIST_F1={tracks:[track(add([...chrome(),...[..."STORY"].map((c,j)=>quad(c,-29+12*j))]))]};
   clips.MULTI_F_7_2={tracks:[track(add([quad("panel",-205,410,-153,306)]))]};
-  return {clips,poses,pause:{PAUSEMENU:{TAG_POS_X:-340,TAG_POS_Y:-190,TAG_SIZE_Y:48},
+  return {clips,poses,pause:{PAUSEMENU:{TAG_POS_X:-340,TAG_POS_Y:-190,TAG_SIZE_Y:48,MENUBASE_ITEM_SIZE_Y:38},
+    KEYCONFIG:{KEYCONFIG_LIST_POS_X:0},options:new Proxy({},{get:(_o,i)=>"Option "+i}),
     PLAYERINFO:new Proxy({},{get:()=>0}),names:["SKILL","EQUIPMENT","RETRY","HOME","TEXT","STORY","OPTION","SYSTEM"],help:[]}};
 }
 
@@ -92,7 +93,7 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false) {
       `}
       addEventListener("keydown",e=>{
         if (padCardOpen) return padSettingsKey(e);
-        if(pauseUI&&e.code.startsWith("Arrow")) {e.preventDefault();pauseUI.key(e.code);}
+        if(pauseUI&&(pauseUI.subpage||e.code.startsWith("Arrow"))) {e.preventDefault();pauseUI.key(e.code);}
       });
       InputMode.note("${mode}");showPause(true);
     `});
@@ -107,8 +108,8 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false) {
         const view={rigs:new Map([["Interface",rig]]),load:async()=>{},paint(tracks){
           window.paintTracks=tracks;
           paint.clearRect(0,0,800,450);
-          for (const [,clip,,x,y,sx,sy] of tracks) if (clip==="MULTI_F_7_2") {
-            paint.fillStyle="rgba(8,16,30,.72)";
+          for (const [,clip,,x,y,sx,sy,,tint] of tracks) if (clip==="MULTI_F_7_2") {
+            paint.fillStyle="rgba(3,7,13,"+((tint?parseInt(tint.slice(-2),16)/255:1)*.96)+")";
             paint.fillRect(400+x-205*sx,225+y-153*sy,410*sx,306*sy);
           }
         }};`);
@@ -276,8 +277,8 @@ for (const [mode,selector,text] of [
       return (Math.max(fg,backing)+.05)/(Math.min(fg,backing)+.05);
     };
     const action=document.querySelector(selector);
-    const controls=[padSettings,padHeading,action,padReturn,padClose,...padSettings.querySelectorAll("button,summary,kbd,td,label,output")];
-    return {label:action.innerText,visible:hit(action)&&hit(padReturn),min:Math.min(...controls.map(contrast))};
+    const controls=[padSettings,padHeading,action,padClose,...padSettings.querySelectorAll("button,summary,kbd,td,label,output")];
+    return {label:action.innerText,visible:hit(action)&&!document.querySelector("#padReturn"),min:Math.min(...controls.map(contrast))};
   },selector);
   assert.ok(result.visible&&result.label.includes(text),JSON.stringify(result));
   assert.ok(result.min>=4.5,"lowest contrast "+result.min);
@@ -335,19 +336,36 @@ for (const [w,h] of [[844,390],[873,393],[1280,720]]) test(w+"×"+h+" · native 
   });
   assert.deepEqual(await open(),[true,true,true,true,true,true]);
   assert.ok(await p.evaluate(()=>!overlay.inert && document.querySelector("#library").inert));
-  await p.focus("#padReturn");await p.keyboard.press("Shift+Tab");
+  assert.equal(await p.locator("#grimoire header button").count(),0);
+  await p.focus("#padEdit");await p.keyboard.press("Shift+Tab");
   assert.ok(await p.evaluate(()=>document.activeElement.classList.contains("pause-item")));
   await p.tap("#padEdit");
   assert.ok(await p.evaluate(()=>pad.editing&&getComputedStyle(overlay).visibility==="hidden"&&hit(padCancel)));
   await p.tap("#padCancel");
   assert.deepEqual(await open(),[true,true,true,true,true,true]);
-  await p.click("#list-4");
+  // A click on the surface is not a backdrop click.
+  await p.locator("#padHeading").click();
+  assert.deepEqual(await open(),[true,true,true,true,true,true]);
+  const heading=await p.locator("#padHeading").boundingBox();
+  await p.mouse.move(heading.x+heading.width/2,heading.y+heading.height/2);
+  await p.mouse.down();await p.mouse.move(w-2,Math.round(h/2));await p.mouse.up();
+  assert.deepEqual(await open(),[true,true,true,true,true,true]);
+  await p.mouse.click(w-2,Math.round(h/2));
   const restored=async()=>p.evaluate(()=>!document.querySelector("#padSettings")&&
     !document.querySelector(".status-fields").hidden&&!overlay.inert&&
     overlay.querySelector(".paper").classList.contains("display-status")&&
     window.paintTracks.some(([,clip])=>clip.startsWith("S_STATUS_")));
   assert.equal(await restored(),true);
+  assert.equal(await p.evaluate(()=>document.activeElement.id),"padSettingsBtn");
+  await p.click("#padSettingsBtn");await p.click("#list-4");
+  assert.ok(await p.evaluate(()=>!document.querySelector("#grimoire")&&!help.hidden&&
+    document.querySelector("#list-4").getAttribute("aria-current")==="true"));
   await p.click("#padSettingsBtn");await p.click("#list-6");
+  assert.ok(await p.evaluate(()=>!document.querySelector("#grimoire")&&
+    document.querySelector("#gameOptions")?.dataset.page==="menu"));
+  await p.keyboard.press("Escape");
+  assert.equal(await restored(),true);
+  await p.click("#padSettingsBtn");await p.evaluate(()=>controller("KeyK"));
   assert.equal(await restored(),true);
   await p.click("#padSettingsBtn");await p.keyboard.press("Escape");
   assert.equal(await restored(),true);
@@ -411,12 +429,20 @@ test("native settings palette is legible and releases its 20 repeated pages/list
       const bg=blend(px.slice(0,3).concat(px[3]/255),[255,255,255]);
       for(const el of padSettings.querySelectorAll("header>*,button,summary,label,b,td,output,kbd")) {
         const ink=lum(color(getComputedStyle(el).color));
-        let result=bg;
         const ancestors=[];
         for(let node=el;node!==grimoire;node=node.parentElement) ancestors.unshift(node);
-        for(const node of ancestors) result=blend(color(getComputedStyle(node).backgroundColor),result);
-        const base=lum(result);
-        values.push((Math.max(ink,base)+.05)/(Math.min(ink,base)+.05));
+        // Include the lightest sapphire and highlight stops over both the
+        // synthetic plate and the worst case: a clear patch over white.
+        for(let result of [bg,[255,255,255]]) {
+          for(const node of [grimoire,...ancestors]) {
+            const cs=getComputedStyle(node);
+            result=blend(color(cs.backgroundColor),result);
+            const stops=[...cs.backgroundImage.matchAll(/rgba?\([^)]*\)/g)].map(([v])=>blend(color(v),result));
+            if(stops.length) result=stops.sort((a,b)=>lum(b)-lum(a))[0];
+          }
+          const base=lum(result);
+          values.push((Math.max(ink,base)+.05)/(Math.min(ink,base)+.05));
+        }
       }
       if (i%2===0) {padEdit.click();padCancel.click();}
       padClose.click();
@@ -427,4 +453,40 @@ test("native settings palette is legible and releases its 20 repeated pages/list
   });
   assert.ok(result.min>=4.5,JSON.stringify(result));
   assert.deepEqual([result.listeners,result.canvases,result.blobs],[0,0,0]);
+});
+
+
+test("unselected native console rows are unboxed; focused rows wash and gauges stay operable",async t=>{
+  const p=await fixture(t,1280,720,"keyboard",false,true);
+  await p.click("#padSettingsBtn");
+  await p.keyboard.press("Tab");
+  const appearance=await p.evaluate(()=>{
+    const row=document.querySelector("[data-rebind=attack]"),cs=getComputedStyle(row);
+    const header=getComputedStyle(document.querySelector(".pad-keys summary"));
+    const frame=grimoire.getBoundingClientRect(),stage=document.querySelector(".pause-stage").getBoundingClientRect();
+    const plate=window.paintTracks.find(([,clip])=>clip==="MULTI_F_7_2");
+    return {quiet:cs.backgroundImage==="none"&&cs.backgroundColor==="rgba(0, 0, 0, 0)"&&cs.borderTopWidth==="0px"&&
+      cs.borderInlineStartWidth==="0px"&&cs.borderRadius==="0px"&&header.backgroundColor==="rgba(0, 0, 0, 0)",
+      breathing:frame.top>stage.top+14&&stage.right-frame.right>18,
+      midtone:getComputedStyle(grimoire).backgroundImage.includes("gradient")&&
+        parseInt(plate[8]?.slice(-2),16)<95};
+  });
+  assert.deepEqual(appearance,{quiet:true,breathing:true,midtone:true});
+  await p.locator("[data-rebind=attack]").focus();
+  assert.ok(await p.evaluate(()=>{
+    const row=document.activeElement;
+    return getComputedStyle(row).backgroundImage.includes("gradient")&&getComputedStyle(row,"::before").content.includes("◆");
+  }));
+  const gauge=await p.evaluate(()=>{
+    document.querySelector(".pad-map-wrap").open=true;
+    padStrength.focus();
+    const h=padStrength.getBoundingClientRect().height;
+    const start=Number(padStrength.value);
+    controller("ArrowLeft");
+    return [h,Number(padStrength.value)===start-1,
+      padStrength.style.getPropertyValue("--gauge-fill")===padStrength.value+"%"];
+  });
+  assert.ok(gauge[0]>=44);
+  assert.deepEqual(gauge.slice(1),[true,true]);
+  assert.match(src("game.css"),/slider-runnable-track[^{]*\{[^}]*height:5px/);
 });

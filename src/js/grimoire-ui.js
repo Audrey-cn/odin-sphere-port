@@ -136,8 +136,7 @@ export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
   frame.setAttribute("role",host?"region":"dialog");
   frame.setAttribute("aria-labelledby","padHeading");
   frame.innerHTML=`<div id="padSettings">
-    <header><span>${chapters[mode]}之章</span><h2 id="padHeading">操作設定</h2>
-      <button id="padReturn">返回</button></header>
+    <header><span>${chapters[mode]}之章</span><h2 id="padHeading">操作設定</h2></header>
     ${pages(mode,touchPad)}
     <div class="pad-row end"><button id="padClose">完成</button></div>
     </div><div class="pad-fade" aria-hidden="true"></div>`;
@@ -194,10 +193,15 @@ export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
     draw();
   }
   for (const b of quality) b.onclick=()=>{setQuality(b.dataset.quality);syncQuality();};
+  function sliderInk(input) {
+    const value=input.valueAsNumber,min=Number(input.min),max=Number(input.max);
+    input.nextElementSibling.textContent=input.value+"%";
+    input.style.setProperty("--gauge-fill",100*(value-min)/(max-min)+"%");
+  }
   const slider=(id,update)=>{
-    const input=get(id),out=input.nextElementSibling;
-    input.oninput=()=>{out.textContent=input.value+"%";update(Number(input.value));};
-    out.textContent=input.value+"%";
+    const input=get(id);
+    input.oninput=()=>{sliderInk(input);update(input.valueAsNumber);};
+    sliderInk(input);
   };
   get("padVibe").onchange=e=>setPreference("vibration",e.target.checked);
   slider("padStrength",n=>setPreference("padStrength",n));
@@ -206,7 +210,7 @@ export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
     for (const [id,n] of [["padSize",state.size],["padAlpha",state.opacity]]) {
       const input=get(id);
       input.value=Math.round(n*100);
-      input.nextElementSibling.textContent=input.value+"%";
+      sliderInk(input);
     }
     get("padFloat").checked=state.stickMode==="float";
     for(const b of ui.querySelectorAll("[data-preset]"))
@@ -280,7 +284,7 @@ export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
       } else move(dir);
     } else if (code==="Space"&&ui.contains(el)) el.click();
   }
-  get("padReturn").onclick=get("padClose").onclick=close;
+  get("padClose").onclick=close;
   const first=mode==="touch"?get("padEdit"):mode==="gamepad"?get("padVibe"):rebinds[0];
   first?.focus({preventScroll:true});ui.scrollTop=0;
   syncQuality();

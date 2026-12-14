@@ -367,52 +367,84 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
   background:var(--velvet);box-shadow:0 18px 44px #0a0309aa,0 0 0 100vmax #110913a8;
   border:1px double var(--bronze);outline:1px solid #230f12;outline-offset:1px;
   font:15px/1.45 var(--scribe);color:var(--ivory)}
-/* Embedded Controls is ink on the native Interface plate. The embedded
-   state never uses the standalone grimoire's engraved canvas. */
+/* Console ink: keep the native plate visible, glaze it in sapphire, and
+   let the paused scene show through. No opaque second surface over it. */
 #grimoire.grimoire-native-pause{
-  --velvet:#151e2d;--leather:#182943;--bronze:#789cc05c;--foil:#f0dfb0;--ivory:#dce6f2;
-  color:var(--ivory);background:rgba(8,16,30,.62);border:0;outline:0;
-  border-radius:4px;box-shadow:0 3px 14px #050b166b;
-  text-shadow:0 1px 2px #040917cc;
+  --velvet:#102440;--leather:#162c4d;--bronze:rgba(128,174,218,.16);
+  --foil:#f3dfaa;--ivory:#e4eef8;
+  --console-wash:linear-gradient(90deg,transparent 0%,rgba(103,153,211,.12) 23%,
+    rgba(94,141,202,.08) 66%,transparent 100%);
+  color:var(--ivory);border:0;outline:0;border-radius:5px;
+  background:linear-gradient(180deg,rgba(15,35,69,.76),rgba(12,28,58,.72) 58%,rgba(10,23,48,.76));
+  box-shadow:0 0 2px 1px #08111eaa,0 5px 19px #08111e6b,
+    inset 0 0 2px 1px #6c9ec8bb,inset 0 0 1px 4px #08111e59;
+  text-shadow:0 1px 2px #051126bf;
 }
-.controls-native-frame>#grimoire.grimoire-native-pause{
-  background:transparent;box-shadow:none
-}
-#grimoire.grimoire-native-pause #padSettings{background:rgba(8,16,30,.28)}
+#grimoire.grimoire-native-pause #padSettings{background:transparent}
 #grimoire.grimoire-native-pause #padSettings :is(header,details,.end,.pad-dials,.pad-map td,.pad-intro){
   border-color:var(--bronze)
 }
 #grimoire.grimoire-native-pause #padSettings h2{color:var(--ivory)}
 #grimoire.grimoire-native-pause #padSettings h2::before,
 #grimoire.grimoire-native-pause #padSettings h2::after{display:none}
-#grimoire.grimoire-native-pause #padSettings :is(button,summary){
-  border-color:var(--bronze);color:var(--ivory);
-  background-color:rgba(13,27,48,.78);
-  box-shadow:inset 0 0 3px #b4cce92b,0 2px 4px #040a136b;border-radius:4px
+#grimoire.grimoire-native-pause #padSettings :is(button,summary,label){
+  position:relative;background:transparent;color:var(--ivory);box-shadow:none;outline:none;
+  border:0;border-block-end:1px solid var(--bronze);border-radius:0;
+  padding-inline:17px 9px;
 }
-#grimoire.grimoire-native-pause #padSettings :is(#padEdit,#padClose,[aria-pressed=true],button:hover){
-  color:var(--foil);border-color:rgba(120,156,192,.52);
-  background:linear-gradient(rgba(96,148,206,.35),rgba(96,148,206,.18)),#14233a
+#grimoire.grimoire-native-pause #padSettings .pad-bindings{column-gap:18px;row-gap:0}
+#grimoire.grimoire-native-pause #padSettings .pad-bindings button{justify-content:space-between}
+#grimoire.grimoire-native-pause #padSettings summary::after{opacity:.8}
+#grimoire.grimoire-native-pause #padSettings :is(button,summary,label)::before{
+  position:absolute;left:4px;top:50%;transform:translateY(-50%);
+  content:none;font:9px/1 Georgia,serif;color:var(--foil);text-shadow:0 0 5px #ffc777
+}
+#grimoire.grimoire-native-pause #padSettings :is(button[aria-pressed=true],button:focus-visible,summary:focus-visible,label:focus-within){
+  background:var(--console-wash);color:var(--foil);
+}
+#grimoire.grimoire-native-pause #padSettings :is(button[aria-pressed=true],button:focus-visible,summary:focus-visible,label:focus-within)::before{
+  content:"◆"
+}
+@media(hover:hover){
+  #grimoire.grimoire-native-pause #padSettings :is(button,summary,label):hover{
+    background:var(--console-wash);color:var(--foil)
+  }
+  #grimoire.grimoire-native-pause #padSettings :is(button,summary,label):hover::before{content:"◆"}
 }
 #grimoire.grimoire-native-pause #padSettings input[type=range]{
-  background:linear-gradient(180deg,#0b172b,#263f58)
+  --gauge-track:linear-gradient(90deg,#839fc4,#b5c7da 30%,#e1bd7b) left center/var(--gauge-fill,0%) 100% no-repeat,
+    linear-gradient(90deg,#43638c,#537ca6 50%,#273b58);
+  background:none;outline:none
+}
+#grimoire.grimoire-native-pause #padSettings input[type=range]::-webkit-slider-runnable-track{
+  height:5px;border-radius:35% / 48%;background:var(--gauge-track);
+  box-shadow:0 0 3px #719bc475
+}
+#grimoire.grimoire-native-pause #padSettings input[type=range]::-moz-range-track{
+  height:5px;border-radius:35% / 48%;background:var(--gauge-track);box-shadow:0 0 3px #719bc475
 }
 #grimoire.grimoire-native-pause #padSettings input[type=range]::-webkit-slider-thumb{
-  border-color:#a4bad0;background:#426381
+  width:9px;height:9px;margin-top:-2px;border:1px solid #f3dfaa;background:#957c52;
+  box-shadow:0 0 5px #f2c878a3
 }
 #grimoire.grimoire-native-pause #padSettings input[type=range]::-moz-range-thumb{
-  border-color:#a4bad0;background:#426381
+  width:8px;height:8px;border:1px solid #f3dfaa;background:#957c52;box-shadow:0 0 5px #f2c878a3
 }
-#grimoire.grimoire-native-pause #padSettings input[type=checkbox]{border-color:#829bb8;background:#1a293e}
-#grimoire.grimoire-native-pause #padSettings input[type=checkbox]:checked{background:#a3b9d0}
-#grimoire.grimoire-native-pause.editing{background:#121f33;box-shadow:0 2px 12px #050b16cc}
-#grimoire.grimoire-native-pause.editing #padSettings{background:transparent}
-/* LIST_FRAME_2 is pinned at the viewport's left edge, while its hit
-   targets are sized from the fitted stage. Use the same column width here. */
+#grimoire.grimoire-native-pause #padSettings input[type=checkbox]{border:1px solid #9ab7d8;background:transparent;box-shadow:none}
+#grimoire.grimoire-native-pause #padSettings input[type=checkbox]:checked{
+  background:var(--foil);box-shadow:0 0 6px #edc58199
+}
+#grimoire.grimoire-native-pause.editing{background:#172c4a;box-shadow:0 2px 12px #050b16cc}
+/* LIST_FRAME_2 is pinned to the viewport's left edge. Reserve clear gaps
+   around the right-hand plate inside the existing fitted Pause stage. */
 .pause-stage>#grimoire{
-  position:absolute;inset:max(7px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right))
-    max(7px,env(safe-area-inset-bottom)) max(0px,50% - 50vw + max(120px,20%) + 12px);
-  width:auto;height:auto;transform:none;z-index:3;box-shadow:0 5px 20px #0a03097a}
+  position:absolute;inset:max(clamp(15px,3.4vh,34px),env(safe-area-inset-top))
+    max(clamp(20px,3.5vw,52px),env(safe-area-inset-right))
+    max(clamp(15px,3.4vh,34px),env(safe-area-inset-bottom))
+    max(0px,50% - 50vw + max(120px,20%) + clamp(18px,3vw,46px));
+  width:auto;height:auto;max-width:790px;max-height:590px;margin:auto;
+  transform:none;z-index:3
+}
 #grimoire>canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1}
 #padSettings{position:absolute;inset:17px 19px;padding:0 13px 34px;
   overflow:auto;overscroll-behavior:contain;background-color:rgba(42,23,27,.985);
@@ -431,8 +463,6 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
 #padSettings button{padding:5px 14px;background:var(--leather);border:1px solid #a78253;
   box-shadow:inset 0 0 0 2px #1b101a,inset 0 0 0 3px #b9976038;
   border-radius:3px 11px;letter-spacing:.06em;white-space:nowrap}
-#padSettings #padReturn{justify-self:end;min-width:62px;color:var(--foil);
-  background:var(--velvet);border-width:0 0 1px;box-shadow:none;border-radius:0}
 #padSettings :is(button,summary,input):focus-visible{outline:2px solid var(--foil);outline-offset:1px}
 #padSettings button:is(:hover,:focus-visible){border-color:var(--foil)}
 #padSettings :is(#padEdit,#padClose,button[aria-pressed=true]){
@@ -493,6 +523,7 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
   #padSettings header{margin-bottom:5px;padding:0}
   #padSettings h2{font-size:19px}
   #padSettings .pad-row{gap:5px;margin:4px 0}
+  #grimoire.grimoire-native-pause #padSettings :is(button,summary,label){padding-inline:14px 5px}
   #padSettings .pad-row b{min-width:61px;letter-spacing:.025em}
   #padSettings button{font-size:13px;padding-inline:10px;letter-spacing:.03em}
   #padSettings .pad-dials{gap:12px;margin:4px 0;padding:0}
