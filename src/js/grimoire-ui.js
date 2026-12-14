@@ -128,6 +128,21 @@ function pages(mode,touch) {
   return (mode==="gamepad"?padPage+quality+keys:keys+quality+padPage)+touchPage;
 }
 
+// Original inline ornament: no atlas copy, requests, or lifecycle hooks.
+const pauseOrnaments=`<div class="pad-ornaments" aria-hidden="true">
+  <span class="pad-clasp"></span><span class="pad-clasp"></span>
+  <span class="pad-clasp"></span><span class="pad-clasp"></span>
+  <svg class="pad-watermark" viewBox="0 0 144 18" fill="none" stroke="currentColor" focusable="false">
+    <path d="M2 9c18 0 21-5 37-5 10 0 17 2 24 5-7 3-14 5-24 5C23 14 20 9 2 9zm140 0c-18 0-21-5-37-5-10 0-17 2-24 5 7 3 14 5 24 5 16 0 19-5 37-5zM72 1l8 8-8 8-8-8z"/>
+    <path d="M72 5l4 4-4 4-4-4zM45 9h15m24 0h15"/>
+  </svg>
+</div>`;
+const pauseCredit=`<footer class="pad-credit">
+  <span class="pad-credit-mark" aria-hidden="true">A</span>
+  <span>Audrey-cn · BYOG Research Port</span>
+  <span class="pad-credit-repo">github.com/Audrey-cn/odin-sphere-port</span>
+</footer>`;
+
 export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
   const mode=current();
   const frame=document.createElement("div");
@@ -135,11 +150,11 @@ export function openGrimoire({touchPad,refreshKeyHints,host,close}) {
   if (host) frame.classList.add("grimoire-native-pause");
   frame.setAttribute("role",host?"region":"dialog");
   frame.setAttribute("aria-labelledby","padHeading");
-  frame.innerHTML=`<div id="padSettings">
+  frame.innerHTML=`${host?pauseOrnaments:""}<div id="padSettings">
     <header><span>${chapters[mode]}之章</span><h2 id="padHeading">操作設定</h2></header>
     ${pages(mode,touchPad)}
     <div class="pad-row end"><button id="padClose">完成</button></div>
-    </div><div class="pad-fade" aria-hidden="true"></div>`;
+    ${host?pauseCredit:""}</div><div class="pad-fade" aria-hidden="true"></div>`;
   (host||document.body).append(frame);
   const ui=frame.querySelector("#padSettings");
   const get=id=>ui.querySelector("#"+id);

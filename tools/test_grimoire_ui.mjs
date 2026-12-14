@@ -41,7 +41,7 @@ function interfaceFixture(missing=false) {
     PLAYERINFO:new Proxy({},{get:()=>0}),names:["SKILL","EQUIPMENT","RETRY","HOME","TEXT","STORY","OPTION","SYSTEM"],help:[]}};
 }
 
-async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false) {
+async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false,origin="https://offline.test") {
   const page=await browser.newPage({viewport:{width:w,height:h},hasTouch:true});
   const errors=[];
   page.on("pageerror",e=>errors.push(e.message));
@@ -52,7 +52,7 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false) {
   assert.match(bridge,/function showPadSettings/);
   await page.route("**/*",route=>{
     const url=new URL(route.request().url()),path=url.pathname.slice(1);
-    if (url.origin!=="https://offline.test") return route.abort();
+    if (url.origin!==origin) return route.abort();
     if (!path) return route.fulfill({contentType:"text/html",body:src("index.html").replace(/<script.*?<\/script>/g,"")});
     if (path==="bridge.js") return route.fulfill({contentType:"text/javascript",body:`
       import {mountTouchPad} from "./js/touch-pad.js";
@@ -121,7 +121,7 @@ async function fixture(t,w=844,h=390,mode="touch",fallback=false,native=false) {
       return route.fulfill({contentType:path.endsWith(".js")?"text/javascript":"text/css",body:src(path)});
     return route.fulfill({status:404,body:"offline"});
   });
-  await page.goto("https://offline.test/");
+  await page.goto(origin+"/");
   await page.evaluate(async ({fallback,native})=>{
     await import("/bridge.js");
     window.counts={listeners:0,blobs:0,slices:0,canvases:[]};
@@ -489,4 +489,43 @@ test("unselected native console rows are unboxed; focused rows wash and gauges s
   assert.ok(gauge[0]>=44);
   assert.deepEqual(gauge.slice(1),[true,true]);
   assert.match(src("game.css"),/slider-runnable-track[^{]*\{[^}]*height:5px/);
+});
+
+
+test("sapphire accents sit behind the page; the signed footer is local-only on loopback",async t=>{
+  const origin="http://127.0.0.1:8765";
+  const p=await fixture(t,844,390,"touch",false,true,origin);
+  const external=[];
+  p.on("request",r=>{if(new URL(r.url()).origin!==origin)external.push(r.url());});
+  await p.click("#padSettingsBtn");
+  const art=await p.evaluate(()=>{
+    const deco=grimoire.querySelector(".pad-ornaments");
+    if (!deco) return null;
+    const css=getComputedStyle(deco);
+    const mark=getComputedStyle(deco.querySelector(".pad-watermark"));
+    const head=[getComputedStyle(padHeading,"::before"),getComputedStyle(padHeading,"::after")];
+    return [deco.getAttribute("aria-hidden"),css.pointerEvents,deco.querySelectorAll(".pad-clasp").length,
+      Number(mark.opacity),head.every(style=>style.display!=="none"&&style.clipPath!=="none"),
+      getComputedStyle(grimoire).backgroundImage.includes("rgba(12, 28, 58, 0.72)"),hit(padEdit)];
+  });
+  assert.ok(art, "ornament layer absent");
+  assert.deepEqual(art,["true","none",4,.075,true,true,true]);
+  const signed=p.locator("#padSettings>footer.pad-credit");
+  await signed.scrollIntoViewIfNeeded();
+  const credit=await signed.evaluate(el=>{
+    const emblem=el.querySelector(".pad-credit-mark"),r=emblem.getBoundingClientRect();
+    const view=padSettings.getBoundingClientRect(),footer=el.getBoundingClientRect();
+    return {mark:emblem.textContent.trim(),size:[r.width,r.height],text:el.textContent.replace(/\s+/g," ").trim(),
+      last:padSettings.lastElementChild===el,visible:footer.top>=view.top&&footer.bottom<=view.bottom,
+      live:el.querySelectorAll("a,button,img,[src],[href],[tabindex]").length};
+  });
+  assert.deepEqual(credit,{mark:"A",size:[16,16],
+    text:"A Audrey-cn · BYOG Research Port github.com/Audrey-cn/odin-sphere-port",
+    last:true,visible:true,live:0});
+  await p.click("#padEdit");
+  assert.ok(await p.evaluate(()=>pad.editing&&getComputedStyle(document.querySelector(".pad-credit")).display==="none"&&
+    getComputedStyle(document.querySelector(".pad-ornaments")).display==="none"));
+  await p.click("#padCancel");await p.keyboard.press("Escape");
+  assert.equal(await p.locator(".pad-credit,.pad-ornaments").count(),0);
+  assert.deepEqual(external,[]);
 });

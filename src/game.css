@@ -386,7 +386,63 @@ body.reading #pauseClasp,body.paused #pauseClasp{display:none!important}
 }
 #grimoire.grimoire-native-pause #padSettings h2{color:var(--ivory)}
 #grimoire.grimoire-native-pause #padSettings h2::before,
-#grimoire.grimoire-native-pause #padSettings h2::after{display:none}
+#grimoire.grimoire-native-pause #padSettings h2::after{
+  display:inline-block;width:clamp(14px,3.3cqw,43px);height:7px;
+  margin-inline:clamp(4px,.8cqw,11px);border:0;box-shadow:none;transform:none;
+  background:linear-gradient(90deg,#7caed600,#7caed67a 66%,#b89e72b3 90%,#7caed65c);
+  clip-path:polygon(0 50%,77% 43%,90% 0,100% 50%,90% 100%,77% 57%);
+  filter:blur(.28px)
+}
+#grimoire.grimoire-native-pause #padSettings h2::after{transform:scaleX(-1)}
+/* Original recessed enamel details, behind the scroll surface and hit area. */
+#grimoire.grimoire-native-pause .pad-ornaments{
+  position:absolute;inset:0;z-index:0;border-radius:inherit;pointer-events:none;
+  box-shadow:inset 0 9px 10px -10px #06111fc4,inset 0 -9px 10px -10px #06111fa8,
+    inset 0 0 4px #7caed638
+}
+#grimoire.grimoire-native-pause #padSettings{z-index:1}
+.pad-clasp{
+  --gem:#7caed6;
+  position:absolute;top:4px;left:4px;width:clamp(14px,2.1cqw,24px);aspect-ratio:1;
+  filter:drop-shadow(0 1px 2px #050d1ac4) blur(.28px)
+}
+.pad-clasp:nth-child(2){left:auto;right:4px;transform:rotate(90deg);--gem:#b89e72}
+.pad-clasp:nth-child(3){top:auto;bottom:4px;left:auto;right:4px;transform:rotate(180deg)}
+.pad-clasp:nth-child(4){top:auto;bottom:4px;transform:rotate(270deg);--gem:#b89e72}
+.pad-clasp::before,.pad-clasp::after{content:"";position:absolute}
+.pad-clasp::before{
+  inset:0;background:linear-gradient(135deg,#536880 0%,#253748 30%,#101c2b 57%,#42566d 94%);
+  clip-path:polygon(0 24%,23% 0,100% 0,83% 19%,52% 24%,25% 53%,19% 82%,0 100%);
+  opacity:.86
+}
+.pad-clasp::after{
+  left:13%;top:13%;width:39%;height:39%;
+  background:conic-gradient(from 45deg,#263f58,var(--gem) 23%,#53647b 47%,#15273d 75%,#9bb0bf);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+  box-shadow:inset 0 0 2px #0b1729c4;opacity:.83
+}
+.pad-watermark{
+  position:absolute;left:50%;top:3px;transform:translateX(-50%);
+  width:min(29%,144px);height:12px;color:#a1bdd2;opacity:.075
+}
+.pad-credit{
+  display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:3px 7px;
+  margin-top:11px;padding:7px 0 0;border-top:1px solid rgba(128,174,218,.13);
+  font:11px/1.35 var(--scribe);letter-spacing:.01em;text-align:center;
+  color:rgba(205,222,240,.58)
+}
+.pad-credit-mark{
+  display:grid;place-items:center;flex:0 0 16px;width:16px;height:16px;box-sizing:border-box;
+  border:1px solid #b89e7266;border-radius:50%;font:600 10px/1 Georgia,serif;color:#c8d8e7b8;
+  background:radial-gradient(circle at 35% 27%,#4a657d99,#1a2c4588 70%);
+  box-shadow:inset 0 0 2px #090e1a9c
+}
+.pad-credit-repo{overflow-wrap:anywhere}
+#grimoire.editing .pad-ornaments,#grimoire.editing #padSettings .pad-credit{display:none}
+@media(max-width:475px){
+  #grimoire.grimoire-native-pause #padSettings h2::before,
+  #grimoire.grimoire-native-pause #padSettings h2::after{display:none}
+}
 #grimoire.grimoire-native-pause #padSettings :is(button,summary,label){
   position:relative;background:transparent;color:var(--ivory);box-shadow:none;outline:none;
   border:0;border-block-end:1px solid var(--bronze);border-radius:0;
