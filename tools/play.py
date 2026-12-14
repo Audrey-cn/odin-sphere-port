@@ -59,52 +59,103 @@ def open_asset(root, path):
             os.close(fd)
             raise ValueError("not a file")
         return file, os.fdopen(fd, "rb")
-    # Windows does not expose openat(). Verify the canonical destination.
+    return file, open_checked_file(file, windows=os.name == "nt")
+
+
+def windows_handle_path(fd):
+    """Resolve the actual opened handle, not a second lookup of the input name."""
+    import ctypes
+    from ctypes import wintypes
+    import msvcrt
+
+    get_path = ctypes.WinDLL("kernel32", use_last_error=True).GetFinalPathNameByHandleW
+    get_path.argtypes = (wintypes.HANDLE, wintypes.LPWSTR, wintypes.DWORD, wintypes.DWORD)
+    get_path.restype = wintypes.DWORD
+    buf = ctypes.create_unicode_buffer(32768)
+    length = get_path(msvcrt.get_osfhandle(fd), buf, len(buf), 0)
+    if not length:
+        raise ctypes.WinError(ctypes.get_last_error())
+    if length >= len(buf):
+        raise ValueError("unverified handle path")
+    path = buf.value
+    if path.startswith("\\\\?\\UNC\\"):
+        path = "\\\\" + path[8:]
+    else:
+        path = path.removeprefix("\\\\?\\")
+    return Path(path)
+
+
+def open_checked_file(file, *, windows):
+    # Fallback without openat: on Windows compare the canonical name to the
+    # open handle before returning any bytes, failing closed on lookup errors.
     if file.resolve(strict=True) != file or not file.is_file():
         raise ValueError("not a regular local file")
-    return file, file.open("rb")
+    stream = file.open("rb")
+    try:
+        if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+            raise ValueError("not a regular local file")
+        if windows and windows_handle_path(stream.fileno()) != file:
+            raise ValueError("unexpected handle path")
+        return stream
+    except Exception:
+        stream.close()
+        raise
 
 
-def accepts(header, coding):
-    qualities = {}
+class NotAcceptable(Exception):
+    """An asset exists, but none of its representations can be sent."""
+
+
+def encoding_weights(header):
+    """RFC 9110 §12.5.3. Explicit entries override '*'; identity is a
+    fallback unless explicitly weighted. Malformed weights never enable a
+    coding; a duplicate explicit zero vetoes that coding.
+    """
+    if header is None:
+        return {"br": 1, "gzip": 1, "identity": 1}
+    weights = {}
     for entry in header.lower().split(","):
-        name, _, params = entry.strip().partition(";")
-        q = params.strip().partition("=")[2] if params else "1"
-        try:
-            qualities[name.strip()] = 0 < float(q) <= 1
-        except ValueError:
-            pass
-    return qualities.get(coding, qualities.get("*", False))
-
-
-def wants_gzip(header):
-    return accepts(header, "gzip")
+        name, sep, params = entry.strip().partition(";")
+        name = name.strip()
+        if name not in {"br", "gzip", "identity", "*"}:
+            continue
+        weight = 1
+        if sep:
+            match = re.fullmatch(r"q\s*=\s*(0(?:\.[0-9]{0,3})?|1(?:\.0{0,3})?)", params.strip())
+            weight = float(match[1]) if match else 0
+        old = weights.get(name, weight)
+        weights[name] = max(old, weight) if old and weight else 0
+    wildcard = weights.get("*", 0)
+    # Let an allowed dynamic gzip win a tie with implicit identity.
+    gz = weights.get("gzip", wildcard)
+    default_identity = 0 if weights.get("*") == 0 else (gz or 1)
+    return {"br": weights.get("br", wildcard), "gzip": gz,
+            "identity": weights.get("identity", default_identity)}
 
 
 def open_static(root, path, accept_encoding):
-    """Map X.json to its precompressed X.json.br / X.json.gz (gzip_static /
-    brotli_static). The raw name wins when it still exists, so a partial
-    conversion never changes the served bytes.
-
-    Returns (path, stream, content_encoding) where content_encoding is
-    None for raw files. Both gzip and brotli are understood by every
-    browser this build targets; a client that accepts neither gets 404
-    rather than a mislabelled body.
+    """Return (file, stream, on-disk encoding). A raw source is authoritative
+    during partial conversion, so we never serve a potentially stale sibling.
     """
     try:
-        path, stream = open_asset(root, path)
-        return path, stream, None
-    except (OSError, ValueError, RuntimeError):
+        return (*open_asset(root, path), None)
+    except FileNotFoundError:
         if not path.endswith(".json"):
             raise
-        for suffix, coding in ((".br", "br"), (".gz", "gzip")):
-            if not accepts(accept_encoding, coding):
-                continue
+        weights = encoding_weights(accept_encoding)
+        variants = ((".br", "br"), (".gz", "gzip"))
+        found = False
+        for suffix, coding in sorted(variants, key=lambda pair: -weights[pair[1]]):
             try:
-                path, stream = open_asset(root, path + suffix)
-                return path, stream, coding
-            except (OSError, ValueError, RuntimeError):
+                file, stream = open_asset(root, path + suffix)
+            except FileNotFoundError:
                 continue
+            if weights[coding]:
+                return file, stream, coding
+            stream.close()
+            found = True
+        if found:
+            raise NotAcceptable
         raise
 
 
@@ -181,19 +232,22 @@ class GameHandler(BaseHTTPRequestHandler):
             if url.path in ("/", "/src"):
                 suffix = "?" + url.query if url.query else ""
                 return self.respond(302, 0, {"Location": "/src/" + suffix})
-            path, stream, encoding = open_static(
-                self.server.root, url.path, self.headers.get("Accept-Encoding", ""))
+            values = self.headers.get_all("Accept-Encoding")
+            accept_encoding = ",".join(values) if values else None
+            path, stream, encoding = open_static(self.server.root, url.path, accept_encoding)
+        except NotAcceptable:
+            return self.respond(406, 0, {"Vary": "Accept-Encoding"})
         except (OSError, ValueError, RuntimeError):
             return self.respond(404, 0)
         with stream:
             try:
-                self.serve_file(path, stream, encoding)
+                self.serve_file(path, stream, encoding, accept_encoding)
             except (BrokenPipeError, ConnectionResetError):
                 self.close_connection = True  # browser cancelled an audio seek
 
     do_HEAD = do_GET
 
-    def serve_file(self, path, stream, encoding=None):
+    def serve_file(self, path, stream, encoding, accept_encoding):
         info = os.fstat(stream.fileno())
         size = info.st_size
         logical = path
@@ -201,18 +255,20 @@ class GameHandler(BaseHTTPRequestHandler):
             logical = path.with_name(path.name[: -len(path.suffix)])
         mime = MIME[logical.suffix]
         audio = mime.startswith("audio/")
-        varies = size >= 1024 and logical.suffix in CODE | {".json"}
-        # A precompressed body is already encoded; otherwise fall back to
-        # compressing the raw text on the fly (keeps v1.5 behaviour).
-        compressed = encoding or (varies and wants_gzip(self.headers.get("Accept-Encoding", "")))
-        etag = '"%x-%x-%x-%d"' % (info.st_ino, info.st_mtime_ns, size,
-                                   1 if compressed else 0)
+        compressed = encoding
+        if not encoding:
+            q = encoding_weights(accept_encoding)
+            if (logical.suffix in CODE | {".json"} and (size >= 1024 or not q["identity"])
+                    and q["gzip"] and q["gzip"] >= q["identity"]):
+                compressed = "gzip"
+            elif not q["identity"]:
+                return self.respond(406, 0, {"Vary": "Accept-Encoding"})
+        etag = '"%x-%x-%x-%s"' % (info.st_ino, info.st_mtime_ns, size,
+                                  compressed or "identity")
         headers = {"Content-Type": mime, "Last-Modified": self.date_time_string(info.st_mtime),
-                   "ETag": etag, "Cache-Control": "private, no-cache"}
-        if varies:
-            headers["Vary"] = "Accept-Encoding"
+                   "ETag": etag, "Cache-Control": "private, no-cache", "Vary": "Accept-Encoding"}
         if compressed:
-            headers["Content-Encoding"] = "gzip" if compressed is True else compressed
+            headers["Content-Encoding"] = compressed
         if audio:
             headers["Accept-Ranges"] = "bytes"
 
@@ -224,9 +280,10 @@ class GameHandler(BaseHTTPRequestHandler):
         elif date and not modified_since(date, info.st_mtime):
             return self.respond(304, None, headers)
 
-        if compressed:
-            # `encoding` means the bytes on disk are already gzip/brotli.
-            data = stream.read() if encoding else gzip.compress(stream.read(), compresslevel=4, mtime=0)
+        # Precompressed files share the bounded-copy path below; HEAD needs
+        # only fstat. Dynamic gzip still computes the exact GET length.
+        if compressed and not encoding:
+            data = gzip.compress(stream.read(), compresslevel=4, mtime=0)
             self.respond(200, len(data), headers)
             if self.command != "HEAD":
                 self.wfile.write(data)
@@ -235,7 +292,7 @@ class GameHandler(BaseHTTPRequestHandler):
         status, start, end = 200, 0, size
         requested = self.headers.get("Range")
         validator = self.headers.get("If-Range")
-        if audio and requested and validator in (None, etag, headers["Last-Modified"]):
+        if self.command == "GET" and audio and requested and validator in (None, etag, headers["Last-Modified"]):
             try:
                 start, end = byte_range(requested, size)
             except ValueError:
@@ -317,7 +374,7 @@ def selftest():
             h, body = request(url, 200, gz)
             assert h["Content-Encoding"] == "gzip" and gzip.decompress(body) == raw
             assert h["Content-Type"] == "application/json"
-            request(url, 404, {"Accept-Encoding": "identity"})
+            request(url, 406, {"Accept-Encoding": "identity"})
             url = "/data/web/clip.mp3"
             h, body = request(url, 200, method="HEAD")
             assert h["Content-Length"] == "10" and not body
